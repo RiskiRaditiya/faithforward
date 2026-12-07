@@ -282,19 +282,19 @@ window.IMIP_DATA = {
         {
           name: 'Mutiah Nurul Hasanah',
           role: 'Kepala Biro Kesekretariatan',
-          photo: 'assets/ig/kesekretariatan.jpg',
+          photo: 'assets/ig/kesekretariatan-2.jpg',
           message: 'Terima kasih atas ketelitian dan kesabarannya mengawal surat, presensi, dan administrasi dari awal hingga akhir periode.'
         },
         {
           name: 'Azizah Putri Firjatullah',
           role: 'Anggota Biro Kesekretariatan',
-          photo: 'assets/dokum/raker-1.jpg',
+          photo: 'assets/ig/kesekretariatan-3.jpg',
           message: 'Terima kasih selalu sigap membantu urusan administrasi dan hadir penuh kehangatan di setiap agenda.'
         },
         {
           name: 'Salsabila Dwi Rahma',
           role: 'Anggota Biro Kesekretariatan',
-          photo: 'assets/dokum/halal-bihalal-1.jpg',
+          photo: 'assets/ig/kesekretariatan-3.jpg',
           message: 'Terima kasih sudah menjaga kerapian data dan selalu jadi bagian penting dari berjalannya kesekretariatan.'
         }
       ]
@@ -311,19 +311,19 @@ window.IMIP_DATA = {
         {
           name: 'Riski Raditiya',
           role: 'Kepala Biro Bendahara',
-          photo: 'assets/ig/bendahara.jpg',
+          photo: 'assets/ig/bendahara-2.jpg',
           message: 'Terima kasih sudah menjaga transparansi keuangan sampai bikin web bendahara, sabar menagih kas, dan memastikan proker tetap jalan.'
         },
         {
           name: 'Rifki Tabah Maulana',
           role: 'Anggota Biro Bendahara',
-          photo: 'assets/dokum/dauroh-1.jpg',
+          photo: 'assets/ig/bendahara-2.jpg',
           message: 'Terima kasih atas kontribusi, kejujuran, dan kebersamaannya mengawal amanah keuangan selama satu periode.'
         },
         {
           name: 'Luthfiah Mufidah',
           role: 'Anggota Biro Bendahara',
-          photo: 'assets/dokum/open-house-1.jpg',
+          photo: 'assets/ig/bendahara-3.jpg',
           message: 'Terima kasih sudah teliti mencatat arus dana dan selalu membantu kebutuhan anggaran tiap kegiatan.'
         }
       ]
@@ -340,49 +340,49 @@ window.IMIP_DATA = {
         {
           name: 'Rifa’i Rasyidin',
           role: 'Kepala Departemen Sosial Masyarakat',
-          photo: 'assets/ig/sosmas.jpg',
+          photo: 'assets/ig/sosmas-2.jpg',
           message: 'Terima kasih sudah memimpin gerak sosial IMIP dengan tenang, tangguh, dan penuh empati.'
         },
         {
           name: 'Arrafi Malik Satrio',
           role: 'Staff Departemen',
-          photo: 'assets/dokum/qurmedia-1.jpg',
+          photo: 'assets/ig/sosmas.jpg',
           message: 'Terima kasih selalu siap turun ke lapangan dan meramaikan suasana dengan semangat kebersamaan.'
         },
         {
           name: 'Ahmad Zahir Ashari',
           role: 'Staff Departemen',
-          photo: 'assets/dokum/imip-mengajar-1.jpg',
+          photo: 'assets/ig/sosmas-2.jpg',
           message: 'Terima kasih atas dedikasi dan kerja nyatanya dalam menggerakkan agenda sosial masyarakat.'
         },
         {
           name: 'Abid Dziaulhaai Faisholi',
           role: 'Anggota',
-          photo: 'assets/dokum/ramadhan-1.jpg',
+          photo: 'assets/ig/sosmas-2.jpg',
           message: 'Terima kasih selalu bisa diandalkan dari awal Ramadhan hingga akhir periode.'
         },
         {
           name: 'Agung Fachreza',
           role: 'Anggota',
-          photo: 'assets/dokum/bebenah-1.jpg',
+          photo: 'assets/ig/sosmas-2.jpg',
           message: 'Terima kasih sudah ikut turun tangan tanpa banyak bicara dan selalu menjaga kekompakan tim.'
         },
         {
           name: 'Rasya Abhirama',
           role: 'Anggota',
-          photo: 'assets/dokum/riyadoh-1.jpg',
+          photo: 'assets/ig/sosmas-2.jpg',
           message: 'Terima kasih atas tenaga, waktu, dan tawa yang kamu bawa di setiap agenda Sosmas.'
         },
         {
           name: 'Najwa Azmi',
           role: 'Anggota',
-          photo: 'assets/dokum/imip-mengajar-2.jpg',
+          photo: 'assets/ig/sosmas-3.jpg',
           message: 'Terima kasih sudah menghadirkan ketulusan dan kelembutan di setiap aksi berbagi.'
         },
         {
           name: 'Sarah Muthmainnah Prayogo',
           role: 'Anggota',
-          photo: 'assets/dokum/qurmedia-2.jpg',
+          photo: 'assets/ig/sosmas-3.jpg',
           message: 'Terima kasih selalu siap membantu dan menjaga hangatnya barisan Sosial Masyarakat.'
         }
       ]
@@ -399,37 +399,37 @@ window.IMIP_DATA = {
         {
           name: 'Nurul Kamilah',
           role: 'Kepala Departemen Kaderisasi',
-          photo: 'assets/ig/kaderisasi.jpg',
+          photo: 'assets/ig/kaderisasi-2.jpg',
           message: 'Terima kasih sudah merawat kader dan pengurus dengan penuh kesabaran, ketegasan, dan kasih sayang.'
         },
         {
           name: 'Faridah Rihadatul ‘Aisy',
           role: 'Staff Departemen',
-          photo: 'assets/dokum/dauroh-2.jpg',
+          photo: 'assets/ig/kaderisasi-2.jpg',
           message: 'Terima kasih selalu mendampingi proses pembinaan dan menjaga energi positif Kaderisasi.'
         },
         {
           name: 'Abdul Malik',
           role: 'Anggota',
-          photo: 'assets/dokum/mabit-1.jpg',
+          photo: 'assets/ig/kaderisasi-3.jpg',
           message: 'Terima kasih atas ketekunan dan kontribusinya di balik suksesnya Dauroh, Rihlah, dan Mabit.'
         },
         {
           name: 'Umar',
           role: 'Anggota',
-          photo: 'assets/dokum/rihlah-1.jpg',
+          photo: 'assets/ig/kaderisasi-3.jpg',
           message: 'Terima kasih sudah selalu hadir membantu teknis maupun ruhiyah dalam setiap program kaderisasi.'
         },
         {
           name: 'Asiah',
           role: 'Anggota',
-          photo: 'assets/dokum/open-house-2.jpg',
+          photo: 'assets/ig/kaderisasi-2.jpg',
           message: 'Terima kasih atas kehangatan dan keaktifannya menjaga kedekatan antar pengurus dan kader baru.'
         },
         {
           name: 'Nazala Aulia Sulton Firdausy',
           role: 'Anggota',
-          photo: 'assets/dokum/ukm-day-1.jpg',
+          photo: 'assets/ig/kaderisasi-2.jpg',
           message: 'Terima kasih selalu memberi energi baik dan tulus membantu jalannya agenda pembinaan.'
         }
       ]
@@ -446,49 +446,49 @@ window.IMIP_DATA = {
         {
           name: 'Muhammad Iqbal Addin',
           role: 'Kepala Departemen Humas & Media',
-          photo: 'assets/ig/humed.jpg',
+          photo: 'assets/ig/humed-2.jpg',
           message: 'Terima kasih sudah mengarahkan identitas visual dan wajah publikasi Kabinet Muharrik dengan sangat berkarakter.'
         },
         {
           name: 'Muhammad Haris',
           role: 'Staff Departemen',
-          photo: 'assets/dokum/stuban-unj-1.jpg',
+          photo: 'assets/ig/humed-2.jpg',
           message: 'Terima kasih atas karya desain yang selalu memukau dan lemburan di balik layar setiap publikasi.'
         },
         {
           name: 'Bintang Chikal Raya',
           role: 'Anggota',
-          photo: 'assets/dokum/stuban-ikmi-1.jpg',
+          photo: 'assets/ig/humed-2.jpg',
           message: 'Terima kasih sudah mengabadikan ribuan momen berharga sehingga kita punya kenangan seindah ini.'
         },
         {
           name: 'Fatih Rahmat Ubaidillah',
           role: 'Anggota',
-          photo: 'assets/dokum/gema-maulid-1.jpg',
+          photo: 'assets/ig/humed-2.jpg',
           message: 'Terima kasih atas ide kreatif, keaktifan, dan kehadirannya di berbagai momentum penting.'
         },
         {
           name: 'Ilham Maulana',
           role: 'Anggota',
-          photo: 'assets/dokum/ukm-day-2.jpg',
+          photo: 'assets/ig/humed-2.jpg',
           message: 'Terima kasih sudah membantu dokumentasi dan komunikasi eksternal tetap berjalan lancar.'
         },
         {
           name: 'Fajar Saputra',
           role: 'Anggota',
-          photo: 'assets/dokum/raker-2.jpg',
+          photo: 'assets/ig/humed-2.jpg',
           message: 'Terima kasih atas dedikasi di balik lensa dan keaktifannya meramaikan barisan HuMed.'
         },
         {
           name: 'Adilah Qudsi Fathiyya',
           role: 'Anggota',
-          photo: 'assets/dokum/halal-bihalal-2.jpg',
+          photo: 'assets/ig/humed-3.jpg',
           message: 'Terima kasih atas sentuhan kreativitas dan konsistensinya menjaga komunikasi publik IMIP.'
         },
         {
           name: 'Nadisa Zahra',
           role: 'Anggota',
-          photo: 'assets/dokum/rihlah-2.jpg',
+          photo: 'assets/ig/humed-3.jpg',
           message: 'Terima kasih sudah tulus berkontribusi di setiap publikasi dan relasi media kabinet.'
         }
       ]
@@ -505,55 +505,55 @@ window.IMIP_DATA = {
         {
           name: 'Fayaliq Syabab Muhammad',
           role: 'Kepala Departemen Syi’ar Islam',
-          photo: 'assets/ig/syiar.jpg',
+          photo: 'assets/ig/syiar-2.jpg',
           message: 'Terima kasih sudah memimpin departemen dengan ide-ide segar dan ketulusan menjaga napas dakwah kampus.'
         },
         {
           name: 'Wilda Sulistia Ariani',
           role: 'Staff Departemen',
-          photo: 'assets/dokum/gema-maulid-2.jpg',
+          photo: 'assets/ig/syiar-3.jpg',
           message: 'Terima kasih atas konsistensi dan tanggung jawabnya mengawal program-program Syi’ar.'
         },
         {
           name: 'Almalia Azzahra Wally',
           role: 'Staff Departemen',
-          photo: 'assets/dokum/ramadhan-2.jpg',
+          photo: 'assets/ig/syiar-3.jpg',
           message: 'Terima kasih selalu siap merapikan konsep acara dan menjaga semangat tim tetap menyala.'
         },
         {
           name: 'Rosyid Raihan Syah',
           role: 'Staff Departemen',
-          photo: 'assets/dokum/mabit-2.jpg',
+          photo: 'assets/ig/syiar-2.jpg',
           message: 'Terima kasih sudah menjadi penggerak yang selalu hadir dan membawa suasana hangat.'
         },
         {
           name: 'Arsya Khairu Biaggi',
           role: 'Anggota',
-          photo: 'assets/dokum/dauroh-3.jpg',
+          photo: 'assets/ig/syiar-2.jpg',
           message: 'Terima kasih atas semangat belajar, keberanian, dan kontribusinya di setiap kegiatan Syi’ar.'
         },
         {
           name: 'Dimas Alfianoci Sadiyo',
           role: 'Anggota',
-          photo: 'assets/dokum/ramadhan-3.jpg',
+          photo: 'assets/ig/syiar-2.jpg',
           message: 'Terima kasih selalu siaga membantu dari persiapan teknis hingga berjalannya acara.'
         },
         {
           name: 'Muhammad Naufal Aziz Mustaqhfir',
           role: 'Anggota',
-          photo: 'assets/dokum/gema-maulid-3.jpg',
+          photo: 'assets/ig/syiar-2.jpg',
           message: 'Terima kasih atas kerelaan waktu dan tenaganya menyukseskan agenda-agenda syiar Islam.'
         },
         {
           name: 'Ardelia Benita Irma',
           role: 'Anggota',
-          photo: 'assets/dokum/open-house-3.jpg',
+          photo: 'assets/ig/syiar-3.jpg',
           message: 'Terima kasih sudah ikut menghidupkan ruang dakwah dan selalu ramah kepada siapa pun.'
         },
         {
           name: 'Rida Dzakiyyah',
           role: 'Anggota',
-          photo: 'assets/dokum/halal-bihalal-3.jpg',
+          photo: 'assets/ig/syiar-3.jpg',
           message: 'Terima kasih atas kehadirannya yang selalu menenangkan dan menguatkan tim Syi’ar.'
         }
       ]
@@ -570,31 +570,31 @@ window.IMIP_DATA = {
         {
           name: 'Muhammad Raihan Rionaldho',
           role: 'Kepala Divisi UUS',
-          photo: 'assets/ig/uus.jpg',
+          photo: 'assets/ig/uus-2.jpg',
           message: 'Terima kasih sudah menggerakkan roda usaha syariah dan menjaga semangat tim tetap solid.'
         },
         {
           name: 'Edriyan Valevi',
           role: 'Anggota',
-          photo: 'assets/dokum/ukm-day-3.jpg',
+          photo: 'assets/ig/uus-2.jpg',
           message: 'Terima kasih sudah menjadi bagian penting di balik setiap produk dan danusan UUS.'
         },
         {
           name: 'Muhammad Fitra Robbani',
           role: 'Anggota',
-          photo: 'assets/dokum/raker-3.jpg',
+          photo: 'assets/ig/uus-2.jpg',
           message: 'Terima kasih atas keikhlasannya membantu operasional dan pemasaran usaha kabinet.'
         },
         {
           name: 'Muhammad Doddy Bakar Nur Junior',
           role: 'Anggota',
-          photo: 'assets/dokum/stuban-ikmi-2.jpg',
+          photo: 'assets/ig/uus-2.jpg',
           message: 'Terima kasih selalu bawa keceriaan dan siap turun membantu di berbagai event IMIP.'
         },
         {
           name: 'Salsabilah Ramadhani',
           role: 'Anggota',
-          photo: 'assets/dokum/rihlah-3.jpg',
+          photo: 'assets/ig/uus-3.jpg',
           message: 'Terima kasih atas ketelatenan dan kontribusinya menyukseskan setiap program UUS.'
         }
       ]
