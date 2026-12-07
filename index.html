@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IMIP Wrapped 2026 — Kabinet Muharrik | LDK IMIP Polimedia</title>
+  <meta name="description" content="Perjalanan, kenangan, dan apresiasi untuk 45 pengurus Kabinet Muharrik LDK IMIP 2026.">
+  <link rel="icon" type="image/png" href="assets/brand/logokabinetjelas.png">
+
+  <!-- Google Fonts: Playfair Display for emotional editorial letter & quotes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-pitch-dark">
+
+  <!-- Audio BGM -->
+  <audio id="bgmAudio" src="music/bgm.mp3" preload="auto" loop></audio>
+
+  <!-- Subtle Floating Particle Canvas -->
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Floating Cabinet Ornaments -->
+  <div class="ambient-ornaments" aria-hidden="true">
+    <img src="assets/brand/bungaoraneblur.png" alt="" class="ornament orn-1">
+    <img src="assets/brand/bungabirublur.png" alt="" class="ornament orn-2">
+    <img src="assets/brand/bintangorange.png" alt="" class="ornament orn-3">
+  </div>
+
+  <!-- Minimal Sound Toggle -->
+  <button id="soundToggleBtn" type="button" class="sound-toggle" aria-label="Toggle musik latar" title="Musik Latar">
+    <span id="soundIcon">🔇</span>
+  </button>
+
+  <!-- =========================================================
+       PHASE 1: OPENING (Dark -> Navy -> Emblem -> Typewriter)
+       ========================================================= -->
+  <section id="phaseOpening" class="phase phase-active" aria-label="Pembukaan">
+    <div class="opening-inner">
+      <div class="opening-quotes" id="openingQuotes">
+        <p id="quoteLine" class="typewriter-quote"></p>
+      </div>
+
+      <div class="emblem-stage" id="emblemStage">
+        <img src="assets/brand/logokabinetblur.png" alt="" class="emblem-img emblem-blur" id="emblemBlur">
+        <img src="assets/brand/logokabinetjelas.png" alt="Logo Kabinet Muharrik" class="emblem-img emblem-clear" id="emblemClear">
+      </div>
+
+      <div class="opening-brand-title" id="openingBrandTitle">
+        <span class="pill-tag">LDK IMIP POLIMEDIA • 2026</span>
+        <h1>Kabinet Muharrik</h1>
+        <p>Faith Forward — Satukan Langkah, Nyalakan Cahaya Dakwah</p>
+      </div>
+
+      <p id="openingPrompt" class="tap-prompt">✨ Sentuh di mana saja untuk memulai perjalanan</p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PHASE 2: ENVELOPE & LETTER
+       ========================================================= -->
+  <section id="phaseLetter" class="phase" aria-label="Surat Kabinet">
+    <div class="letter-stage">
+      <!-- Envelope Container -->
+      <div id="envelopeWrap" class="envelope-wrap">
+        <p class="envelope-hint" id="envelopeHint">Ada satu surat untukmu sebelum kita melihat kembali semuanya.</p>
+        <button type="button" id="envelopeBtn" class="envelope" aria-label="Buka surat kabinet">
+          <div class="envelope-back"></div>
+          <div class="envelope-letter-peek">
+            <span>Kabinet Muharrik 2026</span>
+          </div>
+          <div class="envelope-front"></div>
+          <div class="envelope-flap" id="envelopeFlap"></div>
+          <div class="envelope-seal" id="envelopeSeal">
+            <img src="assets/brand/logokabinetjelas.png" alt="Segel Muharrik">
+          </div>
+        </button>
+        <span class="envelope-cta-label">Ketuk amplop untuk membuka</span>
+      </div>
+
+      <!-- Opened Scrollable Letter -->
+      <article id="letterPaper" class="letter-paper" aria-hidden="true">
+        <img src="assets/brand/bungaorangejelas.png" alt="" class="paper-flower paper-flower-tr" aria-hidden="true">
+        <img src="assets/brand/bungabirujelas.png" alt="" class="paper-flower paper-flower-bl" aria-hidden="true">
+
+        <header class="letter-header">
+          <img src="assets/brand/horizontal-logo.png" alt="LDK IMIP Kabinet Muharrik" class="letter-logo">
+          <span id="letterDate" class="letter-date"></span>
+        </header>
+
+        <div class="letter-body">
+          <p id="letterRecipient" class="letter-recipient"></p>
+          <div id="letterParagraphs" class="letter-paragraphs"></div>
+          <p id="letterClosingLine" class="letter-closing-line"></p>
+        </div>
+
+        <footer class="letter-footer">
+          <div class="signature-block">
+            <div class="signature-visuals">
+              <img id="letterStamp" src="" alt="Stempel LDK IMIP" class="letter-stamp">
+              <img id="letterSignature" src="" alt="Tanda tangan Ketua Umum" class="letter-signature">
+            </div>
+            <p id="letterSignerName" class="signer-name"></p>
+            <p id="letterSignerRole" class="signer-role"></p>
+          </div>
+
+          <button type="button" id="btnStartFilm" class="btn-primary btn-glow">
+            <span>Putar Kilas Balik Perjalanan</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </footer>
+      </article>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PHASE 3: AUTO-PLAY MOTION FILM (MEMORY WALL)
+       No pause, no manual scroll. Timed cinematic sequence.
+       ========================================================= -->
+  <section id="phaseFilm" class="phase phase-locked" aria-label="Kilas Balik Perjalanan">
+    <div class="film-hud">
+      <div class="film-progress-track">
+        <div id="filmProgressBar" class="film-progress-fill"></div>
+      </div>
+      <div class="film-meta-bar">
+        <span id="filmCounter" class="film-counter">01 / 15</span>
+        <span id="filmDateBadge" class="film-date-badge">Februari 2026</span>
+      </div>
+    </div>
+
+    <div class="film-stage" id="filmStage">
+      <div class="film-text-overlay" id="filmTextOverlay">
+        <h2 id="filmEventTitle" class="film-event-title"></h2>
+        <p id="filmEventCaption" class="film-event-caption"></p>
+      </div>
+
+      <div class="polaroid-wall" id="polaroidWall">
+        <figure class="polaroid polaroid-1" id="polaroid1">
+          <div class="polaroid-frame"><img src="" alt="" id="polaroidImg1"></div>
+        </figure>
+        <figure class="polaroid polaroid-2" id="polaroid2">
+          <div class="polaroid-frame"><img src="" alt="" id="polaroidImg2"></div>
+        </figure>
+        <figure class="polaroid polaroid-3" id="polaroid3">
+          <div class="polaroid-frame"><img src="" alt="" id="polaroidImg3"></div>
+        </figure>
+      </div>
+    </div>
+
+    <!-- End of Film Bridge -->
+    <div id="filmEndBridge" class="film-end-bridge" aria-hidden="true">
+      <img src="assets/brand/logokabinetjelas.png" alt="" class="bridge-logo">
+      <h2>Setiap langkah itu ada karena orang-orang di baliknya.</h2>
+      <p>45 nama. 8 barisan. 1 keluarga Kabinet Muharrik.</p>
+      <button type="button" id="btnToInstagram" class="btn-primary btn-glow">
+        <span>Lihat Keluarga Kabinet Muharrik</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PHASE 4: INTERACTIVE INSTAGRAM FEED (@ldkimip)
+       ========================================================= -->
+  <section id="phaseInstagram" class="phase" aria-label="Struktur Kepengurusan Kabinet Muharrik">
+    <div class="ig-container">
+      <header class="ig-profile-header">
+        <div class="ig-avatar-ring">
+          <img src="assets/brand/imip-logo.png" alt="LDK IMIP" class="ig-avatar">
+        </div>
+        <div class="ig-profile-info">
+          <div class="ig-username-row">
+            <h2>ldkimip</h2>
+            <span class="ig-verified" title="Kabinet Muharrik 2026">✦</span>
+          </div>
+          <div class="ig-stats-row">
+            <span><strong>15</strong> proker</span>
+            <span><strong>45</strong> pengurus</span>
+            <span><strong>8</strong> barisan</span>
+          </div>
+          <p class="ig-bio">
+            <strong>Kabinet Muharrik — LDK IMIP Polimedia 2026</strong><br>
+            Satukan Langkah, Nyalakan Cahaya Dakwah.<br>
+            <span class="ig-bio-hint">Ketuk setiap kartu untuk melihat anggota &amp; pesan personalnya.</span>
+          </p>
+        </div>
+      </header>
+
+      <!-- Seamless 3-Column Feed Grid -->
+      <div class="ig-grid-wrapper">
+        <!-- Row 1: Unified 3-column Banner -->
+        <div class="ig-banner-3col">
+          <div class="ig-banner-inner">
+            <img src="assets/brand/bungaorangejelas.png" alt="" class="ig-banner-deco left" aria-hidden="true">
+            <img src="assets/brand/bungabirujelas.png" alt="" class="ig-banner-deco right" aria-hidden="true">
+            <span class="ig-banner-kicker">STRUKTUR KEPENGURUSAN</span>
+            <h3>Kabinet Muharrik</h3>
+            <span class="ig-banner-pill">LDK IMIP POLIMEDIA 2026</span>
+          </div>
+        </div>
+
+        <!-- Rows 2–5: 12 Tiles (Visi, Ketum, Misi, Koor Akhwat, Sekjen, 7 Depts) -->
+        <div id="igFeedGrid" class="ig-feed-grid"></div>
+      </div>
+
+      <div class="ig-bottom-cta">
+        <button type="button" id="btnToWrapped" class="btn-primary btn-glow">
+          <span>Lihat IMIP Wrapped 2026</span>
+          <span aria-hidden="true">✨</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PHASE 5: IMIP WRAPPED 2026 (Spotify Wrapped Story Deck)
+       ========================================================= -->
+  <section id="phaseWrapped" class="phase" aria-label="IMIP Wrapped 2026">
+    <div class="wrapped-deck">
+      <div id="wrappedProgressBars" class="wrapped-progress-bars"></div>
+
+      <div class="wrapped-topbar">
+        <div class="wrapped-brand">
+          <img src="assets/brand/logokabinetjelas.png" alt="">
+          <span>IMIP WRAPPED 2026</span>
+        </div>
+        <span id="wrappedSlideLabel" class="wrapped-slide-count">1 / 5</span>
+      </div>
+
+      <div id="wrappedCard" class="wrapped-card">
+        <!-- Populated dynamically per slide -->
+      </div>
+
+      <div class="wrapped-controls">
+        <button type="button" id="wrappedPrevBtn" class="btn-ghost">← Sebelumnya</button>
+        <button type="button" id="wrappedNextBtn" class="btn-primary">Selanjutnya →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PHASE 6: CLOSING & GUESTBOOK COMMENTS
+       ========================================================= -->
+  <section id="phaseClosing" class="phase" aria-label="Penutupan dan Pesan Pengurus">
+    <div class="closing-container">
+      <div class="closing-hero">
+        <img src="assets/brand/logokabinetjelas.png" alt="Logo Kabinet Muharrik" class="closing-emblem">
+        <img src="assets/brand/horizontal-logo.png" alt="LDK IMIP Kabinet Muharrik" class="closing-wordmark">
+        <span class="pill-tag">SAMPAI JUMPA DI LANGKAH BERIKUTNYA</span>
+        <h2>Terima kasih telah menjadi rumah,<br>bukan sekadar organisasi.</h2>
+        <p class="closing-sub">
+          Jika suatu hari nanti kita berjalan di jalan yang berbeda, semoga ingatan tentang Kabinet Muharrik
+          selalu mengingatkan kita bahwa kita pernah berjuang bersama dengan hati yang tulus.
+        </p>
+        <button type="button" id="btnReplay" class="btn-ghost">↻ Ulangi Perjalanan dari Awal</button>
+      </div>
+
+      <!-- Guestbook / Comment Section -->
+      <section class="guestbook-card" aria-labelledby="guestbookTitle">
+        <div class="guestbook-header">
+          <h3 id="guestbookTitle">Jejak Pesan &amp; Kesan Pengurus</h3>
+          <p>Tinggalkan satu kalimat untuk keluarga Kabinet Muharrik 2026.</p>
+        </div>
+
+        <form id="commentForm" class="comment-form">
+          <div class="form-row">
+            <label class="field">
+              <span>Nama</span>
+              <input type="text" id="commentName" required maxlength="60" placeholder="Contoh: Riski Raditiya">
+            </label>
+            <label class="field">
+              <span>Biro / Departemen</span>
+              <select id="commentDivision" required>
+                <option value="Pimpinan Utama">Pimpinan Utama</option>
+                <option value="Biro Kesekretariatan">Biro Kesekretariatan</option>
+                <option value="Biro Bendahara">Biro Bendahara</option>
+                <option value="Sosial Masyarakat">Sosial Masyarakat</option>
+                <option value="Kaderisasi">Kaderisasi</option>
+                <option value="Humas & Media">Humas &amp; Media</option>
+                <option value="Syiar Islam">Syiar Islam</option>
+                <option value="Unit Usaha Syariah">Unit Usaha Syariah</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>Pesan / Kesan</span>
+            <textarea id="commentMessage" rows="3" required maxlength="360" placeholder="Tulis kenangan, doa, atau terima kasihmu di sini..."></textarea>
+          </label>
+          <button type="submit" class="btn-primary">Kirim Pesan ✦</button>
+        </form>
+
+        <div id="commentsList" class="comments-list"></div>
+      </section>
+
+      <footer class="site-footer">
+        <p>Kabinet Muharrik • LDK IMIP Politeknik Negeri Media Kreatif • 2026</p>
+      </footer>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       NATIVE DIALOGS (Department Member Viewer & Visi/Misi)
+       ========================================================= -->
+  <dialog id="deptDialog" class="muharrik-dialog" aria-labelledby="deptDialogTitle">
+    <div class="dialog-shell">
+      <div class="dialog-top">
+        <div>
+          <span id="deptDialogSub" class="dialog-kicker"></span>
+          <h3 id="deptDialogTitle"></h3>
+        </div>
+        <button type="button" id="deptDialogClose" class="dialog-close" aria-label="Tutup">&times;</button>
+      </div>
+
+      <!-- Member Selector Chips -->
+      <div id="memberSelectorList" class="member-chips" role="tablist" aria-label="Pilih pengurus"></div>
+
+      <!-- Interactive In-Place Photo Card (Blurs + Reveals Message on Click) -->
+      <div id="memberSpotlight" class="member-spotlight" tabindex="0">
+        <img id="spotlightImg" src="" alt="" class="spotlight-img">
+        <div class="spotlight-scrim"></div>
+        <div id="spotlightTapHint" class="spotlight-tap-hint">Ketuk foto atau nama untuk baca pesan ✨</div>
+        <div id="spotlightMessagePanel" class="spotlight-message-panel">
+          <span id="spotlightRole" class="spotlight-role"></span>
+          <h4 id="spotlightName" class="spotlight-name"></h4>
+          <p id="spotlightMessage" class="spotlight-message"></p>
+        </div>
+      </div>
+
+      <p id="deptCaption" class="dept-caption"></p>
+
+      <div class="dialog-nav">
+        <button type="button" id="prevMemberBtn" class="btn-ghost-dark">← Sebelumnya</button>
+        <span id="memberCounter" class="member-counter">1 / 1</span>
+        <button type="button" id="nextMemberBtn" class="btn-ghost-dark">Selanjutnya →</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="infoDialog" class="muharrik-dialog info-dialog" aria-labelledby="infoDialogTitle">
+    <div class="dialog-shell info-shell">
+      <div class="dialog-top">
+        <span id="infoDialogBadge" class="dialog-kicker"></span>
+        <button type="button" id="infoDialogClose" class="dialog-close" aria-label="Tutup">&times;</button>
+      </div>
+      <h3 id="infoDialogTitle" class="info-title"></h3>
+      <div id="infoDialogBody" class="info-body"></div>
+    </div>
+  </dialog>
+
+  <!-- GSAP 3 CDN (Open Source / Free) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
