@@ -92,6 +92,15 @@ body.film-locked {
   z-index: 0;
 }
 
+#lightFlashOverlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 45%, #ffffff 0%, #fff7e2 48%, rgba(255, 255, 255, 0.92) 100%);
+}
+
 #ambientCanvas {
   position: fixed;
   inset: 0;
@@ -594,16 +603,43 @@ body.bg-navy-theme .ambient-ornaments {
   50% { box-shadow: 0 8px 22px rgba(15, 24, 42, 0.38), 0 0 26px rgba(244, 159, 42, 0.72); }
 }
 
-/* Formal White SPM Letter Paper (A4 PDF Feel) */
+/* Distant Blurred Mading Backdrop behind Envelope */
+.mading-ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.34;
+  filter: blur(7px);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(64, 46, 32, 0.42), rgba(7, 15, 32, 0.85));
+}
+
+.mading-ghost-card {
+  position: absolute;
+  width: 150px;
+  height: 115px;
+  border-radius: 6px;
+  background: rgba(250, 245, 234, 0.24);
+  border: 6px solid rgba(255, 255, 255, 0.2);
+}
+.mading-ghost-card.g1 { top: 12%; left: 6%; transform: rotate(-7deg); }
+.mading-ghost-card.g2 { top: 16%; right: 8%; transform: rotate(5deg); }
+.mading-ghost-card.g3 { bottom: 16%; left: 10%; transform: rotate(4deg); }
+.mading-ghost-card.g4 { bottom: 14%; right: 6%; transform: rotate(-6deg); }
+
+/* Formal White SPM Letter Paper (Authentic A4 Document Feel) */
 .letter-paper.spm-paper {
   display: none;
   position: relative;
   width: 100%;
-  max-width: 720px;
+  max-width: 760px;
+  min-height: 78dvh;
   background: #ffffff;
   color: #11151c;
-  border-radius: 4px;
-  padding: clamp(20px, 4.5vw, 48px) clamp(18px, 5vw, 52px);
+  border-radius: 3px;
+  padding: clamp(20px, 4.5vw, 48px) clamp(16px, 5vw, 54px);
   box-shadow: 0 32px 85px rgba(0, 0, 0, 0.58);
   overflow: hidden;
   font-family: Georgia, 'Times New Roman', serif;
@@ -811,19 +847,28 @@ body.bg-navy-theme .ambient-ornaments {
   flex: 1;
   width: 100%;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 45%, rgba(28, 62, 118, 0.26) 0%, transparent 72%);
+  background: radial-gradient(circle at 50% 45%, #241b15 0%, #12101a 58%, #070d1c 100%);
 }
 
+/* Rich Corkboard / Wood-Framed Mading Surface */
 .memory-world {
   position: absolute;
   top: 0;
   left: 0;
-  width: 4600px;
-  height: 2800px;
+  width: 3200px;
+  height: 2200px;
   transform-origin: 0 0;
   will-change: transform;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1.5px, transparent 1.5px);
-  background-size: 48px 48px;
+  background-color: #261c15;
+  background-image:
+    radial-gradient(rgba(255, 226, 178, 0.08) 1.4px, transparent 1.4px),
+    radial-gradient(rgba(0, 0, 0, 0.28) 1.2px, transparent 1.2px),
+    radial-gradient(circle at 50% 50%, rgba(164, 118, 72, 0.24) 0%, rgba(44, 31, 22, 0.85) 85%);
+  background-size: 36px 36px, 24px 24px, 100% 100%;
+  background-position: 0 0, 12px 14px, 0 0;
+  border: 22px solid #3f2b1d;
+  border-radius: 26px;
+  box-shadow: inset 0 0 180px rgba(0, 0, 0, 0.65), 0 0 120px rgba(0, 0, 0, 0.8);
 }
 
 .memory-thread-svg {
@@ -986,6 +1031,89 @@ body.bg-navy-theme .ambient-ornaments {
   font-size: clamp(0.84rem, 2.2vw, 0.98rem);
   line-height: 1.5;
   color: #e9f1fe;
+}
+
+/* Smartphone Boot Interstitial before Instagram Feed */
+.phone-boot-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: radial-gradient(circle at center, rgba(16, 37, 74, 0.96), rgba(5, 11, 24, 0.99));
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.phone-boot-overlay.is-visible {
+  display: flex;
+}
+
+.phone-frame {
+  width: min(290px, 78vw);
+  aspect-ratio: 9 / 17;
+  border-radius: 36px;
+  padding: 12px;
+  background: linear-gradient(145deg, #273248, #111724);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.78), 0 0 40px rgba(244, 159, 42, 0.18);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.phone-notch {
+  width: 78px;
+  height: 16px;
+  background: #090d16;
+  border-radius: 999px;
+  margin: 4px auto 10px;
+}
+
+.phone-screen {
+  flex: 1;
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 35%, #19386b 0%, #09152b 80%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  gap: 10px;
+  opacity: 0;
+}
+
+.phone-boot-logos {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.phone-boot-logos img {
+  height: 46px;
+  width: auto;
+  object-fit: contain;
+}
+
+.phone-boot-kicker {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--orange);
+}
+
+.phone-screen h3 {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.65rem;
+  color: #fff;
+}
+
+.phone-screen p {
+  font-size: 0.78rem;
+  color: var(--text-muted);
 }
 
 .film-end-bridge {
@@ -1801,14 +1929,40 @@ dialog.muharrik-dialog::backdrop {
   touch-action: manipulation;
 }
 
+.wrapped-mystery-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 18px;
+  padding: 24px 12px;
+}
+
+.wrapped-mystery-q {
+  width: 84px;
+  height: 84px;
+  border-radius: 999px;
+  border: 2px solid rgba(244, 159, 42, 0.6);
+  background: radial-gradient(circle at 35% 30%, rgba(244, 159, 42, 0.28), rgba(14, 30, 58, 0.75));
+  color: #ffd38c;
+  font-family: var(--font-serif);
+  font-size: 2.7rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 40px rgba(244, 159, 42, 0.35);
+  animation: pulsePrompt 1.6s ease-in-out infinite;
+}
+
 .wrapped-buildup {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: clamp(1.25rem, 4vw, 1.75rem);
-  line-height: 1.5;
+  font-size: clamp(1.22rem, 3.8vw, 1.7rem);
+  line-height: 1.55;
   color: #fbead0;
   text-align: center;
-  padding: 20px 10px;
+  max-width: 520px;
 }
 
 .wrapped-hero-kicker {

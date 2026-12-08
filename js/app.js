@@ -14,7 +14,7 @@
   const hasGSAP = typeof window.gsap !== 'undefined';
 
   const STORAGE_KEY = 'imip_muharrik_comments_v2';
-  const STORY_DURATION_MS = 6400;
+  const STORY_DURATION_MS = 7600;
 
   const state = {
     currentPhase: 'phaseOpening',
@@ -71,12 +71,35 @@
     DATA.timelineEvents.forEach((ev) => ev.photos.forEach((p) => preloadImage(p)));
   }
 
+  function triggerLightFlash(peakMs = 220, fadeMs = 680) {
+    const flash = document.getElementById('lightFlashOverlay');
+    if (!flash || prefersReducedMotion) return;
+    if (hasGSAP) {
+      gsap.killTweensOf(flash);
+      gsap.fromTo(
+        flash,
+        { opacity: 0 },
+        {
+          opacity: 0.94,
+          duration: peakMs / 1000,
+          ease: 'power2.out',
+          onComplete: () => {
+            gsap.to(flash, { opacity: 0, duration: fadeMs / 1000, ease: 'power2.inOut' });
+          }
+        }
+      );
+    }
+  }
+
   /* ---------------------------------------------------------
      Organic Venom / Liquid Ink Spread (Dark -> Deep Navy)
      --------------------------------------------------------- */
-  function runVenomSpread(originX, originY) {
+  function runVenomSpread(originX, originY, onComplete) {
     const canvas = document.getElementById('venomCanvas');
-    if (!canvas) return;
+    if (!canvas) {
+      if (onComplete) onComplete();
+      return;
+    }
     const ctx = canvas.getContext('2d');
     const w = (canvas.width = window.innerWidth);
     const h = (canvas.height = window.innerHeight);
@@ -98,6 +121,7 @@
 
     if (prefersReducedMotion) {
       drawStaticNavy();
+      if (onComplete) onComplete();
       return;
     }
 
@@ -121,7 +145,6 @@
       const steps = 140;
       for (let i = 0; i <= steps; i++) {
         const ang = (i / steps) * Math.PI * 2;
-        // Multi-tendril organic venom boundary that smooths out at t -> 1
         const tendrilFade = 1 - Math.pow(t, 2.2);
         const wave =
           Math.sin(ang * 7 + t * 5 + phases[0]) * 0.16 +
@@ -135,7 +158,6 @@
       }
       ctx.closePath();
 
-      // Subtle glowing navy-blue rim along spreading edge
       ctx.shadowColor = 'rgba(72, 146, 235, 0.55)';
       ctx.shadowBlur = 28 * (1 - t * 0.7);
 
@@ -151,6 +173,7 @@
         requestAnimationFrame(frame);
       } else {
         drawStaticNavy();
+        if (onComplete) onComplete();
       }
     }
 
@@ -284,17 +307,18 @@
     const icon = document.getElementById('soundIcon');
     if (icon) icon.textContent = '🔊';
 
-    document.documentElement.classList.remove('bg-pitch-dark');
-    document.documentElement.classList.add('bg-navy-theme');
-    document.body.classList.remove('bg-pitch-dark');
-    document.body.classList.add('bg-navy-theme');
-
+    // Keep background pitch-black while Venom tendrils spread; add bg-navy-theme ONLY after full coverage!
     const ox = e && typeof e.clientX === 'number' ? e.clientX : undefined;
     const oy = e && typeof e.clientY === 'number' ? e.clientY : undefined;
-    runVenomSpread(ox, oy);
+    runVenomSpread(ox, oy, () => {
+      document.documentElement.classList.remove('bg-pitch-dark');
+      document.documentElement.classList.add('bg-navy-theme');
+      document.body.classList.remove('bg-pitch-dark');
+      document.body.classList.add('bg-navy-theme');
+    });
     preloadAllTimelinePhotos();
 
-    await delay(1450);
+    await delay(1950);
 
     const quoteEl = document.getElementById('quoteLine');
     for (let i = 0; i < DATA.openingQuotes.length; i++) {
@@ -446,33 +470,26 @@
       SOUND.playPaperOpen();
       envCard.classList.add('is-opening');
 
-      // 1. Flap opens, then miniature SPM sheet physically rises out of the pocket!
+      // 1. Flap opens, then miniature SPM sheet physically rises out of the pocket -> Light Flash -> Letter!
       await delay(340);
       if (hasGSAP && !prefersReducedMotion && risingSheet) {
         gsap.fromTo(
           risingSheet,
           { opacity: 1, y: 12, scale: 0.96 },
-          { opacity: 1, y: -138, scale: 1.05, duration: 0.78, ease: 'power3.out' }
+          { opacity: 1, y: -145, scale: 1.06, duration: 0.78, ease: 'power3.out' }
         );
-        await delay(760);
+        await delay(720);
+        triggerLightFlash(200, 620);
+        await delay(200);
 
-        gsap.to(envWrap, {
-          opacity: 0,
-          y: 34,
-          scale: 0.94,
-          duration: 0.5,
-          ease: 'power2.in',
-          onComplete: () => {
-            envWrap.style.display = 'none';
-            paper.classList.add('is-visible');
-            paper.setAttribute('aria-hidden', 'false');
-            gsap.fromTo(
-              paper,
-              { y: 42, scale: 0.96, opacity: 0 },
-              { y: 0, scale: 1, opacity: 1, duration: 0.88, ease: 'power3.out' }
-            );
-          }
-        });
+        envWrap.style.display = 'none';
+        paper.classList.add('is-visible');
+        paper.setAttribute('aria-hidden', 'false');
+        gsap.fromTo(
+          paper,
+          { y: 34, scale: 0.96, opacity: 0 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.85, ease: 'power3.out' }
+        );
       } else {
         envWrap.style.display = 'none';
         paper.classList.add('is-visible');
@@ -480,8 +497,10 @@
       }
     });
 
-    btnStartFilm.addEventListener('click', () => {
+    btnStartFilm.addEventListener('click', async () => {
       SOUND.playSoftClick();
+      triggerLightFlash(180, 560);
+      await delay(180);
       startMotionFilm();
     });
   }
@@ -515,7 +534,7 @@
       <path d="${pathD}" fill="none" stroke="rgba(244,159,42,0.58)" stroke-width="4" stroke-dasharray="16 14" stroke-linecap="round"/>
     `;
 
-    // Place all 15 clusters on the 4600x2800 Memory Board
+    // Place all 15 clusters on the 3200x2200 Mading Board
     const tilts = [-4.5, 3.2, -2.5, 4.0];
     events.forEach((ev, idx) => {
       const cluster = document.createElement('div');
@@ -611,16 +630,17 @@
         el.classList.toggle('is-active', ci === i);
       });
 
-      // Crossfade bottom storytelling caption bar
+      // Animated storytelling caption transition
       if (hasGSAP && !prefersReducedMotion) {
         gsap.to(captionBar, {
           opacity: 0,
-          duration: 0.22,
+          y: 10,
+          duration: 0.24,
           onComplete: () => {
             barDate.textContent = ev.dateLabel;
             barTitle.textContent = ev.title;
             barCaption.textContent = ev.caption;
-            gsap.to(captionBar, { opacity: 1, duration: 0.42 });
+            gsap.fromTo(captionBar, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' });
           }
         });
       } else {
@@ -650,16 +670,16 @@
       await delay(perEventMs);
     }
 
-    // Grand Finale Zoom-Out: reveal the entire 15-event Memory Board!
+    // Grand Finale Zoom-Out: reveal ALL 15 clusters cleanly centered inside viewport!
     document.querySelectorAll('.board-cluster').forEach((el) => {
       el.classList.remove('is-active');
       el.classList.add('is-overview');
     });
     if (hasGSAP && !prefersReducedMotion) {
-      gsap.to(captionBar, { opacity: 0, duration: 0.45 });
-      const overviewScale = Math.min((vw - 24) / 4300, (vh - 30) / 2600);
-      const ox = (vw - 4600 * overviewScale) / 2;
-      const oy = (vh - 2800 * overviewScale) / 2;
+      gsap.to(captionBar, { opacity: 0, y: 14, duration: 0.45 });
+      const overviewScale = Math.min((vw - 20) / 3100, (vh - 30) / 2150);
+      const ox = (vw - 3200 * overviewScale) / 2;
+      const oy = (vh - 2200 * overviewScale) / 2;
       gsap.to(world, {
         x: ox,
         y: oy,
@@ -696,8 +716,25 @@
       spawnSparkleBurst(e.clientX, e.clientY, 14);
     });
 
-    document.getElementById('btnToInstagram').addEventListener('click', () => {
+    document.getElementById('btnToInstagram').addEventListener('click', async () => {
       SOUND.playSparkle();
+      triggerLightFlash(200, 620);
+      await delay(180);
+
+      const phoneOverlay = document.getElementById('phoneBootOverlay');
+      const phoneFrame = document.getElementById('phoneBootFrame');
+      const phoneScreen = document.getElementById('phoneBootScreen');
+
+      if (phoneOverlay && hasGSAP && !prefersReducedMotion) {
+        phoneOverlay.classList.add('is-visible');
+        gsap.fromTo(phoneFrame, { y: 80, scale: 0.85, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.7, ease: 'power3.out' });
+        gsap.fromTo(phoneScreen, { opacity: 0 }, { opacity: 1, duration: 0.6, delay: 0.45 });
+        await delay(1950);
+        gsap.to(phoneFrame, { scale: 2.1, opacity: 0, duration: 0.55, ease: 'power2.in' });
+        await delay(460);
+        phoneOverlay.classList.remove('is-visible');
+      }
+
       switchPhase('phaseInstagram');
     });
   }
@@ -794,9 +831,17 @@
 
     closePersonSheet();
 
+    // Prevent ghosting of previous department photo
     const img = document.getElementById('igSlideImg');
+    img.style.opacity = '0';
+    img.onload = () => {
+      img.style.opacity = '1';
+    };
     img.src = slide.img;
     img.alt = dept.title;
+    if (img.complete && img.naturalWidth > 0) {
+      img.style.opacity = '1';
+    }
 
     // Invisible full-body hitboxes directly over each person
     const hotspotsLayer = document.getElementById('igHotspotsLayer');
@@ -869,6 +914,15 @@
     const infoDialog = document.getElementById('infoDialog');
     setupDialogDismiss(deptDialog, document.getElementById('deptDialogClose'));
     setupDialogDismiss(infoDialog, document.getElementById('infoDialogClose'));
+
+    deptDialog.addEventListener('close', () => {
+      const img = document.getElementById('igSlideImg');
+      if (img) {
+        img.style.opacity = '0';
+        img.removeAttribute('src');
+      }
+      closePersonSheet();
+    });
 
     document.getElementById('igPersonSheetClose').addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1022,16 +1076,11 @@
 
     document.getElementById('wrappedSlideLabel').textContent = `${idx + 1} / ${total}`;
 
-    // Full-bleed background theme & optional real photo backdrop
+    // Full-bleed background theme; hold photo hidden during mystery '?' suspense
     const backdrop = document.getElementById('wrappedBackdrop');
     const backdropImg = document.getElementById('wrappedBackdropImg');
     backdrop.className = `wrapped-backdrop theme-${s.theme || 'navy-gold'}`;
-    if (s.backdropImg) {
-      backdropImg.src = s.backdropImg;
-      backdrop.classList.add('has-photo');
-    } else {
-      backdropImg.removeAttribute('src');
-    }
+    backdropImg.removeAttribute('src');
 
     const closingBtn = document.getElementById('wrappedToClosingBtn');
     const hintText = document.getElementById('wrappedHintText');
@@ -1044,17 +1093,39 @@
     }
 
     const stage = document.getElementById('wrappedStage');
-    const slideDuration = s.buildUp ? 7400 : STORY_DURATION_MS;
+    const hasSuspense = Boolean(s.buildUp || s.introTitle);
+    const slideDuration = hasSuspense ? 8400 : STORY_DURATION_MS;
     startWrappedTimer(slideDuration);
 
-    // Dramatic 1-second suspense build-up for climax slides
-    if (s.buildUp && !prefersReducedMotion) {
-      stage.innerHTML = `<p class="wrapped-buildup">${s.buildUp}</p>`;
+    // 1. Intro beat for Slide 1 OR Mystery '?' Suspense beat for Winners & Awards
+    if (s.introTitle && !prefersReducedMotion) {
+      stage.innerHTML = `
+        <div class="wrapped-mystery-box">
+          <span class="wrapped-hero-kicker">${s.introKicker}</span>
+          <p class="wrapped-buildup">${s.introTitle}</p>
+        </div>`;
       if (hasGSAP) {
-        gsap.fromTo(stage.firstElementChild, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45 });
+        gsap.fromTo(stage.firstElementChild, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.55 });
       }
-      await delay(1100);
+      await delay(1700);
       if (token !== state.wrappedRenderToken || state.currentPhase !== 'phaseWrapped') return;
+    } else if (s.buildUp && !prefersReducedMotion) {
+      stage.innerHTML = `
+        <div class="wrapped-mystery-box">
+          <div class="wrapped-mystery-q">?</div>
+          <p class="wrapped-buildup">${s.buildUp}</p>
+        </div>`;
+      if (hasGSAP) {
+        gsap.fromTo(stage.firstElementChild, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power3.out' });
+      }
+      await delay(2150);
+      if (token !== state.wrappedRenderToken || state.currentPhase !== 'phaseWrapped') return;
+    }
+
+    // 2. Swing Reveal + Backdrop Photo + Sparkles
+    if (s.backdropImg) {
+      backdropImg.src = s.backdropImg;
+      backdrop.classList.add('has-photo');
     }
 
     stage.innerHTML = buildSlideContentHTML(s);
@@ -1065,7 +1136,7 @@
           const obj = { val: 0 };
           gsap.to(obj, {
             val: st.value,
-            duration: 1.2,
+            duration: 1.4,
             ease: 'power2.out',
             onUpdate: () => {
               const el = document.getElementById(`statNum${si}`);
@@ -1084,16 +1155,19 @@
     if (hasGSAP && !prefersReducedMotion) {
       gsap.fromTo(
         stage.children,
-        { opacity: 0, y: 24, scale: 0.96 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.55, stagger: 0.08, ease: 'power3.out' }
+        { opacity: 0, y: 34, scale: 0.88, rotation: -1.5 },
+        { opacity: 1, y: 0, scale: 1, rotation: 0, duration: 0.65, stagger: 0.09, ease: 'back.out(1.25)' }
       );
     }
 
     if (s.featured || s.type === 'winner') {
       SOUND.playSparkle();
-      spawnSparkleBurst(window.innerWidth * 0.5, window.innerHeight * 0.42, 28);
+      spawnSparkleBurst(window.innerWidth * 0.5, window.innerHeight * 0.42, 30);
       setTimeout(() => spawnSparkleBurst(window.innerWidth * 0.25, window.innerHeight * 0.35, 16), 240);
       setTimeout(() => spawnSparkleBurst(window.innerWidth * 0.75, window.innerHeight * 0.38, 16), 480);
+    } else if (s.type === 'award') {
+      SOUND.playSoftClick();
+      spawnSparkleBurst(window.innerWidth * 0.5, window.innerHeight * 0.44, 14);
     }
   }
 
