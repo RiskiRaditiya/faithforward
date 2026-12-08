@@ -337,6 +337,12 @@ body.bg-navy-theme .ambient-ornaments {
   height: 230px;
   perspective: 1200px;
   touch-action: pan-y;
+  animation: envFloat 4.2s ease-in-out infinite;
+}
+
+@keyframes envFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
 }
 
 .envelope-3d {
@@ -743,10 +749,10 @@ body.bg-navy-theme .ambient-ornaments {
 
 .spm-signature-block {
   margin-left: auto;
-  margin-right: 0;
+  margin-right: 4px;
   align-self: flex-end;
-  text-align: left;
-  min-width: 170px;
+  text-align: center;
+  min-width: 185px;
 }
 
 .spm-signer-title {
@@ -761,21 +767,22 @@ body.bg-navy-theme .ambient-ornaments {
   height: 64px;
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 
 .spm-stamp {
   position: absolute;
-  left: -26px;
+  left: 4px;
   height: 56px;
-  opacity: 0.72;
+  opacity: 0.66;
   transform: rotate(-8deg);
   pointer-events: none;
 }
 
 .spm-signature {
   position: relative;
-  height: 52px;
-  margin-left: 22px;
+  height: 54px;
+  margin-left: 14px;
   z-index: 2;
   object-fit: contain;
 }
@@ -878,23 +885,70 @@ body.bg-navy-theme .ambient-ornaments {
   background: radial-gradient(circle at 50% 44%, rgba(255, 220, 160, 0.08) 0%, rgba(16, 10, 5, 0.25) 58%, rgba(6, 4, 2, 0.78) 100%);
 }
 
-/* Mobile-GPU-Safe Detective Corkboard Mading Surface */
+/* Anti-Flicker Detective Corkboard Mading Surface */
 .memory-world {
   position: absolute;
   top: 0;
   left: 0;
-  width: 1680px;
-  height: 1380px;
+  width: 2200px;
+  height: 1750px;
   transform-origin: 0 0;
-  background-color: #9c7148;
-  background-image:
-    radial-gradient(rgba(255, 236, 200, 0.16) 1.3px, transparent 1.3px),
-    radial-gradient(rgba(54, 30, 12, 0.22) 1.3px, transparent 1.3px);
-  background-size: 22px 22px, 15px 15px;
-  background-position: 0 0, 10px 12px;
-  border: 18px solid #4a2e19;
-  border-radius: 14px;
+  background-color: #926a44;
+  background-image: url('../assets/brand/cork-texture.png');
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  border: 22px solid #4a2e19;
+  border-radius: 16px;
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+}
+
+.memory-deco {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.mading-deco-item {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.mading-deco-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.mading-deco-tag {
+  position: relative;
+  background: linear-gradient(160deg, #f4ead2 0%, #e4d4b0 100%);
+  color: #2b1d12;
+  padding: 6px 10px;
+  border-radius: 2px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.32);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.mading-deco-tag::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #8ec5ff, #1f5fa8);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
 }
 
 .mading-board-header {
@@ -1048,16 +1102,16 @@ body.bg-navy-theme .ambient-ornaments {
 /* Pinned Kraft Sticky Note directly on Corkboard */
 .cluster-note {
   position: relative;
-  width: 94%;
+  width: 92%;
   background: linear-gradient(165deg, #f8efd8 0%, #eadbb8 100%);
   color: #241911;
-  padding: 10px 12px 9px;
+  padding: 8px 11px;
   border-radius: 2px;
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.36);
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 0.68rem;
-  line-height: 1.44;
+  font-size: 0.7rem;
+  line-height: 1.38;
   text-align: center;
   transform: rotate(-0.8deg);
 }
@@ -1075,18 +1129,13 @@ body.bg-navy-theme .ambient-ornaments {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
 }
 
-.note-word {
-  display: inline-block;
-  margin-right: 0.24em;
-}
-
-/* Smartphone Boot Interstitial before Instagram Feed */
+/* Smartphone Boot Interstitial over visible Mading Board */
 .phone-boot-overlay {
   display: none;
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: radial-gradient(circle at center, rgba(14, 32, 64, 0.97), rgba(4, 9, 20, 0.99));
+  background: rgba(4, 9, 18, 0.44);
   align-items: center;
   justify-content: center;
   padding: 20px;
@@ -1119,18 +1168,21 @@ body.bg-navy-theme .ambient-ornaments {
 }
 
 .phone-screen {
+  position: relative;
   flex: 1;
   border-radius: 26px;
-  background: #0a162d;
+  background: radial-gradient(circle at 50% 25%, #163363 0%, #09152b 82%);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   padding: 10px;
   gap: 8px;
-  opacity: 0;
+  opacity: 1;
 }
 
 .phone-ig-bar {
+  position: relative;
+  z-index: 4;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1143,6 +1195,113 @@ body.bg-navy-theme .ambient-ornaments {
   font-size: 0.7rem;
   letter-spacing: 0.04em;
   color: #fff;
+}
+
+.phone-home-view {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26px 8px 30px;
+}
+
+.phone-home-clock {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.phone-home-clock strong {
+  font-size: 2.35rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #fff;
+  line-height: 1;
+}
+
+.phone-home-clock span {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: rgba(255, 211, 142, 0.88);
+  text-transform: uppercase;
+}
+
+.phone-app-row {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.phone-app-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.phone-app-item span {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.phone-ig-icon-box {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #f58529 0%, #dd2a7b 52%, #8134af 82%, #515bd4 100%);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 24px rgba(221, 42, 123, 0.42);
+}
+
+.phone-ig-icon-cam {
+  width: 30px;
+  height: 30px;
+  border: 2.6px solid #fff;
+  border-radius: 9px;
+  position: relative;
+}
+
+.phone-ig-icon-cam::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 2.4px solid #fff;
+  border-radius: 999px;
+}
+
+.phone-ig-icon-cam::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.phone-tap-ripple {
+  position: absolute;
+  inset: -6px;
+  border-radius: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.phone-ig-view {
+  position: absolute;
+  inset: 32px 10px 10px;
+  opacity: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .phone-ig-profile {
@@ -1216,13 +1375,26 @@ body.bg-navy-theme .ambient-ornaments {
   height: 100dvh;
   z-index: 40;
   transform: translateZ(0);
-  background: radial-gradient(circle at center, rgba(16, 37, 74, 0.96), rgba(6, 16, 33, 0.99));
+  background: rgba(5, 10, 22, 0.42);
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
+  padding: 20px;
+}
+
+.bridge-card {
+  background: rgba(9, 21, 44, 0.9);
+  border: 1px solid rgba(244, 159, 42, 0.42);
+  border-radius: 24px;
   padding: 28px 22px;
-  gap: 16px;
+  max-width: 340px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
 }
 
 .film-end-bridge.is-visible {
@@ -1230,19 +1402,20 @@ body.bg-navy-theme .ambient-ornaments {
 }
 
 .bridge-logo {
-  width: 86px;
-  height: 86px;
+  width: 78px;
+  height: 78px;
   object-fit: contain;
 }
 
 .film-end-bridge h2 {
-  font-size: clamp(1.45rem, 4vw, 2.2rem);
-  max-width: 560px;
+  font-size: clamp(1.28rem, 4vw, 1.65rem);
+  max-width: 300px;
 }
 
 .film-end-bridge p {
   color: var(--text-muted);
-  margin-bottom: 8px;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
 }
 
 /* =========================================================
@@ -1898,6 +2071,29 @@ dialog.muharrik-dialog::backdrop {
   background: linear-gradient(180deg, rgba(6, 14, 30, 0.72) 0%, rgba(6, 14, 30, 0.45) 45%, rgba(6, 14, 30, 0.88) 100%);
 }
 
+.wrapped-climax-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 240, 195, 0.52) 0%, rgba(244, 159, 42, 0.22) 38%, transparent 70%);
+}
+
+.wrapped-slide-deco {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.wrapped-deco-el {
+  position: absolute;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  animation: floatDrift 11s ease-in-out infinite;
+}
+
 .wrapped-star {
   position: absolute;
   width: 72px;
@@ -1985,32 +2181,6 @@ dialog.muharrik-dialog::backdrop {
   width: 24px;
   height: 24px;
   object-fit: contain;
-}
-
-.wrapped-top-controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.wrapped-pause-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(11, 26, 51, 0.72);
-  color: #fff;
-  font-size: 0.8rem;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  touch-action: manipulation;
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-
-.wrapped-pause-btn:hover {
-  transform: scale(1.06);
-  background: rgba(244, 159, 42, 0.25);
 }
 
 .wrapped-slide-count {

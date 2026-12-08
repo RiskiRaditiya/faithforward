@@ -32,27 +32,46 @@
       <div class="phone-screen" id="phoneBootScreen">
         <div class="phone-ig-bar">
           <span>9:41</span>
-          <span class="phone-ig-app-title">Instagram</span>
+          <span class="phone-ig-app-title" id="phoneBarTitle">Muharrik OS</span>
           <span>5G</span>
         </div>
-        <div class="phone-ig-profile">
-          <img src="assets/brand/imip-logo.png" alt="" class="phone-ig-avatar">
-          <div class="phone-ig-meta">
-            <strong>ldkimip ✦</strong>
-            <span>15 proker • 45 pengurus • 8 barisan</span>
+        <!-- Stage A: Phone Home Screen with IG App Icon -->
+        <div class="phone-home-view" id="phoneHomeView">
+          <div class="phone-home-clock">
+            <strong>20:26</strong>
+            <span>Kabinet Muharrik • LDK IMIP</span>
+          </div>
+          <div class="phone-app-row">
+            <div class="phone-app-item is-ig" id="phoneIgAppIcon">
+              <div class="phone-ig-icon-box">
+                <span class="phone-ig-icon-cam"></span>
+                <span class="phone-tap-ripple" id="phoneTapRipple"></span>
+              </div>
+              <span>Instagram</span>
+            </div>
           </div>
         </div>
-        <div class="phone-ig-banner">Kabinet Muharrik 2026</div>
-        <div class="phone-ig-grid">
-          <img src="assets/ig/ketum.jpg" alt="">
-          <img src="assets/ig/koor-akhwat.jpg" alt="">
-          <img src="assets/ig/sekjen.jpg" alt="">
-          <img src="assets/ig/kesekretariatan.jpg" alt="">
-          <img src="assets/ig/bendahara.jpg" alt="">
-          <img src="assets/ig/sosmas.jpg" alt="">
-          <img src="assets/ig/kaderisasi.jpg" alt="">
-          <img src="assets/ig/syiar.jpg" alt="">
-          <img src="assets/ig/uus.jpg" alt="">
+        <!-- Stage B: Mini Instagram @ldkimip Feed -->
+        <div class="phone-ig-view" id="phoneIgView">
+          <div class="phone-ig-profile">
+            <img src="assets/brand/imip-logo.png" alt="" class="phone-ig-avatar">
+            <div class="phone-ig-meta">
+              <strong>ldkimip ✦</strong>
+              <span>15 proker • 45 pengurus • 8 barisan</span>
+            </div>
+          </div>
+          <div class="phone-ig-banner">Kabinet Muharrik 2026</div>
+          <div class="phone-ig-grid">
+            <img src="assets/ig/ketum.jpg" alt="">
+            <img src="assets/ig/koor-akhwat.jpg" alt="">
+            <img src="assets/ig/sekjen.jpg" alt="">
+            <img src="assets/ig/kesekretariatan.jpg" alt="">
+            <img src="assets/ig/bendahara.jpg" alt="">
+            <img src="assets/ig/sosmas.jpg" alt="">
+            <img src="assets/ig/kaderisasi.jpg" alt="">
+            <img src="assets/ig/syiar.jpg" alt="">
+            <img src="assets/ig/uus.jpg" alt="">
+          </div>
         </div>
       </div>
     </div>
@@ -213,19 +232,22 @@
           <span>MADING KENANGAN</span>
           <strong>KABINET MUHARRIK • LDK IMIP 2026</strong>
         </div>
-        <svg id="memoryThreadSvg" class="memory-thread-svg" viewBox="0 0 1680 1380" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="memoryDeco" class="memory-deco" aria-hidden="true"></div>
+        <svg id="memoryThreadSvg" class="memory-thread-svg" viewBox="0 0 2200 1750" preserveAspectRatio="none" aria-hidden="true"></svg>
         <div id="memoryClusters" class="memory-clusters"></div>
       </div>
     </div>
 
-    <!-- Breathing End-of-Film Bridge -->
+    <!-- Breathing End-of-Film Bridge (Floating Card over visible Mading) -->
     <div id="filmEndBridge" class="film-end-bridge" aria-hidden="true">
-      <img src="assets/brand/logokabinetjelas.png" alt="" class="bridge-logo bridge-el">
-      <h2 class="bridge-el">Setiap langkah itu ada karena orang-orang di baliknya.</h2>
-      <p class="bridge-el">45 nama. 8 barisan. 1 keluarga Kabinet Muharrik.</p>
-      <button type="button" id="btnToInstagram" class="btn-primary btn-glow bridge-el">
-        <span>Lihat Keluarga Kabinet Muharrik</span>
-      </button>
+      <div class="bridge-card">
+        <img src="assets/brand/logokabinetjelas.png" alt="" class="bridge-logo bridge-el">
+        <h2 class="bridge-el">Setiap langkah itu ada karena orang-orang di baliknya.</h2>
+        <p class="bridge-el">45 nama. 8 barisan. 1 keluarga Kabinet Muharrik.</p>
+        <button type="button" id="btnToInstagram" class="btn-primary btn-glow bridge-el">
+          <span>Lihat Keluarga Kabinet Muharrik</span>
+        </button>
+      </div>
     </div>
   </section>
 
@@ -285,6 +307,8 @@
     <div id="wrappedBackdrop" class="wrapped-backdrop" aria-hidden="true">
       <img id="wrappedBackdropImg" src="" alt="">
       <div class="wrapped-backdrop-scrim"></div>
+      <div id="wrappedClimaxGlow" class="wrapped-climax-glow"></div>
+      <div id="wrappedSlideDeco" class="wrapped-slide-deco"></div>
       <img src="assets/brand/bintangorange.png" alt="" class="wrapped-star ws-1">
       <img src="assets/brand/bintangorange.png" alt="" class="wrapped-star ws-2">
       <div class="wrapped-orb orb-a"></div>
@@ -299,10 +323,7 @@
           <img src="assets/brand/logokabinetjelas.png" alt="">
           <span>IMIP WRAPPED 2026</span>
         </div>
-        <div class="wrapped-top-controls">
-          <button type="button" id="wrappedPauseBtn" class="wrapped-pause-btn" aria-label="Jeda atau lanjutkan" title="Jeda / Lanjut">⏸</button>
-          <span id="wrappedSlideLabel" class="wrapped-slide-count">1 / 11</span>
-        </div>
+        <span id="wrappedSlideLabel" class="wrapped-slide-count">1 / 11</span>
       </div>
 
       <div id="wrappedStage" class="wrapped-stage">
@@ -310,7 +331,7 @@
       </div>
 
       <div class="wrapped-footer-hint" id="wrappedFooterHint">
-        <span id="wrappedHintText">Ketuk kiri / kanan • Tekan ⏸ untuk jeda</span>
+        <span id="wrappedHintText">Ketuk kiri / kanan • Tahan layar untuk jeda</span>
         <button type="button" id="wrappedToClosingBtn" class="btn-primary btn-glow wrapped-closing-btn" style="display: none;">
           <span>Menuju Penutupan</span>
         </button>

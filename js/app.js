@@ -27,12 +27,11 @@
     wrappedTimerRAF: null,
     wrappedElapsed: 0,
     wrappedLastTick: 0,
-    wrappedPausedManual: false,
-    wrappedHoldPaused: false,
+    wrappedPaused: false,
     wrappedRenderToken: 0
   };
 
-  const isWrappedPaused = () => state.wrappedPausedManual || state.wrappedHoldPaused;
+  const isWrappedPaused = () => state.wrappedPaused;
 
   /* ---------------------------------------------------------
      Utilities
@@ -404,7 +403,7 @@
       gsap.fromTo(
         envWrap,
         { scale: 0.84, y: 24, opacity: 0 },
-        { scale: 1, y: 0, opacity: 1, duration: 1.1, ease: 'power3.out' }
+        { scale: 1, y: 0, opacity: 1, duration: 1.45, ease: 'power2.out' }
       );
     }
   }
@@ -449,17 +448,17 @@
       SOUND.playPaperOpen();
       envCard.classList.add('is-opening');
 
-      // 1. Flap opens, miniature SPM sheet rises out -> Light Flash -> Official SPM Paper glides in!
-      await delay(340);
+      // 1. Flap opens, miniature SPM sheet rises out -> Soft Light Flash -> Official SPM Paper glides in!
+      await delay(380);
       if (hasGSAP && !prefersReducedMotion && risingSheet) {
         gsap.fromTo(
           risingSheet,
           { opacity: 1, y: 12, scale: 0.96 },
-          { opacity: 1, y: -145, scale: 1.06, duration: 0.78, ease: 'power3.out' }
+          { opacity: 1, y: -145, scale: 1.06, duration: 1.05, ease: 'power2.out' }
         );
-        await delay(720);
-        triggerLightFlash(180, 560);
-        await delay(180);
+        await delay(960);
+        triggerLightFlash(300, 820);
+        await delay(260);
 
         envWrap.style.display = 'none';
         paper.classList.add('is-visible');
@@ -471,13 +470,13 @@
         gsap.fromTo(
           paper,
           { y: 42, scale: 0.92, rotation: 0, opacity: 0 },
-          { y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.85, ease: 'power3.out' }
+          { y: 0, scale: 1, rotation: 0, opacity: 1, duration: 1.25, ease: 'power2.out' }
         );
         if (letterCtaWrap) {
           gsap.fromTo(
             letterCtaWrap,
             { y: 18, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.6, delay: 0.35, ease: 'power2.out' }
+            { y: 0, opacity: 1, duration: 0.75, delay: 0.45, ease: 'power2.out' }
           );
         }
       } else {
@@ -555,13 +554,14 @@
      --------------------------------------------------------- */
   function buildMemoryBoard() {
     const clustersWrap = document.getElementById('memoryClusters');
+    const decoWrap = document.getElementById('memoryDeco');
     const svgEl = document.getElementById('memoryThreadSvg');
     if (!clustersWrap || !svgEl) return;
 
     const events = DATA.timelineEvents;
     clustersWrap.innerHTML = '';
 
-    // Build crimson detective yarn connecting all 15 clusters
+    // 1. Build crimson detective yarn + subtle cross-webbing links across 2200x1750 board
     let pathD = '';
     events.forEach((ev, idx) => {
       if (idx === 0) {
@@ -569,17 +569,67 @@
       } else {
         const prev = events[idx - 1];
         const midX = (prev.bx + ev.bx) / 2;
-        const midY = (prev.by + ev.by) / 2 + (idx % 2 === 0 ? -24 : 24);
+        const midY = (prev.by + ev.by) / 2 + (idx % 2 === 0 ? -36 : 36);
         pathD += ` Q ${midX} ${midY}, ${ev.bx} ${ev.by}`;
       }
     });
 
+    const crossLinks = [
+      [0, 7],
+      [2, 5],
+      [3, 10],
+      [6, 13],
+      [9, 14]
+    ];
+    let crossD = '';
+    crossLinks.forEach(([a, b]) => {
+      if (events[a] && events[b]) {
+        crossD += `M ${events[a].bx} ${events[a].by} L ${events[b].bx} ${events[b].by} `;
+      }
+    });
+
     svgEl.innerHTML = `
-      <path d="${pathD}" fill="none" stroke="rgba(30,10,6,0.38)" stroke-width="5" stroke-linecap="round"/>
-      <path d="${pathD}" fill="none" stroke="#c23326" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="${crossD}" fill="none" stroke="rgba(165, 58, 38, 0.36)" stroke-width="1.8" stroke-dasharray="10 8" stroke-linecap="round"/>
+      <path d="${pathD}" fill="none" stroke="rgba(30, 10, 6, 0.35)" stroke-width="5" stroke-linecap="round"/>
+      <path d="${pathD}" fill="none" stroke="#c23326" stroke-width="2.5" stroke-linecap="round"/>
     `;
 
-    // Place all 15 clusters on the 1680x1380 Detective Corkboard
+    // 2. Pin 12 soft Kabinet Muharrik ornaments & quote tags into open corkboard spaces
+    if (decoWrap) {
+      decoWrap.innerHTML = '';
+      const decoItems = [
+        { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 580, y: 170, w: 64, rot: -12, op: 0.45 },
+        { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 1110, y: 185, w: 60, rot: 14, op: 0.44 },
+        { type: 'img', src: 'assets/brand/bintangorange.png', x: 1640, y: 195, w: 46, rot: 8, op: 0.52 },
+        { type: 'img', src: 'assets/brand/element-1.png', x: 560, y: 495, w: 72, rot: -8, op: 0.46 },
+        { type: 'tag', text: '“Satu langkah kecil tetap berarti.”', x: 1085, y: 495, rot: 2.5 },
+        { type: 'img', src: 'assets/brand/element-2.png', x: 1620, y: 500, w: 68, rot: 10, op: 0.44 },
+        { type: 'img', src: 'assets/brand/logokabinetjelas.png', x: 565, y: 920, w: 64, rot: -6, op: 0.55 },
+        { type: 'img', src: 'assets/brand/bintangorange.png', x: 1125, y: 905, w: 44, rot: -15, op: 0.5 },
+        { type: 'img', src: 'assets/brand/element-3.png', x: 1640, y: 935, w: 68, rot: 12, op: 0.42 },
+        { type: 'tag', text: '“Muharrik 2026 — tetap menyala.”', x: 590, y: 1335, rot: -2.2 },
+        { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 1345, y: 1345, w: 60, rot: -10, op: 0.44 },
+        { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 1920, y: 1455, w: 62, rot: 16, op: 0.44 }
+      ];
+      decoItems.forEach((d) => {
+        const el = document.createElement('div');
+        el.className = 'mading-deco-item';
+        el.style.left = `${d.x}px`;
+        el.style.top = `${d.y}px`;
+        if (d.type === 'img') {
+          el.style.width = `${d.w}px`;
+          el.style.opacity = String(d.op);
+          el.style.transform = `translate(-50%, -50%) rotate(${d.rot}deg)`;
+          el.innerHTML = `<img src="${d.src}" alt="" decoding="async">`;
+        } else {
+          el.style.transform = `translate(-50%, -50%) rotate(${d.rot}deg)`;
+          el.innerHTML = `<div class="mading-deco-tag">${d.text}</div>`;
+        }
+        decoWrap.appendChild(el);
+      });
+    }
+
+    // 3. Place all 15 clusters cleanly on the 2200x1750 Corkboard (plain shortNote text, no 330 spans)
     const tilts = [-4.2, 3.0, -2.2, 3.8];
     events.forEach((ev, idx) => {
       const cluster = document.createElement('div');
@@ -602,18 +652,13 @@
         })
         .join('');
 
-      const noteWordsHTML = ev.caption
-        .split(/\s+/)
-        .map((w) => `<span class="note-word">${w}</span>`)
-        .join(' ');
-
       cluster.innerHTML = `
         <div class="cluster-header">
           <span class="cluster-date">${ev.dateLabel}</span>
           <h3 class="cluster-title">${ev.title}</h3>
         </div>
         <div class="cluster-photos count-${ev.photos.length}">${photosHTML}</div>
-        <div class="cluster-note" id="clusterNote${idx}">${noteWordsHTML}</div>
+        <div class="cluster-note" id="clusterNote${idx}">${ev.shortNote || ev.caption}</div>
       `;
 
       clustersWrap.appendChild(cluster);
@@ -634,9 +679,9 @@
     buildMemoryBoard();
 
     const events = DATA.timelineEvents;
-    const perEventMs = 4500;
-    const introMs = 1300;
-    const finaleMs = 2400;
+    const perEventMs = 5200;
+    const introMs = 1800;
+    const finaleMs = 2600;
     const totalMs = introMs + events.length * perEventMs + finaleMs;
 
     const progressBar = document.getElementById('filmProgressBar');
@@ -655,14 +700,14 @@
     const vh = viewport.clientHeight || window.innerHeight;
     const isMobile = vw < 680;
 
-    // Start showing the entire 1680x1380 Corkboard before gliding into Proker 01
-    const overviewScale = Math.min((vw - 16) / 1720, (vh - 36) / 1420);
-    const ox = (vw - 1680 * overviewScale) / 2;
-    const oy = (vh - 1380 * overviewScale) / 2;
+    // Start showing the entire 2200x1750 Corkboard before gliding into Proker 01
+    const overviewScale = Math.min((vw - 16) / 2240, (vh - 36) / 1790);
+    const ox = (vw - 2200 * overviewScale) / 2;
+    const oy = (vh - 1750 * overviewScale) / 2;
 
     if (hasGSAP && !prefersReducedMotion) {
-      gsap.set(world, { x: ox, y: oy, scale: overviewScale, opacity: 0, rotation: 0 });
-      gsap.to(world, { opacity: 1, duration: 0.7, ease: 'power2.out' });
+      gsap.set(world, { x: ox, y: oy, scale: overviewScale, opacity: 0, rotation: 0, force3D: true });
+      gsap.to(world, { opacity: 1, duration: 0.85, ease: 'power2.out' });
       await delay(introMs);
     } else {
       world.style.transform = `translate(${ox}px, ${oy}px) scale(${overviewScale})`;
@@ -678,7 +723,7 @@
         el.classList.toggle('is-active', ci === i);
       });
 
-      const baseZoom = isMobile ? Math.min(1.08, (vw - 22) / 315) : 1.35;
+      const baseZoom = isMobile ? Math.min(1.06, (vw - 22) / 315) : 1.32;
       const zoom = baseZoom * (i % 3 === 0 ? 1.04 : i % 3 === 1 ? 0.97 : 1.0);
       const targetX = vw / 2 - ev.bx * zoom;
       const targetY = vh * 0.48 - ev.by * zoom;
@@ -688,18 +733,14 @@
           x: targetX,
           y: targetY,
           scale: zoom,
-          duration: i === 0 ? 1.5 : 1.7,
-          ease: 'power2.inOut'
+          duration: i === 0 ? 1.8 : 2.0,
+          ease: 'power2.inOut',
+          force3D: true
         });
 
-        const noteWords = document.querySelectorAll(`#clusterNote${i} .note-word`);
-        if (noteWords.length) {
-          gsap.killTweensOf(noteWords);
-          gsap.fromTo(
-            noteWords,
-            { opacity: 0, y: 6 },
-            { opacity: 1, y: 0, duration: 0.3, stagger: 0.032, delay: 0.6, ease: 'power2.out' }
-          );
+        const noteEl = document.getElementById(`clusterNote${i}`);
+        if (noteEl) {
+          gsap.fromTo(noteEl, { opacity: 0.72 }, { opacity: 1, duration: 0.5, delay: 0.65, ease: 'power2.out' });
         }
       } else {
         world.style.transform = `translate(${targetX}px, ${targetY}px) scale(${zoom})`;
@@ -717,8 +758,9 @@
         x: ox,
         y: oy,
         scale: overviewScale,
-        duration: 1.7,
-        ease: 'power3.inOut'
+        duration: 1.85,
+        ease: 'power3.inOut',
+        force3D: true
       });
     }
     await delay(finaleMs);
@@ -752,55 +794,77 @@
     document.getElementById('btnToInstagram').addEventListener('click', async () => {
       SOUND.playSparkle();
 
-      // Free Corkboard GPU memory BEFORE starting the Phone Boot Instagram zoom!
       const bridge = document.getElementById('filmEndBridge');
-      if (bridge) {
-        bridge.classList.remove('is-visible');
-        bridge.setAttribute('aria-hidden', 'true');
-      }
-      const clustersEl = document.getElementById('memoryClusters');
-      const threadEl = document.getElementById('memoryThreadSvg');
-      if (clustersEl) clustersEl.innerHTML = '';
-      if (threadEl) threadEl.innerHTML = '';
-      const phaseFilmEl = document.getElementById('phaseFilm');
-      if (phaseFilmEl) phaseFilmEl.classList.remove('phase-active');
-      await delay(60);
-
       const phoneOverlay = document.getElementById('phoneBootOverlay');
       const phoneFrame = document.getElementById('phoneBootFrame');
-      const phoneScreen = document.getElementById('phoneBootScreen');
+      const phoneHome = document.getElementById('phoneHomeView');
+      const phoneIg = document.getElementById('phoneIgView');
+      const phoneApp = document.getElementById('phoneIgAppIcon');
+      const phoneRipple = document.getElementById('phoneTapRipple');
+      const phoneBarTitle = document.getElementById('phoneBarTitle');
 
+      if (bridge) {
+        if (hasGSAP && !prefersReducedMotion) {
+          gsap.to(bridge, { opacity: 0, duration: 0.3 });
+          await delay(300);
+        }
+        bridge.classList.remove('is-visible');
+        bridge.setAttribute('aria-hidden', 'true');
+        gsap.set(bridge, { clearProps: 'opacity' });
+      }
+
+      // 2-stage Phone Boot OVER visible Mading Board: Home Screen IG Icon Tap -> Mini IG Feed -> Zoom into IG!
       if (phoneOverlay && hasGSAP && !prefersReducedMotion) {
+        if (phoneBarTitle) phoneBarTitle.textContent = 'Muharrik OS';
+        gsap.set(phoneHome, { opacity: 1, scale: 1 });
+        gsap.set(phoneIg, { opacity: 0, scale: 0.85 });
+        gsap.set(phoneRipple, { opacity: 0, scale: 0.7 });
+
         phoneOverlay.classList.add('is-visible');
         phoneOverlay.setAttribute('aria-hidden', 'false');
-        gsap.fromTo(phoneOverlay, { opacity: 0 }, { opacity: 1, duration: 0.28 });
+        gsap.fromTo(phoneOverlay, { opacity: 0 }, { opacity: 1, duration: 0.3 });
         gsap.fromTo(
           phoneFrame,
-          { y: 110, scale: 0.78, rotation: -2, opacity: 0 },
-          { y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.68, ease: 'power3.out' }
+          { x: 90, y: 120, scale: 0.78, rotation: 5, opacity: 0 },
+          { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.78, ease: 'power3.out' }
         );
-        gsap.fromTo(
-          phoneScreen,
-          { opacity: 0, scale: 0.95 },
-          { opacity: 1, scale: 1, duration: 0.42, delay: 0.3, ease: 'power2.out' }
-        );
-        await delay(1100);
+        await delay(750);
+
+        // Tap pulse on Instagram App icon
+        gsap.fromTo(phoneRipple, { opacity: 0.9, scale: 0.75 }, { opacity: 0, scale: 1.55, duration: 0.45, ease: 'power2.out' });
+        gsap.fromTo(phoneApp, { scale: 1 }, { scale: 0.88, duration: 0.14, yoyo: true, repeat: 1 });
+        await delay(350);
+
+        // Crossfade into @ldkimip mini feed
+        if (phoneBarTitle) phoneBarTitle.textContent = 'Instagram';
+        gsap.to(phoneHome, { opacity: 0, scale: 0.94, duration: 0.3 });
+        gsap.fromTo(phoneIg, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.48, ease: 'power3.out' });
+        await delay(1050);
+
+        // Phone zooms forward into Instagram Phase
         gsap.to(phoneFrame, {
-          scale: 2.6,
-          y: -18,
+          scale: 2.75,
+          y: -20,
           opacity: 0,
-          duration: 0.58,
+          duration: 0.65,
           ease: 'power2.in'
         });
-        await delay(500);
+        await delay(540);
         switchPhase('phaseInstagram');
         phoneOverlay.classList.remove('is-visible');
         phoneOverlay.setAttribute('aria-hidden', 'true');
-        gsap.set(phoneFrame, { clearProps: 'all' });
-        gsap.set(phoneOverlay, { clearProps: 'opacity' });
+        gsap.set([phoneFrame, phoneOverlay, phoneHome, phoneIg, phoneApp, phoneRipple], { clearProps: 'all' });
       } else {
         switchPhase('phaseInstagram');
       }
+
+      // Free Corkboard DOM/GPU memory after switching cleanly into Instagram
+      const clustersEl = document.getElementById('memoryClusters');
+      const decoEl = document.getElementById('memoryDeco');
+      const threadEl = document.getElementById('memoryThreadSvg');
+      if (clustersEl) clustersEl.innerHTML = '';
+      if (decoEl) decoEl.innerHTML = '';
+      if (threadEl) threadEl.innerHTML = '';
     });
   }
 
@@ -1034,10 +1098,7 @@
     document.getElementById('btnToWrapped').addEventListener('click', () => {
       SOUND.playSparkle();
       state.wrappedIdx = 0;
-      state.wrappedPausedManual = false;
-      state.wrappedHoldPaused = false;
-      const pauseBtn = document.getElementById('wrappedPauseBtn');
-      if (pauseBtn) pauseBtn.textContent = '⏸';
+      state.wrappedPaused = false;
       switchPhase('phaseWrapped');
       renderWrappedSlide();
     });
@@ -1046,6 +1107,53 @@
   /* ---------------------------------------------------------
      PHASE 5: FULL-BLEED SPOTIFY/YOUTUBE RECAP WRAPPED (11 SLIDES)
      --------------------------------------------------------- */
+  const WRAPPED_DECO_POOL = [
+    ['assets/brand/element-1.png', 'assets/brand/bungabirujelas.png'],
+    ['assets/brand/element-2.png', 'assets/brand/bintangorange.png'],
+    ['assets/brand/bungaorangejelas.png', 'assets/brand/element-3.png'],
+    ['assets/brand/bungabirublur.png', 'assets/brand/element-1.png'],
+    ['assets/brand/bungaoraneblur.png', 'assets/brand/element-2.png'],
+    ['assets/brand/element-3.png', 'assets/brand/bintangorange.png'],
+    ['assets/brand/bungaorangejelas.png', 'assets/brand/bungabirujelas.png'],
+    ['assets/brand/logokabinetblur.png', 'assets/brand/element-1.png'],
+    ['assets/brand/element-2.png', 'assets/brand/bungaoraneblur.png'],
+    ['assets/brand/bintangorange.png', 'assets/brand/element-3.png'],
+    ['assets/brand/logokabinetblur.png', 'assets/brand/bungaorangejelas.png']
+  ];
+
+  function populateWrappedDeco(idx) {
+    const wrap = document.getElementById('wrappedSlideDeco');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    const pair = WRAPPED_DECO_POOL[idx % WRAPPED_DECO_POOL.length];
+    const placements = [
+      { top: '12%', left: '6%', width: '78px', op: 0.22, rot: -12 },
+      { bottom: '14%', right: '5%', width: '88px', op: 0.2, rot: 14 }
+    ];
+    pair.forEach((src, pi) => {
+      const pos = placements[pi % placements.length];
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = '';
+      img.className = 'wrapped-deco-el';
+      if (pos.top) img.style.top = pos.top;
+      if (pos.left) img.style.left = pos.left;
+      if (pos.bottom) img.style.bottom = pos.bottom;
+      if (pos.right) img.style.right = pos.right;
+      img.style.width = pos.width;
+      img.style.opacity = '0';
+      wrap.appendChild(img);
+      if (hasGSAP && !prefersReducedMotion) {
+        gsap.fromTo(
+          img,
+          { opacity: 0, scale: 0.85, rotation: pos.rot - 8 },
+          { opacity: pos.op, scale: 1, rotation: pos.rot, duration: 1.4, delay: pi * 0.25, ease: 'power2.out' }
+        );
+      } else {
+        img.style.opacity = String(pos.op);
+      }
+    });
+  }
   function stopWrappedTimer() {
     if (state.wrappedTimerRAF) {
       cancelAnimationFrame(state.wrappedTimerRAF);
@@ -1148,8 +1256,14 @@
     // Full-bleed background theme; hold photo hidden during mystery '?' suspense
     const backdrop = document.getElementById('wrappedBackdrop');
     const backdropImg = document.getElementById('wrappedBackdropImg');
+    const climaxGlow = document.getElementById('wrappedClimaxGlow');
     backdrop.className = `wrapped-backdrop theme-${s.theme || 'navy-gold'}`;
     backdropImg.removeAttribute('src');
+    if (climaxGlow) {
+      if (hasGSAP) gsap.killTweensOf(climaxGlow);
+      climaxGlow.style.opacity = '0';
+    }
+    populateWrappedDeco(idx);
 
     const closingBtn = document.getElementById('wrappedToClosingBtn');
     const hintText = document.getElementById('wrappedHintText');
@@ -1179,11 +1293,11 @@
           <p class="wrapped-buildup">${formatWords(s.introTitle)}</p>
         </div>`;
       if (hasGSAP) {
-        gsap.fromTo(stage.firstElementChild, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4 });
+        gsap.fromTo(stage.firstElementChild, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.65 });
         gsap.fromTo(
           stage.querySelectorAll('.buildup-word'),
           { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.38, stagger: 0.065, ease: 'power2.out' }
+          { opacity: 1, y: 0, duration: 0.55, stagger: 0.13, ease: 'power2.out' }
         );
       }
       const ok = await pausableDelay(4760, token);
@@ -1200,11 +1314,11 @@
           <p class="wrapped-buildup">${formatWords(s.buildUp)}</p>
         </div>`;
       if (hasGSAP) {
-        gsap.fromTo(stage.firstElementChild, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power3.out' });
+        gsap.fromTo(stage.firstElementChild, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'power2.out' });
         gsap.fromTo(
           stage.querySelectorAll('.buildup-word'),
           { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.38, stagger: 0.065, ease: 'power2.out' }
+          { opacity: 1, y: 0, duration: 0.55, stagger: 0.13, ease: 'power2.out' }
         );
       }
       const ok = await pausableDelay(4760, token);
@@ -1216,7 +1330,7 @@
       }
     }
 
-    // 2. Swing Reveal + Backdrop Photo + Sparkles
+    // 2. Gentle Breathing Reveal + Backdrop Photo + Climax Light & Sparkles
     if (s.backdropImg) {
       backdropImg.src = s.backdropImg;
       backdrop.classList.add('has-photo');
@@ -1230,7 +1344,7 @@
           const obj = { val: 0 };
           gsap.to(obj, {
             val: st.value,
-            duration: 1.4,
+            duration: 1.6,
             ease: 'power2.out',
             onUpdate: () => {
               const el = document.getElementById(`statNum${si}`);
@@ -1249,16 +1363,33 @@
     if (hasGSAP && !prefersReducedMotion) {
       gsap.fromTo(
         stage.children,
-        { opacity: 0, y: 34, scale: 0.88, rotation: -1.5 },
-        { opacity: 1, y: 0, scale: 1, rotation: 0, duration: 0.65, stagger: 0.09, ease: 'back.out(1.25)' }
+        { opacity: 0, y: 28, scale: 0.92 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.85, stagger: 0.16, ease: 'power2.out' }
       );
     }
 
-    if (s.featured || s.type === 'winner') {
+    if (s.featured) {
       SOUND.playSparkle();
-      spawnSparkleBurst(window.innerWidth * 0.5, window.innerHeight * 0.42, 30);
-      setTimeout(() => spawnSparkleBurst(window.innerWidth * 0.25, window.innerHeight * 0.35, 16), 240);
-      setTimeout(() => spawnSparkleBurst(window.innerWidth * 0.75, window.innerHeight * 0.38, 16), 480);
+      triggerLightFlash(260, 950);
+      if (climaxGlow && hasGSAP && !prefersReducedMotion) {
+        gsap.fromTo(
+          climaxGlow,
+          { opacity: 0 },
+          {
+            opacity: 1,
+            duration: 0.45,
+            ease: 'power2.out',
+            onComplete: () => gsap.to(climaxGlow, { opacity: 0.45, duration: 0.95, ease: 'power2.inOut' })
+          }
+        );
+      }
+      spawnSparkleBurst(window.innerWidth * 0.5, window.innerHeight * 0.4, 34);
+      setTimeout(() => spawnSparkleBurst(window.innerWidth * 0.22, window.innerHeight * 0.34, 18), 260);
+      setTimeout(() => spawnSparkleBurst(window.innerWidth * 0.78, window.innerHeight * 0.36, 18), 520);
+    } else if (s.type === 'winner') {
+      SOUND.playSparkle();
+      spawnSparkleBurst(window.innerWidth * 0.5, window.innerHeight * 0.42, 26);
+      setTimeout(() => spawnSparkleBurst(window.innerWidth * 0.25, window.innerHeight * 0.35, 14), 260);
     } else if (s.type === 'award') {
       SOUND.playSoftClick();
       spawnSparkleBurst(window.innerWidth * 0.5, window.innerHeight * 0.44, 14);
@@ -1267,30 +1398,20 @@
 
   function initPhaseWrapped() {
     const stage = document.getElementById('wrappedStage');
-    const pauseBtn = document.getElementById('wrappedPauseBtn');
     const total = DATA.wrapped.slides.length;
     let pressStartTime = 0;
 
-    if (pauseBtn) {
-      pauseBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        state.wrappedPausedManual = !state.wrappedPausedManual;
-        pauseBtn.textContent = state.wrappedPausedManual ? '▶' : '⏸';
-        SOUND.playSoftClick();
-      });
-    }
-
     stage.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('#wrappedPauseBtn') || e.target.closest('#wrappedToClosingBtn')) return;
+      if (e.target.closest('#wrappedToClosingBtn')) return;
       pressStartTime = performance.now();
-      state.wrappedHoldPaused = true;
+      state.wrappedPaused = true;
     });
 
     const releaseHold = (e, shouldNavigate) => {
       const heldMs = performance.now() - pressStartTime;
-      state.wrappedHoldPaused = false;
+      state.wrappedPaused = false;
 
-      if (e && (e.target.closest('#wrappedPauseBtn') || e.target.closest('#wrappedToClosingBtn'))) return;
+      if (e && e.target.closest('#wrappedToClosingBtn')) return;
 
       if (shouldNavigate && heldMs < 240) {
         const rect = stage.getBoundingClientRect();
@@ -1318,7 +1439,7 @@
     stage.addEventListener('pointerup', (e) => releaseHold(e, true));
     stage.addEventListener('pointercancel', (e) => releaseHold(e, false));
     stage.addEventListener('pointerleave', () => {
-      state.wrappedHoldPaused = false;
+      state.wrappedPaused = false;
     });
 
     document.getElementById('wrappedToClosingBtn').addEventListener('click', (e) => {
