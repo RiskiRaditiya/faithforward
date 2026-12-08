@@ -1,6 +1,6 @@
 /**
- * Data Configuration for IMIP Wrapped — Kabinet Muharrik (LDK IMIP 2026)
- * Edit teks, daftar pengurus, nominasi wrapped, atau foto di file ini dengan mudah.
+ * Data Configuration for IMIP Wrapped 2026 — Kabinet Muharrik (LDK IMIP Polimedia)
+ * Edit teks, daftar pengurus, hotspot IG, nominasi wrapped, atau foto di file ini.
  */
 
 window.IMIP_DATA = {
@@ -11,18 +11,25 @@ window.IMIP_DATA = {
   ],
 
   letter: {
+    frontGreeting: 'Dear Pejuang Dakwah',
+    frontSub: 'Kabinet Muharrik — LDK IMIP Polimedia 2026',
     date: 'Jakarta, Desember 2026',
-    recipient: 'Untuk seluruh keluarga besar Kabinet Muharrik — LDK IMIP 2026,',
+    nomor: '001/SPM/MUHARRIK/UKM IMIP/XII/2026',
+    hal: 'Surat Apresiasi & Perpisahan Pengurus',
+    lampiran: '-',
+    recipientTitle: 'Seluruh Pejuang Dakwah Kabinet Muharrik',
+    recipientPlace: 'Politeknik Negeri Media Kreatif Jakarta',
+    salutation: 'Assalamu’alaikum Warahmatullahi Wabarakatuh.',
     paragraphs: [
-      'Assalamu’alaikum Warahmatullahi Wabarakatuh.',
       'Jika kalian membaca surat ini sampai selesai, berarti kita benar-benar telah sampai di penghujung perjalanan satu periode bersama. Rasanya baru kemarin kita duduk melingkar di Raker, menyusun rencana besar dengan segala keraguan, tawa, dan harapan yang sama.',
       'Di balik setiap agenda yang berjalan, ada malam-malam yang habis untuk rapat, ada lelah yang tidak pernah diceritakan, ada pundak yang diam-diam saling menguatkan ketika keadaan terasa berat. Kalian tidak hanya menjalankan program kerja — kalian menghidupkan rumah ini.',
       'Terima kasih untuk setiap waktu yang disisihkan di tengah padatnya kuliah, untuk setiap ide, doa, pengorbanan, bahkan untuk setiap perbedaan yang justru membuat kita tumbuh lebih dewasa.',
       'Periode kepengurusan ini memang akan segera berganti lembar. Namun jejak kebaikan, persaudaraan, dan cahaya dakwah yang pernah kita nyalakan bersama di Kabinet Muharrik akan selalu tinggal — di hati kita masing-masing.'
     ],
-    closingLine: 'Terima kasih sudah berjuang bersama hingga titik ini.',
+    closingLine: 'Demikian surat apresiasi ini kami sampaikan. Terima kasih sudah berjuang bersama hingga titik ini.',
+    signerTitle: 'Penanggung Jawab,\nKetua UKM LDK IMIP Periode 2026',
     signerName: 'Hafiz Alfariz',
-    signerRole: 'Ketua Umum LDK IMIP — Kabinet Muharrik 2026',
+    signerNim: 'NIM. 2490444040',
     signatureImg: 'assets/brand/ttd-hafiz.png',
     stampImg: 'assets/brand/stempel-ldk-imip.png'
   },
@@ -32,29 +39,34 @@ window.IMIP_DATA = {
       id: 'raker',
       title: 'Raker IMIP',
       dateLabel: 'Februari 2026',
-      caption: 'Titik mula kita menyatukan niat, arah langkah, dan mimpi satu periode.',
+      layout: 'quad',
+      caption: 'Semua mimpi besar kita dimulai dari ruangan ini — masih sedikit canggung, tapi penuh semangat. Kita menyatukan niat, merancang langkah satu tahun, dan berjanji untuk menjalaninya bersama.',
       photos: [
         'assets/dokum/raker-1.jpg',
         'assets/dokum/raker-2.jpg',
-        'assets/dokum/raker-3.jpg'
+        'assets/dokum/raker-3.jpg',
+        'assets/dokum/raker-4.jpg'
       ]
     },
     {
       id: 'ramadhan',
       title: 'Kegiatan Ramadhan',
       dateLabel: 'Maret 2026',
-      caption: 'Berbagi takjil di Takram hingga menjaga malam penuh doa saat I’tikaf bersama.',
+      layout: 'quad',
+      caption: 'Dari berbagi takjil di pinggir jalan saat Takram hingga bertahan menjaga qiyamul lail saat I’tikaf. Ramadhan mengajarkan bahwa lelah yang dibagi bersama justru berubah menjadi ketenangan.',
       photos: [
         'assets/dokum/ramadhan-1.jpg',
         'assets/dokum/ramadhan-2.jpg',
-        'assets/dokum/ramadhan-3.jpg'
+        'assets/dokum/ramadhan-3.jpg',
+        'assets/dokum/ramadhan-4.jpg'
       ]
     },
     {
       id: 'halal-bihalal',
       title: 'Halal Bi Halal',
       dateLabel: 'April 2026',
-      caption: 'Kembali ke kampus dengan hati yang lapang, saling memaafkan dan menghangatkan barisan.',
+      layout: 'trio',
+      caption: 'Kembali ke kampus setelah libur panjang dengan hati yang lebih lapang dan hangat. Satu jabatan tangan, saling memaafkan, dan menguatkan kembali barisan untuk agenda berikutnya.',
       photos: [
         'assets/dokum/halal-bihalal-1.jpg',
         'assets/dokum/halal-bihalal-2.jpg',
@@ -65,18 +77,21 @@ window.IMIP_DATA = {
       id: 'dauroh',
       title: 'Dauroh 2026',
       dateLabel: 'Mei 2026',
-      caption: 'Tiga hari yang melelahkan fisik, tapi menguatkan ruhiyah dan ikatan persaudaraan.',
+      layout: 'quad',
+      caption: 'Tiga hari yang menguras tenaga dari pagi hingga larut, namun diam-diam menyatukan hati kita paling dalam. Di sinilah rasa canggung antar pengurus benar-benar runtuh berganti rasa saudara.',
       photos: [
         'assets/dokum/dauroh-1.jpg',
         'assets/dokum/dauroh-2.jpg',
-        'assets/dokum/dauroh-3.jpg'
+        'assets/dokum/dauroh-3.jpg',
+        'assets/dokum/dauroh-4.jpg'
       ]
     },
     {
       id: 'qurmedia',
       title: 'Qurmedia 2026',
       dateLabel: 'Akhir Mei 2026',
-      caption: 'Menebar keberkahan Idul Adha dengan kerja sama yang tulus tanpa pamrih.',
+      layout: 'trio',
+      caption: 'Di bawah terik Idul Adha, semua turun tangan tanpa peduli jabatan atau departemen. Kebersamaan saat menyiapkan amanah kurban menjadi bukti bahwa kita selalu siap bergerak saat dibutuhkan.',
       photos: [
         'assets/dokum/qurmedia-1.jpg',
         'assets/dokum/qurmedia-2.jpg',
@@ -87,40 +102,43 @@ window.IMIP_DATA = {
       id: 'stuban-unj',
       title: 'Stuban × MAF PGSD UNJ',
       dateLabel: 'Juni 2026',
-      caption: 'Bertukar ilmu, membuka wawasan baru, dan membawa pulang semangat kolaborasi.',
+      layout: 'duo',
+      caption: 'Duduk bersama rekan seperjuangan dari kampus tetangga, bertukar cerita dan cara bertumbuh. Kita pulang tidak hanya membawa catatan baru, tapi juga keyakinan bahwa dakwah kampus selalu hidup.',
       photos: [
         'assets/dokum/stuban-unj-1.jpg',
-        'assets/dokum/stuban-unj-2.jpg',
-        'assets/dokum/stuban-unj-3.jpg'
+        'assets/dokum/stuban-unj-2.jpg'
       ]
     },
     {
       id: 'ukm-day',
       title: 'UKM Day',
       dateLabel: 'Agustus 2026',
-      caption: 'Menyambut mahasiswa baru dengan senyum terbaik dan wajah hangat LDK IMIP.',
+      layout: 'quad',
+      caption: 'Berdiri di booth seharian penuh dengan senyum terbaik menyambut wajah-wajah baru Polimedia. Setiap sapaan adalah harapan agar cahaya kebaikan di kampus ini terus menemukan penerusnya.',
       photos: [
         'assets/dokum/ukm-day-1.jpg',
         'assets/dokum/ukm-day-2.jpg',
-        'assets/dokum/ukm-day-3.jpg'
+        'assets/dokum/ukm-day-3.jpg',
+        'assets/dokum/ukm-day-4.jpg'
       ]
     },
     {
       id: 'riyadoh',
       title: 'Riyadoh',
       dateLabel: 'September 2026',
-      caption: 'Keringat, tawa, dan kebersamaan di luar ruang rapat yang selalu bikin kangen.',
+      layout: 'duo',
+      caption: 'Sekali waktu kita menanggalkan agenda rapat dan keluar berkeringat bersama. Dari tawa lepas di lapangan, energi yang sempat habis perlahan terisi kembali.',
       photos: [
         'assets/dokum/riyadoh-1.jpg',
-        'assets/dokum/riyadoh-2.jpg',
-        'assets/dokum/riyadoh-3.jpg'
+        'assets/dokum/riyadoh-2.jpg'
       ]
     },
     {
       id: 'bebenah',
       title: 'IMIP Bebenah',
       dateLabel: 'September 2026',
-      caption: 'Merawat sekretariat bersama, karena rumah yang nyaman lahir dari tangan yang peduli.',
+      layout: 'trio',
+      caption: 'Merapikan kembali setiap sudut sekretariat tempat kita sering berteduh dan berdiskusi. Karena rumah yang nyaman selalu lahir dari tangan-tangan yang mau merawatnya dengan tulus.',
       photos: [
         'assets/dokum/bebenah-1.jpg',
         'assets/dokum/bebenah-2.jpg',
@@ -131,7 +149,8 @@ window.IMIP_DATA = {
       id: 'open-house',
       title: 'Open House',
       dateLabel: 'Awal Oktober 2026',
-      caption: 'Membuka pintu rumah ini lebar-lebar untuk generasi baru yang siap melanjutkan cahaya.',
+      layout: 'trio',
+      caption: 'Hari ketika pintu rumah IMIP dibuka selebar-lebarnya untuk keluarga baru. Melihat antusiasme mereka membuat semua lelah persiapan panitia terbayar lunas dalam sekejap.',
       photos: [
         'assets/dokum/open-house-1.jpg',
         'assets/dokum/open-house-2.jpg',
@@ -142,7 +161,8 @@ window.IMIP_DATA = {
       id: 'gema-maulid',
       title: 'Gema Maulid 2026',
       dateLabel: 'Oktober 2026',
-      caption: 'Menggaungkan cinta kepada Rasulullah SAW lewat syiar yang penuh makna.',
+      layout: 'trio',
+      caption: 'Menggaungkan cinta kepada Rasulullah SAW lewat syiar yang syahdu dan penuh persiapan matang. Setiap detail dekorasi dan acara menjadi saksi kompaknya Kabinet Muharrik.',
       photos: [
         'assets/dokum/gema-maulid-1.jpg',
         'assets/dokum/gema-maulid-2.jpg',
@@ -153,40 +173,45 @@ window.IMIP_DATA = {
       id: 'stuban-ikmi',
       title: 'Stuban × LDK IKMI',
       dateLabel: 'Akhir Oktober 2026',
-      caption: 'Silaturahmi lintas kampus yang membuktikan perjuangan dakwah tidak pernah sendirian.',
+      layout: 'duo',
+      caption: 'Menyambut sahabat dari LDK IKMI dan berbagi cerita di balik layar kepengurusan masing-masing. Silaturahmi ini mengingatkan kita bahwa langkah dakwah kita adalah bagian dari jaringan kebaikan yang luas.',
       photos: [
         'assets/dokum/stuban-ikmi-1.jpg',
-        'assets/dokum/stuban-ikmi-2.jpg',
-        'assets/dokum/stuban-ikmi-3.jpg'
+        'assets/dokum/stuban-ikmi-2.jpg'
       ]
     },
     {
       id: 'imip-mengajar',
       title: 'IMIP Mengajar 2026',
       dateLabel: 'November 2026',
-      caption: 'Membagikan ilmu dan kebahagiaan kecil yang justru paling membekas di hati.',
+      layout: 'quad',
+      caption: 'Berbagi ilmu sederhana dan tawa hangat bersama adik-adik yang tatapannya penuh rasa ingin tahu. Ternyata bukan hanya mereka yang belajar dari kita — justru kitalah yang belajar arti syukur.',
       photos: [
         'assets/dokum/imip-mengajar-1.jpg',
         'assets/dokum/imip-mengajar-2.jpg',
-        'assets/dokum/imip-mengajar-3.jpg'
+        'assets/dokum/imip-mengajar-3.jpg',
+        'assets/dokum/imip-mengajar-4.jpg'
       ]
     },
     {
       id: 'rihlah',
       title: 'Rihlah 2026',
       dateLabel: 'November 2026',
-      caption: 'Menepi sejenak dari rutinitas, menikmati perjalanan dan cerita tanpa beban.',
+      layout: 'quad',
+      caption: 'Menepi sejenak dari riuhnya deadline dan tugas kuliah, menikmati perjalanan tanpa beban. Di balik setiap candaan di jalan, ada doa diam-diam agar kebersamaan ini jangan cepat berlalu.',
       photos: [
         'assets/dokum/rihlah-1.jpg',
         'assets/dokum/rihlah-2.jpg',
-        'assets/dokum/rihlah-3.jpg'
+        'assets/dokum/rihlah-3.jpg',
+        'assets/dokum/rihlah-4.jpg'
       ]
     },
     {
       id: 'mabit',
       title: 'MABIT Muharrik',
       dateLabel: 'Akhir November 2026',
-      caption: 'Malam bina iman dan taqwa yang menutup rangkaian langkah dengan penuh harap.',
+      layout: 'trio',
+      caption: 'Malam hening penuh doa, refleksi, dan penguatan iman di penghujung perjalanan kabinet. Satu malam yang merangkum seluruh rasa syukur karena pernah dipertemukan dalam barisan ini.',
       photos: [
         'assets/dokum/mabit-1.jpg',
         'assets/dokum/mabit-2.jpg',
@@ -212,13 +237,20 @@ window.IMIP_DATA = {
       subtitle: 'Pimpinan Utama',
       cover: 'assets/ig/ketum.jpg',
       likes: 126,
-      caption: 'Nakhoda yang menjaga arah dan ketenangan Kabinet Muharrik di setiap musim.',
-      members: [
+      date: '12 Agustus',
+      caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Nakhoda yang menjaga arah dan ketenangan Kabinet Muharrik di setiap musim.',
+      slides: [
         {
-          name: 'Hafiz Alfariz',
-          role: 'Ketua Umum (Mas’ul)',
-          photo: 'assets/ig/ketum.jpg',
-          message: 'Terima kasih sudah berdiri paling depan, tetap tenang di tengah badai rapat, dan selalu memastikan tidak ada satu pun pengurus yang berjalan sendirian.'
+          img: 'assets/ig/ketum.jpg',
+          members: [
+            {
+              name: 'Hafiz Alfariz',
+              role: 'Ketua Umum (Mas’ul)',
+              x: 52,
+              y: 42,
+              message: 'Terima kasih sudah berdiri paling depan, tetap tenang di tengah badai rapat, dan selalu memastikan tidak ada satu pun pengurus yang berjalan sendirian.'
+            }
+          ]
         }
       ]
     },
@@ -243,13 +275,20 @@ window.IMIP_DATA = {
       subtitle: 'Pimpinan Utama',
       cover: 'assets/ig/koor-akhwat.jpg',
       likes: 123,
-      caption: 'Penjaga kehangatan, energi positif, dan ruang aman bagi seluruh akhwat Muharrik.',
-      members: [
+      date: '12 Agustus',
+      caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Penjaga kehangatan, energi positif, dan ruang aman bagi seluruh akhwat Muharrik.',
+      slides: [
         {
-          name: 'Talitha Ranti Ardiningrum',
-          role: 'Koordinator Akhwat',
-          photo: 'assets/ig/koor-akhwat.jpg',
-          message: 'Terima kasih sudah selalu menyapa, menyemangati di setiap kolom komentar, dan menjadi tempat pulang paling hangat bagi para akhwat.'
+          img: 'assets/ig/koor-akhwat.jpg',
+          members: [
+            {
+              name: 'Talitha Ranti Ardiningrum',
+              role: 'Koordinator Akhwat',
+              x: 47,
+              y: 40,
+              message: 'Terima kasih sudah selalu menyapa, menyemangati di setiap kolom komentar, dan menjadi tempat pulang paling hangat bagi para akhwat.'
+            }
+          ]
         }
       ]
     },
@@ -260,13 +299,20 @@ window.IMIP_DATA = {
       subtitle: 'Pimpinan Utama',
       cover: 'assets/ig/sekjen.jpg',
       likes: 47,
-      caption: 'Penyeimbang ritme internal dan penggerak koordinasi lintas departemen.',
-      members: [
+      date: '12 Agustus',
+      caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Penyeimbang ritme internal dan penggerak koordinasi lintas departemen.',
+      slides: [
         {
-          name: 'Fadly Ahmad Chandi',
-          role: 'Sekretaris Jenderal',
-          photo: 'assets/ig/sekjen.jpg',
-          message: 'Terima kasih sudah menjaga ritme organisasi tetap rapi dan selalu hadir membantu saat alur koordinasi terasa penuh.'
+          img: 'assets/ig/sekjen.jpg',
+          members: [
+            {
+              name: 'Fadly Ahmad Chandi',
+              role: 'Sekretaris Jenderal',
+              x: 48,
+              y: 38,
+              message: 'Terima kasih sudah menjaga ritme organisasi tetap rapi dan selalu hadir membantu saat alur koordinasi terasa penuh.'
+            }
+          ]
         }
       ]
     },
@@ -277,25 +323,39 @@ window.IMIP_DATA = {
       subtitle: '3 Pengurus',
       cover: 'assets/ig/kesekretariatan.jpg',
       likes: 93,
-      caption: 'Garda terdepan arsip, surat-menyurat, notulensi, dan kerapian rumah IMIP.',
-      members: [
+      date: '12 Agustus',
+      caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Garda terdepan arsip, surat-menyurat, notulensi, dan kerapian rumah IMIP.',
+      slides: [
         {
-          name: 'Mutiah Nurul Hasanah',
-          role: 'Kepala Biro Kesekretariatan',
-          photo: 'assets/ig/kesekretariatan-2.jpg',
-          message: 'Terima kasih atas ketelitian dan kesabarannya mengawal surat, presensi, dan administrasi dari awal hingga akhir periode.'
+          img: 'assets/ig/kesekretariatan-2.jpg',
+          members: [
+            {
+              name: 'Mutiah Nurul Hasanah',
+              role: 'Kepala Biro Kesekretariatan',
+              x: 50,
+              y: 45,
+              message: 'Terima kasih atas ketelitian dan kesabarannya mengawal surat, presensi, dan administrasi dari awal hingga akhir periode.'
+            }
+          ]
         },
         {
-          name: 'Azizah Putri Firjatullah',
-          role: 'Anggota Biro Kesekretariatan',
-          photo: 'assets/ig/kesekretariatan-3.jpg',
-          message: 'Terima kasih selalu sigap membantu urusan administrasi dan hadir penuh kehangatan di setiap agenda.'
-        },
-        {
-          name: 'Salsabila Dwi Rahma',
-          role: 'Anggota Biro Kesekretariatan',
-          photo: 'assets/ig/kesekretariatan-3.jpg',
-          message: 'Terima kasih sudah menjaga kerapian data dan selalu jadi bagian penting dari berjalannya kesekretariatan.'
+          img: 'assets/ig/kesekretariatan-3.jpg',
+          members: [
+            {
+              name: 'Salsabila Dwi Rahma',
+              role: 'Anggota Biro Kesekretariatan',
+              x: 34,
+              y: 38,
+              message: 'Terima kasih sudah menjaga kerapian data dan selalu jadi bagian penting dari berjalannya kesekretariatan.'
+            },
+            {
+              name: 'Azizah Putri Firjatullah',
+              role: 'Anggota Biro Kesekretariatan',
+              x: 72,
+              y: 48,
+              message: 'Terima kasih selalu sigap membantu urusan administrasi dan hadir penuh kehangatan di setiap agenda.'
+            }
+          ]
         }
       ]
     },
@@ -306,25 +366,39 @@ window.IMIP_DATA = {
       subtitle: '3 Pengurus',
       cover: 'assets/ig/bendahara.jpg',
       likes: 40,
-      caption: 'Penjaga amanah kas, transparansi anggaran, dan sistem keuangan kabinet.',
-      members: [
+      date: '12 Agustus',
+      caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Penjaga amanah kas, transparansi anggaran, dan sistem keuangan kabinet.',
+      slides: [
         {
-          name: 'Riski Raditiya',
-          role: 'Kepala Biro Bendahara',
-          photo: 'assets/ig/bendahara-2.jpg',
-          message: 'Terima kasih sudah menjaga transparansi keuangan sampai bikin web bendahara, sabar menagih kas, dan memastikan proker tetap jalan.'
+          img: 'assets/ig/bendahara-2.jpg',
+          members: [
+            {
+              name: 'Riski Raditiya',
+              role: 'Kepala Biro Bendahara',
+              x: 34,
+              y: 38,
+              message: 'Terima kasih sudah menjaga transparansi keuangan sampai bikin web bendahara, sabar menagih kas, dan memastikan proker tetap jalan.'
+            },
+            {
+              name: 'Rifki Tabah Maulana',
+              role: 'Anggota Biro Bendahara',
+              x: 70,
+              y: 52,
+              message: 'Terima kasih atas kontribusi, kejujuran, dan kebersamaannya mengawal amanah keuangan selama satu periode.'
+            }
+          ]
         },
         {
-          name: 'Rifki Tabah Maulana',
-          role: 'Anggota Biro Bendahara',
-          photo: 'assets/ig/bendahara-2.jpg',
-          message: 'Terima kasih atas kontribusi, kejujuran, dan kebersamaannya mengawal amanah keuangan selama satu periode.'
-        },
-        {
-          name: 'Luthfiah Mufidah',
-          role: 'Anggota Biro Bendahara',
-          photo: 'assets/ig/bendahara-3.jpg',
-          message: 'Terima kasih sudah teliti mencatat arus dana dan selalu membantu kebutuhan anggaran tiap kegiatan.'
+          img: 'assets/ig/bendahara-3.jpg',
+          members: [
+            {
+              name: 'Luthfiah Mufidah',
+              role: 'Anggota Biro Bendahara',
+              x: 41,
+              y: 42,
+              message: 'Terima kasih sudah teliti mencatat arus dana dan selalu membantu kebutuhan anggaran tiap kegiatan.'
+            }
+          ]
         }
       ]
     },
@@ -335,55 +409,79 @@ window.IMIP_DATA = {
       subtitle: '8 Pengurus',
       cover: 'assets/ig/sosmas.jpg',
       likes: 48,
-      caption: 'Tangan-tangan yang turun langsung menebar kepedulian dan aksi nyata.',
-      members: [
+      date: '12 Agustus',
+      caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Tangan-tangan yang turun langsung menebar kepedulian dan aksi nyata.',
+      slides: [
         {
-          name: 'Rifa’i Rasyidin',
-          role: 'Kepala Departemen Sosial Masyarakat',
-          photo: 'assets/ig/sosmas-2.jpg',
-          message: 'Terima kasih sudah memimpin gerak sosial IMIP dengan tenang, tangguh, dan penuh empati.'
+          img: 'assets/ig/sosmas-2.jpg',
+          members: [
+            {
+              name: 'Ahmad Zahir Ashari',
+              role: 'Staff Departemen',
+              x: 15,
+              y: 42,
+              message: 'Terima kasih atas dedikasi dan kerja nyatanya dalam menggerakkan agenda sosial masyarakat.'
+            },
+            {
+              name: 'Rasya Abhirama',
+              role: 'Anggota',
+              x: 35,
+              y: 44,
+              message: 'Terima kasih atas tenaga, waktu, dan tawa yang kamu bawa di setiap agenda Sosmas.'
+            },
+            {
+              name: 'Rifa’i Rasyidin',
+              role: 'Kepala Departemen Sosial Masyarakat',
+              x: 52,
+              y: 36,
+              message: 'Terima kasih sudah memimpin gerak sosial IMIP dengan tenang, tangguh, dan penuh empati.'
+            },
+            {
+              name: 'Abid Dziaulhaai Faisholi',
+              role: 'Anggota',
+              x: 65,
+              y: 42,
+              message: 'Terima kasih selalu bisa diandalkan dari awal Ramadhan hingga akhir periode.'
+            },
+            {
+              name: 'Agung Fachreza',
+              role: 'Anggota',
+              x: 83,
+              y: 40,
+              message: 'Terima kasih sudah ikut turun tangan tanpa banyak bicara dan selalu menjaga kekompakan tim.'
+            }
+          ]
         },
         {
-          name: 'Arrafi Malik Satrio',
-          role: 'Staff Departemen',
-          photo: 'assets/ig/sosmas.jpg',
-          message: 'Terima kasih selalu siap turun ke lapangan dan meramaikan suasana dengan semangat kebersamaan.'
+          img: 'assets/ig/sosmas-3.jpg',
+          members: [
+            {
+              name: 'Najwa Azmi',
+              role: 'Anggota',
+              x: 33,
+              y: 40,
+              message: 'Terima kasih sudah menghadirkan ketulusan dan kelembutan di setiap aksi berbagi.'
+            },
+            {
+              name: 'Sarah Muthmainnah Prayogo',
+              role: 'Anggota',
+              x: 75,
+              y: 46,
+              message: 'Terima kasih selalu siap membantu dan menjaga hangatnya barisan Sosial Masyarakat.'
+            }
+          ]
         },
         {
-          name: 'Ahmad Zahir Ashari',
-          role: 'Staff Departemen',
-          photo: 'assets/ig/sosmas-2.jpg',
-          message: 'Terima kasih atas dedikasi dan kerja nyatanya dalam menggerakkan agenda sosial masyarakat.'
-        },
-        {
-          name: 'Abid Dziaulhaai Faisholi',
-          role: 'Anggota',
-          photo: 'assets/ig/sosmas-2.jpg',
-          message: 'Terima kasih selalu bisa diandalkan dari awal Ramadhan hingga akhir periode.'
-        },
-        {
-          name: 'Agung Fachreza',
-          role: 'Anggota',
-          photo: 'assets/ig/sosmas-2.jpg',
-          message: 'Terima kasih sudah ikut turun tangan tanpa banyak bicara dan selalu menjaga kekompakan tim.'
-        },
-        {
-          name: 'Rasya Abhirama',
-          role: 'Anggota',
-          photo: 'assets/ig/sosmas-2.jpg',
-          message: 'Terima kasih atas tenaga, waktu, dan tawa yang kamu bawa di setiap agenda Sosmas.'
-        },
-        {
-          name: 'Najwa Azmi',
-          role: 'Anggota',
-          photo: 'assets/ig/sosmas-3.jpg',
-          message: 'Terima kasih sudah menghadirkan ketulusan dan kelembutan di setiap aksi berbagi.'
-        },
-        {
-          name: 'Sarah Muthmainnah Prayogo',
-          role: 'Anggota',
-          photo: 'assets/ig/sosmas-3.jpg',
-          message: 'Terima kasih selalu siap membantu dan menjaga hangatnya barisan Sosial Masyarakat.'
+          img: 'assets/ig/sosmas.jpg',
+          members: [
+            {
+              name: 'Arrafi Malik Satrio',
+              role: 'Staff Departemen',
+              x: 89,
+              y: 42,
+              message: 'Terima kasih selalu siap turun ke lapangan dan meramaikan suasana dengan semangat kebersamaan.'
+            }
+          ]
         }
       ]
     },
@@ -394,43 +492,60 @@ window.IMIP_DATA = {
       subtitle: '6 Pengurus',
       cover: 'assets/ig/kaderisasi.jpg',
       likes: 66,
-      caption: 'Jantung pembinaan yang merawat ruhiyah, kedekatan, dan lahirnya penerus.',
-      members: [
+      date: '12 Agustus',
+      caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Jantung pembinaan yang merawat ruhiyah, kedekatan, dan lahirnya penerus.',
+      slides: [
         {
-          name: 'Nurul Kamilah',
-          role: 'Kepala Departemen Kaderisasi',
-          photo: 'assets/ig/kaderisasi-2.jpg',
-          message: 'Terima kasih sudah merawat kader dan pengurus dengan penuh kesabaran, ketegasan, dan kasih sayang.'
+          img: 'assets/ig/kaderisasi-2.jpg',
+          members: [
+            {
+              name: 'Asiah',
+              role: 'Anggota',
+              x: 18,
+              y: 36,
+              message: 'Terima kasih atas kehangatan dan keaktifannya menjaga kedekatan antar pengurus dan kader baru.'
+            },
+            {
+              name: 'Nazala Aulia Sulton Firdausy',
+              role: 'Anggota',
+              x: 37,
+              y: 46,
+              message: 'Terima kasih selalu memberi energi baik dan tulus membantu jalannya agenda pembinaan.'
+            },
+            {
+              name: 'Nurul Kamilah',
+              role: 'Kepala Departemen Kaderisasi',
+              x: 62,
+              y: 44,
+              message: 'Terima kasih sudah merawat kader dan pengurus dengan penuh kesabaran, ketegasan, dan kasih sayang.'
+            },
+            {
+              name: 'Faridah Rihadatul ‘Aisy',
+              role: 'Staff Departemen',
+              x: 84,
+              y: 40,
+              message: 'Terima kasih selalu mendampingi proses pembinaan dan menjaga energi positif Kaderisasi.'
+            }
+          ]
         },
         {
-          name: 'Faridah Rihadatul ‘Aisy',
-          role: 'Staff Departemen',
-          photo: 'assets/ig/kaderisasi-2.jpg',
-          message: 'Terima kasih selalu mendampingi proses pembinaan dan menjaga energi positif Kaderisasi.'
-        },
-        {
-          name: 'Abdul Malik',
-          role: 'Anggota',
-          photo: 'assets/ig/kaderisasi-3.jpg',
-          message: 'Terima kasih atas ketekunan dan kontribusinya di balik suksesnya Dauroh, Rihlah, dan Mabit.'
-        },
-        {
-          name: 'Umar',
-          role: 'Anggota',
-          photo: 'assets/ig/kaderisasi-3.jpg',
-          message: 'Terima kasih sudah selalu hadir membantu teknis maupun ruhiyah dalam setiap program kaderisasi.'
-        },
-        {
-          name: 'Asiah',
-          role: 'Anggota',
-          photo: 'assets/ig/kaderisasi-2.jpg',
-          message: 'Terima kasih atas kehangatan dan keaktifannya menjaga kedekatan antar pengurus dan kader baru.'
-        },
-        {
-          name: 'Nazala Aulia Sulton Firdausy',
-          role: 'Anggota',
-          photo: 'assets/ig/kaderisasi-2.jpg',
-          message: 'Terima kasih selalu memberi energi baik dan tulus membantu jalannya agenda pembinaan.'
+          img: 'assets/ig/kaderisasi-3.jpg',
+          members: [
+            {
+              name: 'Abdul Malik',
+              role: 'Anggota',
+              x: 34,
+              y: 40,
+              message: 'Terima kasih atas ketekunan dan kontribusinya di balik suksesnya Dauroh, Rihlah, dan Mabit.'
+            },
+            {
+              name: 'Umar',
+              role: 'Anggota',
+              x: 78,
+              y: 48,
+              message: 'Terima kasih sudah selalu hadir membantu teknis maupun ruhiyah dalam setiap program kaderisasi.'
+            }
+          ]
         }
       ]
     },
@@ -441,55 +556,74 @@ window.IMIP_DATA = {
       subtitle: '8 Pengurus',
       cover: 'assets/ig/humed.jpg',
       likes: 66,
-      caption: 'Di balik kamera, desain, narasi, dan jembatan silaturahmi lintas kampus.',
-      members: [
+      date: '12 Agustus',
+      caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Di balik kamera, desain, narasi, dan jembatan silaturahmi lintas kampus.',
+      slides: [
         {
-          name: 'Muhammad Iqbal Addin',
-          role: 'Kepala Departemen Humas & Media',
-          photo: 'assets/ig/humed-2.jpg',
-          message: 'Terima kasih sudah mengarahkan identitas visual dan wajah publikasi Kabinet Muharrik dengan sangat berkarakter.'
+          img: 'assets/ig/humed-2.jpg',
+          members: [
+            {
+              name: 'Fatih Rahmat Ubaidillah',
+              role: 'Anggota',
+              x: 14,
+              y: 38,
+              message: 'Terima kasih atas ide kreatif, keaktifan, dan kehadirannya di berbagai momentum penting.'
+            },
+            {
+              name: 'Fajar Saputra',
+              role: 'Anggota',
+              x: 24,
+              y: 45,
+              message: 'Terima kasih atas dedikasi di balik lensa dan keaktifannya meramaikan barisan HuMed.'
+            },
+            {
+              name: 'Muhammad Iqbal Addin',
+              role: 'Kepala Departemen Humas & Media',
+              x: 43,
+              y: 38,
+              message: 'Terima kasih sudah mengarahkan identitas visual dan wajah publikasi Kabinet Muharrik dengan sangat berkarakter.'
+            },
+            {
+              name: 'Bintang Chikal Raya',
+              role: 'Anggota',
+              x: 61,
+              y: 46,
+              message: 'Terima kasih sudah mengabadikan ribuan momen berharga sehingga kita punya kenangan seindah ini.'
+            },
+            {
+              name: 'Muhammad Haris',
+              role: 'Staff Departemen',
+              x: 76,
+              y: 40,
+              message: 'Terima kasih atas karya desain yang selalu memukau dan lemburan di balik layar setiap publikasi.'
+            },
+            {
+              name: 'Ilham Maulana',
+              role: 'Anggota',
+              x: 86,
+              y: 34,
+              message: 'Terima kasih sudah membantu dokumentasi dan komunikasi eksternal tetap berjalan lancar.'
+            }
+          ]
         },
         {
-          name: 'Muhammad Haris',
-          role: 'Staff Departemen',
-          photo: 'assets/ig/humed-2.jpg',
-          message: 'Terima kasih atas karya desain yang selalu memukau dan lemburan di balik layar setiap publikasi.'
-        },
-        {
-          name: 'Bintang Chikal Raya',
-          role: 'Anggota',
-          photo: 'assets/ig/humed-2.jpg',
-          message: 'Terima kasih sudah mengabadikan ribuan momen berharga sehingga kita punya kenangan seindah ini.'
-        },
-        {
-          name: 'Fatih Rahmat Ubaidillah',
-          role: 'Anggota',
-          photo: 'assets/ig/humed-2.jpg',
-          message: 'Terima kasih atas ide kreatif, keaktifan, dan kehadirannya di berbagai momentum penting.'
-        },
-        {
-          name: 'Ilham Maulana',
-          role: 'Anggota',
-          photo: 'assets/ig/humed-2.jpg',
-          message: 'Terima kasih sudah membantu dokumentasi dan komunikasi eksternal tetap berjalan lancar.'
-        },
-        {
-          name: 'Fajar Saputra',
-          role: 'Anggota',
-          photo: 'assets/ig/humed-2.jpg',
-          message: 'Terima kasih atas dedikasi di balik lensa dan keaktifannya meramaikan barisan HuMed.'
-        },
-        {
-          name: 'Adilah Qudsi Fathiyya',
-          role: 'Anggota',
-          photo: 'assets/ig/humed-3.jpg',
-          message: 'Terima kasih atas sentuhan kreativitas dan konsistensinya menjaga komunikasi publik IMIP.'
-        },
-        {
-          name: 'Nadisa Zahra',
-          role: 'Anggota',
-          photo: 'assets/ig/humed-3.jpg',
-          message: 'Terima kasih sudah tulus berkontribusi di setiap publikasi dan relasi media kabinet.'
+          img: 'assets/ig/humed-3.jpg',
+          members: [
+            {
+              name: 'Adilah Qudsi Fathiyya',
+              role: 'Anggota',
+              x: 34,
+              y: 42,
+              message: 'Terima kasih atas sentuhan kreativitas dan konsistensinya menjaga komunikasi publik IMIP.'
+            },
+            {
+              name: 'Nadisa Zahra',
+              role: 'Anggota',
+              x: 70,
+              y: 44,
+              message: 'Terima kasih sudah tulus berkontribusi di setiap publikasi dan relasi media kabinet.'
+            }
+          ]
         }
       ]
     },
@@ -500,61 +634,81 @@ window.IMIP_DATA = {
       subtitle: '9 Pengurus',
       cover: 'assets/ig/syiar.jpg',
       likes: 79,
-      caption: 'Menyalakan nilai-nilai Islam lewat kajian, konten, dan momen besar umat.',
-      members: [
+      date: '12 Agustus',
+      caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Menyalakan nilai-nilai Islam lewat kajian, konten, dan momen besar umat.',
+      slides: [
         {
-          name: 'Fayaliq Syabab Muhammad',
-          role: 'Kepala Departemen Syi’ar Islam',
-          photo: 'assets/ig/syiar-2.jpg',
-          message: 'Terima kasih sudah memimpin departemen dengan ide-ide segar dan ketulusan menjaga napas dakwah kampus.'
+          img: 'assets/ig/syiar-2.jpg',
+          members: [
+            {
+              name: 'Dimas Alfianoci Sadiyo',
+              role: 'Anggota',
+              x: 16,
+              y: 38,
+              message: 'Terima kasih selalu siaga membantu dari persiapan teknis hingga berjalannya acara.'
+            },
+            {
+              name: 'Rosyid Raihan Syah',
+              role: 'Staff Departemen',
+              x: 34,
+              y: 42,
+              message: 'Terima kasih sudah menjadi penggerak yang selalu hadir dan membawa suasana hangat.'
+            },
+            {
+              name: 'Fayaliq Syabab Muhammad',
+              role: 'Kepala Departemen Syi’ar Islam',
+              x: 52,
+              y: 36,
+              message: 'Terima kasih sudah memimpin departemen dengan ide-ide segar dan ketulusan menjaga napas dakwah kampus.'
+            },
+            {
+              name: 'Arsya Khairu Biaggi',
+              role: 'Anggota',
+              x: 66,
+              y: 40,
+              message: 'Terima kasih atas semangat belajar, keberanian, dan kontribusinya di setiap kegiatan Syi’ar.'
+            },
+            {
+              name: 'Muhammad Naufal Aziz Mustaqhfir',
+              role: 'Anggota',
+              x: 84,
+              y: 36,
+              message: 'Terima kasih atas kerelaan waktu dan tenaganya menyukseskan agenda-agenda syiar Islam.'
+            }
+          ]
         },
         {
-          name: 'Wilda Sulistia Ariani',
-          role: 'Staff Departemen',
-          photo: 'assets/ig/syiar-3.jpg',
-          message: 'Terima kasih atas konsistensi dan tanggung jawabnya mengawal program-program Syi’ar.'
-        },
-        {
-          name: 'Almalia Azzahra Wally',
-          role: 'Staff Departemen',
-          photo: 'assets/ig/syiar-3.jpg',
-          message: 'Terima kasih selalu siap merapikan konsep acara dan menjaga semangat tim tetap menyala.'
-        },
-        {
-          name: 'Rosyid Raihan Syah',
-          role: 'Staff Departemen',
-          photo: 'assets/ig/syiar-2.jpg',
-          message: 'Terima kasih sudah menjadi penggerak yang selalu hadir dan membawa suasana hangat.'
-        },
-        {
-          name: 'Arsya Khairu Biaggi',
-          role: 'Anggota',
-          photo: 'assets/ig/syiar-2.jpg',
-          message: 'Terima kasih atas semangat belajar, keberanian, dan kontribusinya di setiap kegiatan Syi’ar.'
-        },
-        {
-          name: 'Dimas Alfianoci Sadiyo',
-          role: 'Anggota',
-          photo: 'assets/ig/syiar-2.jpg',
-          message: 'Terima kasih selalu siaga membantu dari persiapan teknis hingga berjalannya acara.'
-        },
-        {
-          name: 'Muhammad Naufal Aziz Mustaqhfir',
-          role: 'Anggota',
-          photo: 'assets/ig/syiar-2.jpg',
-          message: 'Terima kasih atas kerelaan waktu dan tenaganya menyukseskan agenda-agenda syiar Islam.'
-        },
-        {
-          name: 'Ardelia Benita Irma',
-          role: 'Anggota',
-          photo: 'assets/ig/syiar-3.jpg',
-          message: 'Terima kasih sudah ikut menghidupkan ruang dakwah dan selalu ramah kepada siapa pun.'
-        },
-        {
-          name: 'Rida Dzakiyyah',
-          role: 'Anggota',
-          photo: 'assets/ig/syiar-3.jpg',
-          message: 'Terima kasih atas kehadirannya yang selalu menenangkan dan menguatkan tim Syi’ar.'
+          img: 'assets/ig/syiar-3.jpg',
+          members: [
+            {
+              name: 'Rida Dzakiyyah',
+              role: 'Anggota',
+              x: 20,
+              y: 34,
+              message: 'Terima kasih atas kehadirannya yang selalu menenangkan dan menguatkan tim Syi’ar.'
+            },
+            {
+              name: 'Wilda Sulistia Ariani',
+              role: 'Staff Departemen',
+              x: 42,
+              y: 44,
+              message: 'Terima kasih atas konsistensi dan tanggung jawabnya mengawal program-program Syi’ar.'
+            },
+            {
+              name: 'Almalia Azzahra Wally',
+              role: 'Staff Departemen',
+              x: 63,
+              y: 46,
+              message: 'Terima kasih selalu siap merapikan konsep acara dan menjaga semangat tim tetap menyala.'
+            },
+            {
+              name: 'Ardelia Benita Irma',
+              role: 'Anggota',
+              x: 82,
+              y: 36,
+              message: 'Terima kasih sudah ikut menghidupkan ruang dakwah dan selalu ramah kepada siapa pun.'
+            }
+          ]
         }
       ]
     },
@@ -565,119 +719,171 @@ window.IMIP_DATA = {
       subtitle: '5 Pengurus',
       cover: 'assets/ig/uus.jpg',
       likes: 46,
-      caption: 'Penopang kemandirian finansial lewat danusan kreatif dan produk kebanggaan IMIP.',
-      members: [
+      date: '12 Agustus',
+      caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Penopang kemandirian finansial lewat danusan kreatif dan produk kebanggaan IMIP.',
+      slides: [
         {
-          name: 'Muhammad Raihan Rionaldho',
-          role: 'Kepala Divisi UUS',
-          photo: 'assets/ig/uus-2.jpg',
-          message: 'Terima kasih sudah menggerakkan roda usaha syariah dan menjaga semangat tim tetap solid.'
+          img: 'assets/ig/uus-2.jpg',
+          members: [
+            {
+              name: 'Muhammad Raihan Rionaldho',
+              role: 'Kepala Divisi UUS',
+              x: 16,
+              y: 38,
+              message: 'Terima kasih sudah menggerakkan roda usaha syariah dan menjaga semangat tim tetap solid.'
+            },
+            {
+              name: 'Muhammad Fitra Robbani',
+              role: 'Anggota',
+              x: 34,
+              y: 42,
+              message: 'Terima kasih atas keikhlasannya membantu operasional dan pemasaran usaha kabinet.'
+            },
+            {
+              name: 'Edriyan Valevi',
+              role: 'Anggota',
+              x: 65,
+              y: 38,
+              message: 'Terima kasih sudah menjadi bagian penting di balik setiap produk dan danusan UUS.'
+            },
+            {
+              name: 'Muhammad Doddy Bakar Nur Junior',
+              role: 'Anggota',
+              x: 83,
+              y: 42,
+              message: 'Terima kasih selalu bawa keceriaan dan siap turun membantu di berbagai event IMIP.'
+            }
+          ]
         },
         {
-          name: 'Edriyan Valevi',
-          role: 'Anggota',
-          photo: 'assets/ig/uus-2.jpg',
-          message: 'Terima kasih sudah menjadi bagian penting di balik setiap produk dan danusan UUS.'
-        },
-        {
-          name: 'Muhammad Fitra Robbani',
-          role: 'Anggota',
-          photo: 'assets/ig/uus-2.jpg',
-          message: 'Terima kasih atas keikhlasannya membantu operasional dan pemasaran usaha kabinet.'
-        },
-        {
-          name: 'Muhammad Doddy Bakar Nur Junior',
-          role: 'Anggota',
-          photo: 'assets/ig/uus-2.jpg',
-          message: 'Terima kasih selalu bawa keceriaan dan siap turun membantu di berbagai event IMIP.'
-        },
-        {
-          name: 'Salsabilah Ramadhani',
-          role: 'Anggota',
-          photo: 'assets/ig/uus-3.jpg',
-          message: 'Terima kasih atas ketelatenan dan kontribusinya menyukseskan setiap program UUS.'
+          img: 'assets/ig/uus-3.jpg',
+          members: [
+            {
+              name: 'Salsabilah Ramadhani',
+              role: 'Anggota',
+              x: 50,
+              y: 46,
+              message: 'Terima kasih atas ketelatenan dan kontribusinya menyukseskan setiap program UUS.'
+            }
+          ]
         }
       ]
     }
   ],
 
   wrapped: {
-    overviewStats: [
-      { value: 45, suffix: '', label: 'Pengurus Hebat' },
-      { value: 15, suffix: '', label: 'Agenda & Proker' },
-      { value: 8, suffix: '', label: 'Biro & Departemen' },
-      { value: 2400, suffix: '+', label: 'Momen Terabadikan' }
-    ],
-    ikhwanAktif: {
-      badge: 'NOMINASI #1 • IKHWAN',
-      title: 'Ikhwan Paling Aktif',
-      winner: {
+    slides: [
+      {
+        type: 'stats',
+        badge: 'REKAP 1 PERIODE',
+        title: 'Perjalanan Kabinet Muharrik dalam Angka',
+        subtitle: 'Setiap angka ini lahir dari waktu dan hati yang kalian titipkan.',
+        stats: [
+          { value: 45, suffix: '', label: 'Pengurus Hebat' },
+          { value: 15, suffix: '', label: 'Agenda & Proker' },
+          { value: 8, suffix: '', label: 'Biro & Departemen' },
+          { value: 2400, suffix: '+', label: 'Momen Terabadikan' }
+        ]
+      },
+      {
+        type: 'winner',
+        badge: 'PENGHARGAAN #1 • IKHWAN',
+        title: 'Ikhwan Paling Aktif',
         name: 'Fayaliq Syabab Muhammad',
         role: 'Departemen Syi’ar Islam',
-        note: 'Selalu hadir di garis depan koordinasi, isi kajian, hingga bantu divisi lain tanpa diminta.'
+        note: 'Selalu hadir di garis depan koordinasi, mengisi kajian, hingga siap membantu divisi lain bahkan sebelum diminta.'
       },
-      nominees: [
-        { name: 'Fadly Ahmad Chandi', role: 'Sekretaris Jenderal' },
-        { name: 'Rifa’i Rasyidin', role: 'Sosial Masyarakat' },
-        { name: 'Muhammad Haris', role: 'Humas & Media' }
-      ]
-    },
-    akhwatAktif: {
-      badge: 'NOMINASI #2 • AKHWAT',
-      title: 'Akhwat Paling Aktif',
-      winner: {
+      {
+        type: 'winner',
+        badge: 'PENGHARGAAN #2 • AKHWAT',
+        title: 'Akhwat Paling Aktif',
         name: 'Mutiah Nurul Hasanah',
         role: 'Biro Kesekretariatan',
-        note: 'Dari notulensi rapat sampai surat acara malam hari, kehadirannya selalu jadi jangkar tim.'
+        note: 'Dari notulensi rapat hingga pengawalan surat larut malam, ketekunan dan kehadirannya selalu menjadi jangkar tim.'
       },
-      nominees: [
-        { name: 'Talitha Ranti Ardiningrum', role: 'Koordinator Akhwat' },
-        { name: 'Nurul Kamilah', role: 'Departemen Kaderisasi' },
-        { name: 'Wilda Sulistia Ariani', role: 'Departemen Syi’ar Islam' }
-      ]
-    },
-    departemenAwards: {
-      badge: 'NOMINASI #3 • DEPARTEMEN',
-      title: '4 Departemen Ter-…',
-      items: [
-        { tag: 'Teraktif', name: 'Departemen Syi’ar Islam', desc: 'Rutin menebar syiar dari Ramadhan hingga Gema Maulid.' },
-        { tag: 'Terkompak', name: 'Departemen Kaderisasi', desc: 'Selalu solid menjaga hangatnya kebersamaan antar pengurus.' },
-        { tag: 'Terkreatif', name: 'Departemen Humas & Media', desc: 'Menghidupkan wajah visual Kabinet Muharrik di setiap feed.' },
-        { tag: 'Ter-gercep', name: 'Biro Kesekretariatan & Bendahara', desc: 'Siaga penuh mengawal surat, absensi, dan amanah dana.' }
-      ]
-    },
-    prokerAwards: {
-      badge: 'NOMINASI #4 • PROGRAM KERJA',
-      title: '4 Proker Ter-…',
-      items: [
-        { tag: 'Ter-berkesan', name: 'Dauroh 2026', desc: 'Titik balik di mana rasa canggung berubah jadi saudara.' },
-        { tag: 'Ter-ramai', name: 'Gema Maulid & Open House', desc: 'Menyambut puluhan wajah baru dengan penuh semangat.' },
-        { tag: 'Ter-haru', name: 'IMIP Mengajar 2026', desc: 'Senyum tulus adik-adik yang bikin lelah langsung terbayar.' },
-        { tag: 'Ter-seru', name: 'Rihlah & MABIT 2026', desc: 'Tawa lepas, refleksi malam, dan kenangan tanpa sekat.' }
-      ]
-    }
+      {
+        type: 'award',
+        badge: 'DEPARTEMEN • 1 / 4',
+        tag: 'Departemen Teraktif',
+        name: 'Departemen Syi’ar Islam',
+        desc: 'Menghidupkan napas dakwah kampus sepanjang tahun — dari rangkaian Ramadhan, MABIT, hingga semarak Gema Maulid.',
+        featured: false
+      },
+      {
+        type: 'award',
+        badge: 'DEPARTEMEN • 2 / 4',
+        tag: 'Departemen Terkompak',
+        name: 'Departemen Kaderisasi',
+        desc: 'Selalu berdiri dalam satu frekuensi menjaga hangatnya ukhuwah, membina kader, dan merangkul setiap pengurus.',
+        featured: false
+      },
+      {
+        type: 'award',
+        badge: 'DEPARTEMEN • 3 / 4',
+        tag: 'Departemen Terkreatif',
+        name: 'Departemen Humas & Media',
+        desc: 'Mengemas pesan dakwah dan seluruh jejak dokumentasi Kabinet Muharrik menjadi karya visual yang hidup dan berkarakter.',
+        featured: false
+      },
+      {
+        type: 'award',
+        badge: 'DEPARTEMEN • 4 / 4',
+        tag: 'Departemen Terbaik',
+        name: 'Biro Kesekretariatan & Bendahara',
+        desc: 'Pilar sunyi di balik layar yang menjaga rapi setiap arsip surat, sistem kas, dan kelancaran seluruh roda organisasi.',
+        featured: true
+      },
+      {
+        type: 'award',
+        badge: 'PROGRAM KERJA • 1 / 4',
+        tag: 'Proker Ter-ramai',
+        name: 'Gema Maulid & Open House 2026',
+        desc: 'Membuka pintu rumah IMIP selebar-lebarnya dan mempertemukan puluhan wajah baru dalam satu ruang penuh antusiasme.',
+        featured: false
+      },
+      {
+        type: 'award',
+        badge: 'PROGRAM KERJA • 2 / 4',
+        tag: 'Proker Ter-seru',
+        name: 'Rihlah & MABIT 2026',
+        desc: 'Tawa lepas sepanjang jalan, kehangatan malam kebersamaan, dan ruang jujur untuk saling mengenal tanpa sekat jabatan.',
+        featured: false
+      },
+      {
+        type: 'award',
+        badge: 'PROGRAM KERJA • 3 / 4',
+        tag: 'Proker Ter-haru',
+        name: 'IMIP Mengajar 2026',
+        desc: 'Berbagi ilmu sederhana yang justru dibalas oleh tatapan tulus adik-adik — momen yang selalu berhasil melembutkan hati.',
+        featured: false
+      },
+      {
+        type: 'award',
+        badge: 'PROGRAM KERJA • 4 / 4',
+        tag: 'Proker Ter-berkesan',
+        name: 'Dauroh 2026',
+        desc: 'Titik balik paling membekas di sepanjang periode — saat kelelahan tiga hari menyatukan 45 kepala menjadi satu keluarga.',
+        featured: true
+      }
+    ]
   },
 
   initialComments: [
     {
       name: 'Talitha Ranti',
-      divisi: 'Koordinator Akhwat',
       text: 'Makasih banyak yaa semua pengurus Muharrik 2026. Kalian bukan cuma tim kerja, tapi rumah yang selalu bikin kangen.'
     },
     {
       name: 'Hafiz Alfariz',
-      divisi: 'Ketua Umum',
       text: 'Jazakumullahu khairan katsiran untuk seluruh pengorbanan waktu, pikiran, dan hati selama satu periode ini. Semoga Allah balas dengan keberkahan terbaik.'
     },
     {
-      name: 'Muhammad Iqbal Addin',
-      divisi: 'Humas & Media',
-      text: 'Ribuan foto di folder dokum jadi saksi kalau kita pernah sekompak dan sehangat ini. Sukses terus di langkah selanjutnya!'
+      name: 'Anonim',
+      text: 'Ribuan foto di folder dokum jadi saksi kalau kita pernah sekompak dan sehangat ini. Tetap jaga ukhuwah ini ya teman-teman!'
     },
     {
       name: 'Nurul Kamilah',
-      divisi: 'Kaderisasi',
-      text: 'Terharu banget liat kilas balik dari Raker sampai Mabit. Tetap jaga ukhuwah ini walaupun periode berganti ya teman-teman!'
+      text: 'Terharu banget liat kilas balik dari Raker sampai Mabit. Sukses terus di langkah selanjutnya keluarga Muharrik!'
     }
   ]
 };

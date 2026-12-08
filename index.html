@@ -7,7 +7,7 @@
   <meta name="description" content="Perjalanan, kenangan, dan apresiasi untuk 45 pengurus Kabinet Muharrik LDK IMIP 2026.">
   <link rel="icon" type="image/png" href="assets/brand/logokabinetjelas.png">
 
-  <!-- Google Fonts: Playfair Display for emotional editorial letter & quotes -->
+  <!-- Google Fonts: Playfair Display for emotional editorial quotes & closing -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,600&display=swap" rel="stylesheet">
@@ -19,91 +19,133 @@
   <!-- Audio BGM -->
   <audio id="bgmAudio" src="music/bgm.mp3" preload="auto" loop></audio>
 
+  <!-- Progressive Dark -> Navy Ink Spread Layer -->
+  <div id="navySpreadLayer" aria-hidden="true"></div>
+
   <!-- Subtle Floating Particle Canvas -->
   <canvas id="ambientCanvas" aria-hidden="true"></canvas>
 
-  <!-- Subtle Floating Cabinet Ornaments -->
+  <!-- Subtle Floating Cabinet Ornaments (fade in after opening) -->
   <div class="ambient-ornaments" aria-hidden="true">
     <img src="assets/brand/bungaoraneblur.png" alt="" class="ornament orn-1">
     <img src="assets/brand/bungabirublur.png" alt="" class="ornament orn-2">
     <img src="assets/brand/bintangorange.png" alt="" class="ornament orn-3">
   </div>
 
-  <!-- Minimal Sound Toggle -->
+  <!-- Minimal Sound Toggle (positioned cleanly below progress bars) -->
   <button id="soundToggleBtn" type="button" class="sound-toggle" aria-label="Toggle musik latar" title="Musik Latar">
     <span id="soundIcon">🔇</span>
   </button>
 
   <!-- =========================================================
-       PHASE 1: OPENING (Dark -> Navy -> Emblem -> Typewriter)
+       PHASE 1: OPENING (Pure Dark -> Venom Navy Spread -> Slow Typewriter)
        ========================================================= -->
   <section id="phaseOpening" class="phase phase-active" aria-label="Pembukaan">
     <div class="opening-inner">
       <div class="opening-quotes" id="openingQuotes">
         <p id="quoteLine" class="typewriter-quote"></p>
       </div>
-
-      <div class="emblem-stage" id="emblemStage">
-        <img src="assets/brand/logokabinetblur.png" alt="" class="emblem-img emblem-blur" id="emblemBlur">
-        <img src="assets/brand/logokabinetjelas.png" alt="Logo Kabinet Muharrik" class="emblem-img emblem-clear" id="emblemClear">
-      </div>
-
-      <div class="opening-brand-title" id="openingBrandTitle">
-        <span class="pill-tag">LDK IMIP POLIMEDIA • 2026</span>
-        <h1>Kabinet Muharrik</h1>
-        <p>Faith Forward — Satukan Langkah, Nyalakan Cahaya Dakwah</p>
-      </div>
-
       <p id="openingPrompt" class="tap-prompt">✨ Sentuh di mana saja untuk memulai perjalanan</p>
     </div>
   </section>
 
   <!-- =========================================================
-       PHASE 2: ENVELOPE & LETTER
+       PHASE 2: WHITE FLIP-ABLE ENVELOPE & FORMAL SPM LETTER
        ========================================================= -->
   <section id="phaseLetter" class="phase" aria-label="Surat Kabinet">
     <div class="letter-stage">
-      <!-- Envelope Container -->
+      <!-- White Flip-able Envelope -->
       <div id="envelopeWrap" class="envelope-wrap">
-        <p class="envelope-hint" id="envelopeHint">Ada satu surat untukmu sebelum kita melihat kembali semuanya.</p>
-        <button type="button" id="envelopeBtn" class="envelope" aria-label="Buka surat kabinet">
-          <div class="envelope-back"></div>
-          <div class="envelope-letter-peek">
-            <span>Kabinet Muharrik 2026</span>
+        <p class="envelope-hint">Ada satu surat resmi yang menunggu untuk kamu buka.</p>
+
+        <div class="envelope-scene" id="envelopeScene">
+          <div class="envelope-3d" id="envelopeCard">
+            <!-- FRONT FACE: Formal White Cover -->
+            <div class="envelope-face envelope-face-front">
+              <div class="env-front-top">
+                <img src="assets/brand/imip-logo.png" alt="LDK IMIP" class="env-mini-logo">
+                <img src="assets/brand/logokabinetjelas.png" alt="Kabinet Muharrik" class="env-mini-crest">
+              </div>
+              <div class="env-front-center">
+                <span class="env-front-kicker">UNTUK SELURUH PENGURUS</span>
+                <h2 id="envFrontGreeting">Dear Pejuang Dakwah</h2>
+                <p id="envFrontSub">Kabinet Muharrik — LDK IMIP Polimedia 2026</p>
+              </div>
+              <div class="env-front-bottom">
+                <span>Geser atau balik amplop untuk membuka segel ↻</span>
+              </div>
+            </div>
+
+            <!-- BACK FACE: Flap & Seal -->
+            <div class="envelope-face envelope-face-back">
+              <div class="env-back-flap" id="envBackFlap"></div>
+              <div class="env-back-pocket"></div>
+              <button type="button" class="env-seal-btn" id="openEnvelopeBtn" aria-label="Buka segel surat">
+                <img src="assets/brand/logokabinetjelas.png" alt="Segel Kabinet Muharrik">
+                <span>Ketuk untuk buka</span>
+              </button>
+            </div>
           </div>
-          <div class="envelope-front"></div>
-          <div class="envelope-flap" id="envelopeFlap"></div>
-          <div class="envelope-seal" id="envelopeSeal">
-            <img src="assets/brand/logokabinetjelas.png" alt="Segel Muharrik">
-          </div>
-        </button>
-        <span class="envelope-cta-label">Ketuk amplop untuk membuka</span>
-      </div>
-
-      <!-- Opened Scrollable Letter -->
-      <article id="letterPaper" class="letter-paper" aria-hidden="true">
-        <img src="assets/brand/bungaorangejelas.png" alt="" class="paper-flower paper-flower-tr" aria-hidden="true">
-        <img src="assets/brand/bungabirujelas.png" alt="" class="paper-flower paper-flower-bl" aria-hidden="true">
-
-        <header class="letter-header">
-          <img src="assets/brand/horizontal-logo.png" alt="LDK IMIP Kabinet Muharrik" class="letter-logo">
-          <span id="letterDate" class="letter-date"></span>
-        </header>
-
-        <div class="letter-body">
-          <p id="letterRecipient" class="letter-recipient"></p>
-          <div id="letterParagraphs" class="letter-paragraphs"></div>
-          <p id="letterClosingLine" class="letter-closing-line"></p>
         </div>
 
-        <footer class="letter-footer">
-          <div class="signature-block">
-            <div class="signature-visuals">
-              <img id="letterStamp" src="" alt="Stempel LDK IMIP" class="letter-stamp">
-              <img id="letterSignature" src="" alt="Tanda tangan Ketua Umum" class="letter-signature">
+        <div class="envelope-actions">
+          <button type="button" id="flipEnvelopeBtn" class="btn-ghost btn-small">↻ Balik Amplop</button>
+          <button type="button" id="openEnvelopeActionBtn" class="btn-primary btn-small">Buka Surat</button>
+        </div>
+      </div>
+
+      <!-- Formal White SPM Letter Paper -->
+      <article id="letterPaper" class="letter-paper spm-paper" aria-hidden="true">
+        <img src="assets/brand/watermark-muharrik.png" alt="" class="spm-watermark" aria-hidden="true">
+
+        <!-- Official Kop Surat -->
+        <header class="spm-kop">
+          <img src="assets/brand/logo-polimedia.png" alt="Polimedia" class="spm-kop-left">
+          <div class="spm-kop-center">
+            <p class="spm-kop-title">UNIT KEGIATAN MAHASISWA</p>
+            <p class="spm-kop-title">LDK IKATAN MAHASISWA ISLAM</p>
+            <p class="spm-kop-title">POLITEKNIK NEGERI MEDIA KREATIF</p>
+            <p class="spm-kop-addr">Jalan Srengseng Sawah, Jagakarsa Jakarta Selatan 12640</p>
+            <p class="spm-kop-mail">ldkimip@gmail.com</p>
+          </div>
+          <div class="spm-kop-right">
+            <img src="assets/brand/imip-logo.png" alt="Logo IMIP">
+            <img src="assets/brand/logokabinetjelas.png" alt="Logo Kabinet Muharrik">
+          </div>
+        </header>
+        <div class="spm-double-rule" aria-hidden="true"></div>
+
+        <div class="spm-date-row">
+          <span id="letterDate"></span>
+        </div>
+
+        <table class="spm-meta-table">
+          <tr><td>Nomor</td><td>:</td><td id="letterNomor"></td></tr>
+          <tr><td>Hal</td><td>:</td><td><em id="letterHal"></em></td></tr>
+          <tr><td>Lampiran</td><td>:</td><td id="letterLampiran"></td></tr>
+        </table>
+
+        <div class="spm-recipient-block">
+          <p>Yth. <strong id="letterRecipientTitle"></strong></p>
+          <p id="letterRecipientPlace"></p>
+          <p>Di Tempat</p>
+        </div>
+
+        <div class="spm-body">
+          <p id="letterSalutation" class="spm-salutation"></p>
+          <div id="letterParagraphs" class="spm-paragraphs"></div>
+          <p id="letterClosingLine" class="spm-closing-line"></p>
+        </div>
+
+        <footer class="spm-footer">
+          <div class="spm-signature-block">
+            <p id="letterSignerTitle" class="spm-signer-title"></p>
+            <div class="spm-signature-visuals">
+              <img id="letterStamp" src="" alt="Stempel LDK IMIP" class="spm-stamp">
+              <img id="letterSignature" src="" alt="Tanda tangan Ketua Umum" class="spm-signature">
             </div>
-            <p id="letterSignerName" class="signer-name"></p>
-            <p id="letterSignerRole" class="signer-role"></p>
+            <p id="letterSignerName" class="spm-signer-name"></p>
+            <p id="letterSignerNim" class="spm-signer-nim"></p>
           </div>
 
           <button type="button" id="btnStartFilm" class="btn-primary btn-glow">
@@ -116,8 +158,7 @@
   </section>
 
   <!-- =========================================================
-       PHASE 3: AUTO-PLAY MOTION FILM (MEMORY WALL)
-       No pause, no manual scroll. Timed cinematic sequence.
+       PHASE 3: LIVING CENTERED MOTION FILM (NO PAUSE, NO SCROLL)
        ========================================================= -->
   <section id="phaseFilm" class="phase phase-locked" aria-label="Kilas Balik Perjalanan">
     <div class="film-hud">
@@ -136,25 +177,28 @@
         <p id="filmEventCaption" class="film-event-caption"></p>
       </div>
 
-      <div class="polaroid-wall" id="polaroidWall">
-        <figure class="polaroid polaroid-1" id="polaroid1">
+      <div class="polaroid-wall layout-trio" id="polaroidWall">
+        <figure class="polaroid" id="polaroid1">
           <div class="polaroid-frame"><img src="" alt="" id="polaroidImg1"></div>
         </figure>
-        <figure class="polaroid polaroid-2" id="polaroid2">
+        <figure class="polaroid" id="polaroid2">
           <div class="polaroid-frame"><img src="" alt="" id="polaroidImg2"></div>
         </figure>
-        <figure class="polaroid polaroid-3" id="polaroid3">
+        <figure class="polaroid" id="polaroid3">
           <div class="polaroid-frame"><img src="" alt="" id="polaroidImg3"></div>
+        </figure>
+        <figure class="polaroid" id="polaroid4">
+          <div class="polaroid-frame"><img src="" alt="" id="polaroidImg4"></div>
         </figure>
       </div>
     </div>
 
-    <!-- End of Film Bridge -->
+    <!-- Breathing End-of-Film Bridge -->
     <div id="filmEndBridge" class="film-end-bridge" aria-hidden="true">
-      <img src="assets/brand/logokabinetjelas.png" alt="" class="bridge-logo">
-      <h2>Setiap langkah itu ada karena orang-orang di baliknya.</h2>
-      <p>45 nama. 8 barisan. 1 keluarga Kabinet Muharrik.</p>
-      <button type="button" id="btnToInstagram" class="btn-primary btn-glow">
+      <img src="assets/brand/logokabinetjelas.png" alt="" class="bridge-logo bridge-el">
+      <h2 class="bridge-el">Setiap langkah itu ada karena orang-orang di baliknya.</h2>
+      <p class="bridge-el">45 nama. 8 barisan. 1 keluarga Kabinet Muharrik.</p>
+      <button type="button" id="btnToInstagram" class="btn-primary btn-glow bridge-el">
         <span>Lihat Keluarga Kabinet Muharrik</span>
         <span aria-hidden="true">→</span>
       </button>
@@ -183,14 +227,12 @@
           <p class="ig-bio">
             <strong>Kabinet Muharrik — LDK IMIP Polimedia 2026</strong><br>
             Satukan Langkah, Nyalakan Cahaya Dakwah.<br>
-            <span class="ig-bio-hint">Ketuk setiap kartu untuk melihat anggota &amp; pesan personalnya.</span>
+            <span class="ig-bio-hint">Ketuk postingan lalu sentuh langsung orang di fotonya.</span>
           </p>
         </div>
       </header>
 
-      <!-- Seamless 3-Column Feed Grid -->
       <div class="ig-grid-wrapper">
-        <!-- Row 1: Unified 3-column Banner -->
         <div class="ig-banner-3col">
           <div class="ig-banner-inner">
             <img src="assets/brand/bungaorangejelas.png" alt="" class="ig-banner-deco left" aria-hidden="true">
@@ -201,7 +243,6 @@
           </div>
         </div>
 
-        <!-- Rows 2–5: 12 Tiles (Visi, Ketum, Misi, Koor Akhwat, Sekjen, 7 Depts) -->
         <div id="igFeedGrid" class="ig-feed-grid"></div>
       </div>
 
@@ -215,10 +256,11 @@
   </section>
 
   <!-- =========================================================
-       PHASE 5: IMIP WRAPPED 2026 (Spotify Wrapped Story Deck)
+       PHASE 5: IG/WA STATUS-STYLE IMIP WRAPPED (11 SLIDES)
+       Tap Left/Right to Navigate, Press & Hold to Pause
        ========================================================= -->
   <section id="phaseWrapped" class="phase" aria-label="IMIP Wrapped 2026">
-    <div class="wrapped-deck">
+    <div class="wrapped-deck" id="wrappedDeck">
       <div id="wrappedProgressBars" class="wrapped-progress-bars"></div>
 
       <div class="wrapped-topbar">
@@ -226,22 +268,25 @@
           <img src="assets/brand/logokabinetjelas.png" alt="">
           <span>IMIP WRAPPED 2026</span>
         </div>
-        <span id="wrappedSlideLabel" class="wrapped-slide-count">1 / 5</span>
+        <span id="wrappedSlideLabel" class="wrapped-slide-count">1 / 11</span>
       </div>
 
       <div id="wrappedCard" class="wrapped-card">
         <!-- Populated dynamically per slide -->
       </div>
 
-      <div class="wrapped-controls">
-        <button type="button" id="wrappedPrevBtn" class="btn-ghost">← Sebelumnya</button>
-        <button type="button" id="wrappedNextBtn" class="btn-primary">Selanjutnya →</button>
+      <div class="wrapped-footer-hint" id="wrappedFooterHint">
+        <span id="wrappedHintText">Ketuk kiri / kanan • Tahan layar untuk jeda</span>
+        <button type="button" id="wrappedToClosingBtn" class="btn-primary btn-glow wrapped-closing-btn" style="display: none;">
+          <span>Menuju Penutupan</span>
+          <span aria-hidden="true">→</span>
+        </button>
       </div>
     </div>
   </section>
 
   <!-- =========================================================
-       PHASE 6: CLOSING & GUESTBOOK COMMENTS
+       PHASE 6: FULL-PAGE FAREWELL HERO + SCROLL GUESTBOOK
        ========================================================= -->
   <section id="phaseClosing" class="phase" aria-label="Penutupan dan Pesan Pengurus">
     <div class="closing-container">
@@ -254,38 +299,25 @@
           Jika suatu hari nanti kita berjalan di jalan yang berbeda, semoga ingatan tentang Kabinet Muharrik
           selalu mengingatkan kita bahwa kita pernah berjuang bersama dengan hati yang tulus.
         </p>
-        <button type="button" id="btnReplay" class="btn-ghost">↻ Ulangi Perjalanan dari Awal</button>
+        <div class="closing-hero-actions">
+          <button type="button" id="btnReplay" class="btn-ghost">↻ Ulangi Perjalanan dari Awal</button>
+        </div>
+        <a href="#guestbookSection" class="scroll-guestbook-cue">↓ Gulir ke bawah untuk tulis pesan &amp; kesan</a>
       </div>
 
-      <!-- Guestbook / Comment Section -->
-      <section class="guestbook-card" aria-labelledby="guestbookTitle">
+      <section id="guestbookSection" class="guestbook-card" aria-labelledby="guestbookTitle">
         <div class="guestbook-header">
-          <h3 id="guestbookTitle">Jejak Pesan &amp; Kesan Pengurus</h3>
-          <p>Tinggalkan satu kalimat untuk keluarga Kabinet Muharrik 2026.</p>
+          <h3 id="guestbookTitle">Jejak Pesan &amp; Kesan</h3>
+          <p>Boleh tulis namamu atau biarkan kosong untuk mengirim sebagai Anonim.</p>
         </div>
 
         <form id="commentForm" class="comment-form">
-          <div class="form-row">
-            <label class="field">
-              <span>Nama</span>
-              <input type="text" id="commentName" required maxlength="60" placeholder="Contoh: Riski Raditiya">
-            </label>
-            <label class="field">
-              <span>Biro / Departemen</span>
-              <select id="commentDivision" required>
-                <option value="Pimpinan Utama">Pimpinan Utama</option>
-                <option value="Biro Kesekretariatan">Biro Kesekretariatan</option>
-                <option value="Biro Bendahara">Biro Bendahara</option>
-                <option value="Sosial Masyarakat">Sosial Masyarakat</option>
-                <option value="Kaderisasi">Kaderisasi</option>
-                <option value="Humas & Media">Humas &amp; Media</option>
-                <option value="Syiar Islam">Syiar Islam</option>
-                <option value="Unit Usaha Syariah">Unit Usaha Syariah</option>
-              </select>
-            </label>
-          </div>
           <label class="field">
-            <span>Pesan / Kesan</span>
+            <span>Nama (Opsional — kosongkan untuk Anonim)</span>
+            <input type="text" id="commentName" maxlength="60" placeholder="Anonim">
+          </label>
+          <label class="field">
+            <span>Pesan &amp; Kesan</span>
             <textarea id="commentMessage" rows="3" required maxlength="360" placeholder="Tulis kenangan, doa, atau terima kasihmu di sini..."></textarea>
           </label>
           <button type="submit" class="btn-primary">Kirim Pesan ✦</button>
@@ -301,39 +333,59 @@
   </section>
 
   <!-- =========================================================
-       NATIVE DIALOGS (Department Member Viewer & Visi/Misi)
+       NATIVE DIALOGS (Authentic Instagram Post + Visi/Misi)
        ========================================================= -->
-  <dialog id="deptDialog" class="muharrik-dialog" aria-labelledby="deptDialogTitle">
-    <div class="dialog-shell">
-      <div class="dialog-top">
-        <div>
-          <span id="deptDialogSub" class="dialog-kicker"></span>
-          <h3 id="deptDialogTitle"></h3>
+  <dialog id="deptDialog" class="muharrik-dialog ig-post-dialog" aria-labelledby="deptDialogTitle">
+    <div class="ig-post-shell">
+      <!-- IG Post Header -->
+      <div class="ig-post-head">
+        <div class="ig-post-user">
+          <img src="assets/brand/imip-logo.png" alt="ldkimip">
+          <div>
+            <strong id="deptDialogTitle">ldkimip</strong>
+            <span id="deptDialogSub"></span>
+          </div>
         </div>
         <button type="button" id="deptDialogClose" class="dialog-close" aria-label="Tutup">&times;</button>
       </div>
 
-      <!-- Member Selector Chips -->
-      <div id="memberSelectorList" class="member-chips" role="tablist" aria-label="Pilih pengurus"></div>
+      <!-- IG 4:5 Carousel Media with Direct Person Hotspots -->
+      <div class="ig-post-media" id="igPostMedia">
+        <div class="ig-slide-stage" id="igSlideStage">
+          <img id="igSlideImg" src="" alt="" class="ig-slide-img">
+          <div class="ig-slide-scrim"></div>
+          <div id="igHotspotsLayer" class="ig-hotspots-layer"></div>
 
-      <!-- Interactive In-Place Photo Card (Blurs + Reveals Message on Click) -->
-      <div id="memberSpotlight" class="member-spotlight" tabindex="0">
-        <img id="spotlightImg" src="" alt="" class="spotlight-img">
-        <div class="spotlight-scrim"></div>
-        <div id="spotlightTapHint" class="spotlight-tap-hint">Ketuk foto atau nama untuk baca pesan ✨</div>
-        <div id="spotlightMessagePanel" class="spotlight-message-panel">
-          <span id="spotlightRole" class="spotlight-role"></span>
-          <h4 id="spotlightName" class="spotlight-name"></h4>
-          <p id="spotlightMessage" class="spotlight-message"></p>
+          <!-- Half-height Message Sheet Overlay -->
+          <div id="igPersonSheet" class="ig-person-sheet" aria-hidden="true">
+            <button type="button" id="igPersonSheetClose" class="ig-sheet-close" aria-label="Tutup pesan">&times;</button>
+            <span id="igSheetRole" class="spotlight-role"></span>
+            <h4 id="igSheetName" class="spotlight-name"></h4>
+            <p id="igSheetMessage" class="spotlight-message"></p>
+          </div>
         </div>
+
+        <!-- Multi-slide Indicator & Subtle Chevrons -->
+        <span id="igSlideBadge" class="ig-slide-badge">1/1</span>
+        <button type="button" id="igSlidePrev" class="ig-carousel-arrow prev" aria-label="Slide sebelumnya">‹</button>
+        <button type="button" id="igSlideNext" class="ig-carousel-arrow next" aria-label="Slide selanjutnya">›</button>
       </div>
 
-      <p id="deptCaption" class="dept-caption"></p>
+      <div id="igCarouselDots" class="ig-carousel-dots"></div>
 
-      <div class="dialog-nav">
-        <button type="button" id="prevMemberBtn" class="btn-ghost-dark">← Sebelumnya</button>
-        <span id="memberCounter" class="member-counter">1 / 1</span>
-        <button type="button" id="nextMemberBtn" class="btn-ghost-dark">Selanjutnya →</button>
+      <!-- Authentic IG Action Icons & Caption -->
+      <div class="ig-post-footer">
+        <div class="ig-action-row">
+          <div class="ig-action-left">
+            <span aria-hidden="true">🤍</span>
+            <span aria-hidden="true">💬</span>
+            <span aria-hidden="true">✈️</span>
+          </div>
+          <span class="ig-tap-person-hint">Ketuk orang di foto ✨</span>
+        </div>
+        <p id="igLikesLine" class="ig-likes-line"></p>
+        <p class="ig-post-caption"><strong>ldkimip</strong> <span id="deptCaption"></span></p>
+        <span id="igDateLine" class="ig-date-line"></span>
       </div>
     </div>
   </dialog>
