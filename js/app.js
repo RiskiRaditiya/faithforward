@@ -752,10 +752,10 @@
     const vh = viewport.clientHeight || window.innerHeight;
     const isMobile = vw < 680;
 
-    // Room-framed corkboard hung cleanly above the bottom desk ledge
-    const overviewScale = Math.min((vw - 24) / 2280, (vh - 88) / 1840);
+    // Room-framed corkboard hung cleanly on wall above cozy desk/books/mug foreground
+    const overviewScale = Math.min((vw - 26) / 2280, (vh - 120) / 1840);
     const ox = (vw - 2200 * overviewScale) / 2;
-    const oy = (vh - 44 - 1780 * overviewScale) / 2;
+    const oy = (vh - 72 - 1780 * overviewScale) / 2;
 
     if (hasGSAP && !prefersReducedMotion) {
       gsap.set(world, { x: ox, y: oy, scale: overviewScale, opacity: 0, rotation: 0, force3D: true });
@@ -849,8 +849,12 @@
       const bridge = document.getElementById('filmEndBridge');
       const phoneOverlay = document.getElementById('phoneBootOverlay');
       const phoneFrame = document.getElementById('phoneBootFrame');
+      const phoneLock = document.getElementById('phoneLockView');
+      const phoneThumb = document.getElementById('phoneSwipeThumb');
       const phoneHome = document.getElementById('phoneHomeView');
       const phoneSplash = document.getElementById('phoneSplashView');
+      const phoneSplashLogo = document.getElementById('phoneSplashIgLogo');
+      const phoneSplashBrand = document.getElementById('phoneSplashBrand');
       const phoneIg = document.getElementById('phoneIgView');
       const phoneApp = document.getElementById('phoneIgAppIcon');
       const phoneRipple = document.getElementById('phoneTapRipple');
@@ -866,55 +870,75 @@
         gsap.set(bridge, { clearProps: 'opacity' });
       }
 
-      // 3-Stage Phone Boot OVER visible Mading Room:
-      // Home Screen -> Tap IG -> Instagram Splash Screen (LDK IMIP Kabinet Muharrik) -> Mini @ldkimip Feed -> Zoom!
+      // 4-Stage Phone Boot OVER visible Room-Framed Mading:
+      // 1. Lock Screen Swipe -> 2. Home Screen Tap IG -> 3. Centered Animated Splash (IG -> Muharrik) -> 4. Mini Feed -> Zoom!
       if (phoneOverlay && hasGSAP && !prefersReducedMotion) {
         if (phoneBarTitle) phoneBarTitle.textContent = 'Muharrik OS';
-        gsap.set(phoneHome, { opacity: 1, scale: 1 });
-        gsap.set(phoneSplash, { opacity: 0, scale: 0.9 });
+        gsap.set(phoneLock, { opacity: 1, y: 0 });
+        gsap.set(phoneThumb, { y: 0, opacity: 0.9 });
+        gsap.set(phoneHome, { opacity: 0, scale: 0.96 });
+        gsap.set(phoneSplash, { opacity: 0 });
+        gsap.set(phoneSplashLogo, { y: 26, scale: 0.85 });
+        gsap.set(phoneSplashBrand, { opacity: 0, y: 18 });
         gsap.set(phoneIg, { opacity: 0, scale: 0.88 });
         gsap.set(phoneRipple, { opacity: 0, scale: 0.7 });
 
         phoneOverlay.classList.add('is-visible');
         phoneOverlay.setAttribute('aria-hidden', 'false');
-        gsap.fromTo(phoneOverlay, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+        gsap.fromTo(phoneOverlay, { opacity: 0 }, { opacity: 1, duration: 0.28 });
         gsap.fromTo(
           phoneFrame,
           { x: 90, y: 120, scale: 0.78, rotation: 5, opacity: 0 },
-          { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.72, ease: 'power3.out' }
+          { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.68, ease: 'power3.out' }
         );
-        await delay(650);
+        await delay(680);
 
-        // Stage 1b: Tap pulse on Instagram App Icon
+        // Stage 1 -> 2: Swipe upward on lock screen
+        await delay(480);
+        gsap.to(phoneThumb, { y: -44, opacity: 0, duration: 0.32, ease: 'power2.in' });
+        gsap.to(phoneLock, { y: -240, opacity: 0, duration: 0.45, ease: 'power2.in' });
+        gsap.to(phoneHome, { opacity: 1, scale: 1, duration: 0.42, delay: 0.14, ease: 'power2.out' });
+        await delay(480);
+
+        // Stage 2: Tap pulse on Instagram App Icon
+        await delay(420);
         gsap.fromTo(phoneRipple, { opacity: 0.9, scale: 0.75 }, { opacity: 0, scale: 1.55, duration: 0.45, ease: 'power2.out' });
         gsap.fromTo(phoneApp, { scale: 1 }, { scale: 0.88, duration: 0.14, yoyo: true, repeat: 1 });
         await delay(340);
 
-        // Stage 2: Instagram Splash Screen with LDK IMIP Kabinet Muharrik branding
+        // Stage 3: Centered Animated Splash (IG Logo exact center -> glides slightly up -> Kabinet Muharrik below in center)
         if (phoneBarTitle) phoneBarTitle.textContent = '';
-        gsap.to(phoneHome, { opacity: 0, scale: 0.94, duration: 0.28 });
-        gsap.fromTo(phoneSplash, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power2.out' });
-        await delay(1150);
+        gsap.to(phoneHome, { opacity: 0, scale: 0.94, duration: 0.26 });
+        gsap.to(phoneSplash, { opacity: 1, duration: 0.3 });
+        gsap.fromTo(phoneSplashLogo, { y: 26, scale: 0.72 }, { y: 26, scale: 1, duration: 0.42, ease: 'back.out(1.4)' });
+        await delay(460);
 
-        // Stage 3: Crossfade into faithful @ldkimip Mini Feed
+        gsap.to(phoneSplashLogo, { y: -8, scale: 0.9, duration: 0.45, ease: 'power2.out' });
+        gsap.fromTo(phoneSplashBrand, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.48, ease: 'power2.out' });
+        await delay(860);
+
+        // Stage 4: Crossfade into faithful @ldkimip Mini Feed
         if (phoneBarTitle) phoneBarTitle.textContent = 'Instagram';
-        gsap.to(phoneSplash, { opacity: 0, scale: 1.04, duration: 0.28 });
-        gsap.fromTo(phoneIg, { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.48, ease: 'power3.out' });
-        await delay(1050);
+        gsap.to(phoneSplash, { opacity: 0, scale: 1.04, duration: 0.26 });
+        gsap.fromTo(phoneIg, { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power3.out' });
+        await delay(950);
 
         // Zoom phone forward into Instagram Phase
         gsap.to(phoneFrame, {
           scale: 2.75,
           y: -20,
           opacity: 0,
-          duration: 0.65,
+          duration: 0.62,
           ease: 'power2.in'
         });
         await delay(540);
         switchPhase('phaseInstagram');
         phoneOverlay.classList.remove('is-visible');
         phoneOverlay.setAttribute('aria-hidden', 'true');
-        gsap.set([phoneFrame, phoneOverlay, phoneHome, phoneSplash, phoneIg, phoneApp, phoneRipple], { clearProps: 'all' });
+        gsap.set(
+          [phoneFrame, phoneOverlay, phoneLock, phoneThumb, phoneHome, phoneSplash, phoneSplashLogo, phoneSplashBrand, phoneIg, phoneApp, phoneRipple],
+          { clearProps: 'all' }
+        );
       } else {
         switchPhase('phaseInstagram');
       }
@@ -1168,32 +1192,81 @@
   /* ---------------------------------------------------------
      PHASE 5: FULL-BLEED SPOTIFY/YOUTUBE RECAP WRAPPED (11 SLIDES)
      --------------------------------------------------------- */
-  const WRAPPED_DECO_POOL = [
-    ['assets/brand/element-1.png', 'assets/brand/bungabirujelas.png', 'assets/brand/bintangorange.png'],
-    ['assets/brand/element-2.png', 'assets/brand/bintangorange.png', 'assets/brand/bungaoraneblur.png'],
-    ['assets/brand/bungaorangejelas.png', 'assets/brand/element-3.png', 'assets/brand/bungabirublur.png'],
-    ['assets/brand/bungabirublur.png', 'assets/brand/element-1.png', 'assets/brand/bintangorange.png'],
-    ['assets/brand/bungaoraneblur.png', 'assets/brand/element-2.png', 'assets/brand/bungabirujelas.png'],
-    ['assets/brand/element-3.png', 'assets/brand/bintangorange.png', 'assets/brand/bungaorangejelas.png'],
-    ['assets/brand/bungaorangejelas.png', 'assets/brand/bungabirujelas.png', 'assets/brand/logokabinetblur.png'],
-    ['assets/brand/logokabinetblur.png', 'assets/brand/element-1.png', 'assets/brand/bintangorange.png'],
-    ['assets/brand/element-2.png', 'assets/brand/bungaoraneblur.png', 'assets/brand/bungabirujelas.png'],
-    ['assets/brand/bintangorange.png', 'assets/brand/element-3.png', 'assets/brand/bungaorangejelas.png'],
-    ['assets/brand/logokabinetblur.png', 'assets/brand/bungaorangejelas.png', 'assets/brand/element-1.png']
-  ];
+  const STICKER_SVGS = {
+    watch: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><circle cx="32" cy="35" r="20" fill="rgba(16,37,74,0.85)" stroke="#f49f2a" stroke-width="2.5"/><rect x="27" y="9" width="10" height="5" rx="2" fill="#ffd27c"/><line x1="32" y1="35" x2="32" y2="23" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><line x1="32" y1="35" x2="42" y2="39" stroke="#f49f2a" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    bolt: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><circle cx="32" cy="32" r="23" fill="rgba(22,51,99,0.82)" stroke="#f49f2a" stroke-width="2"/><polygon points="35,12 20,34 31,34 27,52 44,29 33,29" fill="#ffd27c" stroke="#f49f2a" stroke-width="1.5"/></svg>',
+    pen: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path d="M14 50 L20 34 L44 10 L54 20 L30 44 Z" fill="rgba(244,159,42,0.22)" stroke="#ffd27c" stroke-width="2.5" stroke-linejoin="round"/><line x1="38" y1="16" x2="48" y2="26" stroke="#6aa9e9" stroke-width="2.5"/><circle cx="15" cy="49" r="2.5" fill="#ffd27c"/></svg>',
+    letter: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><rect x="10" y="16" width="44" height="32" rx="4" fill="rgba(16,37,74,0.86)" stroke="#6aa9e9" stroke-width="2.2"/><polyline points="12,18 32,35 52,18" fill="none" stroke="#ffd27c" stroke-width="2.2"/><circle cx="32" cy="35" r="4" fill="#f49f2a"/></svg>',
+    megaphone: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><polygon points="12,26 24,26 44,14 44,50 24,38 12,38" fill="rgba(244,159,42,0.28)" stroke="#ffd27c" stroke-width="2.2" stroke-linejoin="round"/><rect x="18" y="38" width="6" height="12" rx="2" fill="#6aa9e9"/><path d="M50 24 Q55 32 50 40" stroke="#ffd27c" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M55 19 Q62 32 55 45" stroke="#6aa9e9" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    rings: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><circle cx="24" cy="32" r="14" fill="none" stroke="#6aa9e9" stroke-width="3"/><circle cx="40" cy="32" r="14" fill="none" stroke="#f49f2a" stroke-width="3"/></svg>',
+    bubble: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path d="M12 16 H52 V42 H28 L16 52 V42 H12 Z" fill="rgba(16,37,74,0.85)" stroke="#ffd27c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="29" r="2.8" fill="#f49f2a"/><circle cx="32" cy="29" r="2.8" fill="#ffd27c"/><circle cx="40" cy="29" r="2.8" fill="#6aa9e9"/></svg>',
+    camera: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><rect x="8" y="20" width="48" height="30" rx="6" fill="rgba(16,37,74,0.9)" stroke="#ffd27c" stroke-width="2.4"/><path d="M22 20 L26 13 H38 L42 20" fill="rgba(244,159,42,0.3)" stroke="#ffd27c" stroke-width="2"/><circle cx="32" cy="35" r="9" fill="#09152b" stroke="#6aa9e9" stroke-width="2.5"/><circle cx="32" cy="35" r="4" fill="#ffd27c"/><circle cx="47" cy="26" r="2.2" fill="#f49f2a"/></svg><span class="wrapped-shutter-flash"></span>',
+    bulb: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path d="M24 40 C17 34 17 20 32 14 C47 20 47 34 40 40 L38 46 H26 Z" fill="rgba(244,159,42,0.28)" stroke="#ffd27c" stroke-width="2.2"/><rect x="26" y="47" width="12" height="5" rx="2" fill="#6aa9e9"/><line x1="32" y1="6" x2="32" y2="10" stroke="#ffd27c" stroke-width="2.2" stroke-linecap="round"/><line x1="14" y1="14" x2="18" y2="18" stroke="#ffd27c" stroke-width="2" stroke-linecap="round"/><line x1="50" y1="14" x2="46" y2="18" stroke="#ffd27c" stroke-width="2" stroke-linecap="round"/></svg>',
+    shield: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><polygon points="32,8 52,16 48,38 32,54 16,38 12,16" fill="rgba(244,159,42,0.24)" stroke="#ffd27c" stroke-width="2.4"/><polyline points="23,31 30,38 42,24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cassette: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><rect x="8" y="18" width="48" height="30" rx="4" fill="rgba(16,37,74,0.9)" stroke="#ffd27c" stroke-width="2.2"/><rect x="14" y="23" width="36" height="14" rx="2" fill="rgba(255,255,255,0.08)" stroke="#6aa9e9" stroke-width="1.5"/><circle cx="24" cy="30" r="4" fill="none" stroke="#ffd27c" stroke-width="2"/><circle cx="40" cy="30" r="4" fill="none" stroke="#ffd27c" stroke-width="2"/><polygon points="18,48 22,42 42,42 46,48" fill="rgba(244,159,42,0.35)"/></svg>',
+    compass: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><circle cx="32" cy="32" r="22" fill="rgba(16,37,74,0.84)" stroke="#6aa9e9" stroke-width="2.2"/><polygon points="32,14 38,32 32,50 26,32" fill="rgba(244,159,42,0.5)" stroke="#ffd27c" stroke-width="1.8"/></svg>',
+    book: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path d="M10 18 Q22 14 32 20 Q42 14 54 18 V48 Q42 43 32 49 Q22 43 10 48 Z" fill="rgba(16,37,74,0.88)" stroke="#ffd27c" stroke-width="2.2"/><line x1="32" y1="20" x2="32" y2="49" stroke="#6aa9e9" stroke-width="2"/></svg>',
+    heart: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path d="M32 52 C14 39 10 25 18 17 C24 11 30 16 32 21 C34 16 40 11 46 17 C54 25 50 39 32 52 Z" fill="rgba(244,159,42,0.28)" stroke="#ffd27c" stroke-width="2.2"/></svg>',
+    trophy: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path d="M18 14 H46 V28 C46 37 40 42 32 42 C24 42 18 37 18 28 Z" fill="rgba(244,159,42,0.32)" stroke="#ffd27c" stroke-width="2.4"/><rect x="29" y="42" width="6" height="8" fill="#ffd27c"/><rect x="22" y="50" width="20" height="4" rx="2" fill="#f49f2a"/><polygon points="32,20 34,26 40,26 35,29 37,35 32,31 27,35 29,29 24,26 30,26" fill="#fff4d8"/></svg>',
+    hourglass: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path d="M18 12 H46 M18 52 H46 M21 12 L32 32 L43 12 M21 52 L32 32 L43 52" fill="rgba(244,159,42,0.18)" stroke="#6aa9e9" stroke-width="2.2" stroke-linejoin="round"/></svg>'
+  };
 
-  const WRAPPED_MOTIFS = [
-    '<circle cx="150" cy="150" r="110" stroke="rgba(244,159,42,0.55)" stroke-width="1.5" stroke-dasharray="10 8" fill="none"/><circle cx="150" cy="150" r="74" stroke="rgba(106,169,233,0.45)" stroke-width="1.2" fill="none"/>',
-    '<path d="M160 35 L110 155 L155 155 L135 265 L195 140 L148 140 Z" stroke="rgba(255,211,142,0.6)" stroke-width="2" fill="rgba(244,159,42,0.12)"/>',
-    '<rect x="65" y="65" width="170" height="170" rx="28" stroke="rgba(106,169,233,0.5)" stroke-width="1.8" fill="none"/><path d="M105 152 L136 182 L198 118" stroke="rgba(244,159,42,0.65)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
-    '<circle cx="150" cy="150" r="45" stroke="rgba(244,159,42,0.5)" stroke-width="2" fill="none"/><circle cx="150" cy="150" r="85" stroke="rgba(106,169,233,0.4)" stroke-width="1.5" stroke-dasharray="6 6" fill="none"/><circle cx="150" cy="150" r="125" stroke="rgba(244,159,42,0.28)" stroke-width="1.2" fill="none"/>',
-    '<circle cx="122" cy="150" r="64" stroke="rgba(106,169,233,0.5)" stroke-width="2" fill="none"/><circle cx="178" cy="150" r="64" stroke="rgba(244,159,42,0.5)" stroke-width="2" fill="none"/>',
-    '<path d="M70 100 L70 70 L100 70 M200 70 L230 70 L230 100 M230 200 L230 230 L200 230 M100 230 L70 230 L70 200" stroke="rgba(244,159,42,0.6)" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="150" cy="150" r="42" stroke="rgba(106,169,233,0.45)" stroke-width="1.8" fill="none"/>',
-    '<polygon points="150,42 230,90 212,195 150,252 88,195 70,90" stroke="rgba(255,214,130,0.72)" stroke-width="2.2" fill="rgba(244,159,42,0.12)"/><circle cx="150" cy="148" r="46" stroke="rgba(255,214,130,0.55)" stroke-width="1.5" fill="none"/>',
-    '<path d="M150 40 L150 260 M40 150 L260 150 M72 72 L228 228 M228 72 L72 228" stroke="rgba(244,159,42,0.42)" stroke-width="1.5" stroke-linecap="round"/><circle cx="150" cy="150" r="88" stroke="rgba(255,214,130,0.4)" stroke-width="1.5" stroke-dasharray="10 10" fill="none"/>',
-    '<circle cx="150" cy="150" r="105" stroke="rgba(106,169,233,0.5)" stroke-width="1.8" fill="none"/><polygon points="150,62 174,150 150,238 126,150" stroke="rgba(244,159,42,0.58)" stroke-width="1.8" fill="rgba(244,159,42,0.12)"/>',
-    '<path d="M150 235 C75 182 55 122 92 84 C118 58 144 76 150 96 C156 76 182 58 208 84 C245 122 225 182 150 235 Z" stroke="rgba(244,159,42,0.55)" stroke-width="2" fill="rgba(244,159,42,0.1)"/>',
-    '<circle cx="150" cy="150" r="118" stroke="rgba(255,214,130,0.68)" stroke-width="2" fill="rgba(244,159,42,0.1)"/><polygon points="150,55 173,115 236,118 186,158 203,220 150,184 97,220 114,158 64,118 127,115" stroke="rgba(255,220,150,0.72)" stroke-width="2" fill="rgba(255,214,130,0.14)"/>'
+  const WRAPPED_CORNER_PLAN = [
+    [
+      { pos: 'pos-tr', kind: 'svg', key: 'watch', action: 'spin' },
+      { pos: 'pos-bl', kind: 'svg', key: 'compass', action: 'pop' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.34, action: 'float' }
+    ],
+    [
+      { pos: 'pos-tr', kind: 'svg', key: 'watch', action: 'wobble' },
+      { pos: 'pos-bl', kind: 'svg', key: 'bolt', action: 'pop' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.32, action: 'float' }
+    ],
+    [
+      { pos: 'pos-tr', kind: 'svg', key: 'pen', action: 'swoop' },
+      { pos: 'pos-bl', kind: 'svg', key: 'letter', action: 'pop' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.34, action: 'float' }
+    ],
+    [
+      { pos: 'pos-tr', kind: 'svg', key: 'megaphone', action: 'pulse' },
+      { pos: 'pos-bl', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.42, action: 'pop' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.32, action: 'float' }
+    ],
+    [
+      { pos: 'pos-tr', kind: 'svg', key: 'rings', action: 'spin' },
+      { pos: 'pos-bl', kind: 'svg', key: 'bubble', action: 'pop' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.34, action: 'float' }
+    ],
+    [
+      { pos: 'pos-tr', kind: 'svg', key: 'camera', action: 'cekrek' },
+      { pos: 'pos-bl', kind: 'svg', key: 'bulb', action: 'pulse' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.32, action: 'float' }
+    ],
+    [
+      { pos: 'pos-tr', kind: 'svg', key: 'shield', action: 'pop' },
+      { pos: 'pos-bl', kind: 'svg', key: 'pen', action: 'swoop' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/logokabinetblur.png', op: 0.34, action: 'float' }
+    ],
+    [
+      { pos: 'pos-tr', kind: 'svg', key: 'bulb', action: 'pulse' },
+      { pos: 'pos-bl', kind: 'svg', key: 'megaphone', action: 'wobble' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.34, action: 'float' }
+    ],
+    [
+      { pos: 'pos-tr', kind: 'svg', key: 'cassette', action: 'spin' },
+      { pos: 'pos-bl', kind: 'svg', key: 'compass', action: 'wobble' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.32, action: 'float' }
+    ],
+    [
+      { pos: 'pos-tr', kind: 'svg', key: 'book', action: 'pop' },
+      { pos: 'pos-bl', kind: 'svg', key: 'heart', action: 'pulse' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.34, action: 'float' }
+    ],
+    [
+      { pos: 'pos-tr', kind: 'svg', key: 'trophy', action: 'pop' },
+      { pos: 'pos-bl', kind: 'svg', key: 'hourglass', action: 'wobble' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/logokabinetblur.png', op: 0.36, action: 'float' }
+    ]
   ];
 
   function populateWrappedDeco(idx) {
@@ -1201,43 +1274,112 @@
     if (!wrap) return;
     wrap.innerHTML = '';
 
-    const motif = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    motif.setAttribute('viewBox', '0 0 300 300');
-    motif.setAttribute('class', 'wrapped-motif-svg');
-    motif.innerHTML = WRAPPED_MOTIFS[idx % WRAPPED_MOTIFS.length];
-    wrap.appendChild(motif);
+    const items = WRAPPED_CORNER_PLAN[idx % WRAPPED_CORNER_PLAN.length];
+    items.forEach((item, ii) => {
+      const box = document.createElement('div');
+      box.className = `wrapped-corner-el ${item.pos}`;
+      if (item.kind === 'svg') {
+        box.innerHTML = STICKER_SVGS[item.key] || '';
+      } else {
+        box.innerHTML = `<img src="${item.src}" alt="" style="opacity:${item.op}">`;
+      }
+      wrap.appendChild(box);
 
-    if (hasGSAP && !prefersReducedMotion) {
-      gsap.fromTo(motif, { opacity: 0, scale: 0.78, rotation: -12 }, { opacity: 0.24, scale: 1, rotation: 0, duration: 1.5, ease: 'power2.out' });
-    }
+      if (!hasGSAP || prefersReducedMotion) return;
 
-    const trio = WRAPPED_DECO_POOL[idx % WRAPPED_DECO_POOL.length];
-    const placements = [
-      { top: '12%', left: '6%', width: '78px', op: 0.24, rot: -12 },
-      { bottom: '14%', right: '5%', width: '88px', op: 0.22, rot: 14 },
-      { top: '52%', left: '78%', width: '58px', op: 0.16, rot: 22 }
-    ];
-    trio.forEach((src, pi) => {
-      const pos = placements[pi % placements.length];
-      const img = document.createElement('img');
-      img.src = src;
-      img.alt = '';
-      img.className = 'wrapped-deco-el';
-      if (pos.top) img.style.top = pos.top;
-      if (pos.left) img.style.left = pos.left;
-      if (pos.bottom) img.style.bottom = pos.bottom;
-      if (pos.right) img.style.right = pos.right;
-      img.style.width = pos.width;
-      img.style.opacity = '0';
-      wrap.appendChild(img);
-      if (hasGSAP && !prefersReducedMotion) {
+      const baseDelay = ii * 0.18;
+      if (item.action === 'cekrek') {
         gsap.fromTo(
-          img,
-          { opacity: 0, scale: 0.85, rotation: pos.rot - 8 },
-          { opacity: pos.op, scale: 1, rotation: pos.rot, duration: 1.4, delay: pi * 0.22, ease: 'power2.out' }
+          box,
+          { opacity: 0, scale: 0.65, rotation: -16 },
+          {
+            opacity: 0.92,
+            scale: 1.08,
+            rotation: 4,
+            duration: 0.45,
+            delay: baseDelay,
+            ease: 'back.out(1.6)',
+            onComplete: () => {
+              const flash = box.querySelector('.wrapped-shutter-flash');
+              if (flash) {
+                gsap.fromTo(flash, { opacity: 0.95, scale: 0.6 }, { opacity: 0, scale: 2.2, duration: 0.38, ease: 'power2.out' });
+              }
+              gsap.to(box, {
+                scale: 0.95,
+                rotation: -4,
+                opacity: 0.74,
+                duration: 0.5,
+                ease: 'power2.out',
+                onComplete: () => gsap.to(box, { y: -5, duration: 2.8, yoyo: true, repeat: -1, ease: 'sine.inOut' })
+              });
+            }
+          }
+        );
+      } else if (item.action === 'wobble') {
+        gsap.fromTo(
+          box,
+          { opacity: 0, scale: 0.72, rotation: -18 },
+          {
+            opacity: 0.88,
+            scale: 1.05,
+            rotation: 10,
+            duration: 0.45,
+            delay: baseDelay,
+            ease: 'power2.out',
+            onComplete: () => {
+              gsap.to(box, {
+                rotation: 0,
+                scale: 0.96,
+                opacity: 0.74,
+                duration: 0.4,
+                onComplete: () => gsap.to(box, { y: -5, duration: 3, yoyo: true, repeat: -1, ease: 'sine.inOut' })
+              });
+            }
+          }
+        );
+      } else if (item.action === 'swoop') {
+        gsap.fromTo(
+          box,
+          { opacity: 0, x: 24, y: -16, rotation: 15 },
+          {
+            opacity: 0.86,
+            x: 0,
+            y: 0,
+            rotation: -6,
+            duration: 0.65,
+            delay: baseDelay,
+            ease: 'power3.out',
+            onComplete: () => gsap.to(box, { y: -5, duration: 3.1, yoyo: true, repeat: -1, ease: 'sine.inOut' })
+          }
+        );
+      } else if (item.action === 'spin') {
+        gsap.fromTo(
+          box,
+          { opacity: 0, scale: 0.7, rotation: -90 },
+          {
+            opacity: 0.84,
+            scale: 1,
+            rotation: 0,
+            duration: 0.75,
+            delay: baseDelay,
+            ease: 'power2.out',
+            onComplete: () => gsap.to(box, { y: -5, duration: 3.2, yoyo: true, repeat: -1, ease: 'sine.inOut' })
+          }
         );
       } else {
-        img.style.opacity = String(pos.op);
+        gsap.fromTo(
+          box,
+          { opacity: 0, scale: 0.75, y: 12 },
+          {
+            opacity: item.kind === 'img' ? 1 : 0.82,
+            scale: 1,
+            y: 0,
+            duration: 0.65,
+            delay: baseDelay,
+            ease: 'back.out(1.3)',
+            onComplete: () => gsap.to(box, { y: -5, duration: 3.4, yoyo: true, repeat: -1, ease: 'sine.inOut' })
+          }
+        );
       }
     });
   }
@@ -1247,38 +1389,40 @@
     if (!layer || prefersReducedMotion) return;
     layer.innerHTML = '';
 
-    const ring = document.createElement('div');
-    ring.className = 'wrapped-climax-ring';
-    layer.appendChild(ring);
-    if (hasGSAP) {
-      gsap.fromTo(
-        ring,
-        { scale: 0.4, opacity: 0.9 },
-        { scale: 5.5, opacity: 0, duration: 1.35, ease: 'power2.out', onComplete: () => ring.remove() }
-      );
+    for (let r = 0; r < 2; r++) {
+      const ring = document.createElement('div');
+      ring.className = 'wrapped-climax-ring';
+      layer.appendChild(ring);
+      if (hasGSAP) {
+        gsap.fromTo(
+          ring,
+          { scale: 0.35, opacity: 0.92 },
+          { scale: 5.8, opacity: 0, duration: 1.4, delay: r * 0.24, ease: 'power2.out', onComplete: () => ring.remove() }
+        );
+      }
     }
 
     const palette = ['#ffd479', '#f49f2a', '#6aa9e9', '#fff4d8'];
-    for (let p = 0; p < 22; p++) {
+    for (let p = 0; p < 28; p++) {
       const petal = document.createElement('div');
       petal.className = 'wrapped-petal';
-      const w = 7 + Math.random() * 7;
+      const w = 7 + Math.random() * 8;
       petal.style.width = `${w}px`;
       petal.style.height = `${w * 1.45}px`;
-      petal.style.left = `${8 + Math.random() * 84}%`;
+      petal.style.left = `${6 + Math.random() * 88}%`;
       petal.style.top = '-24px';
       petal.style.background = palette[p % palette.length];
       layer.appendChild(petal);
       if (hasGSAP) {
         gsap.fromTo(
           petal,
-          { y: -20, x: 0, rotation: Math.random() * 180, opacity: 0.9 },
+          { y: -20, x: 0, rotation: Math.random() * 180, opacity: 0.92 },
           {
             y: window.innerHeight + 60,
-            x: (Math.random() - 0.5) * 140,
+            x: (Math.random() - 0.5) * 160,
             rotation: 360 + Math.random() * 240,
             opacity: 0,
-            duration: 2.2 + Math.random() * 1.4,
+            duration: 2.2 + Math.random() * 1.5,
             delay: Math.random() * 0.45,
             ease: 'power1.in',
             onComplete: () => petal.remove()

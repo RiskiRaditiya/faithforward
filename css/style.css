@@ -772,9 +772,9 @@ body.bg-navy-theme .ambient-ornaments {
 
 .spm-stamp {
   position: absolute;
-  left: 22px;
+  left: 38px;
   height: 56px;
-  opacity: 0.72;
+  opacity: 0.74;
   transform: rotate(-8deg);
   pointer-events: none;
 }
@@ -873,7 +873,15 @@ body.bg-navy-theme .ambient-ornaments {
   height: 100%;
   overflow: hidden;
   z-index: 1;
-  background: linear-gradient(180deg, #1b1e26 0%, #13161e 76%, #0b0d13 100%);
+  background:
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 2px,
+      transparent 2px,
+      transparent 14px
+    ),
+    linear-gradient(180deg, #16232e 0%, #101923 68%, #0b1017 100%);
 }
 
 .room-wall-bg {
@@ -883,10 +891,28 @@ body.bg-navy-theme .ambient-ornaments {
   z-index: 0;
 }
 
+.room-lamp-fixture {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.room-lamp-head {
+  position: absolute;
+  top: 18%;
+  left: -12px;
+  width: 58px;
+  height: 36px;
+  background: linear-gradient(135deg, #2b313c, #13161c);
+  border-radius: 20px 20px 6px 6px;
+  transform: rotate(34deg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65), inset 0 -4px 8px rgba(255, 214, 145, 0.45);
+}
+
 .room-lamp-cone {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 72% 55% at 50% 8%, rgba(255, 224, 168, 0.16) 0%, transparent 72%);
+  background: radial-gradient(ellipse 85% 65% at 22% 24%, rgba(255, 214, 145, 0.22) 0%, rgba(255, 198, 120, 0.06) 45%, transparent 78%);
 }
 
 .room-desk-ledge {
@@ -894,10 +920,68 @@ body.bg-navy-theme .ambient-ornaments {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 42px;
-  background: linear-gradient(180deg, #2c1d13 0%, #19100a 100%);
-  border-top: 3px solid #4c3322;
-  box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.6);
+  height: 68px;
+  background: linear-gradient(180deg, #3c2618 0%, #24160d 45%, #160d07 100%);
+  border-top: 3px solid #5e3d27;
+  box-shadow: 0 -14px 34px rgba(0, 0, 0, 0.65);
+}
+
+.desk-books-left {
+  position: absolute;
+  left: 16px;
+  bottom: 44px;
+  width: 68px;
+  height: 24px;
+  background: linear-gradient(180deg, #274066 0%, #274066 44%, #18273e 44%, #82522d 52%, #82522d 100%);
+  border-radius: 3px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+}
+
+.desk-mug {
+  position: absolute;
+  left: 96px;
+  bottom: 44px;
+  width: 22px;
+  height: 20px;
+  background: linear-gradient(90deg, #f3ead7 0%, #d8cbb0 100%);
+  border-radius: 2px 2px 6px 6px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.desk-mug::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  top: 4px;
+  width: 7px;
+  height: 10px;
+  border: 2.5px solid #dfd3ba;
+  border-left: none;
+  border-radius: 0 6px 6px 0;
+}
+
+.desk-papers {
+  position: absolute;
+  left: 50%;
+  bottom: 36px;
+  width: 92px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-4deg);
+  background: #f3ead6;
+  border-radius: 2px;
+  box-shadow: 8px 4px 0 -1px #e2d4b8, 0 6px 14px rgba(0, 0, 0, 0.45);
+  opacity: 0.9;
+}
+
+.desk-books-right {
+  position: absolute;
+  right: 18px;
+  bottom: 44px;
+  width: 64px;
+  height: 28px;
+  background: linear-gradient(180deg, #5d3622 0%, #5d3622 46%, #1f3354 50%, #1f3354 100%);
+  border-radius: 3px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
 }
 
 .memory-viewport::after {
@@ -1389,6 +1473,68 @@ body.bg-navy-theme .ambient-ornaments {
   pointer-events: none;
 }
 
+.phone-lock-view {
+  position: absolute;
+  inset: 32px 10px 10px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 34px 10px 16px;
+  background: radial-gradient(circle at 50% 25%, #183a70 0%, #09152b 85%);
+  border-radius: 18px;
+}
+
+.phone-lock-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.phone-lock-icon {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.phone-lock-top strong {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #fff;
+  line-height: 1;
+}
+
+.phone-lock-top span:last-child {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: rgba(255, 211, 142, 0.9);
+  text-transform: uppercase;
+}
+
+.phone-lock-swipe {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.phone-swipe-thumb {
+  width: 68px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
+}
+
+.phone-swipe-label {
+  font-size: 0.56rem;
+  color: rgba(255, 255, 255, 0.72);
+  letter-spacing: 0.04em;
+}
+
 .phone-splash-view {
   position: absolute;
   inset: 32px 10px 10px;
@@ -1396,9 +1542,18 @@ body.bg-navy-theme .ambient-ornaments {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding: 48px 12px 24px;
+  justify-content: center;
+  padding: 20px 12px;
   text-align: center;
+}
+
+.phone-splash-center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
 }
 
 .phone-splash-ig-logo {
@@ -1416,12 +1571,7 @@ body.bg-navy-theme .ambient-ornaments {
   flex-direction: column;
   align-items: center;
   gap: 5px;
-}
-
-.phone-splash-from {
-  font-size: 0.56rem;
-  color: rgba(255, 255, 255, 0.55);
-  letter-spacing: 0.08em;
+  opacity: 0;
 }
 
 .phone-splash-logos {
@@ -1432,15 +1582,15 @@ body.bg-navy-theme .ambient-ornaments {
 }
 
 .phone-splash-logos img {
-  height: 24px;
+  height: 28px;
   width: auto;
   object-fit: contain;
 }
 
 .phone-splash-brand strong {
-  font-size: 0.82rem;
+  font-size: 0.92rem;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   color: var(--orange);
 }
 
@@ -2309,14 +2459,37 @@ dialog.muharrik-dialog::backdrop {
   overflow: hidden;
 }
 
-.wrapped-motif-svg {
+.wrapped-corner-el {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(440px, 92vw);
-  height: min(440px, 92vw);
-  transform: translate(-50%, -50%);
-  opacity: 0.22;
+  width: 68px;
+  height: 68px;
+  pointer-events: none;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  user-select: none;
+}
+
+.wrapped-corner-el.pos-tl { top: 12%; left: 5%; }
+.wrapped-corner-el.pos-tr { top: 13%; right: 5%; }
+.wrapped-corner-el.pos-bl { bottom: 13%; left: 5%; }
+.wrapped-corner-el.pos-br { bottom: 13%; right: 5%; }
+
+.wrapped-corner-el img,
+.wrapped-corner-svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+}
+
+.wrapped-shutter-flash {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #ffffff 0%, rgba(255, 244, 210, 0.85) 45%, transparent 72%);
+  opacity: 0;
   pointer-events: none;
 }
 

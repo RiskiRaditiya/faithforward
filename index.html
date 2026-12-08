@@ -35,7 +35,19 @@
           <span class="phone-ig-app-title" id="phoneBarTitle">Muharrik OS</span>
           <span>5G</span>
         </div>
-        <!-- Stage A: Phone Home Screen with IG App Icon -->
+        <!-- Stage 1: Smartphone Lock Screen with Upward Swipe -->
+        <div class="phone-lock-view" id="phoneLockView">
+          <div class="phone-lock-top">
+            <span class="phone-lock-icon">🔒</span>
+            <strong>20:26</strong>
+            <span>Kabinet Muharrik 2026</span>
+          </div>
+          <div class="phone-lock-swipe" id="phoneLockSwipe">
+            <span class="phone-swipe-thumb" id="phoneSwipeThumb"></span>
+            <span class="phone-swipe-label">Geser ke atas untuk membuka</span>
+          </div>
+        </div>
+        <!-- Stage 2: Phone Home Screen with IG App Icon -->
         <div class="phone-home-view" id="phoneHomeView">
           <div class="phone-home-clock">
             <strong>20:26</strong>
@@ -51,22 +63,23 @@
             </div>
           </div>
         </div>
-        <!-- Stage B: Authentic Instagram Splash Screen -->
+        <!-- Stage 3: Centered Animated Instagram -> Kabinet Muharrik Splash -->
         <div class="phone-splash-view" id="phoneSplashView">
-          <div class="phone-splash-ig-logo">
-            <span class="phone-ig-icon-cam"></span>
-          </div>
-          <div class="phone-splash-brand">
-            <span class="phone-splash-from">from</span>
-            <div class="phone-splash-logos">
-              <img src="assets/brand/imip-logo.png" alt="">
-              <img src="assets/brand/logokabinetjelas.png" alt="">
+          <div class="phone-splash-center">
+            <div class="phone-splash-ig-logo" id="phoneSplashIgLogo">
+              <span class="phone-ig-icon-cam"></span>
             </div>
-            <strong>LDK IMIP</strong>
-            <span>Kabinet Muharrik</span>
+            <div class="phone-splash-brand" id="phoneSplashBrand">
+              <div class="phone-splash-logos">
+                <img src="assets/brand/imip-logo.png" alt="">
+                <img src="assets/brand/logokabinetjelas.png" alt="">
+              </div>
+              <strong>Kabinet Muharrik</strong>
+              <span>LDK IMIP Polimedia</span>
+            </div>
           </div>
         </div>
-        <!-- Stage C: Faithful Mini Instagram @ldkimip Feed -->
+        <!-- Stage 4: Faithful Mini Instagram @ldkimip Feed -->
         <div class="phone-ig-view" id="phoneIgView">
           <div class="phone-ig-profile">
             <img src="assets/brand/imip-logo.png" alt="" class="phone-ig-avatar">
@@ -252,8 +265,16 @@
     <!-- Giant Memory Board Camera Stage with Room Environment -->
     <div class="memory-viewport" id="memoryViewport">
       <div class="room-wall-bg" aria-hidden="true">
-        <div class="room-lamp-cone"></div>
-        <div class="room-desk-ledge"></div>
+        <div class="room-lamp-fixture">
+          <div class="room-lamp-head"></div>
+          <div class="room-lamp-cone"></div>
+        </div>
+        <div class="room-desk-ledge">
+          <div class="desk-books-left"></div>
+          <div class="desk-mug"></div>
+          <div class="desk-papers"></div>
+          <div class="desk-books-right"></div>
+        </div>
       </div>
       <div class="memory-world" id="memoryWorld">
         <div class="mading-board-header" aria-hidden="true">
