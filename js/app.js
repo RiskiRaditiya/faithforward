@@ -1,8 +1,8 @@
 /**
- * Main Application Logic for IMIP Wrapped 2026 — Kabinet Muharrik (V3)
+ * Main Application Logic for IMIP Wrapped 2026 | Kabinet Muharrik (V9)
  * Features: Venom ink-spread opening, cumulative-angle 3D envelope + SPM letter,
- * double-buffered Credit-Scene Motion Film, invisible full-body IG hitboxes,
- * and full-bleed Spotify/YouTube Recap Wrapped.
+ * anti-flicker room-framed Detective Corkboard Mading, 3-stage Phone OS IG splash,
+ * invisible full-body IG hitboxes, and bespoke Spotify/YouTube Recap Wrapped.
  */
 
 (function () {
@@ -561,7 +561,7 @@
     const events = DATA.timelineEvents;
     clustersWrap.innerHTML = '';
 
-    // 1. Build crimson detective yarn + subtle cross-webbing links across 2200x1750 board
+    // 1. Build crimson detective yarn + 10 cross-webbing links across 2200x1780 board
     let pathD = '';
     events.forEach((ev, idx) => {
       if (idx === 0) {
@@ -569,17 +569,22 @@
       } else {
         const prev = events[idx - 1];
         const midX = (prev.bx + ev.bx) / 2;
-        const midY = (prev.by + ev.by) / 2 + (idx % 2 === 0 ? -36 : 36);
+        const midY = (prev.by + ev.by) / 2 + (idx % 2 === 0 ? -42 : 42);
         pathD += ` Q ${midX} ${midY}, ${ev.bx} ${ev.by}`;
       }
     });
 
     const crossLinks = [
-      [0, 7],
-      [2, 5],
-      [3, 10],
-      [6, 13],
-      [9, 14]
+      [0, 6],
+      [1, 7],
+      [2, 9],
+      [3, 11],
+      [4, 13],
+      [5, 12],
+      [6, 9],
+      [8, 13],
+      [10, 14],
+      [11, 12]
     ];
     let crossD = '';
     crossLinks.forEach(([a, b]) => {
@@ -589,27 +594,74 @@
     });
 
     svgEl.innerHTML = `
-      <path d="${crossD}" fill="none" stroke="rgba(165, 58, 38, 0.36)" stroke-width="1.8" stroke-dasharray="10 8" stroke-linecap="round"/>
+      <path d="${crossD}" fill="none" stroke="rgba(165, 58, 38, 0.38)" stroke-width="1.8" stroke-dasharray="10 8" stroke-linecap="round"/>
       <path d="${pathD}" fill="none" stroke="rgba(30, 10, 6, 0.35)" stroke-width="5" stroke-linecap="round"/>
       <path d="${pathD}" fill="none" stroke="#c23326" stroke-width="2.5" stroke-linecap="round"/>
     `;
 
-    // 2. Pin 12 soft Kabinet Muharrik ornaments & quote tags into open corkboard spaces
+    // 2. Pin rich Mading collage layers: 14 faded dokum polaroids + 8 vintage clippings + 12 cabinet ornaments
     if (decoWrap) {
       decoWrap.innerHTML = '';
+
+      const bgPhotos = [
+        { src: 'assets/dokum/raker-2.jpg', x: 580, y: 175, rot: -11 },
+        { src: 'assets/dokum/ramadhan-2.jpg', x: 1105, y: 185, rot: 9 },
+        { src: 'assets/dokum/halal-bihalal-2.jpg', x: 1630, y: 175, rot: -7 },
+        { src: 'assets/dokum/dauroh-2.jpg', x: 575, y: 495, rot: 12 },
+        { src: 'assets/dokum/ukm-day-2.jpg', x: 1095, y: 485, rot: -9 },
+        { src: 'assets/dokum/qurmedia-2.jpg', x: 1620, y: 495, rot: 8 },
+        { src: 'assets/dokum/bebenah-2.jpg', x: 575, y: 880, rot: -10 },
+        { src: 'assets/dokum/open-house-2.jpg', x: 1100, y: 875, rot: 11 },
+        { src: 'assets/dokum/gema-maulid-2.jpg', x: 1625, y: 880, rot: -8 },
+        { src: 'assets/dokum/imip-mengajar-2.jpg', x: 575, y: 1255, rot: 9 },
+        { src: 'assets/dokum/rihlah-2.jpg', x: 1320, y: 1265, rot: -11 },
+        { src: 'assets/dokum/mabit-2.jpg', x: 1890, y: 1420, rot: 8 },
+        { src: 'assets/dokum/riyadoh-2.jpg', x: 250, y: 1420, rot: -12 },
+        { src: 'assets/dokum/stuban-ikmi-2.jpg', x: 805, y: 1265, rot: 7 }
+      ];
+      bgPhotos.forEach((bp) => {
+        const el = document.createElement('div');
+        el.className = 'mading-bg-photo';
+        el.style.left = `${bp.x}px`;
+        el.style.top = `${bp.y}px`;
+        el.style.transform = `translate(-50%, -50%) rotate(${bp.rot}deg)`;
+        el.innerHTML = `<img src="${bp.src}" alt="" decoding="async">`;
+        decoWrap.appendChild(el);
+      });
+
+      const clippings = [
+        { title: 'CATATAN MUHARRIK', x: 575, y: 345, rot: -4 },
+        { title: 'DOKUMENTASI 2026', x: 1620, y: 340, rot: 5 },
+        { title: 'AGENDA KABINET', x: 575, y: 695, rot: 4 },
+        { title: 'NOTULENSI RAPAT', x: 1100, y: 675, rot: -5 },
+        { title: 'JEJAK LANGKAH', x: 1615, y: 685, rot: 3 },
+        { title: 'ARSIP IMIP', x: 575, y: 1085, rot: -4 },
+        { title: 'MEMO PENGURUS', x: 1105, y: 1080, rot: 5 },
+        { title: 'KALENDER 2026', x: 1865, y: 1275, rot: -3 }
+      ];
+      clippings.forEach((cl) => {
+        const el = document.createElement('div');
+        el.className = 'mading-clipping';
+        el.style.left = `${cl.x}px`;
+        el.style.top = `${cl.y}px`;
+        el.style.transform = `translate(-50%, -50%) rotate(${cl.rot}deg)`;
+        el.innerHTML = `<strong>${cl.title}</strong><div class="mading-clipping-lines"><span></span><span></span><span></span></div>`;
+        decoWrap.appendChild(el);
+      });
+
       const decoItems = [
-        { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 580, y: 170, w: 64, rot: -12, op: 0.45 },
-        { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 1110, y: 185, w: 60, rot: 14, op: 0.44 },
-        { type: 'img', src: 'assets/brand/bintangorange.png', x: 1640, y: 195, w: 46, rot: 8, op: 0.52 },
-        { type: 'img', src: 'assets/brand/element-1.png', x: 560, y: 495, w: 72, rot: -8, op: 0.46 },
-        { type: 'tag', text: '“Satu langkah kecil tetap berarti.”', x: 1085, y: 495, rot: 2.5 },
-        { type: 'img', src: 'assets/brand/element-2.png', x: 1620, y: 500, w: 68, rot: 10, op: 0.44 },
-        { type: 'img', src: 'assets/brand/logokabinetjelas.png', x: 565, y: 920, w: 64, rot: -6, op: 0.55 },
-        { type: 'img', src: 'assets/brand/bintangorange.png', x: 1125, y: 905, w: 44, rot: -15, op: 0.5 },
-        { type: 'img', src: 'assets/brand/element-3.png', x: 1640, y: 935, w: 68, rot: 12, op: 0.42 },
-        { type: 'tag', text: '“Muharrik 2026 — tetap menyala.”', x: 590, y: 1335, rot: -2.2 },
-        { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 1345, y: 1345, w: 60, rot: -10, op: 0.44 },
-        { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 1920, y: 1455, w: 62, rot: 16, op: 0.44 }
+        { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 1100, y: 325, w: 62, rot: -12, op: 0.48 },
+        { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 145, y: 490, w: 58, rot: 14, op: 0.46 },
+        { type: 'img', src: 'assets/brand/bintangorange.png', x: 2045, y: 480, w: 46, rot: 8, op: 0.54 },
+        { type: 'img', src: 'assets/brand/element-1.png', x: 145, y: 870, w: 68, rot: -8, op: 0.46 },
+        { type: 'tag', text: '“Satu langkah kecil tetap berarti.”', x: 1625, y: 1085, rot: 2.5 },
+        { type: 'img', src: 'assets/brand/element-2.png', x: 2045, y: 870, w: 68, rot: 10, op: 0.45 },
+        { type: 'img', src: 'assets/brand/logokabinetjelas.png', x: 800, y: 1495, w: 64, rot: -6, op: 0.56 },
+        { type: 'img', src: 'assets/brand/bintangorange.png', x: 1320, y: 1495, w: 44, rot: -15, op: 0.52 },
+        { type: 'img', src: 'assets/brand/element-3.png', x: 2040, y: 1240, w: 66, rot: 12, op: 0.44 },
+        { type: 'tag', text: '“Muharrik 2026 tetap menyala.”', x: 825, y: 500, rot: -2.2 },
+        { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 315, y: 1605, w: 58, rot: -10, op: 0.46 },
+        { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 1850, y: 1605, w: 60, rot: 16, op: 0.46 }
       ];
       decoItems.forEach((d) => {
         const el = document.createElement('div');
@@ -629,7 +681,7 @@
       });
     }
 
-    // 3. Place all 15 clusters cleanly on the 2200x1750 Corkboard (plain shortNote text, no 330 spans)
+    // 3. Place all 15 main clusters cleanly on the 2200x1780 Corkboard
     const tilts = [-4.2, 3.0, -2.2, 3.8];
     events.forEach((ev, idx) => {
       const cluster = document.createElement('div');
@@ -700,10 +752,10 @@
     const vh = viewport.clientHeight || window.innerHeight;
     const isMobile = vw < 680;
 
-    // Start showing the entire 2200x1750 Corkboard before gliding into Proker 01
-    const overviewScale = Math.min((vw - 16) / 2240, (vh - 36) / 1790);
+    // Room-framed corkboard hung cleanly above the bottom desk ledge
+    const overviewScale = Math.min((vw - 24) / 2280, (vh - 88) / 1840);
     const ox = (vw - 2200 * overviewScale) / 2;
-    const oy = (vh - 1750 * overviewScale) / 2;
+    const oy = (vh - 44 - 1780 * overviewScale) / 2;
 
     if (hasGSAP && !prefersReducedMotion) {
       gsap.set(world, { x: ox, y: oy, scale: overviewScale, opacity: 0, rotation: 0, force3D: true });
@@ -749,7 +801,7 @@
       await delay(perEventMs);
     }
 
-    // Grand Finale Zoom-Out: reveal ALL 15 clusters cleanly centered inside viewport!
+    // Grand Finale Zoom-Out: show the entire room-framed Corkboard above desk ledge
     document.querySelectorAll('.board-cluster').forEach((el) => {
       el.classList.remove('is-active');
     });
@@ -798,6 +850,7 @@
       const phoneOverlay = document.getElementById('phoneBootOverlay');
       const phoneFrame = document.getElementById('phoneBootFrame');
       const phoneHome = document.getElementById('phoneHomeView');
+      const phoneSplash = document.getElementById('phoneSplashView');
       const phoneIg = document.getElementById('phoneIgView');
       const phoneApp = document.getElementById('phoneIgAppIcon');
       const phoneRipple = document.getElementById('phoneTapRipple');
@@ -813,11 +866,13 @@
         gsap.set(bridge, { clearProps: 'opacity' });
       }
 
-      // 2-stage Phone Boot OVER visible Mading Board: Home Screen IG Icon Tap -> Mini IG Feed -> Zoom into IG!
+      // 3-Stage Phone Boot OVER visible Mading Room:
+      // Home Screen -> Tap IG -> Instagram Splash Screen (LDK IMIP Kabinet Muharrik) -> Mini @ldkimip Feed -> Zoom!
       if (phoneOverlay && hasGSAP && !prefersReducedMotion) {
         if (phoneBarTitle) phoneBarTitle.textContent = 'Muharrik OS';
         gsap.set(phoneHome, { opacity: 1, scale: 1 });
-        gsap.set(phoneIg, { opacity: 0, scale: 0.85 });
+        gsap.set(phoneSplash, { opacity: 0, scale: 0.9 });
+        gsap.set(phoneIg, { opacity: 0, scale: 0.88 });
         gsap.set(phoneRipple, { opacity: 0, scale: 0.7 });
 
         phoneOverlay.classList.add('is-visible');
@@ -826,22 +881,28 @@
         gsap.fromTo(
           phoneFrame,
           { x: 90, y: 120, scale: 0.78, rotation: 5, opacity: 0 },
-          { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.78, ease: 'power3.out' }
+          { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.72, ease: 'power3.out' }
         );
-        await delay(750);
+        await delay(650);
 
-        // Tap pulse on Instagram App icon
+        // Stage 1b: Tap pulse on Instagram App Icon
         gsap.fromTo(phoneRipple, { opacity: 0.9, scale: 0.75 }, { opacity: 0, scale: 1.55, duration: 0.45, ease: 'power2.out' });
         gsap.fromTo(phoneApp, { scale: 1 }, { scale: 0.88, duration: 0.14, yoyo: true, repeat: 1 });
-        await delay(350);
+        await delay(340);
 
-        // Crossfade into @ldkimip mini feed
+        // Stage 2: Instagram Splash Screen with LDK IMIP Kabinet Muharrik branding
+        if (phoneBarTitle) phoneBarTitle.textContent = '';
+        gsap.to(phoneHome, { opacity: 0, scale: 0.94, duration: 0.28 });
+        gsap.fromTo(phoneSplash, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power2.out' });
+        await delay(1150);
+
+        // Stage 3: Crossfade into faithful @ldkimip Mini Feed
         if (phoneBarTitle) phoneBarTitle.textContent = 'Instagram';
-        gsap.to(phoneHome, { opacity: 0, scale: 0.94, duration: 0.3 });
-        gsap.fromTo(phoneIg, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.48, ease: 'power3.out' });
+        gsap.to(phoneSplash, { opacity: 0, scale: 1.04, duration: 0.28 });
+        gsap.fromTo(phoneIg, { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.48, ease: 'power3.out' });
         await delay(1050);
 
-        // Phone zooms forward into Instagram Phase
+        // Zoom phone forward into Instagram Phase
         gsap.to(phoneFrame, {
           scale: 2.75,
           y: -20,
@@ -853,7 +914,7 @@
         switchPhase('phaseInstagram');
         phoneOverlay.classList.remove('is-visible');
         phoneOverlay.setAttribute('aria-hidden', 'true');
-        gsap.set([phoneFrame, phoneOverlay, phoneHome, phoneIg, phoneApp, phoneRipple], { clearProps: 'all' });
+        gsap.set([phoneFrame, phoneOverlay, phoneHome, phoneSplash, phoneIg, phoneApp, phoneRipple], { clearProps: 'all' });
       } else {
         switchPhase('phaseInstagram');
       }
@@ -1108,29 +1169,55 @@
      PHASE 5: FULL-BLEED SPOTIFY/YOUTUBE RECAP WRAPPED (11 SLIDES)
      --------------------------------------------------------- */
   const WRAPPED_DECO_POOL = [
-    ['assets/brand/element-1.png', 'assets/brand/bungabirujelas.png'],
-    ['assets/brand/element-2.png', 'assets/brand/bintangorange.png'],
-    ['assets/brand/bungaorangejelas.png', 'assets/brand/element-3.png'],
-    ['assets/brand/bungabirublur.png', 'assets/brand/element-1.png'],
-    ['assets/brand/bungaoraneblur.png', 'assets/brand/element-2.png'],
-    ['assets/brand/element-3.png', 'assets/brand/bintangorange.png'],
-    ['assets/brand/bungaorangejelas.png', 'assets/brand/bungabirujelas.png'],
-    ['assets/brand/logokabinetblur.png', 'assets/brand/element-1.png'],
-    ['assets/brand/element-2.png', 'assets/brand/bungaoraneblur.png'],
-    ['assets/brand/bintangorange.png', 'assets/brand/element-3.png'],
-    ['assets/brand/logokabinetblur.png', 'assets/brand/bungaorangejelas.png']
+    ['assets/brand/element-1.png', 'assets/brand/bungabirujelas.png', 'assets/brand/bintangorange.png'],
+    ['assets/brand/element-2.png', 'assets/brand/bintangorange.png', 'assets/brand/bungaoraneblur.png'],
+    ['assets/brand/bungaorangejelas.png', 'assets/brand/element-3.png', 'assets/brand/bungabirublur.png'],
+    ['assets/brand/bungabirublur.png', 'assets/brand/element-1.png', 'assets/brand/bintangorange.png'],
+    ['assets/brand/bungaoraneblur.png', 'assets/brand/element-2.png', 'assets/brand/bungabirujelas.png'],
+    ['assets/brand/element-3.png', 'assets/brand/bintangorange.png', 'assets/brand/bungaorangejelas.png'],
+    ['assets/brand/bungaorangejelas.png', 'assets/brand/bungabirujelas.png', 'assets/brand/logokabinetblur.png'],
+    ['assets/brand/logokabinetblur.png', 'assets/brand/element-1.png', 'assets/brand/bintangorange.png'],
+    ['assets/brand/element-2.png', 'assets/brand/bungaoraneblur.png', 'assets/brand/bungabirujelas.png'],
+    ['assets/brand/bintangorange.png', 'assets/brand/element-3.png', 'assets/brand/bungaorangejelas.png'],
+    ['assets/brand/logokabinetblur.png', 'assets/brand/bungaorangejelas.png', 'assets/brand/element-1.png']
+  ];
+
+  const WRAPPED_MOTIFS = [
+    '<circle cx="150" cy="150" r="110" stroke="rgba(244,159,42,0.55)" stroke-width="1.5" stroke-dasharray="10 8" fill="none"/><circle cx="150" cy="150" r="74" stroke="rgba(106,169,233,0.45)" stroke-width="1.2" fill="none"/>',
+    '<path d="M160 35 L110 155 L155 155 L135 265 L195 140 L148 140 Z" stroke="rgba(255,211,142,0.6)" stroke-width="2" fill="rgba(244,159,42,0.12)"/>',
+    '<rect x="65" y="65" width="170" height="170" rx="28" stroke="rgba(106,169,233,0.5)" stroke-width="1.8" fill="none"/><path d="M105 152 L136 182 L198 118" stroke="rgba(244,159,42,0.65)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+    '<circle cx="150" cy="150" r="45" stroke="rgba(244,159,42,0.5)" stroke-width="2" fill="none"/><circle cx="150" cy="150" r="85" stroke="rgba(106,169,233,0.4)" stroke-width="1.5" stroke-dasharray="6 6" fill="none"/><circle cx="150" cy="150" r="125" stroke="rgba(244,159,42,0.28)" stroke-width="1.2" fill="none"/>',
+    '<circle cx="122" cy="150" r="64" stroke="rgba(106,169,233,0.5)" stroke-width="2" fill="none"/><circle cx="178" cy="150" r="64" stroke="rgba(244,159,42,0.5)" stroke-width="2" fill="none"/>',
+    '<path d="M70 100 L70 70 L100 70 M200 70 L230 70 L230 100 M230 200 L230 230 L200 230 M100 230 L70 230 L70 200" stroke="rgba(244,159,42,0.6)" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="150" cy="150" r="42" stroke="rgba(106,169,233,0.45)" stroke-width="1.8" fill="none"/>',
+    '<polygon points="150,42 230,90 212,195 150,252 88,195 70,90" stroke="rgba(255,214,130,0.72)" stroke-width="2.2" fill="rgba(244,159,42,0.12)"/><circle cx="150" cy="148" r="46" stroke="rgba(255,214,130,0.55)" stroke-width="1.5" fill="none"/>',
+    '<path d="M150 40 L150 260 M40 150 L260 150 M72 72 L228 228 M228 72 L72 228" stroke="rgba(244,159,42,0.42)" stroke-width="1.5" stroke-linecap="round"/><circle cx="150" cy="150" r="88" stroke="rgba(255,214,130,0.4)" stroke-width="1.5" stroke-dasharray="10 10" fill="none"/>',
+    '<circle cx="150" cy="150" r="105" stroke="rgba(106,169,233,0.5)" stroke-width="1.8" fill="none"/><polygon points="150,62 174,150 150,238 126,150" stroke="rgba(244,159,42,0.58)" stroke-width="1.8" fill="rgba(244,159,42,0.12)"/>',
+    '<path d="M150 235 C75 182 55 122 92 84 C118 58 144 76 150 96 C156 76 182 58 208 84 C245 122 225 182 150 235 Z" stroke="rgba(244,159,42,0.55)" stroke-width="2" fill="rgba(244,159,42,0.1)"/>',
+    '<circle cx="150" cy="150" r="118" stroke="rgba(255,214,130,0.68)" stroke-width="2" fill="rgba(244,159,42,0.1)"/><polygon points="150,55 173,115 236,118 186,158 203,220 150,184 97,220 114,158 64,118 127,115" stroke="rgba(255,220,150,0.72)" stroke-width="2" fill="rgba(255,214,130,0.14)"/>'
   ];
 
   function populateWrappedDeco(idx) {
     const wrap = document.getElementById('wrappedSlideDeco');
     if (!wrap) return;
     wrap.innerHTML = '';
-    const pair = WRAPPED_DECO_POOL[idx % WRAPPED_DECO_POOL.length];
+
+    const motif = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    motif.setAttribute('viewBox', '0 0 300 300');
+    motif.setAttribute('class', 'wrapped-motif-svg');
+    motif.innerHTML = WRAPPED_MOTIFS[idx % WRAPPED_MOTIFS.length];
+    wrap.appendChild(motif);
+
+    if (hasGSAP && !prefersReducedMotion) {
+      gsap.fromTo(motif, { opacity: 0, scale: 0.78, rotation: -12 }, { opacity: 0.24, scale: 1, rotation: 0, duration: 1.5, ease: 'power2.out' });
+    }
+
+    const trio = WRAPPED_DECO_POOL[idx % WRAPPED_DECO_POOL.length];
     const placements = [
-      { top: '12%', left: '6%', width: '78px', op: 0.22, rot: -12 },
-      { bottom: '14%', right: '5%', width: '88px', op: 0.2, rot: 14 }
+      { top: '12%', left: '6%', width: '78px', op: 0.24, rot: -12 },
+      { bottom: '14%', right: '5%', width: '88px', op: 0.22, rot: 14 },
+      { top: '52%', left: '78%', width: '58px', op: 0.16, rot: 22 }
     ];
-    pair.forEach((src, pi) => {
+    trio.forEach((src, pi) => {
       const pos = placements[pi % placements.length];
       const img = document.createElement('img');
       img.src = src;
@@ -1147,12 +1234,58 @@
         gsap.fromTo(
           img,
           { opacity: 0, scale: 0.85, rotation: pos.rot - 8 },
-          { opacity: pos.op, scale: 1, rotation: pos.rot, duration: 1.4, delay: pi * 0.25, ease: 'power2.out' }
+          { opacity: pos.op, scale: 1, rotation: pos.rot, duration: 1.4, delay: pi * 0.22, ease: 'power2.out' }
         );
       } else {
         img.style.opacity = String(pos.op);
       }
     });
+  }
+
+  function spawnClimaxCelebration() {
+    const layer = document.getElementById('wrappedConfettiLayer');
+    if (!layer || prefersReducedMotion) return;
+    layer.innerHTML = '';
+
+    const ring = document.createElement('div');
+    ring.className = 'wrapped-climax-ring';
+    layer.appendChild(ring);
+    if (hasGSAP) {
+      gsap.fromTo(
+        ring,
+        { scale: 0.4, opacity: 0.9 },
+        { scale: 5.5, opacity: 0, duration: 1.35, ease: 'power2.out', onComplete: () => ring.remove() }
+      );
+    }
+
+    const palette = ['#ffd479', '#f49f2a', '#6aa9e9', '#fff4d8'];
+    for (let p = 0; p < 22; p++) {
+      const petal = document.createElement('div');
+      petal.className = 'wrapped-petal';
+      const w = 7 + Math.random() * 7;
+      petal.style.width = `${w}px`;
+      petal.style.height = `${w * 1.45}px`;
+      petal.style.left = `${8 + Math.random() * 84}%`;
+      petal.style.top = '-24px';
+      petal.style.background = palette[p % palette.length];
+      layer.appendChild(petal);
+      if (hasGSAP) {
+        gsap.fromTo(
+          petal,
+          { y: -20, x: 0, rotation: Math.random() * 180, opacity: 0.9 },
+          {
+            y: window.innerHeight + 60,
+            x: (Math.random() - 0.5) * 140,
+            rotation: 360 + Math.random() * 240,
+            opacity: 0,
+            duration: 2.2 + Math.random() * 1.4,
+            delay: Math.random() * 0.45,
+            ease: 'power1.in',
+            onComplete: () => petal.remove()
+          }
+        );
+      }
+    }
   }
   function stopWrappedTimer() {
     if (state.wrappedTimerRAF) {
@@ -1223,12 +1356,13 @@
       return `
         <span class="wrapped-hero-kicker">${s.badge}</span>
         <h2 class="wrapped-giant-title is-gold">${s.name}</h2>
-        <p class="wrapped-role-line">${s.title} • ${s.role}</p>
+        <p class="wrapped-role-line">${s.title}</p>
+        <p class="wrapped-dept-line">${s.role}</p>
         <p class="wrapped-desc-line">${s.note}</p>
       `;
     }
     return `
-      <span class="wrapped-hero-kicker">${s.badge} • ${s.tag}</span>
+      <span class="wrapped-hero-kicker">${s.tag}</span>
       <h2 class="wrapped-giant-title ${s.featured ? 'is-gold' : ''}">${s.name}</h2>
       <p class="wrapped-desc-line">${s.desc}</p>
     `;
@@ -1263,6 +1397,8 @@
       if (hasGSAP) gsap.killTweensOf(climaxGlow);
       climaxGlow.style.opacity = '0';
     }
+    const confettiLayer = document.getElementById('wrappedConfettiLayer');
+    if (confettiLayer) confettiLayer.innerHTML = '';
     populateWrappedDeco(idx);
 
     const closingBtn = document.getElementById('wrappedToClosingBtn');
@@ -1370,7 +1506,8 @@
 
     if (s.featured) {
       SOUND.playSparkle();
-      triggerLightFlash(260, 950);
+      triggerLightFlash(280, 1000);
+      spawnClimaxCelebration();
       if (climaxGlow && hasGSAP && !prefersReducedMotion) {
         gsap.fromTo(
           climaxGlow,
