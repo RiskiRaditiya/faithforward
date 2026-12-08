@@ -80,8 +80,12 @@
               </div>
             </div>
 
-            <!-- BACK FACE: 4-Fold X Physical Envelope + 3D Wax Seal -->
+            <!-- BACK FACE: 4-Fold X Physical Envelope + Rising Paper + 3D Wax Seal -->
             <div class="envelope-face envelope-face-back">
+              <div class="env-rising-sheet" id="envRisingSheet" aria-hidden="true">
+                <img src="assets/brand/kop-muharrik.png" alt="" class="env-rising-kop">
+                <img src="assets/brand/watermark-muharrik.png" alt="" class="env-rising-wm">
+              </div>
               <div class="env-fold-left"></div>
               <div class="env-fold-right"></div>
               <div class="env-fold-bottom"></div>
@@ -157,10 +161,19 @@
       </div>
     </div>
 
-    <!-- Double-Buffered Overlapping Scene Stage -->
-    <div class="film-stage" id="filmStage">
-      <div class="film-scene-layer" id="filmSceneA"></div>
-      <div class="film-scene-layer" id="filmSceneB"></div>
+    <!-- Giant Memory Board Camera Stage -->
+    <div class="memory-viewport" id="memoryViewport">
+      <div class="memory-world" id="memoryWorld">
+        <svg id="memoryThreadSvg" class="memory-thread-svg" viewBox="0 0 4600 2800" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="memoryClusters" class="memory-clusters"></div>
+      </div>
+
+      <!-- Bottom Storytelling Caption Bar -->
+      <div class="film-caption-bar" id="filmCaptionBar">
+        <span id="filmBarDate" class="film-bar-date"></span>
+        <h2 id="filmBarTitle" class="film-bar-title"></h2>
+        <p id="filmBarCaption" class="film-bar-caption"></p>
+      </div>
     </div>
 
     <!-- Breathing End-of-Film Bridge -->
@@ -230,6 +243,9 @@
     <div id="wrappedBackdrop" class="wrapped-backdrop" aria-hidden="true">
       <img id="wrappedBackdropImg" src="" alt="">
       <div class="wrapped-backdrop-scrim"></div>
+      <div class="wrapped-rays"></div>
+      <img src="assets/brand/bintangorange.png" alt="" class="wrapped-star ws-1">
+      <img src="assets/brand/bintangorange.png" alt="" class="wrapped-star ws-2">
       <div class="wrapped-orb orb-a"></div>
       <div class="wrapped-orb orb-b"></div>
     </div>

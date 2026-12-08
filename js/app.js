@@ -284,6 +284,8 @@
     const icon = document.getElementById('soundIcon');
     if (icon) icon.textContent = '🔊';
 
+    document.documentElement.classList.remove('bg-pitch-dark');
+    document.documentElement.classList.add('bg-navy-theme');
     document.body.classList.remove('bg-pitch-dark');
     document.body.classList.add('bg-navy-theme');
 
@@ -362,60 +364,103 @@
     const envCard = document.getElementById('envelopeCard');
     const envScene = document.getElementById('envelopeScene');
     const envWrap = document.getElementById('envelopeWrap');
+    const risingSheet = document.getElementById('envRisingSheet');
     const openSealBtn = document.getElementById('openEnvelopeBtn');
     const paper = document.getElementById('letterPaper');
     const btnStartFilm = document.getElementById('btnStartFilm');
 
     state.envAngle = 0;
     let isOpened = false;
+    let isDragging = false;
     let startX = 0;
-    let swiped = false;
+    let currentDragDeg = 0;
+    let didDrag = false;
 
-    const rotateBy = (deltaDeg) => {
-      if (isOpened) return;
-      SOUND.playSoftClick();
-      state.envAngle += deltaDeg;
-      envCard.style.transform = `rotateY(${state.envAngle}deg)`;
+    const snapToAngle = (targetAngle) => {
+      state.envAngle = targetAngle;
+      if (hasGSAP && !prefersReducedMotion) {
+        gsap.to(envCard, {
+          rotationY: state.envAngle,
+          duration: 0.65,
+          ease: 'power2.out'
+        });
+      } else {
+        envCard.style.transform = `rotateY(${state.envAngle}deg)`;
+      }
     };
 
-    const isShowingBack = () => Math.abs((state.envAngle % 360 + 360) % 360 - 180) < 1;
+    const isShowingBack = () => Math.abs(((state.envAngle % 360) + 360) % 360 - 180) < 1;
 
     envScene.addEventListener('pointerdown', (e) => {
+      if (isOpened || e.target.closest('#openEnvelopeBtn')) return;
+      isDragging = true;
+      didDrag = false;
       startX = e.clientX;
-      swiped = false;
+      currentDragDeg = 0;
+      if (hasGSAP) gsap.killTweensOf(envCard);
+      try { envScene.setPointerCapture(e.pointerId); } catch {}
     });
 
-    envScene.addEventListener('pointerup', (e) => {
-      if (isOpened) return;
+    envScene.addEventListener('pointermove', (e) => {
+      if (!isDragging || isOpened) return;
       const dx = e.clientX - startX;
-      if (Math.abs(dx) > 35) {
-        swiped = true;
-        // Right swipe (+180) rotates rightward; left swipe (-180) rotates leftward
-        rotateBy(dx > 0 ? 180 : -180);
+      if (Math.abs(dx) > 6) didDrag = true;
+      currentDragDeg = Math.max(-145, Math.min(145, dx * 0.55));
+      if (hasGSAP) {
+        gsap.set(envCard, { rotationY: state.envAngle + currentDragDeg });
+      } else {
+        envCard.style.transform = `rotateY(${state.envAngle + currentDragDeg}deg)`;
       }
     });
 
-    // Tapping front face without dragging flips it to back
+    const endDrag = (e) => {
+      if (!isDragging || isOpened) return;
+      isDragging = false;
+      try { envScene.releasePointerCapture(e.pointerId); } catch {}
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 36) {
+        SOUND.playSoftClick();
+        snapToAngle(state.envAngle + (dx > 0 ? 180 : -180));
+      } else {
+        snapToAngle(state.envAngle);
+      }
+    };
+
+    envScene.addEventListener('pointerup', endDrag);
+    envScene.addEventListener('pointercancel', endDrag);
+
+    // Quick tap on front face flips to back
     envCard.querySelector('.envelope-face-front').addEventListener('click', () => {
-      if (swiped || isOpened) return;
-      if (!isShowingBack()) rotateBy(180);
+      if (didDrag || isOpened) return;
+      if (!isShowingBack()) {
+        SOUND.playSoftClick();
+        snapToAngle(state.envAngle + 180);
+      }
     });
 
     openSealBtn.addEventListener('click', async (e) => {
       e.stopPropagation();
-      if (swiped || isOpened) return;
+      if (didDrag || isOpened) return;
       isOpened = true;
 
       SOUND.playPaperOpen();
       envCard.classList.add('is-opening');
-      await delay(620);
 
-      if (hasGSAP && !prefersReducedMotion) {
+      // 1. Flap opens, then miniature SPM sheet physically rises out of the pocket!
+      await delay(340);
+      if (hasGSAP && !prefersReducedMotion && risingSheet) {
+        gsap.fromTo(
+          risingSheet,
+          { opacity: 1, y: 12, scale: 0.96 },
+          { opacity: 1, y: -138, scale: 1.05, duration: 0.78, ease: 'power3.out' }
+        );
+        await delay(760);
+
         gsap.to(envWrap, {
           opacity: 0,
-          scale: 0.92,
-          y: -24,
-          duration: 0.52,
+          y: 34,
+          scale: 0.94,
+          duration: 0.5,
           ease: 'power2.in',
           onComplete: () => {
             envWrap.style.display = 'none';
@@ -423,8 +468,8 @@
             paper.setAttribute('aria-hidden', 'false');
             gsap.fromTo(
               paper,
-              { y: 36, scale: 0.96, opacity: 0 },
-              { y: 0, scale: 1, opacity: 1, duration: 0.9, ease: 'power3.out' }
+              { y: 42, scale: 0.96, opacity: 0 },
+              { y: 0, scale: 1, opacity: 1, duration: 0.88, ease: 'power3.out' }
             );
           }
         });
@@ -442,115 +487,67 @@
   }
 
   /* ---------------------------------------------------------
-     PHASE 3: HYBRID CREDIT-SCENE MOTION FILM (OVERLAPPING & INTERACTIVE)
+     PHASE 3: GIANT MEMORY PHOTO BOARD CAMERA WALKTHROUGH
      --------------------------------------------------------- */
-  function buildSceneMarkup(ev) {
-    const photos = ev.photos;
-    const style = ev.sceneStyle || 'gallery';
-    let mediaHTML = '';
+  function buildMemoryBoard() {
+    const clustersWrap = document.getElementById('memoryClusters');
+    const svgEl = document.getElementById('memoryThreadSvg');
+    if (!clustersWrap || !svgEl) return;
 
-    if (style === 'cinema') {
-      const floats = photos.slice(1).map(
-        (p, idx) =>
-          `<div class="polaroid-card cinema-float f-${idx + 1}"><img src="${p}" alt="${ev.title}"></div>`
-      );
-      mediaHTML = `
-        <div class="scene-cinema-grid">
-          <div class="cinema-hero"><img src="${photos[0]}" alt="${ev.title}"></div>
-          ${floats.join('')}
-        </div>`;
-    } else if (style === 'filmstrip') {
-      const frames = photos.map(
-        (p) => `<div class="filmstrip-frame"><img src="${p}" alt="${ev.title}"></div>`
-      );
-      mediaHTML = `
-        <div class="scene-filmstrip-wrap">
-          <div class="scene-filmstrip-track">${frames.join('')}</div>
-        </div>`;
-    } else if (style === 'split') {
-      const side = photos.slice(1, 3).map(
-        (p) => `<div class="polaroid-card split-sub"><img src="${p}" alt="${ev.title}"></div>`
-      );
-      mediaHTML = `
-        <div class="scene-split-grid">
-          <div class="polaroid-card split-main"><img src="${photos[0]}" alt="${ev.title}"></div>
-          <div class="split-side-col">${side.join('')}</div>
-        </div>`;
-    } else {
-      const cards = photos.map(
-        (p, idx) =>
-          `<div class="polaroid-card gallery-card" style="transform: rotate(${idx % 2 === 0 ? -3.5 : 3.2}deg)"><img src="${p}" alt="${ev.title}"></div>`
-      );
-      mediaHTML = `<div class="scene-gallery-grid">${cards.join('')}</div>`;
-    }
+    const events = DATA.timelineEvents;
+    clustersWrap.innerHTML = '';
 
-    return `
-      <div class="scene-text-block">
-        <span class="scene-date-pill">${ev.dateLabel}</span>
-        <h2 class="scene-title">${ev.title}</h2>
-        <p class="scene-caption">${ev.caption}</p>
-      </div>
-      <div class="scene-media">${mediaHTML}</div>
-    `;
-  }
-
-  function animateSceneLayer(layer, ev, holdMs) {
-    if (!hasGSAP || prefersReducedMotion) {
-      layer.style.opacity = '1';
-      return;
-    }
-
-    gsap.killTweensOf(layer);
-    const textBlock = layer.querySelector('.scene-text-block');
-    const imgs = layer.querySelectorAll('img');
-    const style = ev.sceneStyle || 'gallery';
-
-    gsap.fromTo(layer, { opacity: 0 }, { opacity: 1, duration: 0.7, ease: 'power2.out' });
-    gsap.fromTo(textBlock, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.75, ease: 'power3.out' });
-
-    if (style === 'filmstrip') {
-      const track = layer.querySelector('.scene-filmstrip-track');
-      if (track) {
-        gsap.fromTo(
-          track,
-          { x: 35 },
-          { x: -110, duration: holdMs / 1000 + 0.5, ease: 'none' }
-        );
+    // Build smooth winding golden thread connecting all 15 clusters
+    let pathD = '';
+    events.forEach((ev, idx) => {
+      if (idx === 0) {
+        pathD += `M ${ev.bx} ${ev.by}`;
+      } else {
+        const prev = events[idx - 1];
+        const midX = (prev.bx + ev.bx) / 2;
+        const midY = (prev.by + ev.by) / 2 + (idx % 2 === 0 ? -90 : 90);
+        pathD += ` Q ${midX} ${midY}, ${ev.bx} ${ev.by}`;
       }
-    } else if (style === 'cinema') {
-      const hero = layer.querySelector('.cinema-hero img');
-      const floats = layer.querySelectorAll('.cinema-float');
-      if (hero) gsap.fromTo(hero, { scale: 1.0 }, { scale: 1.11, duration: holdMs / 1000 + 0.5, ease: 'none' });
-      floats.forEach((f, idx) => {
-        gsap.fromTo(
-          f,
-          { opacity: 0, y: 26, scale: 0.88 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.75, delay: 0.16 * (idx + 1), ease: 'power3.out' }
-        );
-      });
-    } else if (style === 'split') {
-      const main = layer.querySelector('.split-main');
-      const subs = layer.querySelectorAll('.split-sub');
-      if (main) gsap.fromTo(main, { opacity: 0, x: -34 }, { opacity: 1, x: 0, duration: 0.8, ease: 'power3.out' });
-      subs.forEach((s, idx) => {
-        gsap.fromTo(
-          s,
-          { opacity: 0, x: 30 },
-          { opacity: 1, x: 0, duration: 0.75, delay: 0.15 * (idx + 1), ease: 'power3.out' }
-        );
-      });
-      imgs.forEach((im) => gsap.fromTo(im, { scale: 1.0 }, { scale: 1.08, duration: holdMs / 1000 + 0.4, ease: 'none' }));
-    } else {
-      const cards = layer.querySelectorAll('.gallery-card');
-      cards.forEach((c, idx) => {
-        gsap.fromTo(
-          c,
-          { opacity: 0, y: 34, scale: 0.9 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.75, delay: 0.14 * idx, ease: 'power3.out' }
-        );
-      });
-      imgs.forEach((im) => gsap.fromTo(im, { scale: 1.0 }, { scale: 1.08, duration: holdMs / 1000 + 0.4, ease: 'none' }));
-    }
+    });
+
+    svgEl.innerHTML = `
+      <path d="${pathD}" fill="none" stroke="rgba(244,159,42,0.16)" stroke-width="14" stroke-linecap="round"/>
+      <path d="${pathD}" fill="none" stroke="rgba(244,159,42,0.58)" stroke-width="4" stroke-dasharray="16 14" stroke-linecap="round"/>
+    `;
+
+    // Place all 15 clusters on the 4600x2800 Memory Board
+    const tilts = [-4.5, 3.2, -2.5, 4.0];
+    events.forEach((ev, idx) => {
+      const cluster = document.createElement('div');
+      cluster.className = 'board-cluster';
+      cluster.id = `boardCluster${idx}`;
+      cluster.style.left = `${ev.bx}px`;
+      cluster.style.top = `${ev.by}px`;
+
+      const photosHTML = ev.photos
+        .map((src, pi) => {
+          const rot = tilts[pi % tilts.length] * (idx % 2 === 0 ? 1 : -1);
+          return `
+            <div class="board-polaroid" style="transform: rotate(${rot}deg)">
+              <span class="board-pin"></span>
+              <div class="board-polaroid-frame">
+                <img src="${src}" alt="${ev.title}">
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      cluster.innerHTML = `
+        <div class="cluster-header">
+          <span class="cluster-date">${ev.dateLabel}</span>
+          <h3 class="cluster-title">${ev.title}</h3>
+        </div>
+        <div class="cluster-photos count-${ev.photos.length}">${photosHTML}</div>
+      `;
+
+      clustersWrap.appendChild(cluster);
+    });
   }
 
   async function startMotionFilm() {
@@ -564,16 +561,21 @@
     document.body.classList.add('film-locked');
     switchPhase('phaseFilm');
 
+    buildMemoryBoard();
+
     const events = DATA.timelineEvents;
-    const perEventMs = 3500;
-    const overlapMs = 650;
-    const totalMs = events.length * perEventMs;
+    const perEventMs = 3400;
+    const finaleMs = 2400;
+    const totalMs = events.length * perEventMs + finaleMs;
 
     const progressBar = document.getElementById('filmProgressBar');
     const counterEl = document.getElementById('filmCounter');
-    const sceneA = document.getElementById('filmSceneA');
-    const sceneB = document.getElementById('filmSceneB');
-    const layers = [sceneA, sceneB];
+    const viewport = document.getElementById('memoryViewport');
+    const world = document.getElementById('memoryWorld');
+    const captionBar = document.getElementById('filmCaptionBar');
+    const barDate = document.getElementById('filmBarDate');
+    const barTitle = document.getElementById('filmBarTitle');
+    const barCaption = document.getElementById('filmBarCaption');
 
     if (hasGSAP && !prefersReducedMotion) {
       gsap.set(progressBar, { width: '0%' });
@@ -582,39 +584,91 @@
       progressBar.style.width = '100%';
     }
 
+    const vw = viewport.clientWidth || window.innerWidth;
+    const vh = viewport.clientHeight || window.innerHeight * 0.88;
+    const isMobile = vw < 680;
+
+    // Initial wide camera shot near Cluster 0 before gliding in
+    const first = events[0];
+    const initScale = isMobile ? 0.55 : 0.72;
+    if (hasGSAP) {
+      gsap.set(world, {
+        x: vw / 2 - first.bx * initScale,
+        y: vh * 0.42 - first.by * initScale,
+        scale: initScale,
+        rotation: 0
+      });
+    }
+
     for (let i = 0; i < events.length; i++) {
       if (!state.filmRunning) return;
       const ev = events[i];
-      const activeLayer = layers[i % 2];
-      const prevLayer = layers[(i + 1) % 2];
 
       counterEl.textContent = `${String(i + 1).padStart(2, '0')} / ${String(events.length).padStart(2, '0')}`;
 
-      activeLayer.innerHTML = buildSceneMarkup(ev);
-      activeLayer.style.zIndex = '3';
-      prevLayer.style.zIndex = '2';
+      // Highlight active cluster on the board
+      document.querySelectorAll('.board-cluster').forEach((el, ci) => {
+        el.classList.toggle('is-active', ci === i);
+      });
 
-      // Overlapping smooth fade out of previous scene while new one enters
-      if (i > 0) {
-        if (hasGSAP && !prefersReducedMotion) {
-          gsap.to(prevLayer, { opacity: 0, duration: overlapMs / 1000, ease: 'power2.inOut' });
-        } else {
-          prevLayer.style.opacity = '0';
-        }
+      // Crossfade bottom storytelling caption bar
+      if (hasGSAP && !prefersReducedMotion) {
+        gsap.to(captionBar, {
+          opacity: 0,
+          duration: 0.22,
+          onComplete: () => {
+            barDate.textContent = ev.dateLabel;
+            barTitle.textContent = ev.title;
+            barCaption.textContent = ev.caption;
+            gsap.to(captionBar, { opacity: 1, duration: 0.42 });
+          }
+        });
+      } else {
+        barDate.textContent = ev.dateLabel;
+        barTitle.textContent = ev.title;
+        barCaption.textContent = ev.caption;
       }
 
-      animateSceneLayer(activeLayer, ev, perEventMs);
+      // Compute camera pan & subtle varied zoom
+      const baseZoom = isMobile ? Math.min(0.68, (vw - 24) / 530) : 0.94;
+      const zoom = baseZoom * (i % 3 === 0 ? 1.05 : i % 3 === 1 ? 0.95 : 1.0);
+      const targetX = vw / 2 - ev.bx * zoom;
+      const targetY = vh * 0.4 - ev.by * zoom;
+
+      if (hasGSAP && !prefersReducedMotion) {
+        gsap.to(world, {
+          x: targetX,
+          y: targetY,
+          scale: zoom,
+          duration: i === 0 ? 1.8 : 2.35,
+          ease: 'power2.inOut'
+        });
+      } else {
+        world.style.transform = `translate(${targetX}px, ${targetY}px) scale(${zoom})`;
+      }
+
       await delay(perEventMs);
     }
 
-    // Fade out final event smoothly, then pause calmly before bridge
-    const lastLayer = layers[(events.length - 1) % 2];
+    // Grand Finale Zoom-Out: reveal the entire 15-event Memory Board!
+    document.querySelectorAll('.board-cluster').forEach((el) => {
+      el.classList.remove('is-active');
+      el.classList.add('is-overview');
+    });
     if (hasGSAP && !prefersReducedMotion) {
-      gsap.to(lastLayer, { opacity: 0, duration: 0.75, ease: 'power2.inOut' });
-    } else {
-      lastLayer.style.opacity = '0';
+      gsap.to(captionBar, { opacity: 0, duration: 0.45 });
+      const overviewScale = Math.min((vw - 24) / 4300, (vh - 30) / 2600);
+      const ox = (vw - 4600 * overviewScale) / 2;
+      const oy = (vh - 2800 * overviewScale) / 2;
+      gsap.to(world, {
+        x: ox,
+        y: oy,
+        scale: overviewScale,
+        duration: 1.7,
+        ease: 'power3.inOut'
+      });
     }
-    await delay(1100);
+    await delay(finaleMs);
 
     document.body.classList.remove('film-locked');
     state.filmRunning = false;
@@ -635,20 +689,11 @@
 
   function initPhaseFilm() {
     const filmEl = document.getElementById('phaseFilm');
-    const stageEl = document.getElementById('filmStage');
 
-    // Micro-parallax & golden sparkle response while watching (without pausing)
-    filmEl.addEventListener('pointermove', (e) => {
-      if (!state.filmRunning || !stageEl) return;
-      const nx = (e.clientX / window.innerWidth - 0.5) * 18;
-      const ny = (e.clientY / window.innerHeight - 0.5) * 14;
-      stageEl.style.setProperty('--mx', `${nx.toFixed(1)}px`);
-      stageEl.style.setProperty('--my', `${ny.toFixed(1)}px`);
-    });
-
+    // Interactive golden sparkles on touch without pausing camera
     filmEl.addEventListener('pointerdown', (e) => {
       if (!state.filmRunning) return;
-      spawnSparkleBurst(e.clientX, e.clientY, 12);
+      spawnSparkleBurst(e.clientX, e.clientY, 14);
     });
 
     document.getElementById('btnToInstagram').addEventListener('click', () => {
@@ -1046,7 +1091,9 @@
 
     if (s.featured || s.type === 'winner') {
       SOUND.playSparkle();
-      spawnSparkleBurst(window.innerWidth * 0.5, window.innerHeight * 0.44, 24);
+      spawnSparkleBurst(window.innerWidth * 0.5, window.innerHeight * 0.42, 28);
+      setTimeout(() => spawnSparkleBurst(window.innerWidth * 0.25, window.innerHeight * 0.35, 16), 240);
+      setTimeout(() => spawnSparkleBurst(window.innerWidth * 0.75, window.innerHeight * 0.38, 16), 480);
     }
   }
 

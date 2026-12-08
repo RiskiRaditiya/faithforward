@@ -59,6 +59,14 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+html.bg-navy-theme,
+body.bg-navy-theme {
+  background-color: #061021;
+  background-image: radial-gradient(circle at 50% 30%, #163363 0%, #0b1a33 58%, #061021 100%);
+  background-attachment: fixed;
+  background-size: 100% 100lvh;
+}
+
 button, a, [role="button"] {
   -webkit-tap-highlight-color: transparent;
   outline: none;
@@ -327,8 +335,12 @@ body.bg-navy-theme .ambient-ornaments {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
   cursor: grab;
+}
+
+.envelope-3d.is-snapping {
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .envelope-3d:active {
@@ -362,11 +374,11 @@ body.bg-navy-theme .ambient-ornaments {
 .env-front-top {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .env-mini-logo {
-  height: 44px;
+  height: 48px;
   width: auto;
   object-fit: contain;
 }
@@ -448,10 +460,42 @@ body.bg-navy-theme .ambient-ornaments {
   padding-top: 7px;
 }
 
-/* Back Face: Realistic 4-Fold X Physical Envelope */
+/* Back Face: Realistic 4-Fold X Physical Envelope + Rising Paper */
 .envelope-face-back {
   transform: rotateY(180deg);
   background: #e9e4d9;
+}
+
+.env-rising-sheet {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 22px;
+  height: 185px;
+  background: #ffffff;
+  border-radius: 4px;
+  border: 1px solid rgba(18, 36, 68, 0.14);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  z-index: 2;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.env-rising-kop {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.env-rising-wm {
+  width: 72px;
+  opacity: 0.16;
 }
 
 .env-fold-left,
@@ -463,24 +507,21 @@ body.bg-navy-theme .ambient-ornaments {
 }
 
 .env-fold-left {
-  background: linear-gradient(120deg, #f7f4ec 0%, #ebe5d8 100%);
+  background: linear-gradient(125deg, #f8f5ed 0%, #eae3d5 90%, #ddd5c5 100%);
   clip-path: polygon(0 0, 50% 54%, 0 100%);
-  filter: drop-shadow(2px 0 4px rgba(0, 0, 0, 0.12));
-  z-index: 1;
+  z-index: 3;
 }
 
 .env-fold-right {
-  background: linear-gradient(240deg, #f5f1e8 0%, #e8e2d4 100%);
+  background: linear-gradient(235deg, #f5f1e8 0%, #e7e0d2 90%, #dad2c1 100%);
   clip-path: polygon(100% 0, 50% 54%, 100% 100%);
-  filter: drop-shadow(-2px 0 4px rgba(0, 0, 0, 0.12));
-  z-index: 1;
+  z-index: 3;
 }
 
 .env-fold-bottom {
-  background: linear-gradient(180deg, #fcfaf4 0%, #eee9dc 100%);
+  background: linear-gradient(180deg, #fcfaf4 0%, #efeae0 65%, #e4ddcf 100%);
   clip-path: polygon(0 100%, 50% 48%, 100% 100%);
-  filter: drop-shadow(0 -3px 6px rgba(0, 0, 0, 0.16));
-  z-index: 2;
+  z-index: 4;
 }
 
 .env-back-flap {
@@ -489,17 +530,25 @@ body.bg-navy-theme .ambient-ornaments {
   left: 0;
   right: 0;
   height: 132px;
-  background: linear-gradient(180deg, #ffffff 0%, #f3efe6 85%, #e7e0d2 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #f3efe6 82%, #e4dccd 100%);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: top center;
-  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
-  z-index: 4;
-  filter: drop-shadow(0 6px 10px rgba(15, 24, 42, 0.22));
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 5;
+  will-change: transform;
+}
+
+.envelope-3d.is-opening {
+  overflow: visible;
+}
+
+.envelope-3d.is-opening .envelope-face-back {
+  overflow: visible;
 }
 
 .envelope-3d.is-opening .env-back-flap {
-  transform: rotateX(172deg);
-  z-index: 0;
+  transform: rotateX(174deg);
+  z-index: 1;
 }
 
 /* 3D Embossed Wax Seal (No Text) */
@@ -708,21 +757,26 @@ body.bg-navy-theme .ambient-ornaments {
 }
 
 /* =========================================================
-   PHASE 3: HYBRID CREDIT-SCENE MOTION FILM (DOUBLE BUFFERED)
+   PHASE 3: GIANT MEMORY PHOTO BOARD CAMERA WALKTHROUGH
    ========================================================= */
 #phaseFilm {
   height: 100dvh;
   overflow: hidden;
-  padding: 16px 14px 20px;
-  justify-content: space-between;
-  align-items: center;
+  padding: 16px 0 0;
+  display: none;
+  flex-direction: column;
+}
+
+#phaseFilm.phase-active {
+  display: flex;
 }
 
 .film-hud {
   max-width: 960px;
   width: 100%;
+  padding: 0 14px;
   margin: 0 auto;
-  z-index: 8;
+  z-index: 12;
 }
 
 .film-progress-track {
@@ -749,207 +803,189 @@ body.bg-navy-theme .ambient-ornaments {
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.14em;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255, 255, 255, 0.72);
 }
 
-.film-stage {
+.memory-viewport {
+  position: relative;
   flex: 1;
   width: 100%;
-  max-width: 1040px;
-  margin: 0 auto;
-  position: relative;
-  --mx: 0px;
-  --my: 0px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, rgba(28, 62, 118, 0.26) 0%, transparent 72%);
 }
 
-.film-scene-layer {
+.memory-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4600px;
+  height: 2800px;
+  transform-origin: 0 0;
+  will-change: transform;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1.5px, transparent 1.5px);
+  background-size: 48px 48px;
+}
+
+.memory-thread-svg {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.memory-clusters {
+  position: absolute;
+  inset: 0;
+}
+
+.board-cluster {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 520px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  gap: 16px;
-  opacity: 0;
-  pointer-events: none;
-  padding: 8px 4px;
+  gap: 14px;
+  transition: opacity 0.6s ease, filter 0.6s ease;
+  opacity: 0.45;
+  filter: saturate(0.75);
 }
 
-.scene-text-block {
+.board-cluster.is-active {
+  opacity: 1;
+  filter: saturate(1.08);
+  z-index: 6;
+}
+
+.board-cluster.is-overview {
+  opacity: 1;
+  filter: saturate(1);
+}
+
+.cluster-header {
   text-align: center;
-  max-width: 680px;
-  z-index: 4;
-  padding: 0 8px;
-}
-
-.scene-date-pill {
-  display: inline-block;
-  padding: 4px 13px;
-  border-radius: 999px;
-  background: rgba(244, 159, 42, 0.16);
-  border: 1px solid rgba(244, 159, 42, 0.42);
-  color: #ffd38e;
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  margin-bottom: 8px;
-}
-
-.scene-title {
-  font-size: clamp(1.5rem, 4.4vw, 2.45rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #fff;
-  text-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
-}
-
-.scene-caption {
-  margin-top: 6px;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(0.88rem, 2.15vw, 1.08rem);
-  color: #e9f1fe;
-  line-height: 1.52;
-}
-
-/* Credit Scene Photo Styles (4 Variations) */
-.scene-media {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  transform: translate3d(var(--mx), var(--my), 0);
-  transition: transform 0.25s ease-out;
-}
-
-.polaroid-card {
-  background: #fdfaf2;
-  padding: 7px 7px 16px;
-  border-radius: 5px;
-  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.56);
-  overflow: hidden;
-}
-
-.polaroid-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* Style 1: Full-Bleed Cinema Hero + Floating Accent Cards */
-.scene-cinema-grid {
-  position: relative;
-  width: min(760px, 94vw);
-  height: min(360px, 44dvh);
-  display: grid;
-  place-items: center;
-}
-
-.cinema-hero {
-  width: 82%;
-  height: 100%;
+  background: rgba(9, 21, 44, 0.85);
+  border: 1px solid rgba(244, 159, 42, 0.45);
   border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 8px 18px 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
 }
 
-.cinema-hero img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+.cluster-date {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffd38e;
 }
 
-.cinema-float {
-  position: absolute;
-  width: clamp(105px, 23vw, 175px);
-  aspect-ratio: 4 / 3;
+.cluster-title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-top: 2px;
 }
 
-.cinema-float.f-1 { left: 0; top: 8%; transform: rotate(-6deg); }
-.cinema-float.f-2 { right: 0; bottom: 8%; transform: rotate(5deg); }
-.cinema-float.f-3 { left: 4%; bottom: 4%; transform: rotate(3deg); }
-
-/* Style 2: Drifting Filmstrip */
-.scene-filmstrip-wrap {
-  width: 100vw;
-  overflow: hidden;
-  padding: 12px 0;
-  border-top: 2px dashed rgba(255, 255, 255, 0.14);
-  border-bottom: 2px dashed rgba(255, 255, 255, 0.14);
-  background: rgba(4, 10, 22, 0.42);
-}
-
-.scene-filmstrip-track {
-  display: flex;
-  gap: 14px;
-  width: max-content;
-  padding: 0 16px;
-}
-
-.filmstrip-frame {
-  width: clamp(210px, 48vw, 300px);
-  aspect-ratio: 4 / 3;
-  border-radius: 8px;
-  overflow: hidden;
-  border: 3px solid #f7f3e8;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.5);
-  flex-shrink: 0;
-}
-
-.filmstrip-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* Style 3: Split-Focus Editorial */
-.scene-split-grid {
-  width: min(760px, 92vw);
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 14px;
-  align-items: center;
-}
-
-.split-side-col {
-  display: grid;
-  gap: 12px;
-}
-
-.split-main {
-  aspect-ratio: 4 / 3;
-}
-
-.split-sub {
-  aspect-ratio: 4 / 3;
-}
-
-@media (max-width: 640px) {
-  .scene-split-grid {
-    grid-template-columns: 1fr;
-    max-width: 360px;
-  }
-  .split-side-col {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* Style 4: Floating Gallery Wall (2 or 3 cards) */
-.scene-gallery-grid {
-  width: min(820px, 94vw);
+.cluster-photos {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 14px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
 }
 
-.gallery-card {
-  width: clamp(150px, 42vw, 255px);
+.cluster-photos.count-2 .board-polaroid {
+  width: 230px;
+}
+
+.cluster-photos.count-3 .board-polaroid {
+  width: 162px;
+}
+
+.cluster-photos.count-4 .board-polaroid {
+  width: 210px;
+}
+
+.board-polaroid {
+  position: relative;
+  background: #fdfaf2;
+  padding: 7px 7px 18px;
+  border-radius: 4px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56);
+}
+
+.board-pin {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #ffd27c, #d97706);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+}
+
+.board-polaroid-frame {
+  width: 100%;
   aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #14223a;
+}
+
+.board-polaroid-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Bottom Storytelling Caption Bar */
+.film-caption-bar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 18px;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: rgba(7, 15, 32, 0.82);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  z-index: 10;
+  transition: opacity 0.45s ease;
+}
+
+.film-bar-date {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--orange);
+}
+
+.film-bar-title {
+  font-size: clamp(1.05rem, 3.2vw, 1.35rem);
+  font-weight: 800;
+  color: #fff;
+  margin-top: 2px;
+}
+
+.film-bar-caption {
+  margin-top: 4px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(0.84rem, 2.2vw, 0.98rem);
+  line-height: 1.5;
+  color: #e9f1fe;
 }
 
 .film-end-bridge {
@@ -1616,7 +1652,7 @@ dialog.muharrik-dialog::backdrop {
   background: radial-gradient(circle at 50% 35%, rgba(244, 159, 42, 0.45), transparent 62%), linear-gradient(155deg, #1c3a6e 0%, #081224 100%);
 }
 
-.wrapped-backdrop img {
+#wrappedBackdropImg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1628,7 +1664,7 @@ dialog.muharrik-dialog::backdrop {
   transition: opacity 0.9s ease, transform 5s ease;
 }
 
-.wrapped-backdrop.has-photo img {
+.wrapped-backdrop.has-photo #wrappedBackdropImg {
   opacity: 0.28;
   transform: scale(1.0);
 }
@@ -1636,8 +1672,42 @@ dialog.muharrik-dialog::backdrop {
 .wrapped-backdrop-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(6, 14, 30, 0.72) 0%, rgba(6, 14, 30, 0.5) 45%, rgba(6, 14, 30, 0.88) 100%);
+  background: linear-gradient(180deg, rgba(6, 14, 30, 0.72) 0%, rgba(6, 14, 30, 0.45) 45%, rgba(6, 14, 30, 0.88) 100%);
 }
+
+.wrapped-rays {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  width: 180vmax;
+  height: 180vmax;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(244, 159, 42, 0.05) 0deg 12deg,
+    transparent 12deg 28deg
+  );
+  animation: raysSpin 48s linear infinite;
+  opacity: 0.65;
+}
+
+@keyframes raysSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.wrapped-star {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  opacity: 0.22;
+  filter: blur(0.5px);
+  animation: floatDrift 9s ease-in-out infinite;
+}
+
+.wrapped-star.ws-1 { top: 14%; right: 6%; }
+.wrapped-star.ws-2 { bottom: 18%; left: 5%; width: 54px; height: 54px; animation-delay: -4s; }
 
 .wrapped-orb {
   position: absolute;
