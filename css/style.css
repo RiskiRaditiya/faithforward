@@ -742,9 +742,11 @@ body.bg-navy-theme .ambient-ornaments {
 }
 
 .spm-signature-block {
+  margin-left: auto;
+  margin-right: 0;
   align-self: flex-end;
   text-align: left;
-  min-width: 175px;
+  min-width: 170px;
 }
 
 .spm-signer-title {
@@ -763,17 +765,17 @@ body.bg-navy-theme .ambient-ornaments {
 
 .spm-stamp {
   position: absolute;
-  left: -14px;
-  height: 60px;
-  opacity: 0.84;
+  left: -26px;
+  height: 56px;
+  opacity: 0.72;
   transform: rotate(-8deg);
   pointer-events: none;
 }
 
 .spm-signature {
   position: relative;
-  height: 54px;
-  margin-left: 16px;
+  height: 52px;
+  margin-left: 22px;
   z-index: 2;
   object-fit: contain;
 }
@@ -864,60 +866,66 @@ body.bg-navy-theme .ambient-ornaments {
   height: 100%;
   overflow: hidden;
   z-index: 1;
-  background: radial-gradient(circle at 50% 45%, #3a2414 0%, #1c120b 65%, #0c0908 100%);
+  background: #1a110a;
 }
 
-/* Rich Corkboard / Wood-Framed Mading Surface */
+.memory-viewport::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  background: radial-gradient(circle at 50% 44%, rgba(255, 220, 160, 0.08) 0%, rgba(16, 10, 5, 0.25) 58%, rgba(6, 4, 2, 0.78) 100%);
+}
+
+/* Mobile-GPU-Safe Detective Corkboard Mading Surface */
 .memory-world {
   position: absolute;
   top: 0;
   left: 0;
-  width: 3200px;
-  height: 2200px;
+  width: 1680px;
+  height: 1380px;
   transform-origin: 0 0;
-  will-change: transform;
-  background-color: #8c643f;
+  background-color: #9c7148;
   background-image:
-    radial-gradient(rgba(255, 236, 200, 0.16) 1.5px, transparent 1.5px),
-    radial-gradient(rgba(54, 30, 12, 0.24) 1.5px, transparent 1.5px),
-    radial-gradient(circle at 50% 48%, rgba(196, 148, 96, 0.35) 0%, rgba(78, 49, 25, 0.55) 85%);
-  background-size: 28px 28px, 19px 19px, 100% 100%;
-  background-position: 0 0, 12px 14px, 0 0;
-  border: 28px solid #4e311a;
-  outline: 4px solid #2b180b;
-  border-radius: 24px;
-  box-shadow: inset 0 0 0 6px #744c29, inset 0 0 110px rgba(24, 12, 4, 0.48), 0 24px 90px rgba(0, 0, 0, 0.75);
+    radial-gradient(rgba(255, 236, 200, 0.16) 1.3px, transparent 1.3px),
+    radial-gradient(rgba(54, 30, 12, 0.22) 1.3px, transparent 1.3px);
+  background-size: 22px 22px, 15px 15px;
+  background-position: 0 0, 10px 12px;
+  border: 18px solid #4a2e19;
+  border-radius: 14px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
 }
 
 .mading-board-header {
   position: absolute;
-  top: 44px;
+  top: 26px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 3;
   text-align: center;
-  background: #3b2312;
-  border: 3px solid #c9914b;
-  border-radius: 12px;
-  padding: 10px 32px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  background: #2b1a0e;
+  border: 2px solid #c9914b;
+  border-radius: 8px;
+  padding: 6px 20px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   white-space: nowrap;
 }
 
 .mading-board-header span {
-  font-size: 0.78rem;
+  font-size: 0.62rem;
   font-weight: 800;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   color: #f49f2a;
 }
 
 .mading-board-header strong {
-  font-size: 1.15rem;
+  font-size: 0.88rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: #ffffff;
 }
 
@@ -939,50 +947,41 @@ body.bg-navy-theme .ambient-ornaments {
 .board-cluster {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 520px;
+  width: 310px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  transition: filter 0.55s ease;
+  gap: 8px;
   opacity: 1;
-  filter: brightness(0.64) saturate(0.76);
 }
 
 .board-cluster.is-active {
-  opacity: 1;
-  filter: brightness(1.04) saturate(1.08);
   z-index: 6;
-}
-
-.board-cluster.is-overview {
-  opacity: 1;
-  filter: brightness(1) saturate(1);
 }
 
 .cluster-header {
   text-align: center;
-  background: rgba(9, 21, 44, 0.92);
-  border: 1px solid rgba(244, 159, 42, 0.45);
-  border-radius: 14px;
-  padding: 8px 18px 10px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  background: #2b1a0e;
+  border: 1px solid #d49b52;
+  border-radius: 6px;
+  padding: 4px 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
 }
 
 .cluster-date {
   display: inline-block;
-  font-size: 0.72rem;
+  font-size: 0.56rem;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #ffd38e;
 }
 
 .cluster-title {
-  font-size: 1.55rem;
+  font-size: 0.96rem;
   font-weight: 800;
   color: #ffffff;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .cluster-photos {
@@ -990,45 +989,45 @@ body.bg-navy-theme .ambient-ornaments {
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 12px;
+  gap: 7px;
   width: 100%;
 }
 
 .cluster-photos.count-2 .board-polaroid {
-  width: 230px;
+  width: 138px;
 }
 
 .cluster-photos.count-3 .board-polaroid {
-  width: 162px;
+  width: 96px;
 }
 
 .cluster-photos.count-4 .board-polaroid {
-  width: 210px;
+  width: 128px;
 }
 
 .board-polaroid {
   position: relative;
-  background: #fdfaf2;
-  padding: 7px 7px 18px;
-  border-radius: 4px;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56);
+  background: #fbf6eb;
+  padding: 5px 5px 12px;
+  border-radius: 2px;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.42);
   backface-visibility: hidden;
 }
 
 .board-cluster.is-active .board-polaroid {
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.62), 0 0 0 2px rgba(244, 159, 42, 0.4);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55), 0 0 0 1.5px rgba(244, 159, 42, 0.55);
 }
 
 .board-pin {
   position: absolute;
-  top: -6px;
+  top: -4px;
   left: 50%;
   transform: translateX(-50%);
-  width: 12px;
-  height: 12px;
+  width: 9px;
+  height: 9px;
   border-radius: 999px;
-  background: radial-gradient(circle at 35% 35%, #ffd27c, #d97706);
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+  background: radial-gradient(circle at 35% 35%, #ff8577, #b8291e);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
   z-index: 2;
 }
 
@@ -1036,7 +1035,7 @@ body.bg-navy-theme .ambient-ornaments {
   width: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #14223a;
+  background: #1c140e;
 }
 
 .board-polaroid-frame img {
@@ -1046,48 +1045,39 @@ body.bg-navy-theme .ambient-ornaments {
   display: block;
 }
 
-/* Bottom Storytelling Caption Bar */
-.film-caption-bar {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 18px;
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 14px 18px;
-  border-radius: 16px;
-  background: rgba(6, 14, 30, 0.93);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(244, 159, 42, 0.28);
-  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55);
-  text-align: center;
-  z-index: 10;
-  transition: opacity 0.45s ease;
-}
-
-.film-bar-date {
-  display: inline-block;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--orange);
-}
-
-.film-bar-title {
-  font-size: clamp(1.05rem, 3.2vw, 1.35rem);
-  font-weight: 800;
-  color: #fff;
-  margin-top: 2px;
-}
-
-.film-bar-caption {
-  margin-top: 4px;
+/* Pinned Kraft Sticky Note directly on Corkboard */
+.cluster-note {
+  position: relative;
+  width: 94%;
+  background: linear-gradient(165deg, #f8efd8 0%, #eadbb8 100%);
+  color: #241911;
+  padding: 10px 12px 9px;
+  border-radius: 2px;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.36);
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: clamp(0.84rem, 2.2vw, 0.98rem);
-  line-height: 1.5;
-  color: #e9f1fe;
+  font-size: 0.68rem;
+  line-height: 1.44;
+  text-align: center;
+  transform: rotate(-0.8deg);
+}
+
+.cluster-note::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #ffd27c, #c46d12);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.note-word {
+  display: inline-block;
+  margin-right: 0.24em;
 }
 
 /* Smartphone Boot Interstitial before Instagram Feed */

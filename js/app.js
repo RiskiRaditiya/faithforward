@@ -14,7 +14,7 @@
   const hasGSAP = typeof window.gsap !== 'undefined';
 
   const STORAGE_KEY = 'imip_muharrik_comments_v2';
-  const STORY_DURATION_MS = 7600;
+  const STORY_DURATION_MS = 10000;
 
   const state = {
     currentPhase: 'phaseOpening',
@@ -42,10 +42,10 @@
     const nextEl = document.getElementById(nextPhaseId);
     if (!nextEl || state.currentPhase === nextPhaseId) return;
 
+    state.currentPhase = nextPhaseId;
     const applyDOM = () => {
       if (prevEl) prevEl.classList.remove('phase-active');
       nextEl.classList.add('phase-active');
-      state.currentPhase = nextPhaseId;
       window.scrollTo({ top: 0, behavior: 'instant' });
     };
 
@@ -442,47 +442,6 @@
 
     const isShowingBack = () => Math.abs(((state.envAngle % 360) + 360) % 360 - 180) < 1;
 
-    envScene.addEventListener('pointerdown', (e) => {
-      if (isOpened || e.target.closest('#openEnvelopeBtn')) return;
-      isDragging = true;
-      didDrag = false;
-      startX = e.clientX;
-      currentDragDeg = 0;
-      if (hasGSAP) gsap.killTweensOf(envCard);
-      try { envScene.setPointerCapture(e.pointerId); } catch {}
-    });
-
-    envScene.addEventListener('pointermove', (e) => {
-      if (!isDragging || isOpened) return;
-      const dx = e.clientX - startX;
-      if (Math.abs(dx) > 6) didDrag = true;
-      currentDragDeg = Math.max(-145, Math.min(145, dx * 0.55));
-      if (hasGSAP) {
-        gsap.set(envCard, { rotationY: state.envAngle + currentDragDeg });
-      } else {
-        envCard.style.transform = `rotateY(${state.envAngle + currentDragDeg}deg)`;
-      }
-    });
-
-    const endDrag = (e) => {
-      if (!isDragging || isOpened) return;
-      isDragging = false;
-      try { envScene.releasePointerCapture(e.pointerId); } catch {}
-      const dx = e.clientX - startX;
-      if (Math.abs(dx) > 36) {
-        SOUND.playSoftClick();
-        snapToAngle(state.envAngle + (dx > 0 ? 180 : -180));
-      } else {
-        snapToAngle(state.envAngle);
-      }
-      setTimeout(() => {
-        didDrag = false;
-      }, 60);
-    };
-
-    envScene.addEventListener('pointerup', endDrag);
-    envScene.addEventListener('pointercancel', endDrag);
-
     const openEnvelope = async () => {
       if (isOpened || !isShowingBack()) return;
       isOpened = true;
@@ -511,8 +470,8 @@
         }
         gsap.fromTo(
           paper,
-          { y: 54, scale: 0.88, opacity: 0 },
-          { y: 0, scale: 1, opacity: 1, duration: 0.9, ease: 'power3.out' }
+          { y: 42, scale: 0.92, rotation: 0, opacity: 0 },
+          { y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.85, ease: 'power3.out' }
         );
         if (letterCtaWrap) {
           gsap.fromTo(
@@ -532,21 +491,51 @@
       }
     };
 
-    // Quick tap on front face flips to back
-    envCard.querySelector('.envelope-face-front').addEventListener('click', () => {
-      if (didDrag || isOpened) return;
-      if (!isShowingBack()) {
-        SOUND.playSoftClick();
-        snapToAngle(state.envAngle + 180);
+    envScene.addEventListener('pointerdown', (e) => {
+      if (isOpened || e.target.closest('#openEnvelopeBtn')) return;
+      isDragging = true;
+      didDrag = false;
+      startX = e.clientX;
+      currentDragDeg = 0;
+      if (hasGSAP) gsap.killTweensOf(envCard);
+    });
+
+    envScene.addEventListener('pointermove', (e) => {
+      if (!isDragging || isOpened) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) didDrag = true;
+      currentDragDeg = Math.max(-145, Math.min(145, dx * 0.55));
+      if (hasGSAP) {
+        gsap.set(envCard, { rotationY: state.envAngle + currentDragDeg });
+      } else {
+        envCard.style.transform = `rotateY(${state.envAngle + currentDragDeg}deg)`;
       }
     });
 
-    // Tapping anywhere on back face (or clicking seal) opens envelope effortlessly on 1st tap
-    envCard.querySelector('.envelope-face-back').addEventListener('click', () => {
-      if (!didDrag && isShowingBack() && !isOpened) {
-        openEnvelope();
+    const endDrag = (e) => {
+      if (!isDragging || isOpened) return;
+      isDragging = false;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 36) {
+        SOUND.playSoftClick();
+        snapToAngle(state.envAngle + (dx > 0 ? 180 : -180));
+      } else if (Math.abs(dx) <= 10) {
+        if (!isShowingBack()) {
+          SOUND.playSoftClick();
+          snapToAngle(state.envAngle + 180);
+        } else {
+          openEnvelope();
+        }
+      } else {
+        snapToAngle(state.envAngle);
       }
-    });
+      setTimeout(() => {
+        didDrag = false;
+      }, 60);
+    };
+
+    envScene.addEventListener('pointerup', endDrag);
+    envScene.addEventListener('pointercancel', endDrag);
 
     openSealBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -572,7 +561,7 @@
     const events = DATA.timelineEvents;
     clustersWrap.innerHTML = '';
 
-    // Build smooth winding golden thread connecting all 15 clusters
+    // Build crimson detective yarn connecting all 15 clusters
     let pathD = '';
     events.forEach((ev, idx) => {
       if (idx === 0) {
@@ -580,18 +569,18 @@
       } else {
         const prev = events[idx - 1];
         const midX = (prev.bx + ev.bx) / 2;
-        const midY = (prev.by + ev.by) / 2 + (idx % 2 === 0 ? -90 : 90);
+        const midY = (prev.by + ev.by) / 2 + (idx % 2 === 0 ? -24 : 24);
         pathD += ` Q ${midX} ${midY}, ${ev.bx} ${ev.by}`;
       }
     });
 
     svgEl.innerHTML = `
-      <path d="${pathD}" fill="none" stroke="rgba(244,159,42,0.16)" stroke-width="14" stroke-linecap="round"/>
-      <path d="${pathD}" fill="none" stroke="rgba(244,159,42,0.58)" stroke-width="4" stroke-dasharray="16 14" stroke-linecap="round"/>
+      <path d="${pathD}" fill="none" stroke="rgba(30,10,6,0.38)" stroke-width="5" stroke-linecap="round"/>
+      <path d="${pathD}" fill="none" stroke="#c23326" stroke-width="2.4" stroke-linecap="round"/>
     `;
 
-    // Place all 15 clusters on the 3200x2200 Mading Board
-    const tilts = [-4.5, 3.2, -2.5, 4.0];
+    // Place all 15 clusters on the 1680x1380 Detective Corkboard
+    const tilts = [-4.2, 3.0, -2.2, 3.8];
     events.forEach((ev, idx) => {
       const cluster = document.createElement('div');
       cluster.className = 'board-cluster';
@@ -606,12 +595,17 @@
             <div class="board-polaroid" style="transform: rotate(${rot}deg)">
               <span class="board-pin"></span>
               <div class="board-polaroid-frame">
-                <img src="${src}" alt="${ev.title}">
+                <img src="${src}" alt="${ev.title}" decoding="async">
               </div>
             </div>
           `;
         })
         .join('');
+
+      const noteWordsHTML = ev.caption
+        .split(/\s+/)
+        .map((w) => `<span class="note-word">${w}</span>`)
+        .join(' ');
 
       cluster.innerHTML = `
         <div class="cluster-header">
@@ -619,6 +613,7 @@
           <h3 class="cluster-title">${ev.title}</h3>
         </div>
         <div class="cluster-photos count-${ev.photos.length}">${photosHTML}</div>
+        <div class="cluster-note" id="clusterNote${idx}">${noteWordsHTML}</div>
       `;
 
       clustersWrap.appendChild(cluster);
@@ -639,8 +634,8 @@
     buildMemoryBoard();
 
     const events = DATA.timelineEvents;
-    const perEventMs = 3400;
-    const introMs = 1200;
+    const perEventMs = 4500;
+    const introMs = 1300;
     const finaleMs = 2400;
     const totalMs = introMs + events.length * perEventMs + finaleMs;
 
@@ -648,10 +643,6 @@
     const counterEl = document.getElementById('filmCounter');
     const viewport = document.getElementById('memoryViewport');
     const world = document.getElementById('memoryWorld');
-    const captionBar = document.getElementById('filmCaptionBar');
-    const barDate = document.getElementById('filmBarDate');
-    const barTitle = document.getElementById('filmBarTitle');
-    const barCaption = document.getElementById('filmBarCaption');
 
     if (hasGSAP && !prefersReducedMotion) {
       gsap.set(progressBar, { width: '0%' });
@@ -664,23 +655,18 @@
     const vh = viewport.clientHeight || window.innerHeight;
     const isMobile = vw < 680;
 
-    // Start showing the entire Mading board before swooping into Proker 01
-    const overviewScale = Math.min((vw - 24) / 3260, (vh - 40) / 2260);
-    const ox = (vw - 3200 * overviewScale) / 2;
-    const oy = (vh - 2200 * overviewScale) / 2;
-
-    document.querySelectorAll('.board-cluster').forEach((el) => el.classList.add('is-overview'));
+    // Start showing the entire 1680x1380 Corkboard before gliding into Proker 01
+    const overviewScale = Math.min((vw - 16) / 1720, (vh - 36) / 1420);
+    const ox = (vw - 1680 * overviewScale) / 2;
+    const oy = (vh - 1380 * overviewScale) / 2;
 
     if (hasGSAP && !prefersReducedMotion) {
-      gsap.set(captionBar, { opacity: 0, y: 12 });
       gsap.set(world, { x: ox, y: oy, scale: overviewScale, opacity: 0, rotation: 0 });
-      gsap.to(world, { opacity: 1, duration: 0.75, ease: 'power2.out' });
+      gsap.to(world, { opacity: 1, duration: 0.7, ease: 'power2.out' });
       await delay(introMs);
     } else {
       world.style.transform = `translate(${ox}px, ${oy}px) scale(${overviewScale})`;
     }
-
-    document.querySelectorAll('.board-cluster').forEach((el) => el.classList.remove('is-overview'));
 
     for (let i = 0; i < events.length; i++) {
       if (!state.filmRunning) return;
@@ -688,50 +674,33 @@
 
       counterEl.textContent = `${String(i + 1).padStart(2, '0')} / ${String(events.length).padStart(2, '0')}`;
 
-      // Highlight active cluster on the board (zero transparency, contrast-only dimming)
       document.querySelectorAll('.board-cluster').forEach((el, ci) => {
         el.classList.toggle('is-active', ci === i);
       });
 
-      // Animated per-proker kinetic caption transition
-      if (hasGSAP && !prefersReducedMotion) {
-        gsap.killTweensOf([captionBar, barDate, barTitle, barCaption]);
-        gsap.to([barDate, barTitle, barCaption], {
-          opacity: 0,
-          y: -8,
-          duration: 0.2,
-          onComplete: () => {
-            barDate.textContent = ev.dateLabel;
-            barTitle.textContent = ev.title;
-            barCaption.textContent = ev.caption;
-            gsap.set(captionBar, { opacity: 1, y: 0 });
-            gsap.fromTo(
-              [barDate, barTitle, barCaption],
-              { opacity: 0, y: 14 },
-              { opacity: 1, y: 0, duration: 0.48, stagger: 0.08, ease: 'power3.out' }
-            );
-          }
-        });
-      } else {
-        barDate.textContent = ev.dateLabel;
-        barTitle.textContent = ev.title;
-        barCaption.textContent = ev.caption;
-      }
-
-      // Compute camera pan & subtle varied zoom (kept comfortably above caption bar)
-      const baseZoom = isMobile ? Math.min(0.68, (vw - 24) / 530) : 0.94;
-      const zoom = baseZoom * (i % 3 === 0 ? 1.05 : i % 3 === 1 ? 0.95 : 1.0);
+      const baseZoom = isMobile ? Math.min(1.08, (vw - 22) / 315) : 1.35;
+      const zoom = baseZoom * (i % 3 === 0 ? 1.04 : i % 3 === 1 ? 0.97 : 1.0);
       const targetX = vw / 2 - ev.bx * zoom;
-      const targetY = vh * 0.37 - ev.by * zoom;
+      const targetY = vh * 0.48 - ev.by * zoom;
 
       if (hasGSAP && !prefersReducedMotion) {
         gsap.to(world, {
           x: targetX,
           y: targetY,
           scale: zoom,
-          duration: i === 0 ? 1.8 : 2.35,
+          duration: i === 0 ? 1.5 : 1.7,
           ease: 'power2.inOut'
         });
+
+        const noteWords = document.querySelectorAll(`#clusterNote${i} .note-word`);
+        if (noteWords.length) {
+          gsap.killTweensOf(noteWords);
+          gsap.fromTo(
+            noteWords,
+            { opacity: 0, y: 6 },
+            { opacity: 1, y: 0, duration: 0.3, stagger: 0.032, delay: 0.6, ease: 'power2.out' }
+          );
+        }
       } else {
         world.style.transform = `translate(${targetX}px, ${targetY}px) scale(${zoom})`;
       }
@@ -742,10 +711,8 @@
     // Grand Finale Zoom-Out: reveal ALL 15 clusters cleanly centered inside viewport!
     document.querySelectorAll('.board-cluster').forEach((el) => {
       el.classList.remove('is-active');
-      el.classList.add('is-overview');
     });
     if (hasGSAP && !prefersReducedMotion) {
-      gsap.to(captionBar, { opacity: 0, y: 14, duration: 0.45 });
       gsap.to(world, {
         x: ox,
         y: oy,
@@ -785,6 +752,20 @@
     document.getElementById('btnToInstagram').addEventListener('click', async () => {
       SOUND.playSparkle();
 
+      // Free Corkboard GPU memory BEFORE starting the Phone Boot Instagram zoom!
+      const bridge = document.getElementById('filmEndBridge');
+      if (bridge) {
+        bridge.classList.remove('is-visible');
+        bridge.setAttribute('aria-hidden', 'true');
+      }
+      const clustersEl = document.getElementById('memoryClusters');
+      const threadEl = document.getElementById('memoryThreadSvg');
+      if (clustersEl) clustersEl.innerHTML = '';
+      if (threadEl) threadEl.innerHTML = '';
+      const phaseFilmEl = document.getElementById('phaseFilm');
+      if (phaseFilmEl) phaseFilmEl.classList.remove('phase-active');
+      await delay(60);
+
       const phoneOverlay = document.getElementById('phoneBootOverlay');
       const phoneFrame = document.getElementById('phoneBootFrame');
       const phoneScreen = document.getElementById('phoneBootScreen');
@@ -792,26 +773,26 @@
       if (phoneOverlay && hasGSAP && !prefersReducedMotion) {
         phoneOverlay.classList.add('is-visible');
         phoneOverlay.setAttribute('aria-hidden', 'false');
-        gsap.fromTo(phoneOverlay, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+        gsap.fromTo(phoneOverlay, { opacity: 0 }, { opacity: 1, duration: 0.28 });
         gsap.fromTo(
           phoneFrame,
-          { y: 130, scale: 0.74, rotation: -3, opacity: 0 },
-          { y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.72, ease: 'power3.out' }
+          { y: 110, scale: 0.78, rotation: -2, opacity: 0 },
+          { y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.68, ease: 'power3.out' }
         );
         gsap.fromTo(
           phoneScreen,
-          { opacity: 0, scale: 0.94 },
-          { opacity: 1, scale: 1, duration: 0.45, delay: 0.35, ease: 'power2.out' }
+          { opacity: 0, scale: 0.95 },
+          { opacity: 1, scale: 1, duration: 0.42, delay: 0.3, ease: 'power2.out' }
         );
-        await delay(1650);
+        await delay(1100);
         gsap.to(phoneFrame, {
-          scale: 2.8,
-          y: -24,
+          scale: 2.6,
+          y: -18,
           opacity: 0,
-          duration: 0.62,
+          duration: 0.58,
           ease: 'power2.in'
         });
-        await delay(520);
+        await delay(500);
         switchPhase('phaseInstagram');
         phoneOverlay.classList.remove('is-visible');
         phoneOverlay.setAttribute('aria-hidden', 'true');
@@ -1181,11 +1162,10 @@
     }
 
     const stage = document.getElementById('wrappedStage');
-    const hasSuspense = Boolean(s.buildUp || s.introTitle);
-    const slideDuration = hasSuspense ? 8400 : STORY_DURATION_MS;
+    const slideDuration = STORY_DURATION_MS;
     startWrappedTimer(slideDuration);
 
-    // 1. Intro beat for Slide 1 OR Mystery '?' Suspense beat for Winners & Awards
+    // 1. Intro beat for Slide 1 OR Mystery '?' Suspense beat (5s suspense + 5s reveal = 10s total)
     const formatWords = (str) =>
       String(str)
         .split(/\s+/)
@@ -1206,7 +1186,7 @@
           { opacity: 1, y: 0, duration: 0.38, stagger: 0.065, ease: 'power2.out' }
         );
       }
-      const ok = await pausableDelay(1750, token);
+      const ok = await pausableDelay(4760, token);
       if (!ok) return;
       if (hasGSAP && stage.firstElementChild) {
         gsap.to(stage.firstElementChild, { opacity: 0, scale: 1.06, duration: 0.24, ease: 'power2.in' });
@@ -1227,7 +1207,7 @@
           { opacity: 1, y: 0, duration: 0.38, stagger: 0.065, ease: 'power2.out' }
         );
       }
-      const ok = await pausableDelay(2250, token);
+      const ok = await pausableDelay(4760, token);
       if (!ok) return;
       if (hasGSAP && stage.firstElementChild) {
         gsap.to(stage.firstElementChild, { opacity: 0, scale: 1.06, duration: 0.24, ease: 'power2.in' });
