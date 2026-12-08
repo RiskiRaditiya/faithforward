@@ -27,9 +27,12 @@
     wrappedTimerRAF: null,
     wrappedElapsed: 0,
     wrappedLastTick: 0,
-    wrappedPaused: false,
+    wrappedPausedManual: false,
+    wrappedHoldPaused: false,
     wrappedRenderToken: 0
   };
+
+  const isWrappedPaused = () => state.wrappedPausedManual || state.wrappedHoldPaused;
 
   /* ---------------------------------------------------------
      Utilities
@@ -55,6 +58,29 @@
 
   function delay(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  function pausableDelay(ms, token) {
+    if (prefersReducedMotion) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      let elapsed = 0;
+      let last = performance.now();
+      const tick = (now) => {
+        if (token !== state.wrappedRenderToken || state.currentPhase !== 'phaseWrapped') {
+          resolve(false);
+          return;
+        }
+        const dt = now - last;
+        last = now;
+        if (!isWrappedPaused()) elapsed += dt;
+        if (elapsed >= ms) {
+          resolve(true);
+          return;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
   }
 
   function preloadImage(src) {
@@ -391,6 +417,7 @@
     const risingSheet = document.getElementById('envRisingSheet');
     const openSealBtn = document.getElementById('openEnvelopeBtn');
     const paper = document.getElementById('letterPaper');
+    const letterCtaWrap = document.getElementById('letterCtaWrap');
     const btnStartFilm = document.getElementById('btnStartFilm');
 
     state.envAngle = 0;
@@ -448,10 +475,62 @@
       } else {
         snapToAngle(state.envAngle);
       }
+      setTimeout(() => {
+        didDrag = false;
+      }, 60);
     };
 
     envScene.addEventListener('pointerup', endDrag);
     envScene.addEventListener('pointercancel', endDrag);
+
+    const openEnvelope = async () => {
+      if (isOpened || !isShowingBack()) return;
+      isOpened = true;
+
+      SOUND.playPaperOpen();
+      envCard.classList.add('is-opening');
+
+      // 1. Flap opens, miniature SPM sheet rises out -> Light Flash -> Official SPM Paper glides in!
+      await delay(340);
+      if (hasGSAP && !prefersReducedMotion && risingSheet) {
+        gsap.fromTo(
+          risingSheet,
+          { opacity: 1, y: 12, scale: 0.96 },
+          { opacity: 1, y: -145, scale: 1.06, duration: 0.78, ease: 'power3.out' }
+        );
+        await delay(720);
+        triggerLightFlash(180, 560);
+        await delay(180);
+
+        envWrap.style.display = 'none';
+        paper.classList.add('is-visible');
+        paper.setAttribute('aria-hidden', 'false');
+        if (letterCtaWrap) {
+          letterCtaWrap.classList.add('is-visible');
+          letterCtaWrap.setAttribute('aria-hidden', 'false');
+        }
+        gsap.fromTo(
+          paper,
+          { y: 54, scale: 0.88, opacity: 0 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.9, ease: 'power3.out' }
+        );
+        if (letterCtaWrap) {
+          gsap.fromTo(
+            letterCtaWrap,
+            { y: 18, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.6, delay: 0.35, ease: 'power2.out' }
+          );
+        }
+      } else {
+        envWrap.style.display = 'none';
+        paper.classList.add('is-visible');
+        paper.setAttribute('aria-hidden', 'false');
+        if (letterCtaWrap) {
+          letterCtaWrap.classList.add('is-visible');
+          letterCtaWrap.setAttribute('aria-hidden', 'false');
+        }
+      }
+    };
 
     // Quick tap on front face flips to back
     envCard.querySelector('.envelope-face-front').addEventListener('click', () => {
@@ -462,39 +541,16 @@
       }
     });
 
-    openSealBtn.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      if (didDrag || isOpened) return;
-      isOpened = true;
-
-      SOUND.playPaperOpen();
-      envCard.classList.add('is-opening');
-
-      // 1. Flap opens, then miniature SPM sheet physically rises out of the pocket -> Light Flash -> Letter!
-      await delay(340);
-      if (hasGSAP && !prefersReducedMotion && risingSheet) {
-        gsap.fromTo(
-          risingSheet,
-          { opacity: 1, y: 12, scale: 0.96 },
-          { opacity: 1, y: -145, scale: 1.06, duration: 0.78, ease: 'power3.out' }
-        );
-        await delay(720);
-        triggerLightFlash(200, 620);
-        await delay(200);
-
-        envWrap.style.display = 'none';
-        paper.classList.add('is-visible');
-        paper.setAttribute('aria-hidden', 'false');
-        gsap.fromTo(
-          paper,
-          { y: 34, scale: 0.96, opacity: 0 },
-          { y: 0, scale: 1, opacity: 1, duration: 0.85, ease: 'power3.out' }
-        );
-      } else {
-        envWrap.style.display = 'none';
-        paper.classList.add('is-visible');
-        paper.setAttribute('aria-hidden', 'false');
+    // Tapping anywhere on back face (or clicking seal) opens envelope effortlessly on 1st tap
+    envCard.querySelector('.envelope-face-back').addEventListener('click', () => {
+      if (!didDrag && isShowingBack() && !isOpened) {
+        openEnvelope();
       }
+    });
+
+    openSealBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openEnvelope();
     });
 
     btnStartFilm.addEventListener('click', async () => {
@@ -584,8 +640,9 @@
 
     const events = DATA.timelineEvents;
     const perEventMs = 3400;
+    const introMs = 1200;
     const finaleMs = 2400;
-    const totalMs = events.length * perEventMs + finaleMs;
+    const totalMs = introMs + events.length * perEventMs + finaleMs;
 
     const progressBar = document.getElementById('filmProgressBar');
     const counterEl = document.getElementById('filmCounter');
@@ -604,20 +661,26 @@
     }
 
     const vw = viewport.clientWidth || window.innerWidth;
-    const vh = viewport.clientHeight || window.innerHeight * 0.88;
+    const vh = viewport.clientHeight || window.innerHeight;
     const isMobile = vw < 680;
 
-    // Initial wide camera shot near Cluster 0 before gliding in
-    const first = events[0];
-    const initScale = isMobile ? 0.55 : 0.72;
-    if (hasGSAP) {
-      gsap.set(world, {
-        x: vw / 2 - first.bx * initScale,
-        y: vh * 0.42 - first.by * initScale,
-        scale: initScale,
-        rotation: 0
-      });
+    // Start showing the entire Mading board before swooping into Proker 01
+    const overviewScale = Math.min((vw - 24) / 3260, (vh - 40) / 2260);
+    const ox = (vw - 3200 * overviewScale) / 2;
+    const oy = (vh - 2200 * overviewScale) / 2;
+
+    document.querySelectorAll('.board-cluster').forEach((el) => el.classList.add('is-overview'));
+
+    if (hasGSAP && !prefersReducedMotion) {
+      gsap.set(captionBar, { opacity: 0, y: 12 });
+      gsap.set(world, { x: ox, y: oy, scale: overviewScale, opacity: 0, rotation: 0 });
+      gsap.to(world, { opacity: 1, duration: 0.75, ease: 'power2.out' });
+      await delay(introMs);
+    } else {
+      world.style.transform = `translate(${ox}px, ${oy}px) scale(${overviewScale})`;
     }
+
+    document.querySelectorAll('.board-cluster').forEach((el) => el.classList.remove('is-overview'));
 
     for (let i = 0; i < events.length; i++) {
       if (!state.filmRunning) return;
@@ -625,22 +688,28 @@
 
       counterEl.textContent = `${String(i + 1).padStart(2, '0')} / ${String(events.length).padStart(2, '0')}`;
 
-      // Highlight active cluster on the board
+      // Highlight active cluster on the board (zero transparency, contrast-only dimming)
       document.querySelectorAll('.board-cluster').forEach((el, ci) => {
         el.classList.toggle('is-active', ci === i);
       });
 
-      // Animated storytelling caption transition
+      // Animated per-proker kinetic caption transition
       if (hasGSAP && !prefersReducedMotion) {
-        gsap.to(captionBar, {
+        gsap.killTweensOf([captionBar, barDate, barTitle, barCaption]);
+        gsap.to([barDate, barTitle, barCaption], {
           opacity: 0,
-          y: 10,
-          duration: 0.24,
+          y: -8,
+          duration: 0.2,
           onComplete: () => {
             barDate.textContent = ev.dateLabel;
             barTitle.textContent = ev.title;
             barCaption.textContent = ev.caption;
-            gsap.fromTo(captionBar, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' });
+            gsap.set(captionBar, { opacity: 1, y: 0 });
+            gsap.fromTo(
+              [barDate, barTitle, barCaption],
+              { opacity: 0, y: 14 },
+              { opacity: 1, y: 0, duration: 0.48, stagger: 0.08, ease: 'power3.out' }
+            );
           }
         });
       } else {
@@ -649,11 +718,11 @@
         barCaption.textContent = ev.caption;
       }
 
-      // Compute camera pan & subtle varied zoom
+      // Compute camera pan & subtle varied zoom (kept comfortably above caption bar)
       const baseZoom = isMobile ? Math.min(0.68, (vw - 24) / 530) : 0.94;
       const zoom = baseZoom * (i % 3 === 0 ? 1.05 : i % 3 === 1 ? 0.95 : 1.0);
       const targetX = vw / 2 - ev.bx * zoom;
-      const targetY = vh * 0.4 - ev.by * zoom;
+      const targetY = vh * 0.37 - ev.by * zoom;
 
       if (hasGSAP && !prefersReducedMotion) {
         gsap.to(world, {
@@ -677,9 +746,6 @@
     });
     if (hasGSAP && !prefersReducedMotion) {
       gsap.to(captionBar, { opacity: 0, y: 14, duration: 0.45 });
-      const overviewScale = Math.min((vw - 20) / 3100, (vh - 30) / 2150);
-      const ox = (vw - 3200 * overviewScale) / 2;
-      const oy = (vh - 2200 * overviewScale) / 2;
       gsap.to(world, {
         x: ox,
         y: oy,
@@ -718,8 +784,6 @@
 
     document.getElementById('btnToInstagram').addEventListener('click', async () => {
       SOUND.playSparkle();
-      triggerLightFlash(200, 620);
-      await delay(180);
 
       const phoneOverlay = document.getElementById('phoneBootOverlay');
       const phoneFrame = document.getElementById('phoneBootFrame');
@@ -727,15 +791,35 @@
 
       if (phoneOverlay && hasGSAP && !prefersReducedMotion) {
         phoneOverlay.classList.add('is-visible');
-        gsap.fromTo(phoneFrame, { y: 80, scale: 0.85, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.7, ease: 'power3.out' });
-        gsap.fromTo(phoneScreen, { opacity: 0 }, { opacity: 1, duration: 0.6, delay: 0.45 });
-        await delay(1950);
-        gsap.to(phoneFrame, { scale: 2.1, opacity: 0, duration: 0.55, ease: 'power2.in' });
-        await delay(460);
+        phoneOverlay.setAttribute('aria-hidden', 'false');
+        gsap.fromTo(phoneOverlay, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+        gsap.fromTo(
+          phoneFrame,
+          { y: 130, scale: 0.74, rotation: -3, opacity: 0 },
+          { y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.72, ease: 'power3.out' }
+        );
+        gsap.fromTo(
+          phoneScreen,
+          { opacity: 0, scale: 0.94 },
+          { opacity: 1, scale: 1, duration: 0.45, delay: 0.35, ease: 'power2.out' }
+        );
+        await delay(1650);
+        gsap.to(phoneFrame, {
+          scale: 2.8,
+          y: -24,
+          opacity: 0,
+          duration: 0.62,
+          ease: 'power2.in'
+        });
+        await delay(520);
+        switchPhase('phaseInstagram');
         phoneOverlay.classList.remove('is-visible');
+        phoneOverlay.setAttribute('aria-hidden', 'true');
+        gsap.set(phoneFrame, { clearProps: 'all' });
+        gsap.set(phoneOverlay, { clearProps: 'opacity' });
+      } else {
+        switchPhase('phaseInstagram');
       }
-
-      switchPhase('phaseInstagram');
     });
   }
 
@@ -969,6 +1053,10 @@
     document.getElementById('btnToWrapped').addEventListener('click', () => {
       SOUND.playSparkle();
       state.wrappedIdx = 0;
+      state.wrappedPausedManual = false;
+      state.wrappedHoldPaused = false;
+      const pauseBtn = document.getElementById('wrappedPauseBtn');
+      if (pauseBtn) pauseBtn.textContent = '⏸';
       switchPhase('phaseWrapped');
       renderWrappedSlide();
     });
@@ -999,7 +1087,7 @@
       const dt = now - state.wrappedLastTick;
       state.wrappedLastTick = now;
 
-      if (!state.wrappedPaused) {
+      if (!isWrappedPaused()) {
         state.wrappedElapsed += dt;
         const pct = Math.min(100, (state.wrappedElapsed / durationMs) * 100);
         const activeFill = document.getElementById(`wrappedFill${state.wrappedIdx}`);
@@ -1098,28 +1186,54 @@
     startWrappedTimer(slideDuration);
 
     // 1. Intro beat for Slide 1 OR Mystery '?' Suspense beat for Winners & Awards
+    const formatWords = (str) =>
+      String(str)
+        .split(/\s+/)
+        .map((w) => `<span class="buildup-word">${w}</span>`)
+        .join(' ');
+
     if (s.introTitle && !prefersReducedMotion) {
       stage.innerHTML = `
         <div class="wrapped-mystery-box">
           <span class="wrapped-hero-kicker">${s.introKicker}</span>
-          <p class="wrapped-buildup">${s.introTitle}</p>
+          <p class="wrapped-buildup">${formatWords(s.introTitle)}</p>
         </div>`;
       if (hasGSAP) {
-        gsap.fromTo(stage.firstElementChild, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.55 });
+        gsap.fromTo(stage.firstElementChild, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4 });
+        gsap.fromTo(
+          stage.querySelectorAll('.buildup-word'),
+          { opacity: 0, y: 14 },
+          { opacity: 1, y: 0, duration: 0.38, stagger: 0.065, ease: 'power2.out' }
+        );
       }
-      await delay(1700);
-      if (token !== state.wrappedRenderToken || state.currentPhase !== 'phaseWrapped') return;
+      const ok = await pausableDelay(1750, token);
+      if (!ok) return;
+      if (hasGSAP && stage.firstElementChild) {
+        gsap.to(stage.firstElementChild, { opacity: 0, scale: 1.06, duration: 0.24, ease: 'power2.in' });
+        const okFade = await pausableDelay(240, token);
+        if (!okFade) return;
+      }
     } else if (s.buildUp && !prefersReducedMotion) {
       stage.innerHTML = `
         <div class="wrapped-mystery-box">
           <div class="wrapped-mystery-q">?</div>
-          <p class="wrapped-buildup">${s.buildUp}</p>
+          <p class="wrapped-buildup">${formatWords(s.buildUp)}</p>
         </div>`;
       if (hasGSAP) {
-        gsap.fromTo(stage.firstElementChild, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power3.out' });
+        gsap.fromTo(stage.firstElementChild, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power3.out' });
+        gsap.fromTo(
+          stage.querySelectorAll('.buildup-word'),
+          { opacity: 0, y: 14 },
+          { opacity: 1, y: 0, duration: 0.38, stagger: 0.065, ease: 'power2.out' }
+        );
       }
-      await delay(2150);
-      if (token !== state.wrappedRenderToken || state.currentPhase !== 'phaseWrapped') return;
+      const ok = await pausableDelay(2250, token);
+      if (!ok) return;
+      if (hasGSAP && stage.firstElementChild) {
+        gsap.to(stage.firstElementChild, { opacity: 0, scale: 1.06, duration: 0.24, ease: 'power2.in' });
+        const okFade = await pausableDelay(240, token);
+        if (!okFade) return;
+      }
     }
 
     // 2. Swing Reveal + Backdrop Photo + Sparkles
@@ -1173,17 +1287,30 @@
 
   function initPhaseWrapped() {
     const stage = document.getElementById('wrappedStage');
+    const pauseBtn = document.getElementById('wrappedPauseBtn');
     const total = DATA.wrapped.slides.length;
     let pressStartTime = 0;
 
-    stage.addEventListener('pointerdown', () => {
+    if (pauseBtn) {
+      pauseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.wrappedPausedManual = !state.wrappedPausedManual;
+        pauseBtn.textContent = state.wrappedPausedManual ? '▶' : '⏸';
+        SOUND.playSoftClick();
+      });
+    }
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('#wrappedPauseBtn') || e.target.closest('#wrappedToClosingBtn')) return;
       pressStartTime = performance.now();
-      state.wrappedPaused = true;
+      state.wrappedHoldPaused = true;
     });
 
     const releaseHold = (e, shouldNavigate) => {
       const heldMs = performance.now() - pressStartTime;
-      state.wrappedPaused = false;
+      state.wrappedHoldPaused = false;
+
+      if (e && (e.target.closest('#wrappedPauseBtn') || e.target.closest('#wrappedToClosingBtn'))) return;
 
       if (shouldNavigate && heldMs < 240) {
         const rect = stage.getBoundingClientRect();
@@ -1211,7 +1338,7 @@
     stage.addEventListener('pointerup', (e) => releaseHold(e, true));
     stage.addEventListener('pointercancel', (e) => releaseHold(e, false));
     stage.addEventListener('pointerleave', () => {
-      state.wrappedPaused = false;
+      state.wrappedHoldPaused = false;
     });
 
     document.getElementById('wrappedToClosingBtn').addEventListener('click', (e) => {

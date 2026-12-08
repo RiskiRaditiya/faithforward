@@ -25,6 +25,39 @@
   <!-- Global Silau Cahaya / Light Flash Overlay -->
   <div id="lightFlashOverlay" aria-hidden="true"></div>
 
+  <!-- Smartphone Boot Interstitial into Instagram -->
+  <div id="phoneBootOverlay" class="phone-boot-overlay" aria-hidden="true">
+    <div class="phone-frame" id="phoneBootFrame">
+      <div class="phone-notch"></div>
+      <div class="phone-screen" id="phoneBootScreen">
+        <div class="phone-ig-bar">
+          <span>9:41</span>
+          <span class="phone-ig-app-title">Instagram</span>
+          <span>5G</span>
+        </div>
+        <div class="phone-ig-profile">
+          <img src="assets/brand/imip-logo.png" alt="" class="phone-ig-avatar">
+          <div class="phone-ig-meta">
+            <strong>ldkimip ✦</strong>
+            <span>15 proker • 45 pengurus • 8 barisan</span>
+          </div>
+        </div>
+        <div class="phone-ig-banner">Kabinet Muharrik 2026</div>
+        <div class="phone-ig-grid">
+          <img src="assets/ig/ketum.jpg" alt="">
+          <img src="assets/ig/koor-akhwat.jpg" alt="">
+          <img src="assets/ig/sekjen.jpg" alt="">
+          <img src="assets/ig/kesekretariatan.jpg" alt="">
+          <img src="assets/ig/bendahara.jpg" alt="">
+          <img src="assets/ig/sosmas.jpg" alt="">
+          <img src="assets/ig/kaderisasi.jpg" alt="">
+          <img src="assets/ig/syiar.jpg" alt="">
+          <img src="assets/ig/uus.jpg" alt="">
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Subtle Floating Particle & Sparkle Canvas -->
   <canvas id="ambientCanvas" aria-hidden="true"></canvas>
 
@@ -149,12 +182,14 @@
             <p id="letterSignerName" class="spm-signer-name"></p>
             <p id="letterSignerNim" class="spm-signer-nim"></p>
           </div>
-
-          <button type="button" id="btnStartFilm" class="btn-primary btn-glow">
-            <span>Putar Kilas Balik Perjalanan</span>
-          </button>
         </footer>
       </article>
+
+      <div id="letterCtaWrap" class="letter-cta-wrap" aria-hidden="true">
+        <button type="button" id="btnStartFilm" class="btn-primary btn-glow">
+          <span>Putar Kilas Balik Perjalanan</span>
+        </button>
+      </div>
     </div>
   </section>
 
@@ -174,6 +209,10 @@
     <!-- Giant Memory Board Camera Stage -->
     <div class="memory-viewport" id="memoryViewport">
       <div class="memory-world" id="memoryWorld">
+        <div class="mading-board-header" aria-hidden="true">
+          <span>MADING KENANGAN</span>
+          <strong>KABINET MUHARRIK • LDK IMIP 2026</strong>
+        </div>
         <svg id="memoryThreadSvg" class="memory-thread-svg" viewBox="0 0 3200 2200" preserveAspectRatio="none" aria-hidden="true"></svg>
         <div id="memoryClusters" class="memory-clusters"></div>
       </div>
@@ -194,22 +233,6 @@
       <button type="button" id="btnToInstagram" class="btn-primary btn-glow bridge-el">
         <span>Lihat Keluarga Kabinet Muharrik</span>
       </button>
-    </div>
-
-    <!-- Smartphone Boot Interstitial into Instagram -->
-    <div id="phoneBootOverlay" class="phone-boot-overlay" aria-hidden="true">
-      <div class="phone-frame" id="phoneBootFrame">
-        <div class="phone-notch"></div>
-        <div class="phone-screen" id="phoneBootScreen">
-          <div class="phone-boot-logos">
-            <img src="assets/brand/imip-logo.png" alt="LDK IMIP">
-            <img src="assets/brand/logokabinetjelas.png" alt="Kabinet Muharrik">
-          </div>
-          <span class="phone-boot-kicker">KEPENGURUSAN</span>
-          <h3>Kabinet Muharrik</h3>
-          <p>LDK IMIP Polimedia 2026</p>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -269,7 +292,6 @@
     <div id="wrappedBackdrop" class="wrapped-backdrop" aria-hidden="true">
       <img id="wrappedBackdropImg" src="" alt="">
       <div class="wrapped-backdrop-scrim"></div>
-      <div class="wrapped-rays"></div>
       <img src="assets/brand/bintangorange.png" alt="" class="wrapped-star ws-1">
       <img src="assets/brand/bintangorange.png" alt="" class="wrapped-star ws-2">
       <div class="wrapped-orb orb-a"></div>
@@ -284,7 +306,10 @@
           <img src="assets/brand/logokabinetjelas.png" alt="">
           <span>IMIP WRAPPED 2026</span>
         </div>
-        <span id="wrappedSlideLabel" class="wrapped-slide-count">1 / 11</span>
+        <div class="wrapped-top-controls">
+          <button type="button" id="wrappedPauseBtn" class="wrapped-pause-btn" aria-label="Jeda atau lanjutkan" title="Jeda / Lanjut">⏸</button>
+          <span id="wrappedSlideLabel" class="wrapped-slide-count">1 / 11</span>
+        </div>
       </div>
 
       <div id="wrappedStage" class="wrapped-stage">
@@ -292,7 +317,7 @@
       </div>
 
       <div class="wrapped-footer-hint" id="wrappedFooterHint">
-        <span id="wrappedHintText">Ketuk kiri / kanan • Tahan layar untuk jeda</span>
+        <span id="wrappedHintText">Ketuk kiri / kanan • Tekan ⏸ untuk jeda</span>
         <button type="button" id="wrappedToClosingBtn" class="btn-primary btn-glow wrapped-closing-btn" style="display: none;">
           <span>Menuju Penutupan</span>
         </button>
