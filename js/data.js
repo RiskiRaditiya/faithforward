@@ -39,6 +39,7 @@ window.IMIP_DATA = {
       id: 'raker',
       title: 'Raker IMIP',
       dateLabel: 'Februari 2026',
+      sceneStyle: 'cinema',
       layout: 'quad',
       caption: 'Semua mimpi besar kita dimulai dari ruangan ini — masih sedikit canggung, tapi penuh semangat. Kita menyatukan niat, merancang langkah satu tahun, dan berjanji untuk menjalaninya bersama.',
       photos: [
@@ -52,6 +53,7 @@ window.IMIP_DATA = {
       id: 'ramadhan',
       title: 'Kegiatan Ramadhan',
       dateLabel: 'Maret 2026',
+      sceneStyle: 'filmstrip',
       layout: 'quad',
       caption: 'Dari berbagi takjil di pinggir jalan saat Takram hingga bertahan menjaga qiyamul lail saat I’tikaf. Ramadhan mengajarkan bahwa lelah yang dibagi bersama justru berubah menjadi ketenangan.',
       photos: [
@@ -65,6 +67,7 @@ window.IMIP_DATA = {
       id: 'halal-bihalal',
       title: 'Halal Bi Halal',
       dateLabel: 'April 2026',
+      sceneStyle: 'split',
       layout: 'trio',
       caption: 'Kembali ke kampus setelah libur panjang dengan hati yang lebih lapang dan hangat. Satu jabatan tangan, saling memaafkan, dan menguatkan kembali barisan untuk agenda berikutnya.',
       photos: [
@@ -77,6 +80,7 @@ window.IMIP_DATA = {
       id: 'dauroh',
       title: 'Dauroh 2026',
       dateLabel: 'Mei 2026',
+      sceneStyle: 'cinema',
       layout: 'quad',
       caption: 'Tiga hari yang menguras tenaga dari pagi hingga larut, namun diam-diam menyatukan hati kita paling dalam. Di sinilah rasa canggung antar pengurus benar-benar runtuh berganti rasa saudara.',
       photos: [
@@ -90,6 +94,7 @@ window.IMIP_DATA = {
       id: 'qurmedia',
       title: 'Qurmedia 2026',
       dateLabel: 'Akhir Mei 2026',
+      sceneStyle: 'split',
       layout: 'trio',
       caption: 'Di bawah terik Idul Adha, semua turun tangan tanpa peduli jabatan atau departemen. Kebersamaan saat menyiapkan amanah kurban menjadi bukti bahwa kita selalu siap bergerak saat dibutuhkan.',
       photos: [
@@ -102,6 +107,7 @@ window.IMIP_DATA = {
       id: 'stuban-unj',
       title: 'Stuban × MAF PGSD UNJ',
       dateLabel: 'Juni 2026',
+      sceneStyle: 'gallery',
       layout: 'duo',
       caption: 'Duduk bersama rekan seperjuangan dari kampus tetangga, bertukar cerita dan cara bertumbuh. Kita pulang tidak hanya membawa catatan baru, tapi juga keyakinan bahwa dakwah kampus selalu hidup.',
       photos: [
@@ -113,6 +119,7 @@ window.IMIP_DATA = {
       id: 'ukm-day',
       title: 'UKM Day',
       dateLabel: 'Agustus 2026',
+      sceneStyle: 'filmstrip',
       layout: 'quad',
       caption: 'Berdiri di booth seharian penuh dengan senyum terbaik menyambut wajah-wajah baru Polimedia. Setiap sapaan adalah harapan agar cahaya kebaikan di kampus ini terus menemukan penerusnya.',
       photos: [
@@ -126,6 +133,7 @@ window.IMIP_DATA = {
       id: 'riyadoh',
       title: 'Riyadoh',
       dateLabel: 'September 2026',
+      sceneStyle: 'gallery',
       layout: 'duo',
       caption: 'Sekali waktu kita menanggalkan agenda rapat dan keluar berkeringat bersama. Dari tawa lepas di lapangan, energi yang sempat habis perlahan terisi kembali.',
       photos: [
@@ -137,6 +145,7 @@ window.IMIP_DATA = {
       id: 'bebenah',
       title: 'IMIP Bebenah',
       dateLabel: 'September 2026',
+      sceneStyle: 'gallery',
       layout: 'trio',
       caption: 'Merapikan kembali setiap sudut sekretariat tempat kita sering berteduh dan berdiskusi. Karena rumah yang nyaman selalu lahir dari tangan-tangan yang mau merawatnya dengan tulus.',
       photos: [
@@ -149,6 +158,7 @@ window.IMIP_DATA = {
       id: 'open-house',
       title: 'Open House',
       dateLabel: 'Awal Oktober 2026',
+      sceneStyle: 'split',
       layout: 'trio',
       caption: 'Hari ketika pintu rumah IMIP dibuka selebar-lebarnya untuk keluarga baru. Melihat antusiasme mereka membuat semua lelah persiapan panitia terbayar lunas dalam sekejap.',
       photos: [
@@ -161,6 +171,7 @@ window.IMIP_DATA = {
       id: 'gema-maulid',
       title: 'Gema Maulid 2026',
       dateLabel: 'Oktober 2026',
+      sceneStyle: 'split',
       layout: 'trio',
       caption: 'Menggaungkan cinta kepada Rasulullah SAW lewat syiar yang syahdu dan penuh persiapan matang. Setiap detail dekorasi dan acara menjadi saksi kompaknya Kabinet Muharrik.',
       photos: [
@@ -173,6 +184,7 @@ window.IMIP_DATA = {
       id: 'stuban-ikmi',
       title: 'Stuban × LDK IKMI',
       dateLabel: 'Akhir Oktober 2026',
+      sceneStyle: 'gallery',
       layout: 'duo',
       caption: 'Menyambut sahabat dari LDK IKMI dan berbagi cerita di balik layar kepengurusan masing-masing. Silaturahmi ini mengingatkan kita bahwa langkah dakwah kita adalah bagian dari jaringan kebaikan yang luas.',
       photos: [
@@ -184,6 +196,7 @@ window.IMIP_DATA = {
       id: 'imip-mengajar',
       title: 'IMIP Mengajar 2026',
       dateLabel: 'November 2026',
+      sceneStyle: 'filmstrip',
       layout: 'quad',
       caption: 'Berbagi ilmu sederhana dan tawa hangat bersama adik-adik yang tatapannya penuh rasa ingin tahu. Ternyata bukan hanya mereka yang belajar dari kita — justru kitalah yang belajar arti syukur.',
       photos: [
@@ -197,6 +210,7 @@ window.IMIP_DATA = {
       id: 'rihlah',
       title: 'Rihlah 2026',
       dateLabel: 'November 2026',
+      sceneStyle: 'cinema',
       layout: 'quad',
       caption: 'Menepi sejenak dari riuhnya deadline dan tugas kuliah, menikmati perjalanan tanpa beban. Di balik setiap candaan di jalan, ada doa diam-diam agar kebersamaan ini jangan cepat berlalu.',
       photos: [
@@ -210,6 +224,7 @@ window.IMIP_DATA = {
       id: 'mabit',
       title: 'MABIT Muharrik',
       dateLabel: 'Akhir November 2026',
+      sceneStyle: 'gallery',
       layout: 'trio',
       caption: 'Malam hening penuh doa, refleksi, dan penguatan iman di penghujung perjalanan kabinet. Satu malam yang merangkum seluruh rasa syukur karena pernah dipertemukan dalam barisan ini.',
       photos: [
@@ -247,7 +262,9 @@ window.IMIP_DATA = {
               name: 'Hafiz Alfariz',
               role: 'Ketua Umum (Mas’ul)',
               x: 52,
-              y: 42,
+              y: 48,
+              w: 58,
+              h: 72,
               message: 'Terima kasih sudah berdiri paling depan, tetap tenang di tengah badai rapat, dan selalu memastikan tidak ada satu pun pengurus yang berjalan sendirian.'
             }
           ]
@@ -285,7 +302,9 @@ window.IMIP_DATA = {
               name: 'Talitha Ranti Ardiningrum',
               role: 'Koordinator Akhwat',
               x: 47,
-              y: 40,
+              y: 48,
+              w: 58,
+              h: 72,
               message: 'Terima kasih sudah selalu menyapa, menyemangati di setiap kolom komentar, dan menjadi tempat pulang paling hangat bagi para akhwat.'
             }
           ]
@@ -309,7 +328,9 @@ window.IMIP_DATA = {
               name: 'Fadly Ahmad Chandi',
               role: 'Sekretaris Jenderal',
               x: 48,
-              y: 38,
+              y: 46,
+              w: 60,
+              h: 72,
               message: 'Terima kasih sudah menjaga ritme organisasi tetap rapi dan selalu hadir membantu saat alur koordinasi terasa penuh.'
             }
           ]
@@ -333,7 +354,9 @@ window.IMIP_DATA = {
               name: 'Mutiah Nurul Hasanah',
               role: 'Kepala Biro Kesekretariatan',
               x: 50,
-              y: 45,
+              y: 52,
+              w: 62,
+              h: 72,
               message: 'Terima kasih atas ketelitian dan kesabarannya mengawal surat, presensi, dan administrasi dari awal hingga akhir periode.'
             }
           ]
@@ -344,15 +367,19 @@ window.IMIP_DATA = {
             {
               name: 'Salsabila Dwi Rahma',
               role: 'Anggota Biro Kesekretariatan',
-              x: 34,
-              y: 38,
+              x: 32,
+              y: 52,
+              w: 38,
+              h: 66,
               message: 'Terima kasih sudah menjaga kerapian data dan selalu jadi bagian penting dari berjalannya kesekretariatan.'
             },
             {
               name: 'Azizah Putri Firjatullah',
               role: 'Anggota Biro Kesekretariatan',
               x: 72,
-              y: 48,
+              y: 58,
+              w: 40,
+              h: 62,
               message: 'Terima kasih selalu sigap membantu urusan administrasi dan hadir penuh kehangatan di setiap agenda.'
             }
           ]
@@ -376,14 +403,18 @@ window.IMIP_DATA = {
               name: 'Riski Raditiya',
               role: 'Kepala Biro Bendahara',
               x: 34,
-              y: 38,
+              y: 48,
+              w: 40,
+              h: 66,
               message: 'Terima kasih sudah menjaga transparansi keuangan sampai bikin web bendahara, sabar menagih kas, dan memastikan proker tetap jalan.'
             },
             {
               name: 'Rifki Tabah Maulana',
               role: 'Anggota Biro Bendahara',
-              x: 70,
-              y: 52,
+              x: 72,
+              y: 56,
+              w: 40,
+              h: 62,
               message: 'Terima kasih atas kontribusi, kejujuran, dan kebersamaannya mengawal amanah keuangan selama satu periode.'
             }
           ]
@@ -394,8 +425,10 @@ window.IMIP_DATA = {
             {
               name: 'Luthfiah Mufidah',
               role: 'Anggota Biro Bendahara',
-              x: 41,
-              y: 42,
+              x: 42,
+              y: 50,
+              w: 58,
+              h: 72,
               message: 'Terima kasih sudah teliti mencatat arus dana dan selalu membantu kebutuhan anggaran tiap kegiatan.'
             }
           ]
@@ -419,35 +452,45 @@ window.IMIP_DATA = {
               name: 'Ahmad Zahir Ashari',
               role: 'Staff Departemen',
               x: 15,
-              y: 42,
+              y: 52,
+              w: 18,
+              h: 58,
               message: 'Terima kasih atas dedikasi dan kerja nyatanya dalam menggerakkan agenda sosial masyarakat.'
             },
             {
               name: 'Rasya Abhirama',
               role: 'Anggota',
-              x: 35,
-              y: 44,
+              x: 34,
+              y: 54,
+              w: 18,
+              h: 58,
               message: 'Terima kasih atas tenaga, waktu, dan tawa yang kamu bawa di setiap agenda Sosmas.'
             },
             {
               name: 'Rifa’i Rasyidin',
               role: 'Kepala Departemen Sosial Masyarakat',
-              x: 52,
-              y: 36,
+              x: 51,
+              y: 48,
+              w: 16,
+              h: 60,
               message: 'Terima kasih sudah memimpin gerak sosial IMIP dengan tenang, tangguh, dan penuh empati.'
             },
             {
               name: 'Abid Dziaulhaai Faisholi',
               role: 'Anggota',
               x: 65,
-              y: 42,
+              y: 52,
+              w: 16,
+              h: 60,
               message: 'Terima kasih selalu bisa diandalkan dari awal Ramadhan hingga akhir periode.'
             },
             {
               name: 'Agung Fachreza',
               role: 'Anggota',
-              x: 83,
-              y: 40,
+              x: 84,
+              y: 54,
+              w: 24,
+              h: 64,
               message: 'Terima kasih sudah ikut turun tangan tanpa banyak bicara dan selalu menjaga kekompakan tim.'
             }
           ]
@@ -458,15 +501,19 @@ window.IMIP_DATA = {
             {
               name: 'Najwa Azmi',
               role: 'Anggota',
-              x: 33,
-              y: 40,
+              x: 32,
+              y: 50,
+              w: 42,
+              h: 68,
               message: 'Terima kasih sudah menghadirkan ketulusan dan kelembutan di setiap aksi berbagi.'
             },
             {
               name: 'Sarah Muthmainnah Prayogo',
               role: 'Anggota',
-              x: 75,
-              y: 46,
+              x: 76,
+              y: 54,
+              w: 40,
+              h: 66,
               message: 'Terima kasih selalu siap membantu dan menjaga hangatnya barisan Sosial Masyarakat.'
             }
           ]
@@ -477,8 +524,10 @@ window.IMIP_DATA = {
             {
               name: 'Arrafi Malik Satrio',
               role: 'Staff Departemen',
-              x: 89,
-              y: 42,
+              x: 88,
+              y: 48,
+              w: 22,
+              h: 58,
               message: 'Terima kasih selalu siap turun ke lapangan dan meramaikan suasana dengan semangat kebersamaan.'
             }
           ]
@@ -501,29 +550,37 @@ window.IMIP_DATA = {
             {
               name: 'Asiah',
               role: 'Anggota',
-              x: 18,
-              y: 36,
+              x: 16,
+              y: 48,
+              w: 22,
+              h: 64,
               message: 'Terima kasih atas kehangatan dan keaktifannya menjaga kedekatan antar pengurus dan kader baru.'
             },
             {
               name: 'Nazala Aulia Sulton Firdausy',
               role: 'Anggota',
-              x: 37,
-              y: 46,
+              x: 38,
+              y: 54,
+              w: 22,
+              h: 62,
               message: 'Terima kasih selalu memberi energi baik dan tulus membantu jalannya agenda pembinaan.'
             },
             {
               name: 'Nurul Kamilah',
               role: 'Kepala Departemen Kaderisasi',
               x: 62,
-              y: 44,
+              y: 52,
+              w: 22,
+              h: 62,
               message: 'Terima kasih sudah merawat kader dan pengurus dengan penuh kesabaran, ketegasan, dan kasih sayang.'
             },
             {
               name: 'Faridah Rihadatul ‘Aisy',
               role: 'Staff Departemen',
-              x: 84,
-              y: 40,
+              x: 85,
+              y: 50,
+              w: 22,
+              h: 62,
               message: 'Terima kasih selalu mendampingi proses pembinaan dan menjaga energi positif Kaderisasi.'
             }
           ]
@@ -535,14 +592,18 @@ window.IMIP_DATA = {
               name: 'Abdul Malik',
               role: 'Anggota',
               x: 34,
-              y: 40,
+              y: 50,
+              w: 44,
+              h: 68,
               message: 'Terima kasih atas ketekunan dan kontribusinya di balik suksesnya Dauroh, Rihlah, dan Mabit.'
             },
             {
               name: 'Umar',
               role: 'Anggota',
               x: 78,
-              y: 48,
+              y: 56,
+              w: 38,
+              h: 62,
               message: 'Terima kasih sudah selalu hadir membantu teknis maupun ruhiyah dalam setiap program kaderisasi.'
             }
           ]
@@ -566,42 +627,54 @@ window.IMIP_DATA = {
               name: 'Fatih Rahmat Ubaidillah',
               role: 'Anggota',
               x: 14,
-              y: 38,
+              y: 46,
+              w: 14,
+              h: 54,
               message: 'Terima kasih atas ide kreatif, keaktifan, dan kehadirannya di berbagai momentum penting.'
             },
             {
               name: 'Fajar Saputra',
               role: 'Anggota',
-              x: 24,
-              y: 45,
+              x: 25,
+              y: 52,
+              w: 14,
+              h: 54,
               message: 'Terima kasih atas dedikasi di balik lensa dan keaktifannya meramaikan barisan HuMed.'
             },
             {
               name: 'Muhammad Iqbal Addin',
               role: 'Kepala Departemen Humas & Media',
-              x: 43,
-              y: 38,
+              x: 42,
+              y: 48,
+              w: 18,
+              h: 58,
               message: 'Terima kasih sudah mengarahkan identitas visual dan wajah publikasi Kabinet Muharrik dengan sangat berkarakter.'
             },
             {
               name: 'Bintang Chikal Raya',
               role: 'Anggota',
-              x: 61,
-              y: 46,
+              x: 62,
+              y: 54,
+              w: 18,
+              h: 56,
               message: 'Terima kasih sudah mengabadikan ribuan momen berharga sehingga kita punya kenangan seindah ini.'
             },
             {
               name: 'Muhammad Haris',
               role: 'Staff Departemen',
               x: 76,
-              y: 40,
+              y: 48,
+              w: 14,
+              h: 54,
               message: 'Terima kasih atas karya desain yang selalu memukau dan lemburan di balik layar setiap publikasi.'
             },
             {
               name: 'Ilham Maulana',
               role: 'Anggota',
-              x: 86,
-              y: 34,
+              x: 87,
+              y: 42,
+              w: 14,
+              h: 54,
               message: 'Terima kasih sudah membantu dokumentasi dan komunikasi eksternal tetap berjalan lancar.'
             }
           ]
@@ -613,14 +686,18 @@ window.IMIP_DATA = {
               name: 'Adilah Qudsi Fathiyya',
               role: 'Anggota',
               x: 34,
-              y: 42,
+              y: 50,
+              w: 44,
+              h: 68,
               message: 'Terima kasih atas sentuhan kreativitas dan konsistensinya menjaga komunikasi publik IMIP.'
             },
             {
               name: 'Nadisa Zahra',
               role: 'Anggota',
-              x: 70,
-              y: 44,
+              x: 72,
+              y: 52,
+              w: 40,
+              h: 66,
               message: 'Terima kasih sudah tulus berkontribusi di setiap publikasi dan relasi media kabinet.'
             }
           ]
@@ -644,35 +721,45 @@ window.IMIP_DATA = {
               name: 'Dimas Alfianoci Sadiyo',
               role: 'Anggota',
               x: 16,
-              y: 38,
+              y: 48,
+              w: 18,
+              h: 62,
               message: 'Terima kasih selalu siaga membantu dari persiapan teknis hingga berjalannya acara.'
             },
             {
               name: 'Rosyid Raihan Syah',
               role: 'Staff Departemen',
               x: 34,
-              y: 42,
+              y: 52,
+              w: 18,
+              h: 60,
               message: 'Terima kasih sudah menjadi penggerak yang selalu hadir dan membawa suasana hangat.'
             },
             {
               name: 'Fayaliq Syabab Muhammad',
               role: 'Kepala Departemen Syi’ar Islam',
               x: 52,
-              y: 36,
+              y: 46,
+              w: 18,
+              h: 62,
               message: 'Terima kasih sudah memimpin departemen dengan ide-ide segar dan ketulusan menjaga napas dakwah kampus.'
             },
             {
               name: 'Arsya Khairu Biaggi',
               role: 'Anggota',
               x: 66,
-              y: 40,
+              y: 50,
+              w: 16,
+              h: 60,
               message: 'Terima kasih atas semangat belajar, keberanian, dan kontribusinya di setiap kegiatan Syi’ar.'
             },
             {
               name: 'Muhammad Naufal Aziz Mustaqhfir',
               role: 'Anggota',
               x: 84,
-              y: 36,
+              y: 48,
+              w: 20,
+              h: 62,
               message: 'Terima kasih atas kerelaan waktu dan tenaganya menyukseskan agenda-agenda syiar Islam.'
             }
           ]
@@ -684,28 +771,36 @@ window.IMIP_DATA = {
               name: 'Rida Dzakiyyah',
               role: 'Anggota',
               x: 20,
-              y: 34,
+              y: 44,
+              w: 22,
+              h: 66,
               message: 'Terima kasih atas kehadirannya yang selalu menenangkan dan menguatkan tim Syi’ar.'
             },
             {
               name: 'Wilda Sulistia Ariani',
               role: 'Staff Departemen',
               x: 42,
-              y: 44,
+              y: 54,
+              w: 22,
+              h: 64,
               message: 'Terima kasih atas konsistensi dan tanggung jawabnya mengawal program-program Syi’ar.'
             },
             {
               name: 'Almalia Azzahra Wally',
               role: 'Staff Departemen',
               x: 63,
-              y: 46,
+              y: 56,
+              w: 20,
+              h: 62,
               message: 'Terima kasih selalu siap merapikan konsep acara dan menjaga semangat tim tetap menyala.'
             },
             {
               name: 'Ardelia Benita Irma',
               role: 'Anggota',
-              x: 82,
-              y: 36,
+              x: 83,
+              y: 46,
+              w: 22,
+              h: 66,
               message: 'Terima kasih sudah ikut menghidupkan ruang dakwah dan selalu ramah kepada siapa pun.'
             }
           ]
@@ -728,29 +823,37 @@ window.IMIP_DATA = {
             {
               name: 'Muhammad Raihan Rionaldho',
               role: 'Kepala Divisi UUS',
-              x: 16,
-              y: 38,
+              x: 17,
+              y: 48,
+              w: 22,
+              h: 66,
               message: 'Terima kasih sudah menggerakkan roda usaha syariah dan menjaga semangat tim tetap solid.'
             },
             {
               name: 'Muhammad Fitra Robbani',
               role: 'Anggota',
               x: 34,
-              y: 42,
+              y: 52,
+              w: 18,
+              h: 60,
               message: 'Terima kasih atas keikhlasannya membantu operasional dan pemasaran usaha kabinet.'
             },
             {
               name: 'Edriyan Valevi',
               role: 'Anggota',
-              x: 65,
-              y: 38,
+              x: 66,
+              y: 48,
+              w: 18,
+              h: 60,
               message: 'Terima kasih sudah menjadi bagian penting di balik setiap produk dan danusan UUS.'
             },
             {
               name: 'Muhammad Doddy Bakar Nur Junior',
               role: 'Anggota',
-              x: 83,
-              y: 42,
+              x: 84,
+              y: 52,
+              w: 24,
+              h: 64,
               message: 'Terima kasih selalu bawa keceriaan dan siap turun membantu di berbagai event IMIP.'
             }
           ]
@@ -762,7 +865,9 @@ window.IMIP_DATA = {
               name: 'Salsabilah Ramadhani',
               role: 'Anggota',
               x: 50,
-              y: 46,
+              y: 54,
+              w: 58,
+              h: 70,
               message: 'Terima kasih atas ketelatenan dan kontribusinya menyukseskan setiap program UUS.'
             }
           ]
@@ -775,6 +880,7 @@ window.IMIP_DATA = {
     slides: [
       {
         type: 'stats',
+        theme: 'navy-gold',
         badge: 'REKAP 1 PERIODE',
         title: 'Perjalanan Kabinet Muharrik dalam Angka',
         subtitle: 'Setiap angka ini lahir dari waktu dan hati yang kalian titipkan.',
@@ -787,81 +893,105 @@ window.IMIP_DATA = {
       },
       {
         type: 'winner',
+        theme: 'amber-burst',
         badge: 'PENGHARGAAN #1 • IKHWAN',
+        buildUp: 'Dan ikhwan yang paling sering berdiri di garis depan tahun ini adalah…',
         title: 'Ikhwan Paling Aktif',
         name: 'Fayaliq Syabab Muhammad',
         role: 'Departemen Syi’ar Islam',
+        backdropImg: 'assets/ig/syiar-2.jpg',
         note: 'Selalu hadir di garis depan koordinasi, mengisi kajian, hingga siap membantu divisi lain bahkan sebelum diminta.'
       },
       {
         type: 'winner',
+        theme: 'royal-blue',
         badge: 'PENGHARGAAN #2 • AKHWAT',
+        buildUp: 'Dan akhwat yang ketekunannya selalu jadi jangkar tim tahun ini adalah…',
         title: 'Akhwat Paling Aktif',
         name: 'Mutiah Nurul Hasanah',
         role: 'Biro Kesekretariatan',
+        backdropImg: 'assets/ig/kesekretariatan-2.jpg',
         note: 'Dari notulensi rapat hingga pengawalan surat larut malam, ketekunan dan kehadirannya selalu menjadi jangkar tim.'
       },
       {
         type: 'award',
+        theme: 'midnight-glow',
         badge: 'DEPARTEMEN • 1 / 4',
         tag: 'Departemen Teraktif',
         name: 'Departemen Syi’ar Islam',
+        backdropImg: 'assets/ig/syiar.jpg',
         desc: 'Menghidupkan napas dakwah kampus sepanjang tahun — dari rangkaian Ramadhan, MABIT, hingga semarak Gema Maulid.',
         featured: false
       },
       {
         type: 'award',
+        theme: 'royal-blue',
         badge: 'DEPARTEMEN • 2 / 4',
         tag: 'Departemen Terkompak',
         name: 'Departemen Kaderisasi',
+        backdropImg: 'assets/ig/kaderisasi.jpg',
         desc: 'Selalu berdiri dalam satu frekuensi menjaga hangatnya ukhuwah, membina kader, dan merangkul setiap pengurus.',
         featured: false
       },
       {
         type: 'award',
+        theme: 'navy-gold',
         badge: 'DEPARTEMEN • 3 / 4',
         tag: 'Departemen Terkreatif',
         name: 'Departemen Humas & Media',
+        backdropImg: 'assets/ig/humed.jpg',
         desc: 'Mengemas pesan dakwah dan seluruh jejak dokumentasi Kabinet Muharrik menjadi karya visual yang hidup dan berkarakter.',
         featured: false
       },
       {
         type: 'award',
+        theme: 'gold-climax',
         badge: 'DEPARTEMEN • 4 / 4',
+        buildUp: 'Gelar puncak untuk barisan paling solid di balik layar…',
         tag: 'Departemen Terbaik',
         name: 'Biro Kesekretariatan & Bendahara',
+        backdropImg: 'assets/ig/bendahara.jpg',
         desc: 'Pilar sunyi di balik layar yang menjaga rapi setiap arsip surat, sistem kas, dan kelancaran seluruh roda organisasi.',
         featured: true
       },
       {
         type: 'award',
+        theme: 'amber-burst',
         badge: 'PROGRAM KERJA • 1 / 4',
         tag: 'Proker Ter-ramai',
         name: 'Gema Maulid & Open House 2026',
+        backdropImg: 'assets/dokum/gema-maulid-3.jpg',
         desc: 'Membuka pintu rumah IMIP selebar-lebarnya dan mempertemukan puluhan wajah baru dalam satu ruang penuh antusiasme.',
         featured: false
       },
       {
         type: 'award',
+        theme: 'royal-blue',
         badge: 'PROGRAM KERJA • 2 / 4',
         tag: 'Proker Ter-seru',
         name: 'Rihlah & MABIT 2026',
+        backdropImg: 'assets/dokum/rihlah-1.jpg',
         desc: 'Tawa lepas sepanjang jalan, kehangatan malam kebersamaan, dan ruang jujur untuk saling mengenal tanpa sekat jabatan.',
         featured: false
       },
       {
         type: 'award',
+        theme: 'midnight-glow',
         badge: 'PROGRAM KERJA • 3 / 4',
         tag: 'Proker Ter-haru',
         name: 'IMIP Mengajar 2026',
+        backdropImg: 'assets/dokum/imip-mengajar-1.jpg',
         desc: 'Berbagi ilmu sederhana yang justru dibalas oleh tatapan tulus adik-adik — momen yang selalu berhasil melembutkan hati.',
         featured: false
       },
       {
         type: 'award',
+        theme: 'gold-climax',
         badge: 'PROGRAM KERJA • 4 / 4',
+        buildUp: 'Dan satu momen yang paling sulit dilupakan sepanjang 2026…',
         tag: 'Proker Ter-berkesan',
         name: 'Dauroh 2026',
+        backdropImg: 'assets/dokum/dauroh-1.jpg',
         desc: 'Titik balik paling membekas di sepanjang periode — saat kelelahan tiga hari menyatukan 45 kepala menjadi satu keluarga.',
         featured: true
       }

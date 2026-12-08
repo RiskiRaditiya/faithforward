@@ -1,7 +1,8 @@
 /**
- * Main Application Logic for IMIP Wrapped 2026 — Kabinet Muharrik (V2)
- * Handles 6 cinematic phases, progressive navy ink spread, 3D flip SPM letter,
- * living Polaroid Motion Film, direct-hotspot IG Post Viewer, and Status-style Wrapped.
+ * Main Application Logic for IMIP Wrapped 2026 — Kabinet Muharrik (V3)
+ * Features: Venom ink-spread opening, cumulative-angle 3D envelope + SPM letter,
+ * double-buffered Credit-Scene Motion Film, invisible full-body IG hitboxes,
+ * and full-bleed Spotify/YouTube Recap Wrapped.
  */
 
 (function () {
@@ -13,10 +14,12 @@
   const hasGSAP = typeof window.gsap !== 'undefined';
 
   const STORAGE_KEY = 'imip_muharrik_comments_v2';
+  const STORY_DURATION_MS = 6400;
 
   const state = {
     currentPhase: 'phaseOpening',
     openingStarted: false,
+    envAngle: 0,
     filmRunning: false,
     activeDept: null,
     activeSlideIdx: 0,
@@ -24,7 +27,8 @@
     wrappedTimerRAF: null,
     wrappedElapsed: 0,
     wrappedLastTick: 0,
-    wrappedPaused: false
+    wrappedPaused: false,
+    wrappedRenderToken: 0
   };
 
   /* ---------------------------------------------------------
@@ -68,8 +72,96 @@
   }
 
   /* ---------------------------------------------------------
-     Ambient Particle Canvas
+     Organic Venom / Liquid Ink Spread (Dark -> Deep Navy)
      --------------------------------------------------------- */
+  function runVenomSpread(originX, originY) {
+    const canvas = document.getElementById('venomCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = (canvas.width = window.innerWidth);
+    const h = (canvas.height = window.innerHeight);
+
+    const drawStaticNavy = () => {
+      const grad = ctx.createRadialGradient(w * 0.5, h * 0.32, 0, w * 0.5, h * 0.4, Math.hypot(w, h) * 0.85);
+      grad.addColorStop(0, '#163363');
+      grad.addColorStop(0.55, '#0b1a33');
+      grad.addColorStop(1, '#061021');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    };
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      if (document.body.classList.contains('bg-navy-theme')) drawStaticNavy();
+    });
+
+    if (prefersReducedMotion) {
+      drawStaticNavy();
+      return;
+    }
+
+    const ox = typeof originX === 'number' ? originX : w * 0.5;
+    const oy = typeof originY === 'number' ? originY : h * 0.5;
+    const maxRadius = Math.hypot(Math.max(ox, w - ox), Math.max(oy, h - oy)) * 1.18;
+    const lobes = 28;
+    const phases = Array.from({ length: lobes }, () => Math.random() * Math.PI * 2);
+    const duration = 2300;
+    const start = performance.now();
+
+    function frame(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const baseR = eased * maxRadius;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.beginPath();
+
+      const steps = 140;
+      for (let i = 0; i <= steps; i++) {
+        const ang = (i / steps) * Math.PI * 2;
+        // Multi-tendril organic venom boundary that smooths out at t -> 1
+        const tendrilFade = 1 - Math.pow(t, 2.2);
+        const wave =
+          Math.sin(ang * 7 + t * 5 + phases[0]) * 0.16 +
+          Math.sin(ang * 13 - t * 7 + phases[4]) * 0.11 +
+          Math.cos(ang * 21 + t * 9 + phases[9]) * 0.07;
+        const r = Math.max(0, baseR * (1 + wave * tendrilFade));
+        const px = ox + Math.cos(ang) * r;
+        const py = oy + Math.sin(ang) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+
+      // Subtle glowing navy-blue rim along spreading edge
+      ctx.shadowColor = 'rgba(72, 146, 235, 0.55)';
+      ctx.shadowBlur = 28 * (1 - t * 0.7);
+
+      const grad = ctx.createRadialGradient(ox, oy, 0, w * 0.5, h * 0.4, Math.max(10, baseR));
+      grad.addColorStop(0, '#193b72');
+      grad.addColorStop(0.6, '#0b1a33');
+      grad.addColorStop(1, '#061021');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.restore();
+
+      if (t < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        drawStaticNavy();
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------------------------------------------------------
+     Ambient Particle & Sparkle Burst Canvas
+     --------------------------------------------------------- */
+  let spawnSparkleBurst = () => {};
+
   function initAmbientCanvas() {
     const canvas = document.getElementById('ambientCanvas');
     if (!canvas) return;
@@ -77,7 +169,7 @@
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const particles = Array.from({ length: 40 }, () => ({
+    const particles = Array.from({ length: 38 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
       r: 0.9 + Math.random() * 2.0,
@@ -86,6 +178,25 @@
       alpha: 0.14 + Math.random() * 0.42,
       gold: Math.random() > 0.45
     }));
+
+    const bursts = [];
+
+    spawnSparkleBurst = (x, y, count = 16) => {
+      if (prefersReducedMotion) return;
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 0.8 + Math.random() * 2.8;
+        bursts.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 0.6,
+          r: 1.5 + Math.random() * 2.4,
+          life: 1,
+          decay: 0.018 + Math.random() * 0.018
+        });
+      }
+    };
 
     window.addEventListener('resize', () => {
       width = canvas.width = window.innerWidth;
@@ -96,6 +207,7 @@
 
     function tick() {
       ctx.clearRect(0, 0, width, height);
+
       for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
@@ -113,6 +225,22 @@
           : `rgba(106, 169, 233, ${p.alpha})`;
         ctx.fill();
       }
+
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.life -= b.decay;
+        if (b.life <= 0) {
+          bursts.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 206, 112, ${b.life * 0.85})`;
+        ctx.fill();
+      }
+
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
@@ -131,9 +259,9 @@
   }
 
   /* ---------------------------------------------------------
-     PHASE 1: OPENING (No Logo -> Progressive Navy Spread -> Slow Typewriter)
+     PHASE 1: OPENING (Venom Spread + Bottom Hint Vanishes)
      --------------------------------------------------------- */
-  async function typeText(el, text, charMs = 68) {
+  async function typeText(el, text, charMs = 66) {
     el.style.opacity = '1';
     el.classList.add('typing');
     el.textContent = '';
@@ -149,40 +277,33 @@
     if (state.openingStarted) return;
     state.openingStarted = true;
 
-    // Origin for progressive dark -> navy ink spread
-    const spreadLayer = document.getElementById('navySpreadLayer');
-    if (spreadLayer && e && typeof e.clientX === 'number') {
-      spreadLayer.style.setProperty('--tap-x', `${e.clientX}px`);
-      spreadLayer.style.setProperty('--tap-y', `${e.clientY}px`);
-    }
+    const promptEl = document.getElementById('openingPrompt');
+    if (promptEl) promptEl.classList.add('is-hidden');
 
     SOUND.playBGM();
     const icon = document.getElementById('soundIcon');
     if (icon) icon.textContent = '🔊';
 
-    const promptEl = document.getElementById('openingPrompt');
-    if (promptEl) promptEl.style.opacity = '0';
-
-    // Trigger CSS progressive circle spread
     document.body.classList.remove('bg-pitch-dark');
     document.body.classList.add('bg-navy-theme');
 
+    const ox = e && typeof e.clientX === 'number' ? e.clientX : undefined;
+    const oy = e && typeof e.clientY === 'number' ? e.clientY : undefined;
+    runVenomSpread(ox, oy);
     preloadAllTimelinePhotos();
 
-    // Let navy spread breathe before typing begins
-    await delay(1400);
+    await delay(1450);
 
     const quoteEl = document.getElementById('quoteLine');
     for (let i = 0; i < DATA.openingQuotes.length; i++) {
-      await typeText(quoteEl, DATA.openingQuotes[i], 68);
-      await delay(i === DATA.openingQuotes.length - 1 ? 2400 : 2100);
+      await typeText(quoteEl, DATA.openingQuotes[i], 66);
+      await delay(i === DATA.openingQuotes.length - 1 ? 2300 : 2000);
       if (i < DATA.openingQuotes.length - 1) {
         quoteEl.style.opacity = '0';
-        await delay(650);
+        await delay(600);
       }
     }
 
-    // Gentle transition to Phase 2
     switchPhase('phaseLetter');
     animateEnvelopeEntrance();
   }
@@ -194,7 +315,7 @@
   }
 
   /* ---------------------------------------------------------
-     PHASE 2: WHITE 3D FLIP-ABLE ENVELOPE & OFFICIAL SPM LETTER
+     PHASE 2: TEXTURED 3D ENVELOPE (CUMULATIVE SWIPE) & SPM LETTER
      --------------------------------------------------------- */
   function populateLetter() {
     const l = DATA.letter;
@@ -230,8 +351,8 @@
     if (hasGSAP && !prefersReducedMotion && envWrap) {
       gsap.fromTo(
         envWrap,
-        { scale: 0.84, y: 26, opacity: 0 },
-        { scale: 1, y: 0, opacity: 1, duration: 1.15, ease: 'power3.out' }
+        { scale: 0.84, y: 24, opacity: 0 },
+        { scale: 1, y: 0, opacity: 1, duration: 1.1, ease: 'power3.out' }
       );
     }
   }
@@ -241,62 +362,60 @@
     const envCard = document.getElementById('envelopeCard');
     const envScene = document.getElementById('envelopeScene');
     const envWrap = document.getElementById('envelopeWrap');
-    const flipBtn = document.getElementById('flipEnvelopeBtn');
     const openSealBtn = document.getElementById('openEnvelopeBtn');
-    const openActionBtn = document.getElementById('openEnvelopeActionBtn');
     const paper = document.getElementById('letterPaper');
     const btnStartFilm = document.getElementById('btnStartFilm');
 
-    let isFlipped = false;
+    state.envAngle = 0;
     let isOpened = false;
+    let startX = 0;
+    let swiped = false;
 
-    const toggleFlip = () => {
+    const rotateBy = (deltaDeg) => {
       if (isOpened) return;
       SOUND.playSoftClick();
-      isFlipped = !isFlipped;
-      envCard.classList.toggle('is-flipped', isFlipped);
+      state.envAngle += deltaDeg;
+      envCard.style.transform = `rotateY(${state.envAngle}deg)`;
     };
 
-    flipBtn.addEventListener('click', toggleFlip);
+    const isShowingBack = () => Math.abs((state.envAngle % 360 + 360) % 360 - 180) < 1;
 
-    // Click front face to flip to back
-    envCard.querySelector('.envelope-face-front').addEventListener('click', () => {
-      if (!isFlipped) toggleFlip();
-    });
-
-    // Horizontal swipe on envelope to flip front <-> back
-    let swipeStartX = 0;
     envScene.addEventListener('pointerdown', (e) => {
-      swipeStartX = e.clientX;
+      startX = e.clientX;
+      swiped = false;
     });
+
     envScene.addEventListener('pointerup', (e) => {
-      const dx = e.clientX - swipeStartX;
-      if (Math.abs(dx) > 45) {
-        toggleFlip();
+      if (isOpened) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 35) {
+        swiped = true;
+        // Right swipe (+180) rotates rightward; left swipe (-180) rotates leftward
+        rotateBy(dx > 0 ? 180 : -180);
       }
     });
 
-    const triggerOpenLetter = async () => {
-      if (isOpened) return;
-      isOpened = true;
+    // Tapping front face without dragging flips it to back
+    envCard.querySelector('.envelope-face-front').addEventListener('click', () => {
+      if (swiped || isOpened) return;
+      if (!isShowingBack()) rotateBy(180);
+    });
 
-      // Ensure envelope is showing back seal before opening
-      if (!isFlipped) {
-        isFlipped = true;
-        envCard.classList.add('is-flipped');
-        await delay(550);
-      }
+    openSealBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (swiped || isOpened) return;
+      isOpened = true;
 
       SOUND.playPaperOpen();
       envCard.classList.add('is-opening');
-      await delay(600);
+      await delay(620);
 
       if (hasGSAP && !prefersReducedMotion) {
         gsap.to(envWrap, {
           opacity: 0,
           scale: 0.92,
           y: -24,
-          duration: 0.55,
+          duration: 0.52,
           ease: 'power2.in',
           onComplete: () => {
             envWrap.style.display = 'none';
@@ -304,8 +423,8 @@
             paper.setAttribute('aria-hidden', 'false');
             gsap.fromTo(
               paper,
-              { y: 40, scale: 0.96, opacity: 0 },
-              { y: 0, scale: 1, opacity: 1, duration: 0.95, ease: 'power3.out' }
+              { y: 36, scale: 0.96, opacity: 0 },
+              { y: 0, scale: 1, opacity: 1, duration: 0.9, ease: 'power3.out' }
             );
           }
         });
@@ -314,13 +433,7 @@
         paper.classList.add('is-visible');
         paper.setAttribute('aria-hidden', 'false');
       }
-    };
-
-    openSealBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      triggerOpenLetter();
     });
-    openActionBtn.addEventListener('click', triggerOpenLetter);
 
     btnStartFilm.addEventListener('click', () => {
       SOUND.playSoftClick();
@@ -329,8 +442,117 @@
   }
 
   /* ---------------------------------------------------------
-     PHASE 3: LIVING CENTERED MOTION FILM (VARIED 2-4 PHOTOS)
+     PHASE 3: HYBRID CREDIT-SCENE MOTION FILM (OVERLAPPING & INTERACTIVE)
      --------------------------------------------------------- */
+  function buildSceneMarkup(ev) {
+    const photos = ev.photos;
+    const style = ev.sceneStyle || 'gallery';
+    let mediaHTML = '';
+
+    if (style === 'cinema') {
+      const floats = photos.slice(1).map(
+        (p, idx) =>
+          `<div class="polaroid-card cinema-float f-${idx + 1}"><img src="${p}" alt="${ev.title}"></div>`
+      );
+      mediaHTML = `
+        <div class="scene-cinema-grid">
+          <div class="cinema-hero"><img src="${photos[0]}" alt="${ev.title}"></div>
+          ${floats.join('')}
+        </div>`;
+    } else if (style === 'filmstrip') {
+      const frames = photos.map(
+        (p) => `<div class="filmstrip-frame"><img src="${p}" alt="${ev.title}"></div>`
+      );
+      mediaHTML = `
+        <div class="scene-filmstrip-wrap">
+          <div class="scene-filmstrip-track">${frames.join('')}</div>
+        </div>`;
+    } else if (style === 'split') {
+      const side = photos.slice(1, 3).map(
+        (p) => `<div class="polaroid-card split-sub"><img src="${p}" alt="${ev.title}"></div>`
+      );
+      mediaHTML = `
+        <div class="scene-split-grid">
+          <div class="polaroid-card split-main"><img src="${photos[0]}" alt="${ev.title}"></div>
+          <div class="split-side-col">${side.join('')}</div>
+        </div>`;
+    } else {
+      const cards = photos.map(
+        (p, idx) =>
+          `<div class="polaroid-card gallery-card" style="transform: rotate(${idx % 2 === 0 ? -3.5 : 3.2}deg)"><img src="${p}" alt="${ev.title}"></div>`
+      );
+      mediaHTML = `<div class="scene-gallery-grid">${cards.join('')}</div>`;
+    }
+
+    return `
+      <div class="scene-text-block">
+        <span class="scene-date-pill">${ev.dateLabel}</span>
+        <h2 class="scene-title">${ev.title}</h2>
+        <p class="scene-caption">${ev.caption}</p>
+      </div>
+      <div class="scene-media">${mediaHTML}</div>
+    `;
+  }
+
+  function animateSceneLayer(layer, ev, holdMs) {
+    if (!hasGSAP || prefersReducedMotion) {
+      layer.style.opacity = '1';
+      return;
+    }
+
+    gsap.killTweensOf(layer);
+    const textBlock = layer.querySelector('.scene-text-block');
+    const imgs = layer.querySelectorAll('img');
+    const style = ev.sceneStyle || 'gallery';
+
+    gsap.fromTo(layer, { opacity: 0 }, { opacity: 1, duration: 0.7, ease: 'power2.out' });
+    gsap.fromTo(textBlock, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.75, ease: 'power3.out' });
+
+    if (style === 'filmstrip') {
+      const track = layer.querySelector('.scene-filmstrip-track');
+      if (track) {
+        gsap.fromTo(
+          track,
+          { x: 35 },
+          { x: -110, duration: holdMs / 1000 + 0.5, ease: 'none' }
+        );
+      }
+    } else if (style === 'cinema') {
+      const hero = layer.querySelector('.cinema-hero img');
+      const floats = layer.querySelectorAll('.cinema-float');
+      if (hero) gsap.fromTo(hero, { scale: 1.0 }, { scale: 1.11, duration: holdMs / 1000 + 0.5, ease: 'none' });
+      floats.forEach((f, idx) => {
+        gsap.fromTo(
+          f,
+          { opacity: 0, y: 26, scale: 0.88 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.75, delay: 0.16 * (idx + 1), ease: 'power3.out' }
+        );
+      });
+    } else if (style === 'split') {
+      const main = layer.querySelector('.split-main');
+      const subs = layer.querySelectorAll('.split-sub');
+      if (main) gsap.fromTo(main, { opacity: 0, x: -34 }, { opacity: 1, x: 0, duration: 0.8, ease: 'power3.out' });
+      subs.forEach((s, idx) => {
+        gsap.fromTo(
+          s,
+          { opacity: 0, x: 30 },
+          { opacity: 1, x: 0, duration: 0.75, delay: 0.15 * (idx + 1), ease: 'power3.out' }
+        );
+      });
+      imgs.forEach((im) => gsap.fromTo(im, { scale: 1.0 }, { scale: 1.08, duration: holdMs / 1000 + 0.4, ease: 'none' }));
+    } else {
+      const cards = layer.querySelectorAll('.gallery-card');
+      cards.forEach((c, idx) => {
+        gsap.fromTo(
+          c,
+          { opacity: 0, y: 34, scale: 0.9 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.75, delay: 0.14 * idx, ease: 'power3.out' }
+        );
+      });
+      imgs.forEach((im) => gsap.fromTo(im, { scale: 1.0 }, { scale: 1.08, duration: holdMs / 1000 + 0.4, ease: 'none' }));
+    }
+  }
+
   async function startMotionFilm() {
     if (state.filmRunning) return;
     state.filmRunning = true;
@@ -343,29 +565,15 @@
     switchPhase('phaseFilm');
 
     const events = DATA.timelineEvents;
-    const perEventMs = 4600;
+    const perEventMs = 3500;
+    const overlapMs = 650;
     const totalMs = events.length * perEventMs;
 
     const progressBar = document.getElementById('filmProgressBar');
     const counterEl = document.getElementById('filmCounter');
-    const dateEl = document.getElementById('filmDateBadge');
-    const titleEl = document.getElementById('filmEventTitle');
-    const captionEl = document.getElementById('filmEventCaption');
-    const textOverlay = document.getElementById('filmTextOverlay');
-    const wallEl = document.getElementById('polaroidWall');
-
-    const pCards = [
-      document.getElementById('polaroid1'),
-      document.getElementById('polaroid2'),
-      document.getElementById('polaroid3'),
-      document.getElementById('polaroid4')
-    ];
-    const pImgs = [
-      document.getElementById('polaroidImg1'),
-      document.getElementById('polaroidImg2'),
-      document.getElementById('polaroidImg3'),
-      document.getElementById('polaroidImg4')
-    ];
+    const sceneA = document.getElementById('filmSceneA');
+    const sceneB = document.getElementById('filmSceneB');
+    const layers = [sceneA, sceneB];
 
     if (hasGSAP && !prefersReducedMotion) {
       gsap.set(progressBar, { width: '0%' });
@@ -374,80 +582,39 @@
       progressBar.style.width = '100%';
     }
 
-    const rotations = [-4.2, 2.8, -2.4, 3.6];
-
     for (let i = 0; i < events.length; i++) {
       if (!state.filmRunning) return;
       const ev = events[i];
-      const count = ev.photos.length;
+      const activeLayer = layers[i % 2];
+      const prevLayer = layers[(i + 1) % 2];
 
-      wallEl.className = `polaroid-wall layout-${ev.layout || (count === 2 ? 'duo' : count === 4 ? 'quad' : 'trio')}`;
       counterEl.textContent = `${String(i + 1).padStart(2, '0')} / ${String(events.length).padStart(2, '0')}`;
-      dateEl.textContent = ev.dateLabel;
-      titleEl.textContent = ev.title;
-      captionEl.textContent = ev.caption;
 
-      const activeCards = [];
-      const activeImgs = [];
+      activeLayer.innerHTML = buildSceneMarkup(ev);
+      activeLayer.style.zIndex = '3';
+      prevLayer.style.zIndex = '2';
 
-      pCards.forEach((card, idx) => {
-        if (idx < count) {
-          card.style.display = 'block';
-          pImgs[idx].src = ev.photos[idx];
-          pImgs[idx].alt = `${ev.title} — dokumentasi ${idx + 1}`;
-          activeCards.push(card);
-          activeImgs.push(pImgs[idx]);
+      // Overlapping smooth fade out of previous scene while new one enters
+      if (i > 0) {
+        if (hasGSAP && !prefersReducedMotion) {
+          gsap.to(prevLayer, { opacity: 0, duration: overlapMs / 1000, ease: 'power2.inOut' });
         } else {
-          card.style.display = 'none';
+          prevLayer.style.opacity = '0';
         }
-      });
-
-      if (hasGSAP && !prefersReducedMotion) {
-        gsap.killTweensOf([textOverlay, ...pCards, ...pImgs]);
-        gsap.fromTo(
-          textOverlay,
-          { opacity: 0, y: 18 },
-          { opacity: 1, y: 0, duration: 0.75, ease: 'power3.out' }
-        );
-
-        activeCards.forEach((card, idx) => {
-          const rot = rotations[idx] * (i % 2 === 0 ? 1 : -0.85);
-          gsap.fromTo(
-            card,
-            { opacity: 0, y: 38, scale: 0.88, rotation: rot * 1.6 },
-            {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              rotation: rot,
-              duration: 0.85,
-              delay: 0.14 * idx,
-              ease: 'power3.out'
-            }
-          );
-          gsap.fromTo(
-            activeImgs[idx],
-            { scale: 1.0, x: idx % 2 === 0 ? -4 : 4 },
-            { scale: 1.1, x: idx % 2 === 0 ? 4 : -4, duration: 4.1, ease: 'none' }
-          );
-        });
       }
 
-      await delay(perEventMs - 550);
-
-      if (hasGSAP && !prefersReducedMotion) {
-        gsap.to([textOverlay, ...activeCards], {
-          opacity: 0,
-          y: -14,
-          duration: 0.5,
-          ease: 'power2.in'
-        });
-      }
-      await delay(550);
+      animateSceneLayer(activeLayer, ev, perEventMs);
+      await delay(perEventMs);
     }
 
-    // Breathing pause before bridge
-    await delay(1050);
+    // Fade out final event smoothly, then pause calmly before bridge
+    const lastLayer = layers[(events.length - 1) % 2];
+    if (hasGSAP && !prefersReducedMotion) {
+      gsap.to(lastLayer, { opacity: 0, duration: 0.75, ease: 'power2.inOut' });
+    } else {
+      lastLayer.style.opacity = '0';
+    }
+    await delay(1100);
 
     document.body.classList.remove('film-locked');
     state.filmRunning = false;
@@ -467,6 +634,23 @@
   }
 
   function initPhaseFilm() {
+    const filmEl = document.getElementById('phaseFilm');
+    const stageEl = document.getElementById('filmStage');
+
+    // Micro-parallax & golden sparkle response while watching (without pausing)
+    filmEl.addEventListener('pointermove', (e) => {
+      if (!state.filmRunning || !stageEl) return;
+      const nx = (e.clientX / window.innerWidth - 0.5) * 18;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 14;
+      stageEl.style.setProperty('--mx', `${nx.toFixed(1)}px`);
+      stageEl.style.setProperty('--my', `${ny.toFixed(1)}px`);
+    });
+
+    filmEl.addEventListener('pointerdown', (e) => {
+      if (!state.filmRunning) return;
+      spawnSparkleBurst(e.clientX, e.clientY, 12);
+    });
+
     document.getElementById('btnToInstagram').addEventListener('click', () => {
       SOUND.playSparkle();
       switchPhase('phaseInstagram');
@@ -474,7 +658,7 @@
   }
 
   /* ---------------------------------------------------------
-     PHASE 4: INSTAGRAM FEED & AUTHENTIC POST DIALOG WITH HOTSPOTS
+     PHASE 4: INSTAGRAM FEED & INVISIBLE FULL-BODY HITBOXES
      --------------------------------------------------------- */
   function renderInstagramGrid() {
     const grid = document.getElementById('igFeedGrid');
@@ -569,7 +753,7 @@
     img.src = slide.img;
     img.alt = dept.title;
 
-    // Render clickable hotspots right over each person in this slide
+    // Invisible full-body hitboxes directly over each person
     const hotspotsLayer = document.getElementById('igHotspotsLayer');
     hotspotsLayer.innerHTML = '';
     slide.members.forEach((m) => {
@@ -578,7 +762,8 @@
       spot.className = 'person-hotspot';
       spot.style.left = `${m.x}%`;
       spot.style.top = `${m.y}%`;
-      spot.setAttribute('data-short', m.name.split(' ')[0]);
+      spot.style.width = `${m.w || 26}%`;
+      spot.style.height = `${m.h || 62}%`;
       spot.setAttribute('aria-label', `Baca pesan untuk ${m.name}`);
       spot.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -587,7 +772,6 @@
       hotspotsLayer.appendChild(spot);
     });
 
-    // Update carousel badge, arrows, and dots
     const badge = document.getElementById('igSlideBadge');
     const prevArrow = document.getElementById('igSlidePrev');
     const nextArrow = document.getElementById('igSlideNext');
@@ -647,7 +831,6 @@
       closePersonSheet();
     });
 
-    // Clicking blurred upper image dismisses sheet back to hotspots
     document.getElementById('igSlideStage').addEventListener('click', (e) => {
       const stage = document.getElementById('igSlideStage');
       if (stage.classList.contains('is-revealed') && !e.target.closest('#igPersonSheet')) {
@@ -672,7 +855,6 @@
       stepSlide(1);
     });
 
-    // Swipe carousel left/right on IG photo
     let igStartX = 0;
     const mediaEl = document.getElementById('igPostMedia');
     mediaEl.addEventListener('pointerdown', (e) => {
@@ -694,10 +876,8 @@
   }
 
   /* ---------------------------------------------------------
-     PHASE 5: IG/WA STATUS-STYLE IMIP WRAPPED (11 SLIDES)
+     PHASE 5: FULL-BLEED SPOTIFY/YOUTUBE RECAP WRAPPED (11 SLIDES)
      --------------------------------------------------------- */
-  const STORY_DURATION_MS = 6200;
-
   function stopWrappedTimer() {
     if (state.wrappedTimerRAF) {
       cancelAnimationFrame(state.wrappedTimerRAF);
@@ -705,7 +885,7 @@
     }
   }
 
-  function startWrappedTimer() {
+  function startWrappedTimer(durationMs) {
     stopWrappedTimer();
     const total = DATA.wrapped.slides.length;
     state.wrappedElapsed = 0;
@@ -722,17 +902,16 @@
 
       if (!state.wrappedPaused) {
         state.wrappedElapsed += dt;
-        const pct = Math.min(100, (state.wrappedElapsed / STORY_DURATION_MS) * 100);
+        const pct = Math.min(100, (state.wrappedElapsed / durationMs) * 100);
         const activeFill = document.getElementById(`wrappedFill${state.wrappedIdx}`);
         if (activeFill) activeFill.style.width = `${pct}%`;
 
-        if (state.wrappedElapsed >= STORY_DURATION_MS) {
+        if (state.wrappedElapsed >= durationMs) {
           if (state.wrappedIdx < total - 1) {
             state.wrappedIdx++;
             renderWrappedSlide();
             return;
           } else {
-            // Stay calmly at 100% on final slide so user clicks Menuju Penutupan
             stopWrappedTimer();
             return;
           }
@@ -745,11 +924,46 @@
     state.wrappedTimerRAF = requestAnimationFrame(loop);
   }
 
-  function renderWrappedSlide() {
+  function buildSlideContentHTML(s) {
+    if (s.type === 'stats') {
+      return `
+        <span class="wrapped-hero-kicker">${s.badge}</span>
+        <h2 class="wrapped-giant-title">${s.title}</h2>
+        <p class="wrapped-subtitle">${s.subtitle}</p>
+        <div class="stats-grid-full">
+          ${s.stats
+            .map(
+              (st, si) => `
+            <div class="stat-box-full">
+              <span class="stat-num-full" id="statNum${si}">0${st.suffix}</span>
+              <span class="stat-lbl-full">${st.label}</span>
+            </div>`
+            )
+            .join('')}
+        </div>
+      `;
+    }
+    if (s.type === 'winner') {
+      return `
+        <span class="wrapped-hero-kicker">${s.badge}</span>
+        <h2 class="wrapped-giant-title is-gold">${s.name}</h2>
+        <p class="wrapped-role-line">${s.title} • ${s.role}</p>
+        <p class="wrapped-desc-line">${s.note}</p>
+      `;
+    }
+    return `
+      <span class="wrapped-hero-kicker">${s.badge} • ${s.tag}</span>
+      <h2 class="wrapped-giant-title ${s.featured ? 'is-gold' : ''}">${s.name}</h2>
+      <p class="wrapped-desc-line">${s.desc}</p>
+    `;
+  }
+
+  async function renderWrappedSlide() {
     const slides = DATA.wrapped.slides;
     const total = slides.length;
     const idx = state.wrappedIdx;
     const s = slides[idx];
+    const token = ++state.wrappedRenderToken;
 
     // 11 Progress Segments
     const barsWrap = document.getElementById('wrappedProgressBars');
@@ -763,27 +977,44 @@
 
     document.getElementById('wrappedSlideLabel').textContent = `${idx + 1} / ${total}`;
 
-    const card = document.getElementById('wrappedCard');
-    card.classList.toggle('is-featured', Boolean(s.featured));
-    card.innerHTML = '';
+    // Full-bleed background theme & optional real photo backdrop
+    const backdrop = document.getElementById('wrappedBackdrop');
+    const backdropImg = document.getElementById('wrappedBackdropImg');
+    backdrop.className = `wrapped-backdrop theme-${s.theme || 'navy-gold'}`;
+    if (s.backdropImg) {
+      backdropImg.src = s.backdropImg;
+      backdrop.classList.add('has-photo');
+    } else {
+      backdropImg.removeAttribute('src');
+    }
+
+    const closingBtn = document.getElementById('wrappedToClosingBtn');
+    const hintText = document.getElementById('wrappedHintText');
+    if (idx === total - 1) {
+      closingBtn.style.display = 'inline-flex';
+      hintText.style.display = 'none';
+    } else {
+      closingBtn.style.display = 'none';
+      hintText.style.display = 'block';
+    }
+
+    const stage = document.getElementById('wrappedStage');
+    const slideDuration = s.buildUp ? 7400 : STORY_DURATION_MS;
+    startWrappedTimer(slideDuration);
+
+    // Dramatic 1-second suspense build-up for climax slides
+    if (s.buildUp && !prefersReducedMotion) {
+      stage.innerHTML = `<p class="wrapped-buildup">${s.buildUp}</p>`;
+      if (hasGSAP) {
+        gsap.fromTo(stage.firstElementChild, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45 });
+      }
+      await delay(1100);
+      if (token !== state.wrappedRenderToken || state.currentPhase !== 'phaseWrapped') return;
+    }
+
+    stage.innerHTML = buildSlideContentHTML(s);
 
     if (s.type === 'stats') {
-      card.innerHTML = `
-        <span class="pill-tag">${s.badge}</span>
-        <h2>${s.title}</h2>
-        <p class="wrapped-subtitle">${s.subtitle}</p>
-        <div class="stats-grid">
-          ${s.stats
-            .map(
-              (st, si) => `
-            <div class="stat-box">
-              <span class="stat-num" id="statNum${si}">0${st.suffix}</span>
-              <span class="stat-lbl">${st.label}</span>
-            </div>`
-            )
-            .join('')}
-        </div>
-      `;
       if (hasGSAP && !prefersReducedMotion) {
         s.stats.forEach((st, si) => {
           const obj = { val: 0 };
@@ -803,51 +1034,28 @@
           if (el) el.textContent = st.value + st.suffix;
         });
       }
-    } else if (s.type === 'winner') {
-      card.innerHTML = `
-        <span class="pill-tag">${s.badge}</span>
-        <h2>${s.title}</h2>
-        <div class="winner-card-solo">
-          <span class="winner-crown">✦ Paling Bersinar</span>
-          <h3 class="winner-name">${s.name}</h3>
-          <p class="winner-role">${s.role}</p>
-          <p class="winner-note">${s.note}</p>
-        </div>
-      `;
-    } else if (s.type === 'award') {
-      card.innerHTML = `
-        <span class="pill-tag">${s.badge}</span>
-        <div class="single-award-box">
-          <span class="award-tag-lg">${s.featured ? '✦ ' : ''}${s.tag}</span>
-          <h3>${s.name}</h3>
-          <p>${s.desc}</p>
-        </div>
-      `;
     }
 
     if (hasGSAP && !prefersReducedMotion) {
-      gsap.fromTo(card, { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'power3.out' });
+      gsap.fromTo(
+        stage.children,
+        { opacity: 0, y: 24, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.55, stagger: 0.08, ease: 'power3.out' }
+      );
     }
 
-    const closingBtn = document.getElementById('wrappedToClosingBtn');
-    const hintText = document.getElementById('wrappedHintText');
-    if (idx === total - 1) {
-      closingBtn.style.display = 'inline-flex';
-      hintText.style.display = 'none';
-    } else {
-      closingBtn.style.display = 'none';
-      hintText.style.display = 'block';
+    if (s.featured || s.type === 'winner') {
+      SOUND.playSparkle();
+      spawnSparkleBurst(window.innerWidth * 0.5, window.innerHeight * 0.44, 24);
     }
-
-    startWrappedTimer();
   }
 
   function initPhaseWrapped() {
-    const card = document.getElementById('wrappedCard');
+    const stage = document.getElementById('wrappedStage');
     const total = DATA.wrapped.slides.length;
     let pressStartTime = 0;
 
-    card.addEventListener('pointerdown', () => {
+    stage.addEventListener('pointerdown', () => {
       pressStartTime = performance.now();
       state.wrappedPaused = true;
     });
@@ -856,9 +1064,8 @@
       const heldMs = performance.now() - pressStartTime;
       state.wrappedPaused = false;
 
-      // Short tap (< 240ms) navigates left (30%) / right (70%)
       if (shouldNavigate && heldMs < 240) {
-        const rect = card.getBoundingClientRect();
+        const rect = stage.getBoundingClientRect();
         const relX = (e.clientX - rect.left) / rect.width;
 
         if (relX < 0.3) {
@@ -880,9 +1087,9 @@
       }
     };
 
-    card.addEventListener('pointerup', (e) => releaseHold(e, true));
-    card.addEventListener('pointercancel', (e) => releaseHold(e, false));
-    card.addEventListener('pointerleave', () => {
+    stage.addEventListener('pointerup', (e) => releaseHold(e, true));
+    stage.addEventListener('pointercancel', (e) => releaseHold(e, false));
+    stage.addEventListener('pointerleave', () => {
       state.wrappedPaused = false;
     });
 
@@ -895,7 +1102,7 @@
   }
 
   /* ---------------------------------------------------------
-     PHASE 6: FULL-PAGE CLOSING HERO + ANONYMOUS GUESTBOOK
+     PHASE 6: CLEAN 1-PAGE CLOSING HERO + ANONYMOUS GUESTBOOK
      --------------------------------------------------------- */
   function loadComments() {
     try {
@@ -956,11 +1163,6 @@
       saveComments(comments);
       renderComments();
       form.reset();
-    });
-
-    document.getElementById('btnReplay').addEventListener('click', () => {
-      SOUND.playSoftClick();
-      window.location.reload();
     });
   }
 
