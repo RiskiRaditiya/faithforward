@@ -9,11 +9,18 @@ class SoundEngine {
     this.masterGain = null;
     this.activeTrack = 'calm';
     this.trackVolumes = { calm: 0.48, upbeat: 0.28 };
+    this.trackStartOffsets = { calm: 5.25, upbeat: 0 };
     this.bgmFadeDuration = 900;
     this.fadeToken = 0;
     this.upbeatUnlocked = false;
     this.isMuted = false;
     this.hasStarted = false;
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => this.initTrackOffsets(), { once: true });
+    } else {
+      this.initTrackOffsets();
+    }
   }
 
   init() {
@@ -43,6 +50,43 @@ class SoundEngine {
     return this.getTrackEl(this.activeTrack);
   }
 
+  applyStartOffset(el, trackName = this.activeTrack) {
+    const offset = this.trackStartOffsets[trackName] || 0;
+    if (offset <= 0 || !el) return;
+
+    const seekIfNeeded = () => {
+      if (el.currentTime < offset - 0.05) {
+        try {
+          el.currentTime = offset;
+        } catch (_) {}
+      }
+    };
+
+    if (el.readyState >= 1) {
+      seekIfNeeded();
+    } else {
+      el.addEventListener('loadedmetadata', seekIfNeeded, { once: true });
+    }
+  }
+
+  initTrackOffsets() {
+    ['calm', 'upbeat'].forEach((trackName) => {
+      const el = this.getTrackEl(trackName);
+      const offset = this.trackStartOffsets[trackName] || 0;
+      if (!el || offset <= 0 || el.dataset.offsetGuarded) return;
+
+      el.dataset.offsetGuarded = '1';
+      this.applyStartOffset(el, trackName);
+      el.addEventListener('timeupdate', () => {
+        if (!el.paused && el.currentTime < offset - 0.15) {
+          try {
+            el.currentTime = offset;
+          } catch (_) {}
+        }
+      });
+    });
+  }
+
   primeSecondaryTrack() {
     if (this.upbeatUnlocked) return;
     const upbeat = this.getTrackEl('upbeat');
@@ -54,7 +98,9 @@ class SoundEngine {
       p.then(() => {
         if (this.activeTrack !== 'upbeat') {
           upbeat.pause();
-          upbeat.currentTime = 0;
+          try {
+            upbeat.currentTime = this.trackStartOffsets.upbeat || 0;
+          } catch (_) {}
         }
       }).catch(() => {});
     }
@@ -72,6 +118,7 @@ class SoundEngine {
       bgm.volume = 0.24;
     }
     this.hasStarted = true;
+    this.applyStartOffset(bgm, this.activeTrack);
 
     const promise = bgm.play();
     if (promise !== undefined) {
@@ -161,6 +208,7 @@ class SoundEngine {
 
     nextEl.muted = false;
     nextEl.volume = 0.005;
+    this.applyStartOffset(nextEl, trackName);
     const playPromise = nextEl.play();
     if (playPromise && playPromise.catch) {
       playPromise.catch(() => {});
@@ -211,6 +259,7 @@ class SoundEngine {
       const targetVol = this.trackVolumes[nextTrack];
       nextEl.muted = false;
       nextEl.volume = 0.005;
+      this.applyStartOffset(nextEl, nextTrack);
       const playPromise = nextEl.play();
       if (playPromise && playPromise.catch) {
         playPromise.catch(() => {});
