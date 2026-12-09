@@ -9,7 +9,7 @@ class SoundEngine {
     this.masterGain = null;
     this.activeTrack = 'calm';
     this.trackVolumes = { calm: 0.48, upbeat: 0.28 };
-    this.bgmFadeDuration = 3500;
+    this.bgmFadeDuration = 900;
     this.fadeToken = 0;
     this.upbeatUnlocked = false;
     this.isMuted = false;
@@ -69,10 +69,9 @@ class SoundEngine {
     bgm.muted = false;
     this.isMuted = false;
     if (!this.hasStarted) {
-      bgm.volume = 0.05;
+      bgm.volume = 0.24;
     }
     this.hasStarted = true;
-    this.primeSecondaryTrack();
 
     const promise = bgm.play();
     if (promise !== undefined) {
@@ -108,7 +107,7 @@ class SoundEngine {
     requestAnimationFrame(tick);
   }
 
-  switchTrack(nextTrack, crossfadeMs = 2000) {
+  switchTrack(nextTrack, crossfadeMs = 1400) {
     if (!this.trackVolumes[nextTrack] || this.activeTrack === nextTrack) return;
 
     const prevEl = this.getTrackEl(this.activeTrack);
@@ -122,7 +121,7 @@ class SoundEngine {
     const nextTargetVol = this.trackVolumes[nextTrack];
 
     nextEl.muted = false;
-    nextEl.volume = 0.01;
+    nextEl.volume = Math.min(0.08, nextTargetVol);
     const playPromise = nextEl.play();
     if (playPromise && playPromise.catch) {
       playPromise.catch(() => {});
