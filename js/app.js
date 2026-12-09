@@ -14,7 +14,7 @@
   const hasGSAP = typeof window.gsap !== 'undefined';
 
   const STORAGE_KEY = 'imip_muharrik_comments_v2';
-  const STORY_DURATION_MS = 10000;
+  const STORY_DURATION_MS = 15000;
 
   const state = {
     currentPhase: 'phaseOpening',
@@ -757,11 +757,33 @@
         })
         .join('');
 
+      const propTemplates = [
+        (ev, idx) => `
+          <div class="cluster-prop prop-cal pos-tr"><span>${ev.dateLabel}</span></div>
+          <div class="cluster-prop prop-stamp pos-bl">ARSIP #${String(idx + 1).padStart(2, '0')}</div>
+        `,
+        (ev) => `
+          <div class="cluster-prop prop-sticky pos-tr"><strong>HIGHLIGHT</strong><span>${ev.title}</span></div>
+        `,
+        () => `
+          <div class="cluster-prop prop-tab pos-tr">DOKUMEN PROKER</div>
+          <div class="cluster-prop prop-stamp pos-bl">TERLAKSANA</div>
+        `,
+        (ev) => `
+          <div class="cluster-prop prop-ledger pos-bl">CATATAN ACARA<br>${ev.dateLabel}</div>
+        `,
+        () => `
+          <div class="cluster-prop prop-sticky is-mint pos-tr"><strong>TARGET</strong><span>Tercapai 2026</span></div>
+        `
+      ];
+      const clusterPropHTML = propTemplates[idx % propTemplates.length](ev, idx);
+
       cluster.innerHTML = `
         <div class="cluster-header">
           <span class="cluster-date">${ev.dateLabel}</span>
           <h3 class="cluster-title">${ev.title}</h3>
         </div>
+        ${clusterPropHTML}
         <div class="cluster-photos count-${ev.photos.length}">${photosHTML}</div>
         <div class="cluster-note" id="clusterNote${idx}">${ev.shortNote || ev.caption}</div>
       `;
@@ -805,14 +827,18 @@
     const vh = viewport.clientHeight || window.innerHeight;
     const isMobile = vw < 680;
 
-    // Room-integrated world (2600x2240): Lamp + Corkboard (at x:200, y:130) + Desk all zoom together
+    // Room-integrated world (2600x5800): Tall Wall + Lamp + Corkboard (at x:200, y:1520) + Desk + Legs + Floor
     const WORLD_W = 2600;
-    const WORLD_H = 2240;
+    const WORLD_H = 5800;
     const BOARD_X = 200;
-    const BOARD_Y = 130;
-    const overviewScale = Math.min((vw - 8) / WORLD_W, (vh - 16) / WORLD_H);
+    const BOARD_Y = 1520;
+    const overviewScale = vh > vw
+      ? vw / WORLD_W
+      : Math.min((vw - 16) / WORLD_W, (vh - 16) / 2650);
     const ox = (vw - WORLD_W * overviewScale) / 2;
-    const oy = (vh - WORLD_H * overviewScale) / 2;
+    const oy = vh > vw
+      ? vh * 0.44 - (BOARD_Y + 890) * overviewScale
+      : vh * 0.47 - (BOARD_Y + 950) * overviewScale;
 
     if (hasGSAP && !prefersReducedMotion) {
       gsap.set(world, { x: ox, y: oy, scale: overviewScale, opacity: 0, rotation: 0, force3D: true });
@@ -1725,17 +1751,58 @@
           <span class="wrapped-frame-sheen"></span>
         </div>`;
     } else if (s.frameType === 'collage' && Array.isArray(s.frameImgs) && s.frameImgs.length) {
-      const classes = ['c-left', 'c-center', 'c-right'];
-      const cards = s.frameImgs
-        .slice(0, 3)
-        .map(
-          (src, idx) => `
-          <div class="wrapped-collage-card ${classes[idx] || 'c-center'}">
-            <img src="${src}" alt="${s.name}">
-          </div>`
-        )
-        .join('');
-      mediaHTML = `<div class="wrapped-collage-stage">${cards}</div>`;
+      const imgs = s.frameImgs;
+      if (s.collageStyle === 'bento') {
+        mediaHTML = `
+          <div class="wrapped-proker-stage wrapped-proker-bento">
+            <div class="bento-tile b-hero"><img src="${imgs[0]}" alt="${s.name}"></div>
+            <div class="bento-tile"><img src="${imgs[1] || imgs[0]}" alt="${s.name}"></div>
+            <div class="bento-sub-split">
+              <div class="bento-tile"><img src="${imgs[2] || imgs[0]}" alt="${s.name}"></div>
+              <div class="bento-tile"><img src="${imgs[3] || imgs[1] || imgs[0]}" alt="${s.name}"></div>
+            </div>
+          </div>`;
+      } else if (s.collageStyle === 'scatter') {
+        mediaHTML = `
+          <div class="wrapped-proker-stage wrapped-proker-scatter">
+            ${imgs
+              .slice(0, 4)
+              .map(
+                (src, idx) => `
+              <div class="scatter-card s${idx + 1}">
+                <img src="${src}" alt="${s.name}">
+              </div>`
+              )
+              .join('')}
+          </div>`;
+      } else if (s.collageStyle === 'filmstrip') {
+        mediaHTML = `
+          <div class="wrapped-proker-stage wrapped-proker-filmstrip">
+            <div class="filmstrip-hero"><img src="${imgs[0]}" alt="${s.name}"></div>
+            <div class="filmstrip-reel-bar">
+              ${imgs
+                .slice(1, 4)
+                .map(
+                  (src) => `
+                <div class="filmstrip-thumb"><img src="${src}" alt="${s.name}"></div>`
+                )
+                .join('')}
+            </div>
+          </div>`;
+      } else {
+        mediaHTML = `
+          <div class="wrapped-proker-stage wrapped-proker-climax">
+            ${imgs
+              .slice(0, 4)
+              .map(
+                (src) => `
+              <div class="climax-quad-card">
+                <img src="${src}" alt="${s.name}">
+              </div>`
+              )
+              .join('')}
+          </div>`;
+      }
     }
     if (!mediaHTML) return '';
 
@@ -1926,7 +1993,7 @@
     const slideDuration = STORY_DURATION_MS;
     startWrappedTimer(slideDuration);
 
-    // 1. Intro beat for Slide 1 OR Mystery '?' Suspense beat (5s suspense + 5s reveal = 10s total)
+    // 1. Intro beat for Slide 1 OR Mystery '?' Suspense beat (4.4s suspense + 10.6s reveal = 15s total)
     const formatWords = (str) =>
       String(str)
         .split(/\s+/)
@@ -1947,7 +2014,7 @@
           { opacity: 1, y: 0, duration: 0.55, stagger: 0.13, ease: 'power2.out' }
         );
       }
-      const ok = await pausableDelay(4760, token);
+      const ok = await pausableDelay(4160, token);
       if (!ok) return;
       if (hasGSAP && stage.firstElementChild) {
         gsap.to(stage.firstElementChild, { opacity: 0, scale: 1.06, duration: 0.24, ease: 'power2.in' });
@@ -1956,16 +2023,8 @@
       }
     } else if (s.buildUp && !prefersReducedMotion) {
       const mType = s.mysteryType || 'dept';
-      const mysteryLabels = {
-        ikhwan: 'IKHWAN TERBAIK',
-        akhwat: 'AKHWAT TERBAIK',
-        dept: 'APRESIASI DEPARTEMEN',
-        proker: 'MOMEN PROGRAM KERJA'
-      };
-      const mLabel = mysteryLabels[mType] || 'APRESIASI KABINET';
       stage.innerHTML = `
         <div class="wrapped-mystery-box">
-          <span class="wrapped-mystery-tag is-${mType}">${mLabel}</span>
           <div class="wrapped-mystery-q is-${mType}">?</div>
           <p class="wrapped-buildup">${formatWords(s.buildUp)}</p>
         </div>`;
@@ -1977,7 +2036,7 @@
           { opacity: 1, y: 0, duration: 0.55, stagger: 0.13, ease: 'power2.out' }
         );
       }
-      const ok = await pausableDelay(4760, token);
+      const ok = await pausableDelay(4160, token);
       if (!ok) return;
       if (hasGSAP && stage.firstElementChild) {
         gsap.to(stage.firstElementChild, { opacity: 0, scale: 1.06, duration: 0.24, ease: 'power2.in' });
@@ -2022,12 +2081,40 @@
         { opacity: 0, y: 26, scale: 0.94 },
         { opacity: 1, y: 0, scale: 1, duration: 0.78, stagger: 0.15, ease: 'power3.out' }
       );
-      const collageCards = stage.querySelectorAll('.wrapped-collage-card');
-      if (collageCards.length) {
+      const bentoTiles = stage.querySelectorAll('.bento-tile');
+      if (bentoTiles.length) {
         gsap.fromTo(
-          collageCards,
-          { opacity: 0, y: 24, scale: 0.82 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.68, stagger: 0.12, delay: 0.12, ease: 'back.out(1.4)' }
+          bentoTiles,
+          { opacity: 0, scale: 0.86, y: 18 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.65, stagger: 0.11, delay: 0.1, ease: 'power3.out' }
+        );
+      }
+      const scatterCards = stage.querySelectorAll('.scatter-card');
+      if (scatterCards.length) {
+        gsap.fromTo(
+          scatterCards,
+          { opacity: 0, scale: 0.78, y: 32 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.72, stagger: 0.13, delay: 0.1, ease: 'back.out(1.45)' }
+        );
+      }
+      const filmHero = stage.querySelector('.filmstrip-hero');
+      const filmThumbs = stage.querySelectorAll('.filmstrip-thumb');
+      if (filmHero) {
+        gsap.fromTo(filmHero, { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.85, ease: 'power2.out' });
+      }
+      if (filmThumbs.length) {
+        gsap.fromTo(
+          filmThumbs,
+          { opacity: 0, x: 48 },
+          { opacity: 1, x: 0, duration: 0.68, stagger: 0.14, delay: 0.18, ease: 'power2.out' }
+        );
+      }
+      const climaxCards = stage.querySelectorAll('.climax-quad-card');
+      if (climaxCards.length) {
+        gsap.fromTo(
+          climaxCards,
+          { opacity: 0, scale: 0.68 },
+          { opacity: 1, scale: 1, duration: 0.72, stagger: 0.11, delay: 0.12, ease: 'back.out(1.6)' }
         );
       }
       const showcaseDecor = stage.querySelectorAll('.wrapped-clue-badge, .wrapped-frame-pill');
@@ -2072,6 +2159,7 @@
   async function transitionToClosing() {
     stopWrappedTimer();
     const overlay = document.getElementById('closingTransitionOverlay');
+    const camStage = overlay ? overlay.querySelector('.closing-cam-stage') : null;
     const camIcon = document.getElementById('closingCamIcon');
     const flash = document.getElementById('closingShutterFlash');
     const caption = document.getElementById('closingTransCaption');
@@ -2079,33 +2167,38 @@
     if (overlay && hasGSAP && !prefersReducedMotion) {
       overlay.classList.add('is-visible');
       overlay.setAttribute('aria-hidden', 'false');
-      gsap.set([camIcon, caption, flash], { clearProps: 'all' });
-      gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power2.out' });
-      gsap.fromTo(camIcon, { scale: 0.75, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(1.6)' });
-      await delay(560);
+      gsap.set([overlay, camStage, camIcon, caption, flash], { clearProps: 'all' });
+      gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.42, ease: 'power2.out' });
+      gsap.fromTo(camIcon, { scale: 0.75, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.48, ease: 'back.out(1.6)' });
+      await delay(520);
 
       // Camera shutter click & warm flash
       SOUND.playSparkle();
       gsap.to(camIcon, { scale: 0.88, duration: 0.1, yoyo: true, repeat: 1 });
-      gsap.fromTo(flash, { opacity: 0 }, { opacity: 0.9, duration: 0.14, yoyo: true, repeat: 1, ease: 'power2.out' });
-      gsap.fromTo(caption, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.65, delay: 0.12, ease: 'power2.out' });
-      await delay(1400);
+      gsap.fromTo(flash, { opacity: 0 }, { opacity: 0.88, duration: 0.14, yoyo: true, repeat: 1, ease: 'power2.out' });
+      gsap.fromTo(caption, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.58, delay: 0.12, ease: 'power2.out' });
+      await delay(1050);
 
+      // Continuous upward follow-up pan: activate Closing behind overlay, then pan camera upward as hero rises into place
       switchPhase('phaseClosing');
+      const closingWrap = document.querySelector('#phaseClosing .closing-container');
       const heroEls = document.querySelectorAll('#phaseClosing .closing-hero > *');
-      if (heroEls.length) {
-        gsap.fromTo(
-          heroEls,
-          { opacity: 0, y: 26 },
-          { opacity: 1, y: 0, duration: 0.82, stagger: 0.14, delay: 0.18, ease: 'power3.out' }
-        );
-      }
-      await new Promise((res) =>
-        gsap.to(overlay, { opacity: 0, duration: 0.55, ease: 'power2.inOut', onComplete: res })
-      );
+      if (closingWrap) gsap.set(closingWrap, { y: 95, opacity: 0.25 });
+      if (heroEls.length) gsap.set(heroEls, { opacity: 0, y: 24 });
+
+      await new Promise((resolve) => {
+        const tl = gsap.timeline({ onComplete: resolve });
+        if (camStage) tl.to(camStage, { y: -60, opacity: 0, duration: 0.52, ease: 'power2.in' }, 0);
+        tl.to(overlay, { yPercent: -100, duration: 0.95, ease: 'power3.inOut' }, 0.08);
+        if (closingWrap) tl.to(closingWrap, { y: 0, opacity: 1, duration: 0.95, ease: 'power3.out' }, 0.12);
+        if (heroEls.length) {
+          tl.to(heroEls, { opacity: 1, y: 0, duration: 0.78, stagger: 0.11, ease: 'power3.out' }, 0.22);
+        }
+      });
+
       overlay.classList.remove('is-visible');
       overlay.setAttribute('aria-hidden', 'true');
-      gsap.set([overlay, camIcon, caption, flash], { clearProps: 'all' });
+      gsap.set([overlay, camStage, camIcon, caption, flash, closingWrap], { clearProps: 'all' });
     } else {
       switchPhase('phaseClosing');
     }
