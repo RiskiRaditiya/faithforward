@@ -899,47 +899,48 @@
 
         phoneOverlay.classList.add('is-visible');
         phoneOverlay.setAttribute('aria-hidden', 'false');
-        gsap.fromTo(phoneOverlay, { opacity: 0 }, { opacity: 1, duration: 0.28 });
+        // Slow, breathing 3-stage Phone Boot so every transition feels relaxed & intentional
+        gsap.fromTo(phoneOverlay, { opacity: 0 }, { opacity: 1, duration: 0.42 });
         gsap.fromTo(
           phoneFrame,
           { x: 90, y: 120, scale: 0.78, rotation: 5, opacity: 0 },
-          { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.68, ease: 'power3.out' }
+          { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.92, ease: 'power3.out' }
         );
-        await delay(680);
+        await delay(950);
 
-        // Stage 1 -> 2: Swipe upward on lock screen
-        await delay(480);
-        gsap.to(phoneThumb, { y: -44, opacity: 0, duration: 0.32, ease: 'power2.in' });
-        gsap.to(phoneLock, { y: -240, opacity: 0, duration: 0.45, ease: 'power2.in' });
-        gsap.to(phoneHome, { opacity: 1, scale: 1, duration: 0.42, delay: 0.14, ease: 'power2.out' });
-        await delay(480);
+        // Stage 1 -> 2: Gentle upward swipe on lock screen
+        await delay(650);
+        gsap.to(phoneThumb, { y: -48, opacity: 0, duration: 0.52, ease: 'power2.inOut' });
+        gsap.to(phoneLock, { y: -250, opacity: 0, duration: 0.65, ease: 'power2.inOut' });
+        gsap.to(phoneHome, { opacity: 1, scale: 1, duration: 0.58, delay: 0.2, ease: 'power2.out' });
+        await delay(950);
 
-        // Stage 2: Tap pulse on Instagram App Icon
-        await delay(420);
-        gsap.fromTo(phoneRipple, { opacity: 0.9, scale: 0.75 }, { opacity: 0, scale: 1.55, duration: 0.45, ease: 'power2.out' });
-        gsap.fromTo(phoneApp, { scale: 1 }, { scale: 0.88, duration: 0.14, yoyo: true, repeat: 1 });
-        await delay(340);
+        // Stage 2: Smooth tap pulse on Instagram App Icon
+        gsap.fromTo(phoneRipple, { opacity: 0.9, scale: 0.75 }, { opacity: 0, scale: 1.6, duration: 0.58, ease: 'power2.out' });
+        gsap.fromTo(phoneApp, { scale: 1 }, { scale: 0.88, duration: 0.18, yoyo: true, repeat: 1 });
+        await delay(520);
 
-        // Stage 3: Centered Animated Splash (IG Logo exact center -> glides slightly up -> Kabinet Muharrik below)
+        // Stage 3A: Centered Instagram Logo breathes alone first
         if (phoneBarTitle) phoneBarTitle.textContent = '';
-        gsap.to(phoneHome, { opacity: 0, scale: 0.94, duration: 0.26 });
-        gsap.to(phoneSplash, { opacity: 1, duration: 0.3 });
-        gsap.fromTo(phoneSplashLogo, { y: 26, scale: 0.72 }, { y: 26, scale: 1, duration: 0.42, ease: 'back.out(1.4)' });
-        await delay(460);
+        gsap.to(phoneHome, { opacity: 0, scale: 0.94, duration: 0.36 });
+        gsap.to(phoneSplash, { opacity: 1, duration: 0.42 });
+        gsap.fromTo(phoneSplashLogo, { y: 26, scale: 0.72 }, { y: 26, scale: 1, duration: 0.58, ease: 'power2.out' });
+        await delay(880);
 
-        gsap.to(phoneSplashLogo, { y: -8, scale: 0.9, duration: 0.45, ease: 'power2.out' });
-        gsap.fromTo(phoneSplashBrand, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.48, ease: 'power2.out' });
-        await delay(920);
+        // Stage 3B: Logo glides gently up, Kabinet Muharrik & LDK IMIP brand appears below
+        gsap.to(phoneSplashLogo, { y: -8, scale: 0.9, duration: 0.65, ease: 'power2.inOut' });
+        gsap.fromTo(phoneSplashBrand, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.72, ease: 'power2.out' });
+        await delay(1450);
 
-        // Zoom straight from Splash into real #phaseInstagram (keeps visitors curious!)
+        // Smooth breathing zoom straight from Splash into real #phaseInstagram
         gsap.to(phoneFrame, {
           scale: 2.75,
           y: -20,
           opacity: 0,
-          duration: 0.62,
-          ease: 'power2.in'
+          duration: 0.82,
+          ease: 'power2.inOut'
         });
-        await delay(540);
+        await delay(720);
         switchPhase('phaseInstagram');
         phoneOverlay.classList.remove('is-visible');
         phoneOverlay.setAttribute('aria-hidden', 'true');
@@ -1291,59 +1292,70 @@
 
   const WRAPPED_CORNER_PLAN = [
     [
-      { pos: 'pos-tr', kind: 'svg', key: 'watch', action: 'spin' },
-      { pos: 'pos-bl', kind: 'svg', key: 'compass', action: 'pop' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.34, action: 'float' }
+      { pos: 'pos-tr', kind: 'svg', key: 'watch' },
+      { pos: 'pos-bl', kind: 'svg', key: 'compass' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.38 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.4 }
     ],
     [
-      { pos: 'pos-tr', kind: 'svg', key: 'watch', action: 'wobble' },
-      { pos: 'pos-bl', kind: 'svg', key: 'bolt', action: 'pop' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.32, action: 'float' }
+      { pos: 'pos-tr', kind: 'svg', key: 'watch' },
+      { pos: 'pos-bl', kind: 'svg', key: 'bolt' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.36 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.38 }
     ],
     [
-      { pos: 'pos-tr', kind: 'svg', key: 'pen', action: 'swoop' },
-      { pos: 'pos-bl', kind: 'svg', key: 'letter', action: 'pop' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.34, action: 'float' }
+      { pos: 'pos-tr', kind: 'svg', key: 'pen' },
+      { pos: 'pos-bl', kind: 'svg', key: 'letter' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.38 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.36 }
     ],
     [
-      { pos: 'pos-tr', kind: 'svg', key: 'megaphone', action: 'pulse' },
-      { pos: 'pos-bl', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.42, action: 'pop' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.32, action: 'float' }
+      { pos: 'pos-tr', kind: 'svg', key: 'megaphone' },
+      { pos: 'pos-bl', kind: 'svg', key: 'bubble' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.36 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.42 }
     ],
     [
-      { pos: 'pos-tr', kind: 'svg', key: 'rings', action: 'spin' },
-      { pos: 'pos-bl', kind: 'svg', key: 'bubble', action: 'pop' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.34, action: 'float' }
+      { pos: 'pos-tr', kind: 'svg', key: 'rings' },
+      { pos: 'pos-bl', kind: 'svg', key: 'bubble' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.38 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.34 }
     ],
     [
-      { pos: 'pos-tr', kind: 'svg', key: 'camera', action: 'cekrek' },
-      { pos: 'pos-bl', kind: 'svg', key: 'bulb', action: 'pulse' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.32, action: 'float' }
+      { pos: 'pos-tr', kind: 'svg', key: 'camera' },
+      { pos: 'pos-bl', kind: 'svg', key: 'bulb' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.36 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.4 }
     ],
     [
-      { pos: 'pos-tr', kind: 'svg', key: 'shield', action: 'pop' },
-      { pos: 'pos-bl', kind: 'svg', key: 'pen', action: 'swoop' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/logokabinetblur.png', op: 0.34, action: 'float' }
+      { pos: 'pos-tr', kind: 'svg', key: 'shield' },
+      { pos: 'pos-bl', kind: 'svg', key: 'pen' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/logokabinetblur.png', op: 0.36 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.36 }
     ],
     [
-      { pos: 'pos-tr', kind: 'svg', key: 'bulb', action: 'pulse' },
-      { pos: 'pos-bl', kind: 'svg', key: 'megaphone', action: 'wobble' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.34, action: 'float' }
+      { pos: 'pos-tr', kind: 'svg', key: 'bulb' },
+      { pos: 'pos-bl', kind: 'svg', key: 'megaphone' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.38 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.38 }
     ],
     [
-      { pos: 'pos-tr', kind: 'svg', key: 'cassette', action: 'spin' },
-      { pos: 'pos-bl', kind: 'svg', key: 'compass', action: 'wobble' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.32, action: 'float' }
+      { pos: 'pos-tr', kind: 'svg', key: 'cassette' },
+      { pos: 'pos-bl', kind: 'svg', key: 'compass' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.36 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.38 }
     ],
     [
-      { pos: 'pos-tr', kind: 'svg', key: 'book', action: 'pop' },
-      { pos: 'pos-bl', kind: 'svg', key: 'heart', action: 'pulse' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.34, action: 'float' }
+      { pos: 'pos-tr', kind: 'svg', key: 'book' },
+      { pos: 'pos-bl', kind: 'svg', key: 'heart' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.38 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.36 }
     ],
     [
-      { pos: 'pos-tr', kind: 'svg', key: 'trophy', action: 'pop' },
-      { pos: 'pos-bl', kind: 'svg', key: 'hourglass', action: 'wobble' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/logokabinetblur.png', op: 0.36, action: 'float' }
+      { pos: 'pos-tr', kind: 'svg', key: 'trophy' },
+      { pos: 'pos-bl', kind: 'svg', key: 'hourglass' },
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/logokabinetblur.png', op: 0.38 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.44 }
     ]
   ];
 
@@ -1468,80 +1480,70 @@
 
       if (!hasGSAP || prefersReducedMotion) return;
 
-      const baseDelay = ii * 0.16;
+      const baseDelay = ii * 0.22;
       if (item.kind === 'svg') {
         animateWrappedSvgMotion(box, item.key, baseDelay);
       }
 
-      if (ii === 0 && item.kind === 'svg') {
-        // Spotify Wrapped style Hero-to-Corner choreo: Big center spotlight -> glide & shrink to corner standby!
-        const heroX = -Math.min(180, window.innerWidth * 0.34);
-        const heroY = Math.min(115, window.innerHeight * 0.14);
-        const tl = gsap.timeline({ delay: 0.08 });
-        tl.fromTo(
-          box,
-          { x: heroX, y: heroY, scale: 2.35, rotation: -14, opacity: 0 },
-          {
-            x: heroX,
-            y: heroY,
-            scale: 2.05,
-            rotation: item.action === 'cekrek' ? 5 : 2,
-            opacity: 1,
-            duration: 0.44,
-            ease: 'back.out(1.7)',
-            onComplete: () => {
-              if (item.action === 'cekrek') {
-                const flash = box.querySelector('.wrapped-shutter-flash');
-                if (flash) {
-                  gsap.fromTo(flash, { opacity: 0.95, scale: 0.6 }, { opacity: 0, scale: 2.5, duration: 0.38, ease: 'power2.out' });
-                }
-              }
-            }
+      // Smooth flowing edge arcs (no center overlap, organic multi-axis breathing)
+      const entryVectors = {
+        'pos-tr': { x: 75, y: -35, rot: 18 },
+        'pos-bl': { x: -75, y: 35, rot: -18 },
+        'pos-tl': { x: -65, y: -30, rot: -14 },
+        'pos-br': { x: 65, y: 30, rot: 14 }
+      };
+      const vec = entryVectors[item.pos] || { x: 40, y: 20, rot: 12 };
+      const targetOp = item.kind === 'img' ? 1 : 0.88;
+      const startFloating = () => {
+        gsap.to(box, {
+          y: ii % 2 === 0 ? -10 : 10,
+          duration: 3.1 + ii * 0.42,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut'
+        });
+        gsap.to(box, {
+          x: ii % 2 === 0 ? 6 : -6,
+          duration: 3.8 + ii * 0.48,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut'
+        });
+        gsap.to(box, {
+          rotation: ii % 2 === 0 ? 6 : -6,
+          duration: 4.3 + ii * 0.38,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut'
+        });
+
+        if (item.key === 'camera') {
+          const flash = box.querySelector('.wrapped-shutter-flash');
+          if (flash) {
+            gsap.fromTo(
+              flash,
+              { opacity: 0.95, scale: 0.55 },
+              { opacity: 0, scale: 2.3, duration: 0.42, repeat: -1, repeatDelay: 3.4, ease: 'power2.out' }
+            );
           }
-        )
-          .to(box, { duration: 0.38 })
-          .to(box, {
-            x: 0,
-            y: 0,
-            scale: 1,
-            rotation: item.action === 'cekrek' ? -4 : 0,
-            opacity: 0.86,
-            duration: 0.65,
-            ease: 'power3.inOut',
-            onComplete: () => gsap.to(box, { y: -5, duration: 2.8, yoyo: true, repeat: -1, ease: 'sine.inOut' })
-          });
-      } else if (item.kind === 'svg') {
-        // Secondary SVG sticker sweeps dramatically from left edge into corner
-        gsap.fromTo(
-          box,
-          { x: -Math.min(120, window.innerWidth * 0.24), y: 20, scale: 1.5, rotation: -20, opacity: 0 },
-          {
-            x: 0,
-            y: 0,
-            scale: 1,
-            rotation: 0,
-            opacity: 0.84,
-            duration: 0.72,
-            delay: baseDelay + 0.15,
-            ease: 'back.out(1.35)',
-            onComplete: () => gsap.to(box, { y: -5, duration: 3.1, yoyo: true, repeat: -1, ease: 'sine.inOut' })
-          }
-        );
-      } else {
-        gsap.fromTo(
-          box,
-          { opacity: 0, scale: 0.75, y: 12 },
-          {
-            opacity: 1,
-            scale: 1,
-            y: 0,
-            duration: 0.65,
-            delay: baseDelay,
-            ease: 'back.out(1.3)',
-            onComplete: () => gsap.to(box, { y: -5, duration: 3.4, yoyo: true, repeat: -1, ease: 'sine.inOut' })
-          }
-        );
-      }
+        }
+      };
+
+      gsap.fromTo(
+        box,
+        { x: vec.x, y: vec.y, scale: 0.55, rotation: vec.rot, opacity: 0 },
+        {
+          x: 0,
+          y: 0,
+          scale: 1,
+          rotation: ii % 2 === 0 ? -3 : 3,
+          opacity: targetOp,
+          duration: 0.95,
+          delay: baseDelay,
+          ease: 'power3.out',
+          onComplete: startFloating
+        }
+      );
     });
   }
 
@@ -1759,148 +1761,6 @@
     }
   }
 
-  function buildWrappedKineticScene(idx, theme) {
-    const layer = document.getElementById('wrappedKineticLayer');
-    if (!layer) return;
-    if (hasGSAP) gsap.killTweensOf(layer.querySelectorAll('*'));
-    layer.innerHTML = '';
-    if (prefersReducedMotion) return;
-
-    const mode = idx % 3;
-    const isGold = theme === 'gold-climax' || theme === 'amber-burst';
-    const clsA = isGold ? 'wk-gold' : 'wk-blue';
-    const clsB = isGold ? 'wk-amber' : 'wk-gold';
-
-    if (mode === 0) {
-      // Rig A: Spotify Wrapped 2024 cascading rotated tunnel cards
-      const sizes = [150, 225, 305, 390, 480, 580];
-      sizes.forEach((sz, i) => {
-        const panel = document.createElement('div');
-        panel.className = `wk-panel ${i % 2 === 0 ? clsA : clsB}`;
-        panel.style.width = `${sz}px`;
-        panel.style.height = `${Math.round(sz * 1.18)}px`;
-        panel.style.marginLeft = `${-sz / 2}px`;
-        panel.style.marginTop = `${-Math.round(sz * 1.18) / 2}px`;
-        layer.appendChild(panel);
-
-        if (hasGSAP) {
-          const baseRot = -18 + i * 11;
-          const targetOp = Math.max(0.18, 0.46 - i * 0.045);
-          gsap.fromTo(
-            panel,
-            { scale: 0.14, rotation: baseRot - 55, opacity: 0 },
-            {
-              scale: 1,
-              rotation: baseRot,
-              opacity: targetOp,
-              duration: 0.78,
-              delay: i * 0.055,
-              ease: 'power3.out',
-              onComplete: () => {
-                gsap.to(panel, {
-                  rotation: baseRot + (i % 2 === 0 ? 18 : -18),
-                  scale: 1.07,
-                  duration: 4.2 + i * 0.3,
-                  yoyo: true,
-                  repeat: -1,
-                  ease: 'sine.inOut'
-                });
-              }
-            }
-          );
-        }
-      });
-    } else if (mode === 1) {
-      // Rig B: Spotify Wrapped 2024 top & bottom fanned card deck
-      const count = 5;
-      for (let i = 0; i < count; i++) {
-        const topCard = document.createElement('div');
-        topCard.className = `wk-panel ${i % 2 === 0 ? clsB : clsA}`;
-        topCard.style.width = `${170 + i * 26}px`;
-        topCard.style.height = `${120 + i * 14}px`;
-        topCard.style.left = `${44 + (i - 2) * 8}%`;
-        topCard.style.top = `${-4 + i * 2}%`;
-        topCard.style.marginLeft = `${-(170 + i * 26) / 2}px`;
-        layer.appendChild(topCard);
-
-        const botCard = document.createElement('div');
-        botCard.className = `wk-panel ${i % 2 === 0 ? clsA : clsB}`;
-        botCard.style.width = `${175 + i * 26}px`;
-        botCard.style.height = `${125 + i * 14}px`;
-        botCard.style.left = `${56 - (i - 2) * 8}%`;
-        botCard.style.top = `${88 - i * 2}%`;
-        botCard.style.marginLeft = `${-(175 + i * 26) / 2}px`;
-        layer.appendChild(botCard);
-
-        if (hasGSAP) {
-          const ang = (i - 2) * 11;
-          gsap.fromTo(
-            topCard,
-            { y: -140, rotation: ang - 28, scale: 0.65, opacity: 0 },
-            {
-              y: 0,
-              rotation: ang,
-              scale: 1,
-              opacity: 0.34,
-              duration: 0.72,
-              delay: i * 0.06,
-              ease: 'back.out(1.2)',
-              onComplete: () => gsap.to(topCard, { rotation: ang + 9, y: 10, duration: 3.4 + i * 0.25, yoyo: true, repeat: -1, ease: 'sine.inOut' })
-            }
-          );
-          gsap.fromTo(
-            botCard,
-            { y: 140, rotation: -ang + 28, scale: 0.65, opacity: 0 },
-            {
-              y: 0,
-              rotation: -ang,
-              scale: 1,
-              opacity: 0.36,
-              duration: 0.72,
-              delay: i * 0.06,
-              ease: 'back.out(1.2)',
-              onComplete: () => gsap.to(botCard, { rotation: -ang - 9, y: -10, duration: 3.4 + i * 0.25, yoyo: true, repeat: -1, ease: 'sine.inOut' })
-            }
-          );
-        }
-      }
-    } else {
-      // Rig C: Sweeping diagonal kinetic ribbons
-      const tops = [10, 28, 48, 68, 86];
-      tops.forEach((tp, i) => {
-        const stripe = document.createElement('div');
-        stripe.className = `wk-stripe ${i % 2 === 0 ? clsA : clsB}`;
-        stripe.style.top = `${tp}%`;
-        layer.appendChild(stripe);
-
-        if (hasGSAP) {
-          const fromX = i % 2 === 0 ? -window.innerWidth * 0.45 : window.innerWidth * 0.45;
-          gsap.fromTo(
-            stripe,
-            { x: fromX, rotation: -19, opacity: 0 },
-            {
-              x: 0,
-              rotation: -19,
-              opacity: 0.28 + (i % 2) * 0.08,
-              duration: 0.8,
-              delay: i * 0.06,
-              ease: 'power3.out',
-              onComplete: () => {
-                gsap.to(stripe, {
-                  x: i % 2 === 0 ? 48 : -48,
-                  duration: 3.8 + i * 0.3,
-                  yoyo: true,
-                  repeat: -1,
-                  ease: 'sine.inOut'
-                });
-              }
-            }
-          );
-        }
-      });
-    }
-  }
-
   async function renderWrappedSlide() {
     const slides = DATA.wrapped.slides;
     const total = slides.length;
@@ -1932,7 +1792,6 @@
     }
     const confettiLayer = document.getElementById('wrappedConfettiLayer');
     if (confettiLayer) confettiLayer.innerHTML = '';
-    buildWrappedKineticScene(idx, s.theme || 'navy-gold');
     populateWrappedDeco(idx);
 
     const closingBtn = document.getElementById('wrappedToClosingBtn');
@@ -2031,14 +1890,10 @@
     }
 
     if (hasGSAP && !prefersReducedMotion) {
-      const kineticLayer = document.getElementById('wrappedKineticLayer');
-      if (kineticLayer) {
-        gsap.fromTo(kineticLayer, { scale: 1.07 }, { scale: 1, duration: 0.65, ease: 'power2.out' });
-      }
       gsap.fromTo(
         stage.children,
-        { opacity: 0, y: 34, scale: 0.82 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.68, stagger: 0.14, ease: 'back.out(1.28)' }
+        { opacity: 0, y: 26, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.78, stagger: 0.15, ease: 'power3.out' }
       );
     }
 
