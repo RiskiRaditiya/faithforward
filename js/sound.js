@@ -1,14 +1,17 @@
 /**
- * Audio & SFX Engine for IMIP Wrapped — Kabinet Muharrik 2026
- * Handles BGM playback with smooth fade-in/out and lightweight Web Audio API SFX.
+ * Audio & SFX Engine for IMIP Wrapped | Kabinet Muharrik 2026
+ * Handles dual-track BGM crossfade (Monokrom <-> Perunggu 33x) & Web Audio SFX.
  */
 
 class SoundEngine {
   constructor() {
     this.audioCtx = null;
     this.masterGain = null;
-    this.bgmTargetVolume = 0.55;
+    this.activeTrack = 'calm';
+    this.trackVolumes = { calm: 0.48, upbeat: 0.28 };
     this.bgmFadeDuration = 3500;
+    this.fadeToken = 0;
+    this.upbeatUnlocked = false;
     this.isMuted = false;
     this.hasStarted = false;
   }
@@ -32,13 +35,35 @@ class SoundEngine {
     this.masterGain.connect(this.audioCtx.destination);
   }
 
-  getBGM() {
-    return document.getElementById('bgmAudio');
+  getTrackEl(trackName = this.activeTrack) {
+    return document.getElementById(trackName === 'upbeat' ? 'bgmAudioUpbeat' : 'bgmAudio');
   }
 
-  playBGM() {
+  getBGM() {
+    return this.getTrackEl(this.activeTrack);
+  }
+
+  primeSecondaryTrack() {
+    if (this.upbeatUnlocked) return;
+    const upbeat = this.getTrackEl('upbeat');
+    if (!upbeat) return;
+    this.upbeatUnlocked = true;
+    upbeat.volume = 0;
+    const p = upbeat.play();
+    if (p && p.then) {
+      p.then(() => {
+        if (this.activeTrack !== 'upbeat') {
+          upbeat.pause();
+          upbeat.currentTime = 0;
+        }
+      }).catch(() => {});
+    }
+  }
+
+  playBGM(trackName = this.activeTrack) {
     this.init();
-    const bgm = this.getBGM();
+    this.activeTrack = trackName;
+    const bgm = this.getTrackEl(this.activeTrack);
     if (!bgm) return;
 
     bgm.muted = false;
@@ -47,6 +72,7 @@ class SoundEngine {
       bgm.volume = 0.05;
     }
     this.hasStarted = true;
+    this.primeSecondaryTrack();
 
     const promise = bgm.play();
     if (promise !== undefined) {
@@ -63,39 +89,93 @@ class SoundEngine {
   fadeInBGM() {
     const bgm = this.getBGM();
     if (!bgm) return;
+    const token = ++this.fadeToken;
     const startTime = performance.now();
     const startVol = bgm.volume;
-    const target = this.bgmTargetVolume;
+    const target = this.trackVolumes[this.activeTrack] || 0.45;
 
     const tick = (now) => {
+      if (token !== this.fadeToken || this.isMuted || bgm.paused) return;
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / this.bgmFadeDuration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
       bgm.volume = Math.min(startVol + eased * (target - startVol), 1);
 
-      if (progress < 1 && !bgm.paused && !this.isMuted) {
+      if (progress < 1) {
         requestAnimationFrame(tick);
       }
     };
     requestAnimationFrame(tick);
   }
 
-  pauseBGMWithFade() {
-    const bgm = this.getBGM();
-    if (!bgm || bgm.paused) return;
-    const startVolume = bgm.volume;
-    const startTime = performance.now();
-    const fadeDuration = 900;
+  switchTrack(nextTrack, crossfadeMs = 2000) {
+    if (!this.trackVolumes[nextTrack] || this.activeTrack === nextTrack) return;
 
+    const prevEl = this.getTrackEl(this.activeTrack);
+    const nextEl = this.getTrackEl(nextTrack);
+    this.activeTrack = nextTrack;
+
+    if (!this.hasStarted || this.isMuted || !nextEl) return;
+
+    const token = ++this.fadeToken;
+    const prevStartVol = prevEl ? prevEl.volume : 0;
+    const nextTargetVol = this.trackVolumes[nextTrack];
+
+    nextEl.muted = false;
+    nextEl.volume = 0.01;
+    const playPromise = nextEl.play();
+    if (playPromise && playPromise.catch) {
+      playPromise.catch(() => {});
+    }
+
+    const startTime = performance.now();
     const tick = (now) => {
+      if (token !== this.fadeToken || this.isMuted) return;
       const elapsed = now - startTime;
-      const progress = Math.min(elapsed / fadeDuration, 1);
-      bgm.volume = Math.max(0, startVolume * (1 - progress));
+      const progress = Math.min(elapsed / crossfadeMs, 1);
+      const eased = 0.5 - 0.5 * Math.cos(Math.PI * progress);
+
+      if (prevEl && !prevEl.paused) {
+        prevEl.volume = Math.max(0, prevStartVol * (1 - eased));
+      }
+      nextEl.volume = Math.min(1, nextTargetVol * eased);
 
       if (progress < 1) {
         requestAnimationFrame(tick);
       } else {
-        bgm.pause();
+        if (prevEl) {
+          prevEl.pause();
+          prevEl.volume = 0;
+        }
+        nextEl.volume = nextTargetVol;
+      }
+    };
+    requestAnimationFrame(tick);
+  }
+
+  pauseBGMWithFade() {
+    const token = ++this.fadeToken;
+    const tracks = [this.getTrackEl('calm'), this.getTrackEl('upbeat')].filter(
+      (el) => el && !el.paused
+    );
+    if (!tracks.length) return;
+
+    const startVolumes = tracks.map((el) => el.volume);
+    const startTime = performance.now();
+    const fadeDuration = 900;
+
+    const tick = (now) => {
+      if (token !== this.fadeToken) return;
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / fadeDuration, 1);
+      tracks.forEach((el, idx) => {
+        el.volume = Math.max(0, startVolumes[idx] * (1 - progress));
+      });
+
+      if (progress < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        tracks.forEach((el) => el.pause());
       }
     };
     requestAnimationFrame(tick);
@@ -106,8 +186,8 @@ class SoundEngine {
     const bgm = this.getBGM();
     if (!bgm) return false;
 
-    if (bgm.paused) {
-      this.playBGM();
+    if (this.isMuted || bgm.paused) {
+      this.playBGM(this.activeTrack);
       return true;
     } else {
       this.isMuted = true;

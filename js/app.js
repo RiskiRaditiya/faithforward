@@ -45,6 +45,12 @@
     if (!nextEl || state.currentPhase === nextPhaseId) return;
 
     state.currentPhase = nextPhaseId;
+    if (nextPhaseId === 'phaseInstagram' || nextPhaseId === 'phaseWrapped') {
+      SOUND.switchTrack('upbeat', 2000);
+    } else if (nextPhaseId === 'phaseClosing') {
+      SOUND.switchTrack('calm', 2200);
+    }
+
     const applyDOM = () => {
       if (prevEl) prevEl.classList.remove('phase-active');
       nextEl.classList.add('phase-active');
@@ -861,6 +867,7 @@
 
     document.getElementById('btnToInstagram').addEventListener('click', async () => {
       SOUND.playSparkle();
+      SOUND.switchTrack('upbeat', 2200);
 
       const bridge = document.getElementById('filmEndBridge');
       const phoneOverlay = document.getElementById('phoneBootOverlay');
