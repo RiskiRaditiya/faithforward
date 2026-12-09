@@ -23,6 +23,9 @@
     filmRunning: false,
     activeDept: null,
     activeSlideIdx: 0,
+    likedDepts: {},
+    activeMemberKey: '',
+    likedMembers: {},
     wrappedIdx: 0,
     wrappedTimerRAF: null,
     wrappedElapsed: 0,
@@ -617,7 +620,15 @@
         { src: 'assets/dokum/rihlah-2.jpg', x: 1320, y: 1265, rot: -11 },
         { src: 'assets/dokum/mabit-2.jpg', x: 1890, y: 1420, rot: 8 },
         { src: 'assets/dokum/riyadoh-2.jpg', x: 250, y: 1420, rot: -12 },
-        { src: 'assets/dokum/stuban-ikmi-2.jpg', x: 805, y: 1265, rot: 7 }
+        { src: 'assets/dokum/stuban-ikmi-2.jpg', x: 805, y: 1265, rot: 7 },
+        { src: 'assets/dokum/stuban-unj-2.jpg', x: 145, y: 240, rot: -14 },
+        { src: 'assets/dokum/raker-1.jpg', x: 2045, y: 235, rot: 11 },
+        { src: 'assets/dokum/ramadhan-3.jpg', x: 145, y: 690, rot: 9 },
+        { src: 'assets/dokum/halal-bihalal-1.jpg', x: 2040, y: 680, rot: -10 },
+        { src: 'assets/dokum/dauroh-1.jpg', x: 145, y: 1090, rot: -8 },
+        { src: 'assets/dokum/gema-maulid-1.jpg', x: 2045, y: 1065, rot: 12 },
+        { src: 'assets/dokum/open-house-1.jpg', x: 580, y: 1625, rot: -9 },
+        { src: 'assets/dokum/qurmedia-1.jpg', x: 1615, y: 1625, rot: 10 }
       ];
       bgPhotos.forEach((bp) => {
         const el = document.createElement('div');
@@ -637,7 +648,13 @@
         { title: 'JEJAK LANGKAH', x: 1615, y: 685, rot: 3 },
         { title: 'ARSIP IMIP', x: 575, y: 1085, rot: -4 },
         { title: 'MEMO PENGURUS', x: 1105, y: 1080, rot: 5 },
-        { title: 'KALENDER 2026', x: 1865, y: 1275, rot: -3 }
+        { title: 'KALENDER 2026', x: 1865, y: 1275, rot: -3 },
+        { title: 'EVALUASI PROKER', x: 830, y: 175, rot: 3 },
+        { title: 'DOA BERSAMA', x: 1365, y: 180, rot: -4 },
+        { title: 'RUNDOWN ACARA', x: 835, y: 880, rot: -3 },
+        { title: 'TIM KREATIF', x: 1360, y: 880, rot: 4 },
+        { title: 'REKAP KEHADIRAN', x: 1070, y: 1635, rot: -2 },
+        { title: 'PESAN HARAPAN', x: 260, y: 1635, rot: 5 }
       ];
       clippings.forEach((cl) => {
         const el = document.createElement('div');
@@ -752,10 +769,14 @@
     const vh = viewport.clientHeight || window.innerHeight;
     const isMobile = vw < 680;
 
-    // Room-framed corkboard hung cleanly on wall above cozy desk/books/mug foreground
-    const overviewScale = Math.min((vw - 26) / 2280, (vh - 120) / 1840);
-    const ox = (vw - 2200 * overviewScale) / 2;
-    const oy = (vh - 72 - 1780 * overviewScale) / 2;
+    // Room-integrated world (2600x2240): Lamp + Corkboard (at x:200, y:130) + Desk all zoom together
+    const WORLD_W = 2600;
+    const WORLD_H = 2240;
+    const BOARD_X = 200;
+    const BOARD_Y = 130;
+    const overviewScale = Math.min((vw - 8) / WORLD_W, (vh - 16) / WORLD_H);
+    const ox = (vw - WORLD_W * overviewScale) / 2;
+    const oy = (vh - WORLD_H * overviewScale) / 2;
 
     if (hasGSAP && !prefersReducedMotion) {
       gsap.set(world, { x: ox, y: oy, scale: overviewScale, opacity: 0, rotation: 0, force3D: true });
@@ -777,8 +798,8 @@
 
       const baseZoom = isMobile ? Math.min(1.06, (vw - 22) / 315) : 1.32;
       const zoom = baseZoom * (i % 3 === 0 ? 1.04 : i % 3 === 1 ? 0.97 : 1.0);
-      const targetX = vw / 2 - ev.bx * zoom;
-      const targetY = vh * 0.48 - ev.by * zoom;
+      const targetX = vw / 2 - (ev.bx + BOARD_X) * zoom;
+      const targetY = vh * 0.48 - (ev.by + BOARD_Y) * zoom;
 
       if (hasGSAP && !prefersReducedMotion) {
         gsap.to(world, {
@@ -855,7 +876,6 @@
       const phoneSplash = document.getElementById('phoneSplashView');
       const phoneSplashLogo = document.getElementById('phoneSplashIgLogo');
       const phoneSplashBrand = document.getElementById('phoneSplashBrand');
-      const phoneIg = document.getElementById('phoneIgView');
       const phoneApp = document.getElementById('phoneIgAppIcon');
       const phoneRipple = document.getElementById('phoneTapRipple');
       const phoneBarTitle = document.getElementById('phoneBarTitle');
@@ -870,8 +890,8 @@
         gsap.set(bridge, { clearProps: 'opacity' });
       }
 
-      // 4-Stage Phone Boot OVER visible Room-Framed Mading:
-      // 1. Lock Screen Swipe -> 2. Home Screen Tap IG -> 3. Centered Animated Splash (IG -> Muharrik) -> 4. Mini Feed -> Zoom!
+      // 3-Stage Phone Boot OVER visible Room-Framed Mading:
+      // 1. Lock Screen Swipe -> 2. Home Screen Tap IG -> 3. Centered Animated Splash (IG -> Muharrik) -> Direct Zoom into IG!
       if (phoneOverlay && hasGSAP && !prefersReducedMotion) {
         if (phoneBarTitle) phoneBarTitle.textContent = 'Muharrik OS';
         gsap.set(phoneLock, { opacity: 1, y: 0 });
@@ -880,7 +900,6 @@
         gsap.set(phoneSplash, { opacity: 0 });
         gsap.set(phoneSplashLogo, { y: 26, scale: 0.85 });
         gsap.set(phoneSplashBrand, { opacity: 0, y: 18 });
-        gsap.set(phoneIg, { opacity: 0, scale: 0.88 });
         gsap.set(phoneRipple, { opacity: 0, scale: 0.7 });
 
         phoneOverlay.classList.add('is-visible');
@@ -906,7 +925,7 @@
         gsap.fromTo(phoneApp, { scale: 1 }, { scale: 0.88, duration: 0.14, yoyo: true, repeat: 1 });
         await delay(340);
 
-        // Stage 3: Centered Animated Splash (IG Logo exact center -> glides slightly up -> Kabinet Muharrik below in center)
+        // Stage 3: Centered Animated Splash (IG Logo exact center -> glides slightly up -> Kabinet Muharrik below)
         if (phoneBarTitle) phoneBarTitle.textContent = '';
         gsap.to(phoneHome, { opacity: 0, scale: 0.94, duration: 0.26 });
         gsap.to(phoneSplash, { opacity: 1, duration: 0.3 });
@@ -915,15 +934,9 @@
 
         gsap.to(phoneSplashLogo, { y: -8, scale: 0.9, duration: 0.45, ease: 'power2.out' });
         gsap.fromTo(phoneSplashBrand, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.48, ease: 'power2.out' });
-        await delay(860);
+        await delay(920);
 
-        // Stage 4: Crossfade into faithful @ldkimip Mini Feed
-        if (phoneBarTitle) phoneBarTitle.textContent = 'Instagram';
-        gsap.to(phoneSplash, { opacity: 0, scale: 1.04, duration: 0.26 });
-        gsap.fromTo(phoneIg, { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power3.out' });
-        await delay(950);
-
-        // Zoom phone forward into Instagram Phase
+        // Zoom straight from Splash into real #phaseInstagram (keeps visitors curious!)
         gsap.to(phoneFrame, {
           scale: 2.75,
           y: -20,
@@ -936,7 +949,7 @@
         phoneOverlay.classList.remove('is-visible');
         phoneOverlay.setAttribute('aria-hidden', 'true');
         gsap.set(
-          [phoneFrame, phoneOverlay, phoneLock, phoneThumb, phoneHome, phoneSplash, phoneSplashLogo, phoneSplashBrand, phoneIg, phoneApp, phoneRipple],
+          [phoneFrame, phoneOverlay, phoneLock, phoneThumb, phoneHome, phoneSplash, phoneSplashLogo, phoneSplashBrand, phoneApp, phoneRipple],
           { clearProps: 'all' }
         );
       } else {
@@ -1025,13 +1038,38 @@
     sheet.setAttribute('aria-hidden', 'true');
   }
 
+  function updateDeptLikeUI(dept) {
+    if (!dept) return;
+    const liked = Boolean(state.likedDepts[dept.id]);
+    const likeBtn = document.getElementById('igLikeBtn');
+    const likesLine = document.getElementById('igLikesLine');
+    if (likeBtn) {
+      likeBtn.textContent = liked ? '❤️' : '🤍';
+      likeBtn.classList.toggle('is-liked', liked);
+      likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+    }
+    if (likesLine) {
+      likesLine.textContent = `${dept.likes + (liked ? 1 : 0)} suka`;
+    }
+  }
+
+  function updateMemberLikeUI() {
+    const btn = document.getElementById('igSheetLikeBtn');
+    if (!btn) return;
+    const liked = Boolean(state.likedMembers[state.activeMemberKey]);
+    btn.textContent = liked ? '❤️' : '🤍';
+    btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+  }
+
   function showPersonSheet(member) {
     SOUND.playSparkle();
     const stage = document.getElementById('igSlideStage');
     const sheet = document.getElementById('igPersonSheet');
+    state.activeMemberKey = `${state.activeDept ? state.activeDept.id : 'dept'}:${member.name}`;
     document.getElementById('igSheetRole').textContent = member.role;
     document.getElementById('igSheetName').textContent = member.name;
     document.getElementById('igSheetMessage').textContent = `“${member.message}”`;
+    updateMemberLikeUI();
     stage.classList.add('is-revealed');
     sheet.setAttribute('aria-hidden', 'false');
   }
@@ -1103,7 +1141,7 @@
     state.activeSlideIdx = 0;
 
     document.getElementById('deptDialogSub').textContent = dept.title;
-    document.getElementById('igLikesLine').textContent = `${dept.likes} suka`;
+    updateDeptLikeUI(dept);
     document.getElementById('deptCaption').textContent = dept.caption;
     document.getElementById('igDateLine').textContent = dept.date || '12 Agustus';
 
@@ -1151,6 +1189,49 @@
       }
     });
 
+    const igLikeBtn = document.getElementById('igLikeBtn');
+    if (igLikeBtn) {
+      igLikeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!state.activeDept) return;
+        const id = state.activeDept.id;
+        const nextLiked = !state.likedDepts[id];
+        state.likedDepts[id] = nextLiked;
+        if (nextLiked) SOUND.playSparkle();
+        else SOUND.playSoftClick();
+        updateDeptLikeUI(state.activeDept);
+        if (hasGSAP && !prefersReducedMotion) {
+          gsap.fromTo(igLikeBtn, { scale: 0.78 }, { scale: 1.25, duration: 0.16, yoyo: true, repeat: 1, ease: 'back.out(2)' });
+        }
+      });
+    }
+
+    const sheetLikeBtn = document.getElementById('igSheetLikeBtn');
+    if (sheetLikeBtn) {
+      sheetLikeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!state.activeMemberKey) return;
+        const nextLiked = !state.likedMembers[state.activeMemberKey];
+        state.likedMembers[state.activeMemberKey] = nextLiked;
+        if (nextLiked) SOUND.playSparkle();
+        else SOUND.playSoftClick();
+        updateMemberLikeUI();
+        if (hasGSAP && !prefersReducedMotion) {
+          gsap.fromTo(sheetLikeBtn, { scale: 0.78 }, { scale: 1.3, duration: 0.15, yoyo: true, repeat: 1 });
+        }
+      });
+    }
+
+    document.querySelectorAll('.ig-quick-emoji').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        SOUND.playSoftClick();
+        if (hasGSAP && !prefersReducedMotion) {
+          gsap.fromTo(btn, { y: 0, scale: 1 }, { y: -8, scale: 1.35, duration: 0.16, yoyo: true, repeat: 1, ease: 'power2.out' });
+        }
+      });
+    });
+
     const stepSlide = (dir) => {
       if (!state.activeDept || state.activeDept.slides.length <= 1) return;
       SOUND.playSoftClick();
@@ -1193,22 +1274,22 @@
      PHASE 5: FULL-BLEED SPOTIFY/YOUTUBE RECAP WRAPPED (11 SLIDES)
      --------------------------------------------------------- */
   const STICKER_SVGS = {
-    watch: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><circle cx="32" cy="35" r="20" fill="rgba(16,37,74,0.85)" stroke="#f49f2a" stroke-width="2.5"/><rect x="27" y="9" width="10" height="5" rx="2" fill="#ffd27c"/><line x1="32" y1="35" x2="32" y2="23" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><line x1="32" y1="35" x2="42" y2="39" stroke="#f49f2a" stroke-width="2.2" stroke-linecap="round"/></svg>',
-    bolt: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><circle cx="32" cy="32" r="23" fill="rgba(22,51,99,0.82)" stroke="#f49f2a" stroke-width="2"/><polygon points="35,12 20,34 31,34 27,52 44,29 33,29" fill="#ffd27c" stroke="#f49f2a" stroke-width="1.5"/></svg>',
-    pen: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path d="M14 50 L20 34 L44 10 L54 20 L30 44 Z" fill="rgba(244,159,42,0.22)" stroke="#ffd27c" stroke-width="2.5" stroke-linejoin="round"/><line x1="38" y1="16" x2="48" y2="26" stroke="#6aa9e9" stroke-width="2.5"/><circle cx="15" cy="49" r="2.5" fill="#ffd27c"/></svg>',
-    letter: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><rect x="10" y="16" width="44" height="32" rx="4" fill="rgba(16,37,74,0.86)" stroke="#6aa9e9" stroke-width="2.2"/><polyline points="12,18 32,35 52,18" fill="none" stroke="#ffd27c" stroke-width="2.2"/><circle cx="32" cy="35" r="4" fill="#f49f2a"/></svg>',
-    megaphone: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><polygon points="12,26 24,26 44,14 44,50 24,38 12,38" fill="rgba(244,159,42,0.28)" stroke="#ffd27c" stroke-width="2.2" stroke-linejoin="round"/><rect x="18" y="38" width="6" height="12" rx="2" fill="#6aa9e9"/><path d="M50 24 Q55 32 50 40" stroke="#ffd27c" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M55 19 Q62 32 55 45" stroke="#6aa9e9" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
-    rings: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><circle cx="24" cy="32" r="14" fill="none" stroke="#6aa9e9" stroke-width="3"/><circle cx="40" cy="32" r="14" fill="none" stroke="#f49f2a" stroke-width="3"/></svg>',
-    bubble: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path d="M12 16 H52 V42 H28 L16 52 V42 H12 Z" fill="rgba(16,37,74,0.85)" stroke="#ffd27c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="29" r="2.8" fill="#f49f2a"/><circle cx="32" cy="29" r="2.8" fill="#ffd27c"/><circle cx="40" cy="29" r="2.8" fill="#6aa9e9"/></svg>',
+    watch: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><circle cx="32" cy="35" r="20" fill="rgba(16,37,74,0.85)" stroke="#f49f2a" stroke-width="2.5"/><rect x="27" y="9" width="10" height="5" rx="2" fill="#ffd27c"/><line class="svg-hand-hr" x1="32" y1="35" x2="32" y2="23" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><line class="svg-hand-min" x1="32" y1="35" x2="42" y2="39" stroke="#f49f2a" stroke-width="2.2" stroke-linecap="round"/><circle cx="32" cy="35" r="2.2" fill="#ffd27c"/></svg>',
+    bolt: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><circle cx="32" cy="32" r="23" fill="rgba(22,51,99,0.82)" stroke="#f49f2a" stroke-width="2"/><polygon class="svg-bolt-core" points="35,12 20,34 31,34 27,52 44,29 33,29" fill="#ffd27c" stroke="#f49f2a" stroke-width="1.5"/></svg>',
+    pen: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><g class="svg-pen-body"><path d="M14 50 L20 34 L44 10 L54 20 L30 44 Z" fill="rgba(244,159,42,0.22)" stroke="#ffd27c" stroke-width="2.5" stroke-linejoin="round"/><line x1="38" y1="16" x2="48" y2="26" stroke="#6aa9e9" stroke-width="2.5"/><circle cx="15" cy="49" r="2.5" fill="#ffd27c"/></g></svg>',
+    letter: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><rect x="10" y="16" width="44" height="32" rx="4" fill="rgba(16,37,74,0.86)" stroke="#6aa9e9" stroke-width="2.2"/><polyline points="12,18 32,35 52,18" fill="none" stroke="#ffd27c" stroke-width="2.2"/><circle class="svg-letter-seal" cx="32" cy="35" r="4.5" fill="#f49f2a"/></svg>',
+    megaphone: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><polygon points="12,26 24,26 44,14 44,50 24,38 12,38" fill="rgba(244,159,42,0.28)" stroke="#ffd27c" stroke-width="2.2" stroke-linejoin="round"/><rect x="18" y="38" width="6" height="12" rx="2" fill="#6aa9e9"/><path class="svg-wave-1" d="M50 24 Q55 32 50 40" stroke="#ffd27c" stroke-width="2.5" fill="none" stroke-linecap="round"/><path class="svg-wave-2" d="M55 19 Q62 32 55 45" stroke="#6aa9e9" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    rings: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><circle class="svg-ring-l" cx="24" cy="32" r="14" fill="none" stroke="#6aa9e9" stroke-width="3"/><circle class="svg-ring-r" cx="40" cy="32" r="14" fill="none" stroke="#f49f2a" stroke-width="3"/></svg>',
+    bubble: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path d="M12 16 H52 V42 H28 L16 52 V42 H12 Z" fill="rgba(16,37,74,0.85)" stroke="#ffd27c" stroke-width="2.2" stroke-linejoin="round"/><circle class="svg-dot-1" cx="24" cy="29" r="2.8" fill="#f49f2a"/><circle class="svg-dot-2" cx="32" cy="29" r="2.8" fill="#ffd27c"/><circle class="svg-dot-3" cx="40" cy="29" r="2.8" fill="#6aa9e9"/></svg>',
     camera: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><rect x="8" y="20" width="48" height="30" rx="6" fill="rgba(16,37,74,0.9)" stroke="#ffd27c" stroke-width="2.4"/><path d="M22 20 L26 13 H38 L42 20" fill="rgba(244,159,42,0.3)" stroke="#ffd27c" stroke-width="2"/><circle cx="32" cy="35" r="9" fill="#09152b" stroke="#6aa9e9" stroke-width="2.5"/><circle cx="32" cy="35" r="4" fill="#ffd27c"/><circle cx="47" cy="26" r="2.2" fill="#f49f2a"/></svg><span class="wrapped-shutter-flash"></span>',
-    bulb: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path d="M24 40 C17 34 17 20 32 14 C47 20 47 34 40 40 L38 46 H26 Z" fill="rgba(244,159,42,0.28)" stroke="#ffd27c" stroke-width="2.2"/><rect x="26" y="47" width="12" height="5" rx="2" fill="#6aa9e9"/><line x1="32" y1="6" x2="32" y2="10" stroke="#ffd27c" stroke-width="2.2" stroke-linecap="round"/><line x1="14" y1="14" x2="18" y2="18" stroke="#ffd27c" stroke-width="2" stroke-linecap="round"/><line x1="50" y1="14" x2="46" y2="18" stroke="#ffd27c" stroke-width="2" stroke-linecap="round"/></svg>',
-    shield: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><polygon points="32,8 52,16 48,38 32,54 16,38 12,16" fill="rgba(244,159,42,0.24)" stroke="#ffd27c" stroke-width="2.4"/><polyline points="23,31 30,38 42,24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    cassette: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><rect x="8" y="18" width="48" height="30" rx="4" fill="rgba(16,37,74,0.9)" stroke="#ffd27c" stroke-width="2.2"/><rect x="14" y="23" width="36" height="14" rx="2" fill="rgba(255,255,255,0.08)" stroke="#6aa9e9" stroke-width="1.5"/><circle cx="24" cy="30" r="4" fill="none" stroke="#ffd27c" stroke-width="2"/><circle cx="40" cy="30" r="4" fill="none" stroke="#ffd27c" stroke-width="2"/><polygon points="18,48 22,42 42,42 46,48" fill="rgba(244,159,42,0.35)"/></svg>',
-    compass: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><circle cx="32" cy="32" r="22" fill="rgba(16,37,74,0.84)" stroke="#6aa9e9" stroke-width="2.2"/><polygon points="32,14 38,32 32,50 26,32" fill="rgba(244,159,42,0.5)" stroke="#ffd27c" stroke-width="1.8"/></svg>',
-    book: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path d="M10 18 Q22 14 32 20 Q42 14 54 18 V48 Q42 43 32 49 Q22 43 10 48 Z" fill="rgba(16,37,74,0.88)" stroke="#ffd27c" stroke-width="2.2"/><line x1="32" y1="20" x2="32" y2="49" stroke="#6aa9e9" stroke-width="2"/></svg>',
-    heart: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path d="M32 52 C14 39 10 25 18 17 C24 11 30 16 32 21 C34 16 40 11 46 17 C54 25 50 39 32 52 Z" fill="rgba(244,159,42,0.28)" stroke="#ffd27c" stroke-width="2.2"/></svg>',
-    trophy: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path d="M18 14 H46 V28 C46 37 40 42 32 42 C24 42 18 37 18 28 Z" fill="rgba(244,159,42,0.32)" stroke="#ffd27c" stroke-width="2.4"/><rect x="29" y="42" width="6" height="8" fill="#ffd27c"/><rect x="22" y="50" width="20" height="4" rx="2" fill="#f49f2a"/><polygon points="32,20 34,26 40,26 35,29 37,35 32,31 27,35 29,29 24,26 30,26" fill="#fff4d8"/></svg>',
-    hourglass: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path d="M18 12 H46 M18 52 H46 M21 12 L32 32 L43 12 M21 52 L32 32 L43 52" fill="rgba(244,159,42,0.18)" stroke="#6aa9e9" stroke-width="2.2" stroke-linejoin="round"/></svg>'
+    bulb: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path class="svg-bulb-glass" d="M24 40 C17 34 17 20 32 14 C47 20 47 34 40 40 L38 46 H26 Z" fill="rgba(244,159,42,0.28)" stroke="#ffd27c" stroke-width="2.2"/><rect x="26" y="47" width="12" height="5" rx="2" fill="#6aa9e9"/><g class="svg-bulb-rays"><line x1="32" y1="6" x2="32" y2="10" stroke="#ffd27c" stroke-width="2.2" stroke-linecap="round"/><line x1="14" y1="14" x2="18" y2="18" stroke="#ffd27c" stroke-width="2" stroke-linecap="round"/><line x1="50" y1="14" x2="46" y2="18" stroke="#ffd27c" stroke-width="2" stroke-linecap="round"/></g></svg>',
+    shield: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><polygon points="32,8 52,16 48,38 32,54 16,38 12,16" fill="rgba(244,159,42,0.24)" stroke="#ffd27c" stroke-width="2.4"/><polyline class="svg-check" points="23,31 30,38 42,24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cassette: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><rect x="8" y="18" width="48" height="30" rx="4" fill="rgba(16,37,74,0.9)" stroke="#ffd27c" stroke-width="2.2"/><rect x="14" y="23" width="36" height="14" rx="2" fill="rgba(255,255,255,0.08)" stroke="#6aa9e9" stroke-width="1.5"/><g class="svg-reel-l"><circle cx="24" cy="30" r="4" fill="none" stroke="#ffd27c" stroke-width="2"/><line x1="24" y1="26" x2="24" y2="34" stroke="#ffd27c" stroke-width="1.4"/></g><g class="svg-reel-r"><circle cx="40" cy="30" r="4" fill="none" stroke="#ffd27c" stroke-width="2"/><line x1="40" y1="26" x2="40" y2="34" stroke="#ffd27c" stroke-width="1.4"/></g><polygon points="18,48 22,42 42,42 46,48" fill="rgba(244,159,42,0.35)"/></svg>',
+    compass: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><circle cx="32" cy="32" r="22" fill="rgba(16,37,74,0.84)" stroke="#6aa9e9" stroke-width="2.2"/><polygon class="svg-needle" points="32,14 38,32 32,50 26,32" fill="rgba(244,159,42,0.55)" stroke="#ffd27c" stroke-width="1.8"/></svg>',
+    book: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><g class="svg-book-body"><path d="M10 18 Q22 14 32 20 Q42 14 54 18 V48 Q42 43 32 49 Q22 43 10 48 Z" fill="rgba(16,37,74,0.88)" stroke="#ffd27c" stroke-width="2.2"/><line x1="32" y1="20" x2="32" y2="49" stroke="#6aa9e9" stroke-width="2"/></g></svg>',
+    heart: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path class="svg-heart-path" d="M32 52 C14 39 10 25 18 17 C24 11 30 16 32 21 C34 16 40 11 46 17 C54 25 50 39 32 52 Z" fill="rgba(244,159,42,0.28)" stroke="#ffd27c" stroke-width="2.2"/></svg>',
+    trophy: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path d="M18 14 H46 V28 C46 37 40 42 32 42 C24 42 18 37 18 28 Z" fill="rgba(244,159,42,0.32)" stroke="#ffd27c" stroke-width="2.4"/><rect x="29" y="42" width="6" height="8" fill="#ffd27c"/><rect x="22" y="50" width="20" height="4" rx="2" fill="#f49f2a"/><polygon class="svg-trophy-star" points="32,20 34,26 40,26 35,29 37,35 32,31 27,35 29,29 24,26 30,26" fill="#fff4d8"/></svg>',
+    hourglass: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path class="svg-glass-body" d="M18 12 H46 M18 52 H46 M21 12 L32 32 L43 12 M21 52 L32 32 L43 52" fill="rgba(244,159,42,0.18)" stroke="#6aa9e9" stroke-width="2.2" stroke-linejoin="round"/></svg>'
   };
 
   const WRAPPED_CORNER_PLAN = [
@@ -1269,9 +1350,112 @@
     ]
   ];
 
+  function animateWrappedSvgMotion(box, key, delaySec) {
+    if (!hasGSAP || prefersReducedMotion) return;
+
+    if (key === 'watch') {
+      const minHand = box.querySelector('.svg-hand-min');
+      const hrHand = box.querySelector('.svg-hand-hr');
+      if (minHand) {
+        gsap.to(minHand, { rotation: 360, svgOrigin: '32 35', duration: 3.2, delay: delaySec, repeat: -1, ease: 'none' });
+      }
+      if (hrHand) {
+        gsap.to(hrHand, { rotation: 60, svgOrigin: '32 35', duration: 1.8, delay: delaySec, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+      }
+    } else if (key === 'bolt') {
+      const core = box.querySelector('.svg-bolt-core');
+      if (core) {
+        gsap.fromTo(
+          core,
+          { scale: 0.82, opacity: 0.5, svgOrigin: '32 32' },
+          { scale: 1.24, opacity: 1, duration: 0.22, delay: delaySec + 0.15, repeat: 3, yoyo: true, ease: 'power2.out' }
+        );
+      }
+    } else if (key === 'pen') {
+      const penBody = box.querySelector('.svg-pen-body');
+      if (penBody) {
+        gsap.to(penBody, {
+          keyframes: [
+            { x: -4, y: 3, rotation: -6, duration: 0.18 },
+            { x: 3, y: -2, rotation: 5, duration: 0.18 },
+            { x: -3, y: 2, rotation: -4, duration: 0.18 },
+            { x: 0, y: 0, rotation: 0, duration: 0.24 }
+          ],
+          svgOrigin: '32 32',
+          delay: delaySec + 0.2,
+          repeat: -1,
+          repeatDelay: 2.2
+        });
+      }
+    } else if (key === 'letter') {
+      const seal = box.querySelector('.svg-letter-seal');
+      if (seal) {
+        gsap.to(seal, { scale: 1.35, svgOrigin: '32 35', duration: 0.45, delay: delaySec + 0.2, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+      }
+    } else if (key === 'megaphone') {
+      const w1 = box.querySelector('.svg-wave-1');
+      const w2 = box.querySelector('.svg-wave-2');
+      if (w1) gsap.fromTo(w1, { opacity: 0.25, x: -2 }, { opacity: 1, x: 2, duration: 0.55, delay: delaySec, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+      if (w2) gsap.fromTo(w2, { opacity: 0.2, x: -3 }, { opacity: 1, x: 3, duration: 0.55, delay: delaySec + 0.22, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+    } else if (key === 'rings') {
+      const rL = box.querySelector('.svg-ring-l');
+      const rR = box.querySelector('.svg-ring-r');
+      if (rL) gsap.fromTo(rL, { x: -5 }, { x: 2, duration: 0.85, delay: delaySec, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+      if (rR) gsap.fromTo(rR, { x: 5 }, { x: -2, duration: 0.85, delay: delaySec, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+    } else if (key === 'bubble') {
+      const dots = box.querySelectorAll('.svg-dot-1, .svg-dot-2, .svg-dot-3');
+      if (dots.length) {
+        gsap.to(dots, { y: -4, duration: 0.35, stagger: 0.14, delay: delaySec, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+      }
+    } else if (key === 'bulb') {
+      const rays = box.querySelector('.svg-bulb-rays');
+      if (rays) {
+        gsap.fromTo(rays, { opacity: 0.3, scale: 0.85, svgOrigin: '32 14' }, { opacity: 1, scale: 1.2, duration: 0.65, delay: delaySec, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+      }
+    } else if (key === 'shield') {
+      const chk = box.querySelector('.svg-check');
+      if (chk) {
+        gsap.fromTo(chk, { scale: 0.65, svgOrigin: '32 31' }, { scale: 1.18, duration: 0.4, delay: delaySec + 0.2, yoyo: true, repeat: 1, ease: 'back.out(2)' });
+      }
+    } else if (key === 'cassette') {
+      const rL = box.querySelector('.svg-reel-l');
+      const rR = box.querySelector('.svg-reel-r');
+      if (rL) gsap.to(rL, { rotation: 360, svgOrigin: '24 30', duration: 2.2, delay: delaySec, repeat: -1, ease: 'none' });
+      if (rR) gsap.to(rR, { rotation: 360, svgOrigin: '40 30', duration: 2.2, delay: delaySec, repeat: -1, ease: 'none' });
+    } else if (key === 'compass') {
+      const needle = box.querySelector('.svg-needle');
+      if (needle) {
+        gsap.fromTo(needle, { rotation: -38, svgOrigin: '32 32' }, { rotation: 24, svgOrigin: '32 32', duration: 1.35, delay: delaySec, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+      }
+    } else if (key === 'book') {
+      const body = box.querySelector('.svg-book-body');
+      if (body) {
+        gsap.fromTo(body, { scaleX: 0.9, svgOrigin: '32 33' }, { scaleX: 1.06, svgOrigin: '32 33', duration: 1.2, delay: delaySec, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+      }
+    } else if (key === 'heart') {
+      const heart = box.querySelector('.svg-heart-path');
+      if (heart) {
+        gsap.to(heart, { scale: 1.18, svgOrigin: '32 33', duration: 0.45, delay: delaySec, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+      }
+    } else if (key === 'trophy') {
+      const star = box.querySelector('.svg-trophy-star');
+      if (star) {
+        gsap.to(star, { rotation: 360, scale: 1.2, svgOrigin: '32 28', duration: 3.6, delay: delaySec, repeat: -1, ease: 'none' });
+      }
+    } else if (key === 'hourglass') {
+      const glass = box.querySelector('.svg-glass-body');
+      if (glass) {
+        gsap.to(glass, { rotation: 180, svgOrigin: '32 32', duration: 1.1, delay: delaySec + 0.5, repeat: -1, repeatDelay: 2.0, ease: 'power2.inOut' });
+      }
+    }
+  }
+
   function populateWrappedDeco(idx) {
     const wrap = document.getElementById('wrappedSlideDeco');
     if (!wrap) return;
+    if (hasGSAP) {
+      gsap.killTweensOf(wrap.querySelectorAll('*'));
+    }
     wrap.innerHTML = '';
 
     const items = WRAPPED_CORNER_PLAN[idx % WRAPPED_CORNER_PLAN.length];
@@ -1288,6 +1472,10 @@
       if (!hasGSAP || prefersReducedMotion) return;
 
       const baseDelay = ii * 0.18;
+      if (item.kind === 'svg') {
+        animateWrappedSvgMotion(box, item.key, baseDelay);
+      }
+
       if (item.action === 'cekrek') {
         gsap.fromTo(
           box,
@@ -1355,9 +1543,9 @@
       } else if (item.action === 'spin') {
         gsap.fromTo(
           box,
-          { opacity: 0, scale: 0.7, rotation: -90 },
+          { opacity: 0, scale: 0.7, rotation: -40 },
           {
-            opacity: 0.84,
+            opacity: 0.88,
             scale: 1,
             rotation: 0,
             duration: 0.75,
@@ -1371,7 +1559,7 @@
           box,
           { opacity: 0, scale: 0.75, y: 12 },
           {
-            opacity: item.kind === 'img' ? 1 : 0.82,
+            opacity: item.kind === 'img' ? 1 : 0.86,
             scale: 1,
             y: 0,
             duration: 0.65,

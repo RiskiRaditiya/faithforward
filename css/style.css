@@ -1,5 +1,5 @@
 /* =========================================================
-   IMIP WRAPPED 2026 — KABINET MUHARRIK (V3)
+   IMIP WRAPPED 2026 | KABINET MUHARRIK (V11)
    ========================================================= */
 
 @font-face {
@@ -772,10 +772,12 @@ body.bg-navy-theme .ambient-ornaments {
 
 .spm-stamp {
   position: absolute;
-  left: 38px;
+  left: 32px;
   height: 56px;
-  opacity: 0.74;
+  z-index: 3;
+  opacity: 0.78;
   transform: rotate(-8deg);
+  mix-blend-mode: multiply;
   pointer-events: none;
 }
 
@@ -785,6 +787,7 @@ body.bg-navy-theme .ambient-ornaments {
   margin-left: 14px;
   z-index: 2;
   object-fit: contain;
+  mix-blend-mode: multiply;
 }
 
 .spm-signer-name {
@@ -873,115 +876,7 @@ body.bg-navy-theme .ambient-ornaments {
   height: 100%;
   overflow: hidden;
   z-index: 1;
-  background:
-    repeating-linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.015) 0px,
-      rgba(255, 255, 255, 0.015) 2px,
-      transparent 2px,
-      transparent 14px
-    ),
-    linear-gradient(180deg, #16232e 0%, #101923 68%, #0b1017 100%);
-}
-
-.room-wall-bg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.room-lamp-fixture {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.room-lamp-head {
-  position: absolute;
-  top: 18%;
-  left: -12px;
-  width: 58px;
-  height: 36px;
-  background: linear-gradient(135deg, #2b313c, #13161c);
-  border-radius: 20px 20px 6px 6px;
-  transform: rotate(34deg);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65), inset 0 -4px 8px rgba(255, 214, 145, 0.45);
-}
-
-.room-lamp-cone {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 85% 65% at 22% 24%, rgba(255, 214, 145, 0.22) 0%, rgba(255, 198, 120, 0.06) 45%, transparent 78%);
-}
-
-.room-desk-ledge {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 68px;
-  background: linear-gradient(180deg, #3c2618 0%, #24160d 45%, #160d07 100%);
-  border-top: 3px solid #5e3d27;
-  box-shadow: 0 -14px 34px rgba(0, 0, 0, 0.65);
-}
-
-.desk-books-left {
-  position: absolute;
-  left: 16px;
-  bottom: 44px;
-  width: 68px;
-  height: 24px;
-  background: linear-gradient(180deg, #274066 0%, #274066 44%, #18273e 44%, #82522d 52%, #82522d 100%);
-  border-radius: 3px;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
-}
-
-.desk-mug {
-  position: absolute;
-  left: 96px;
-  bottom: 44px;
-  width: 22px;
-  height: 20px;
-  background: linear-gradient(90deg, #f3ead7 0%, #d8cbb0 100%);
-  border-radius: 2px 2px 6px 6px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-}
-
-.desk-mug::after {
-  content: '';
-  position: absolute;
-  right: -6px;
-  top: 4px;
-  width: 7px;
-  height: 10px;
-  border: 2.5px solid #dfd3ba;
-  border-left: none;
-  border-radius: 0 6px 6px 0;
-}
-
-.desk-papers {
-  position: absolute;
-  left: 50%;
-  bottom: 36px;
-  width: 92px;
-  height: 22px;
-  transform: translateX(-50%) rotate(-4deg);
-  background: #f3ead6;
-  border-radius: 2px;
-  box-shadow: 8px 4px 0 -1px #e2d4b8, 0 6px 14px rgba(0, 0, 0, 0.45);
-  opacity: 0.9;
-}
-
-.desk-books-right {
-  position: absolute;
-  right: 18px;
-  bottom: 44px;
-  width: 64px;
-  height: 28px;
-  background: linear-gradient(180deg, #5d3622 0%, #5d3622 46%, #1f3354 50%, #1f3354 100%);
-  border-radius: 3px;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+  background: #0d141c;
 }
 
 .memory-viewport::after {
@@ -990,25 +885,179 @@ body.bg-navy-theme .ambient-ornaments {
   inset: 0;
   pointer-events: none;
   z-index: 8;
-  background: radial-gradient(circle at 50% 44%, rgba(255, 220, 160, 0.08) 0%, rgba(16, 10, 5, 0.25) 58%, rgba(6, 4, 2, 0.78) 100%);
+  background: radial-gradient(circle at 50% 44%, rgba(255, 220, 160, 0.05) 0%, rgba(10, 8, 6, 0.18) 64%, rgba(5, 4, 3, 0.52) 100%);
 }
 
-/* Anti-Flicker Detective Corkboard Mading Surface */
+/* Room-Integrated Zoomable World (2600x2240: Wall + Lamp + Corkboard + Desk) */
 .memory-world {
   position: absolute;
   top: 0;
   left: 0;
+  width: 2600px;
+  height: 2240px;
+  z-index: 2;
+  transform-origin: 0 0;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 3px,
+      transparent 3px,
+      transparent 68px
+    ),
+    linear-gradient(180deg, #1b2d3c 0%, #12202c 76%, #0c141d 100%);
+}
+
+.mading-board-frame {
+  position: absolute;
+  left: 200px;
+  top: 130px;
   width: 2200px;
   height: 1780px;
   z-index: 2;
-  transform-origin: 0 0;
   background-color: #926a44;
   background-image: url('../assets/brand/cork-texture.png');
   background-repeat: repeat;
   background-size: 256px 256px;
-  border: 22px solid #4a2e19;
-  border-radius: 16px;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+  border: 24px solid #4a2e19;
+  border-radius: 14px;
+  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.72), inset 0 0 24px rgba(32, 16, 6, 0.45);
+}
+
+.room-lamp-fixture {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.room-lamp-arm {
+  position: absolute;
+  left: -10px;
+  top: 340px;
+  width: 170px;
+  height: 18px;
+  background: linear-gradient(180deg, #3b4454, #171b22);
+  border-radius: 8px;
+  transform: rotate(-18deg);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6);
+}
+
+.room-lamp-head {
+  position: absolute;
+  top: 270px;
+  left: 88px;
+  width: 180px;
+  height: 112px;
+  background: linear-gradient(140deg, #364152 0%, #171c24 68%, #0e1116 100%);
+  border-radius: 90px 90px 18px 18px;
+  transform: rotate(28deg);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.7);
+}
+
+.room-lamp-bulb {
+  position: absolute;
+  top: 356px;
+  left: 162px;
+  width: 112px;
+  height: 34px;
+  border-radius: 50%;
+  transform: rotate(28deg);
+  background: radial-gradient(circle, #fff8df 0%, #ffcf72 55%, rgba(255, 180, 70, 0) 100%);
+  box-shadow: 0 0 65px 28px rgba(255, 208, 118, 0.55);
+}
+
+.room-lamp-cone {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 1400px 980px at 310px 460px, rgba(255, 214, 132, 0.34) 0%, rgba(255, 192, 102, 0.14) 44%, transparent 74%);
+}
+
+.room-desk-ledge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1930px;
+  height: 310px;
+  z-index: 5;
+  background: linear-gradient(180deg, #523420 0%, #382214 26%, #24150c 72%, #150c07 100%);
+  border-top: 10px solid #724a2e;
+  box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.68);
+}
+
+.desk-books-left {
+  position: absolute;
+  left: 150px;
+  top: -102px;
+  width: 320px;
+  height: 110px;
+  background: linear-gradient(180deg, #274066 0%, #274066 44%, #18273e 44%, #82522d 50%, #82522d 100%);
+  border-radius: 8px;
+  border-left: 18px solid #dfd2b5;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.62);
+}
+
+.desk-mug {
+  position: absolute;
+  left: 540px;
+  top: -110px;
+  width: 108px;
+  height: 116px;
+  background: linear-gradient(90deg, #f3ead7 0%, #d8cbb0 65%, #bfb196 100%);
+  border-radius: 6px 6px 26px 26px;
+  border-top: 10px solid #6b4125;
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.56);
+}
+
+.desk-mug::after {
+  content: '';
+  position: absolute;
+  right: -28px;
+  top: 22px;
+  width: 32px;
+  height: 52px;
+  border: 11px solid #dfd3ba;
+  border-left: none;
+  border-radius: 0 26px 26px 0;
+}
+
+.desk-papers {
+  position: absolute;
+  left: 1140px;
+  top: -46px;
+  width: 380px;
+  height: 96px;
+  transform: rotate(-4deg);
+  background: #f3ead6;
+  border-radius: 6px;
+  box-shadow: 26px 14px 0 -2px #e2d4b8, 0 20px 36px rgba(0, 0, 0, 0.5);
+  opacity: 0.94;
+}
+
+.desk-polaroid-stack {
+  position: absolute;
+  left: 1620px;
+  top: -40px;
+  width: 210px;
+  height: 90px;
+  background: #fbf6eb;
+  border-radius: 6px;
+  border-top: 22px solid #2b2621;
+  transform: rotate(7deg);
+  box-shadow: -34px 12px 0 0 #eae0cc, 0 16px 32px rgba(0, 0, 0, 0.52);
+}
+
+.desk-books-right {
+  position: absolute;
+  right: 160px;
+  top: -124px;
+  width: 310px;
+  height: 132px;
+  background: linear-gradient(180deg, #5d3622 0%, #5d3622 46%, #1f3354 50%, #1f3354 100%);
+  border-radius: 8px;
+  border-right: 18px solid #d9cbb0;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.62);
 }
 
 .mading-bg-photo {
@@ -1599,122 +1648,6 @@ body.bg-navy-theme .ambient-ornaments {
   color: rgba(255, 255, 255, 0.85);
 }
 
-.phone-ig-view {
-  position: absolute;
-  inset: 32px 10px 10px;
-  opacity: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.phone-ig-profile {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  background: rgba(18, 38, 76, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
-}
-
-.phone-ig-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  object-fit: cover;
-  border: 1.5px solid var(--orange);
-  background: #fff;
-}
-
-.phone-ig-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  text-align: left;
-}
-
-.phone-ig-meta strong {
-  font-size: 0.74rem;
-  color: #fff;
-}
-
-.phone-ig-meta span {
-  font-size: 0.54rem;
-  color: rgba(255, 255, 255, 0.76);
-}
-
-.phone-ig-banner {
-  background: linear-gradient(90deg, rgba(22, 51, 99, 0.92), rgba(244, 159, 42, 0.28));
-  border: 1px solid rgba(244, 159, 42, 0.42);
-  border-radius: 8px;
-  padding: 5px 8px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.phone-ig-banner small {
-  font-size: 0.46rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  color: #ffd38e;
-}
-
-.phone-ig-banner span {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 0.68rem;
-  color: #fff;
-}
-
-.phone-ig-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 3px;
-  flex: 1;
-  align-content: start;
-}
-
-.phone-ig-grid img,
-.phone-mini-info-tile {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: 1;
-  border-radius: 3px;
-}
-
-.phone-ig-grid img {
-  object-fit: cover;
-  display: block;
-}
-
-.phone-mini-info-tile {
-  background: linear-gradient(150deg, #132d58 0%, #091731 100%);
-  border: 1px solid rgba(244, 159, 42, 0.36);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 2px;
-}
-
-.phone-mini-info-tile small {
-  font-size: 0.42rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  color: var(--orange);
-}
-
-.phone-mini-info-tile strong {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 0.78rem;
-  color: #fff;
-}
-
 .film-end-bridge {
   display: none;
   position: fixed;
@@ -2162,28 +2095,28 @@ dialog.muharrik-dialog::backdrop {
   pointer-events: none;
 }
 
-/* Half-Height Message Sheet */
+/* Compact Instagram Dark-Mode Komentar Bottom Sheet (Fits Content Tightly) */
 .ig-person-sheet {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  min-height: 46%;
-  max-height: 62%;
+  height: auto;
+  max-height: 68%;
+  overflow-y: auto;
   z-index: 6;
-  padding: 20px 18px 22px;
-  background: linear-gradient(180deg, rgba(12, 26, 52, 0.88) 0%, rgba(7, 15, 30, 0.96) 100%);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid rgba(244, 159, 42, 0.45);
-  border-radius: 20px 20px 0 0;
+  padding: 8px 14px 12px;
+  background: #1a1f29;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.65);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 6px;
+  gap: 10px;
   transform: translateY(105%);
   opacity: 0;
   pointer-events: none;
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
 }
 
 .ig-slide-stage.is-revealed .ig-person-sheet {
@@ -2192,40 +2125,161 @@ dialog.muharrik-dialog::backdrop {
   pointer-events: auto;
 }
 
+.ig-sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  margin: 0 auto 2px;
+  flex-shrink: 0;
+}
+
+.ig-sheet-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ig-sheet-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
 .ig-sheet-close {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 30px;
-  height: 30px;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
   color: #fff;
-  font-size: 1.1rem;
+  font-size: 1rem;
+  line-height: 1;
   cursor: pointer;
 }
 
-.spotlight-role {
-  font-size: 0.72rem;
+.ig-comment-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+}
+
+.ig-comment-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: #ffffff;
+  padding: 2px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.ig-comment-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ig-comment-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 2px;
+}
+
+.ig-comment-user {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ig-comment-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #3897f0;
+  color: #ffffff;
+  font-size: 0.56rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+}
+
+.spotlight-role {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--orange);
-  padding-right: 32px;
+  color: #f49f2a;
+}
+
+.ig-comment-text {
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: #eef3fb;
 }
 
 .spotlight-name {
-  font-size: 1.25rem;
+  display: inline;
+  font-size: 0.84rem;
   font-weight: 800;
-  color: #fff;
+  color: #ffffff;
+  margin-right: 5px;
 }
 
 .spotlight-message {
-  font-size: 0.92rem;
-  line-height: 1.62;
-  color: #edf3fd;
+  display: inline;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: rgba(238, 243, 251, 0.92);
+}
+
+.ig-comment-submeta {
+  display: block;
   margin-top: 4px;
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.ig-comment-like {
+  background: none;
+  border: none;
+  padding: 4px;
+  font-size: 0.96rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.ig-emoji-bar {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ig-quick-emoji {
+  background: none;
+  border: none;
+  font-size: 1.18rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+  transition: transform 0.16s ease;
+}
+
+.ig-quick-emoji:active {
+  transform: scale(1.25);
 }
 
 .ig-slide-badge {
@@ -2294,8 +2348,39 @@ dialog.muharrik-dialog::backdrop {
 
 .ig-action-left {
   display: flex;
+  align-items: center;
   gap: 14px;
   font-size: 1.15rem;
+}
+
+.ig-like-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 1.26rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ig-like-btn.is-liked {
+  animation: heartPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ig-action-icon {
+  display: inline-flex;
+  align-items: center;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.36); }
+  100% { transform: scale(1); }
 }
 
 .ig-tap-person-hint {
@@ -2500,19 +2585,6 @@ dialog.muharrik-dialog::backdrop {
   user-select: none;
   animation: floatDrift 11s ease-in-out infinite;
 }
-
-.wrapped-star {
-  position: absolute;
-  width: 72px;
-  height: 72px;
-  object-fit: contain;
-  opacity: 0.22;
-  filter: blur(0.5px);
-  animation: floatDrift 9s ease-in-out infinite;
-}
-
-.wrapped-star.ws-1 { top: 14%; right: 6%; }
-.wrapped-star.ws-2 { bottom: 18%; left: 5%; width: 54px; height: 54px; animation-delay: -4s; }
 
 .wrapped-orb {
   position: absolute;
