@@ -48,20 +48,83 @@
             <span class="phone-swipe-label">Geser ke atas untuk membuka</span>
           </div>
         </div>
-        <!-- Stage 2: Phone Home Screen with IG App Icon -->
+        <!-- Stage 2: 2-Page Swipeable Phone Home Screen with Multiple Apps -->
         <div class="phone-home-view" id="phoneHomeView">
           <div class="phone-home-clock">
             <strong>20:26</strong>
             <span>Kabinet Muharrik LDK IMIP</span>
           </div>
-          <div class="phone-app-row">
-            <div class="phone-app-item is-ig" id="phoneIgAppIcon">
-              <div class="phone-ig-icon-box">
-                <span class="phone-ig-icon-cam"></span>
-                <span class="phone-tap-ripple" id="phoneTapRipple"></span>
+          <div class="phone-pages-viewport">
+            <div class="phone-pages-track" id="phoneHomeTrack">
+              <div class="phone-app-page">
+                <div class="phone-app-grid">
+                  <div class="phone-app-item">
+                    <div class="phone-app-box app-cal">📅</div>
+                    <span>Kalender</span>
+                  </div>
+                  <div class="phone-app-item">
+                    <div class="phone-app-box app-gallery">🖼️</div>
+                    <span>Galeri</span>
+                  </div>
+                  <div class="phone-app-item">
+                    <div class="phone-app-box app-notes">📝</div>
+                    <span>Catatan</span>
+                  </div>
+                  <div class="phone-app-item">
+                    <div class="phone-app-box app-cam">📷</div>
+                    <span>Kamera</span>
+                  </div>
+                  <div class="phone-app-item">
+                    <div class="phone-app-box app-quran">📖</div>
+                    <span>Al-Qur'an</span>
+                  </div>
+                  <div class="phone-app-item">
+                    <div class="phone-app-box app-music">🎵</div>
+                    <span>Musik</span>
+                  </div>
+                </div>
               </div>
-              <span>Instagram</span>
+              <div class="phone-app-page">
+                <div class="phone-app-grid">
+                  <div class="phone-app-item">
+                    <div class="phone-app-box app-wa">💬</div>
+                    <span>WhatsApp</span>
+                  </div>
+                  <div class="phone-app-item">
+                    <div class="phone-app-box app-drive">📁</div>
+                    <span>Drive</span>
+                  </div>
+                  <div class="phone-app-item is-ig" id="phoneIgAppIcon">
+                    <div class="phone-ig-icon-box">
+                      <span class="phone-ig-icon-cam"></span>
+                      <span class="phone-tap-ripple" id="phoneTapRipple"></span>
+                    </div>
+                    <span>Instagram</span>
+                  </div>
+                  <div class="phone-app-item">
+                    <div class="phone-app-box app-yt">▶️</div>
+                    <span>YouTube</span>
+                  </div>
+                  <div class="phone-app-item">
+                    <div class="phone-app-box app-map">📍</div>
+                    <span>Peta</span>
+                  </div>
+                  <div class="phone-app-item">
+                    <div class="phone-app-box app-settings">⚙️</div>
+                    <span>Setelan</span>
+                  </div>
+                </div>
+              </div>
             </div>
+          </div>
+          <div class="phone-page-dots" aria-hidden="true">
+            <span class="phone-dot is-active" id="phoneDot1"></span>
+            <span class="phone-dot" id="phoneDot2"></span>
+          </div>
+          <div class="phone-dock" aria-hidden="true">
+            <span>📞</span>
+            <span>✉️</span>
+            <span>🌐</span>
           </div>
         </div>
         <!-- Stage 3: Centered Animated Instagram -> Kabinet Muharrik Splash -->

@@ -1437,7 +1437,8 @@ body.bg-navy-theme .ambient-ornaments {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 26px 8px 30px;
+  padding: 12px 4px 8px;
+  gap: 10px;
 }
 
 .phone-home-clock {
@@ -1448,7 +1449,7 @@ body.bg-navy-theme .ambient-ornaments {
 }
 
 .phone-home-clock strong {
-  font-size: 2.35rem;
+  font-size: 1.85rem;
   font-weight: 800;
   letter-spacing: 0.03em;
   color: #fff;
@@ -1462,9 +1463,27 @@ body.bg-navy-theme .ambient-ornaments {
   text-transform: uppercase;
 }
 
-.phone-app-row {
+.phone-pages-viewport {
+  width: 100%;
+  overflow: hidden;
+}
+
+.phone-pages-track {
   display: flex;
-  justify-content: center;
+  width: 200%;
+  will-change: transform;
+}
+
+.phone-app-page {
+  width: 50%;
+  flex-shrink: 0;
+  padding: 2px 4px;
+}
+
+.phone-app-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 6px;
   width: 100%;
 }
 
@@ -1472,20 +1491,73 @@ body.bg-navy-theme .ambient-ornaments {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .phone-app-item span {
-  font-size: 0.66rem;
+  font-size: 0.54rem;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+}
+
+.phone-app-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+}
+
+.app-cal { background: linear-gradient(145deg, #f8fafc, #cbd5e1); }
+.app-gallery { background: linear-gradient(145deg, #38bdf8, #2563eb); }
+.app-notes { background: linear-gradient(145deg, #fde047, #eab308); }
+.app-cam { background: linear-gradient(145deg, #475569, #1e293b); }
+.app-quran { background: linear-gradient(145deg, #10b981, #047857); }
+.app-music { background: linear-gradient(145deg, #fb7185, #e11d48); }
+.app-wa { background: linear-gradient(145deg, #4ade80, #16a34a); }
+.app-drive { background: linear-gradient(145deg, #60a5fa, #1d4ed8); }
+.app-yt { background: linear-gradient(145deg, #ef4444, #b91c1c); }
+.app-map { background: linear-gradient(145deg, #34d399, #0d9488); }
+.app-settings { background: linear-gradient(145deg, #64748b, #334155); }
+
+.phone-page-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.32);
+  transition: all 0.3s ease;
+}
+
+.phone-dot.is-active {
+  width: 14px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.phone-dock {
+  display: flex;
+  gap: 14px;
+  padding: 7px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.95rem;
 }
 
 .phone-ig-icon-box {
   position: relative;
-  width: 56px;
-  height: 56px;
-  border-radius: 15px;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
   background: linear-gradient(135deg, #f58529 0%, #dd2a7b 52%, #8134af 82%, #515bd4 100%);
   display: grid;
   place-items: center;
@@ -1517,6 +1589,25 @@ body.bg-navy-theme .ambient-ornaments {
   height: 3.5px;
   border-radius: 999px;
   background: #fff;
+}
+
+.phone-ig-icon-box .phone-ig-icon-cam {
+  width: 22px;
+  height: 22px;
+  border-width: 2.1px;
+  border-radius: 7px;
+}
+
+.phone-ig-icon-box .phone-ig-icon-cam::before {
+  inset: 4.5px;
+  border-width: 2px;
+}
+
+.phone-ig-icon-box .phone-ig-icon-cam::after {
+  top: 2.5px;
+  right: 2.5px;
+  width: 2.8px;
+  height: 2.8px;
 }
 
 .phone-tap-ripple {
@@ -1612,13 +1703,32 @@ body.bg-navy-theme .ambient-ornaments {
 }
 
 .phone-splash-ig-logo {
-  width: 62px;
-  height: 62px;
-  border-radius: 18px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   background: linear-gradient(135deg, #f58529 0%, #dd2a7b 52%, #8134af 82%, #515bd4 100%);
   display: grid;
   place-items: center;
   box-shadow: 0 12px 28px rgba(221, 42, 123, 0.42);
+}
+
+.phone-splash-ig-logo .phone-ig-icon-cam {
+  width: 20px;
+  height: 20px;
+  border-width: 2px;
+  border-radius: 6px;
+}
+
+.phone-splash-ig-logo .phone-ig-icon-cam::before {
+  inset: 4px;
+  border-width: 1.8px;
+}
+
+.phone-splash-ig-logo .phone-ig-icon-cam::after {
+  top: 2px;
+  right: 2px;
+  width: 2.5px;
+  height: 2.5px;
 }
 
 .phone-splash-brand {
@@ -1637,20 +1747,20 @@ body.bg-navy-theme .ambient-ornaments {
 }
 
 .phone-splash-logos img {
-  height: 28px;
+  height: 32px;
   width: auto;
   object-fit: contain;
 }
 
 .phone-splash-brand strong {
-  font-size: 0.92rem;
+  font-size: 1.08rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--orange);
 }
 
 .phone-splash-brand span:last-child {
-  font-size: 0.66rem;
+  font-size: 0.74rem;
   color: rgba(255, 255, 255, 0.85);
 }
 

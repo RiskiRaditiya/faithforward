@@ -47,7 +47,7 @@
     state.currentPhase = nextPhaseId;
     if (nextPhaseId === 'phaseInstagram' || nextPhaseId === 'phaseWrapped') {
       if (SOUND.activeTrack !== 'upbeat') {
-        SOUND.startTrackWithSlowFadeIn('upbeat', 3000);
+        SOUND.startTrackWithSlowFadeIn('upbeat', 4800);
       }
     } else if (nextPhaseId === 'phaseClosing') {
       SOUND.sequentialSwitch('calm', 1500, 350, 2600);
@@ -822,6 +822,11 @@
         world.style.transform = `translate(${targetX}px, ${targetY}px) scale(${zoom})`;
       }
 
+      if (i === events.length - 1) {
+        SOUND.fadeOutCurrent(perEventMs + finaleMs - 300);
+        SOUND.preloadTrack('upbeat');
+      }
+
       await delay(perEventMs);
     }
 
@@ -839,7 +844,6 @@
         force3D: true
       });
     }
-    SOUND.fadeOutCurrent(2300);
     SOUND.preloadTrack('upbeat');
     await delay(finaleMs);
 
@@ -871,7 +875,7 @@
 
     document.getElementById('btnToInstagram').addEventListener('click', async () => {
       SOUND.playSparkle();
-      SOUND.startTrackWithSlowFadeIn('upbeat', 3200);
+      SOUND.startTrackWithSlowFadeIn('upbeat', 5600);
 
       const bridge = document.getElementById('filmEndBridge');
       const phoneOverlay = document.getElementById('phoneBootOverlay');
@@ -879,6 +883,9 @@
       const phoneLock = document.getElementById('phoneLockView');
       const phoneThumb = document.getElementById('phoneSwipeThumb');
       const phoneHome = document.getElementById('phoneHomeView');
+      const phoneHomeTrack = document.getElementById('phoneHomeTrack');
+      const phoneDot1 = document.getElementById('phoneDot1');
+      const phoneDot2 = document.getElementById('phoneDot2');
       const phoneSplash = document.getElementById('phoneSplashView');
       const phoneSplashLogo = document.getElementById('phoneSplashIgLogo');
       const phoneSplashBrand = document.getElementById('phoneSplashBrand');
@@ -897,12 +904,15 @@
       }
 
       // 3-Stage Phone Boot OVER visible Room-Framed Mading:
-      // 1. Lock Screen Swipe -> 2. Home Screen Tap IG -> 3. Centered Animated Splash (IG -> Muharrik) -> Direct Zoom into IG!
+      // 1. Lock Screen Swipe -> 2. Home Screen Page 1 -> Slide to Page 2 -> Tap IG -> 3. Centered Animated Splash -> Direct Zoom into IG!
       if (phoneOverlay && hasGSAP && !prefersReducedMotion) {
         if (phoneBarTitle) phoneBarTitle.textContent = 'Muharrik OS';
         gsap.set(phoneLock, { opacity: 1, y: 0 });
         gsap.set(phoneThumb, { y: 0, opacity: 0.9 });
         gsap.set(phoneHome, { opacity: 0, scale: 0.96 });
+        if (phoneHomeTrack) gsap.set(phoneHomeTrack, { xPercent: 0 });
+        if (phoneDot1) phoneDot1.classList.add('is-active');
+        if (phoneDot2) phoneDot2.classList.remove('is-active');
         gsap.set(phoneSplash, { opacity: 0 });
         gsap.set(phoneSplashLogo, { y: 26, scale: 0.85 });
         gsap.set(phoneSplashBrand, { opacity: 0, y: 18 });
@@ -919,14 +929,22 @@
         );
         await delay(950);
 
-        // Stage 1 -> 2: Gentle upward swipe on lock screen
+        // Stage 1 -> 2: Gentle upward swipe on lock screen into Home Screen Page 1
         await delay(650);
         gsap.to(phoneThumb, { y: -48, opacity: 0, duration: 0.52, ease: 'power2.inOut' });
         gsap.to(phoneLock, { y: -250, opacity: 0, duration: 0.65, ease: 'power2.inOut' });
         gsap.to(phoneHome, { opacity: 1, scale: 1, duration: 0.58, delay: 0.2, ease: 'power2.out' });
-        await delay(950);
+        await delay(850);
 
-        // Stage 2: Smooth tap pulse on Instagram App Icon
+        // Stage 2B: Horizontal slide to Home Screen Page 2 where Instagram lives
+        if (phoneHomeTrack) {
+          gsap.to(phoneHomeTrack, { xPercent: -50, duration: 0.78, ease: 'power2.inOut' });
+        }
+        if (phoneDot1) phoneDot1.classList.remove('is-active');
+        if (phoneDot2) phoneDot2.classList.add('is-active');
+        await delay(1050);
+
+        // Stage 2C: Smooth tap pulse on Instagram App Icon
         gsap.fromTo(phoneRipple, { opacity: 0.9, scale: 0.75 }, { opacity: 0, scale: 1.6, duration: 0.58, ease: 'power2.out' });
         gsap.fromTo(phoneApp, { scale: 1 }, { scale: 0.88, duration: 0.18, yoyo: true, repeat: 1 });
         await delay(520);
@@ -939,7 +957,7 @@
         await delay(880);
 
         // Stage 3B: Logo glides gently up, Kabinet Muharrik & LDK IMIP brand appears below
-        gsap.to(phoneSplashLogo, { y: -8, scale: 0.9, duration: 0.65, ease: 'power2.inOut' });
+        gsap.to(phoneSplashLogo, { y: -6, scale: 0.85, duration: 0.65, ease: 'power2.inOut' });
         gsap.fromTo(phoneSplashBrand, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.72, ease: 'power2.out' });
         await delay(1450);
 
