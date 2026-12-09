@@ -822,8 +822,9 @@
         world.style.transform = `translate(${targetX}px, ${targetY}px) scale(${zoom})`;
       }
 
-      if (i === events.length - 1) {
-        SOUND.fadeOutCurrent(perEventMs + finaleMs - 300);
+      if (i === Math.max(0, events.length - 2)) {
+        const remainingMs = (events.length - i) * perEventMs + finaleMs - 200;
+        SOUND.fadeCurrentTo(0.07, remainingMs);
         SOUND.preloadTrack('upbeat');
       }
 
@@ -914,8 +915,8 @@
         if (phoneDot1) phoneDot1.classList.add('is-active');
         if (phoneDot2) phoneDot2.classList.remove('is-active');
         gsap.set(phoneSplash, { opacity: 0 });
-        gsap.set(phoneSplashLogo, { y: 26, scale: 0.85 });
-        gsap.set(phoneSplashBrand, { opacity: 0, y: 18 });
+        gsap.set(phoneSplashLogo, { opacity: 0, y: 8, scale: 0.72 });
+        gsap.set(phoneSplashBrand, { opacity: 0, y: 14, scale: 0.94 });
         gsap.set(phoneRipple, { opacity: 0, scale: 0.7 });
 
         phoneOverlay.classList.add('is-visible');
@@ -953,13 +954,13 @@
         if (phoneBarTitle) phoneBarTitle.textContent = '';
         gsap.to(phoneHome, { opacity: 0, scale: 0.94, duration: 0.36 });
         gsap.to(phoneSplash, { opacity: 1, duration: 0.42 });
-        gsap.fromTo(phoneSplashLogo, { y: 26, scale: 0.72 }, { y: 26, scale: 1, duration: 0.58, ease: 'power2.out' });
-        await delay(880);
+        gsap.fromTo(phoneSplashLogo, { opacity: 0, y: 8, scale: 0.72 }, { opacity: 1, y: 0, scale: 1, duration: 0.52, ease: 'power2.out' });
+        await delay(820);
 
-        // Stage 3B: Logo glides gently up, Kabinet Muharrik & LDK IMIP brand appears below
-        gsap.to(phoneSplashLogo, { y: -6, scale: 0.85, duration: 0.65, ease: 'power2.inOut' });
-        gsap.fromTo(phoneSplashBrand, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.72, ease: 'power2.out' });
-        await delay(1450);
+        // Stage 3B: Instagram Logo fades out, replaced cleanly by Kabinet Muharrik & LDK IMIP centered alone
+        gsap.to(phoneSplashLogo, { opacity: 0, y: -14, scale: 0.68, duration: 0.42, ease: 'power2.in' });
+        gsap.fromTo(phoneSplashBrand, { opacity: 0, y: 14, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.68, delay: 0.22, ease: 'power2.out' });
+        await delay(1550);
 
         // Smooth breathing zoom straight from Splash into real #phaseInstagram
         gsap.to(phoneFrame, {
@@ -1669,6 +1670,35 @@
     state.wrappedTimerRAF = requestAnimationFrame(loop);
   }
 
+  function buildWrappedFrameHTML(s) {
+    if (s.frameType === 'portrait' && s.frameImg) {
+      return `
+        <div class="wrapped-dynamic-frame is-portrait">
+          <img src="${s.frameImg}" alt="${s.name}">
+        </div>`;
+    }
+    if (s.frameType === 'dept' && s.frameImg) {
+      return `
+        <div class="wrapped-dynamic-frame is-dept ${s.featured ? 'is-featured' : ''}">
+          <img src="${s.frameImg}" alt="${s.name}">
+        </div>`;
+    }
+    if (s.frameType === 'collage' && Array.isArray(s.frameImgs) && s.frameImgs.length) {
+      const classes = ['c-left', 'c-center', 'c-right'];
+      const cards = s.frameImgs
+        .slice(0, 3)
+        .map(
+          (src, idx) => `
+          <div class="wrapped-collage-card ${classes[idx] || 'c-center'}">
+            <img src="${src}" alt="${s.name}">
+          </div>`
+        )
+        .join('');
+      return `<div class="wrapped-collage-stage">${cards}</div>`;
+    }
+    return '';
+  }
+
   function buildSlideContentHTML(s) {
     if (s.type === 'stats') {
       return `
@@ -1688,9 +1718,11 @@
         </div>
       `;
     }
+    const frameHTML = buildWrappedFrameHTML(s);
     if (s.type === 'winner') {
       return `
         <span class="wrapped-hero-kicker">${s.badge}</span>
+        ${frameHTML}
         <h2 class="wrapped-giant-title is-gold">${s.name}</h2>
         <p class="wrapped-role-line">${s.title}</p>
         <p class="wrapped-dept-line">${s.role}</p>
@@ -1699,6 +1731,7 @@
     }
     return `
       <span class="wrapped-hero-kicker">${s.tag}</span>
+      ${frameHTML}
       <h2 class="wrapped-giant-title ${s.featured ? 'is-gold' : ''}">${s.name}</h2>
       <p class="wrapped-desc-line">${s.desc}</p>
     `;
@@ -1866,9 +1899,18 @@
         if (!okFade) return;
       }
     } else if (s.buildUp && !prefersReducedMotion) {
+      const mType = s.mysteryType || 'dept';
+      const mysteryLabels = {
+        ikhwan: 'IKHWAN TERBAIK',
+        akhwat: 'AKHWAT TERBAIK',
+        dept: 'APRESIASI DEPARTEMEN',
+        proker: 'MOMEN PROGRAM KERJA'
+      };
+      const mLabel = mysteryLabels[mType] || 'APRESIASI KABINET';
       stage.innerHTML = `
         <div class="wrapped-mystery-box">
-          <div class="wrapped-mystery-q">?</div>
+          <span class="wrapped-mystery-tag is-${mType}">${mLabel}</span>
+          <div class="wrapped-mystery-q is-${mType}">?</div>
           <p class="wrapped-buildup">${formatWords(s.buildUp)}</p>
         </div>`;
       if (hasGSAP) {
@@ -1924,6 +1966,14 @@
         { opacity: 0, y: 26, scale: 0.94 },
         { opacity: 1, y: 0, scale: 1, duration: 0.78, stagger: 0.15, ease: 'power3.out' }
       );
+      const collageCards = stage.querySelectorAll('.wrapped-collage-card');
+      if (collageCards.length) {
+        gsap.fromTo(
+          collageCards,
+          { opacity: 0, y: 24, scale: 0.82 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.68, stagger: 0.12, delay: 0.12, ease: 'back.out(1.4)' }
+        );
+      }
     }
 
     if (s.featured) {

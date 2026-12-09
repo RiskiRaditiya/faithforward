@@ -193,6 +193,37 @@ class SoundEngine {
     requestAnimationFrame(tick);
   }
 
+  fadeCurrentTo(targetVol = 0.07, durationMs = 12800) {
+    const token = ++this.fadeToken;
+    const tracks = [this.getTrackEl('calm'), this.getTrackEl('upbeat')].filter(
+      (el) => el && !el.paused
+    );
+    if (!tracks.length) return;
+
+    const startVolumes = tracks.map((el) => el.volume);
+    const startTime = performance.now();
+
+    const tick = (now) => {
+      if (token !== this.fadeToken) return;
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / durationMs, 1);
+      const eased = 0.5 - 0.5 * Math.cos(Math.PI * progress);
+
+      tracks.forEach((el, idx) => {
+        el.volume = Math.max(0, startVolumes[idx] + (targetVol - startVolumes[idx]) * eased);
+      });
+
+      if (progress < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        tracks.forEach((el) => {
+          el.volume = targetVol;
+        });
+      }
+    };
+    requestAnimationFrame(tick);
+  }
+
   startTrackWithSlowFadeIn(trackName, durationMs = 3200) {
     if (!this.trackVolumes[trackName]) return;
     const otherTrack = trackName === 'upbeat' ? 'calm' : 'upbeat';

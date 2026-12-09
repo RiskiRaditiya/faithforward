@@ -776,11 +776,12 @@ body.bg-navy-theme .ambient-ornaments {
 
 .spm-stamp {
   position: absolute;
-  left: 32px;
-  height: 56px;
-  z-index: 3;
-  opacity: 0.78;
-  transform: rotate(-8deg);
+  left: 50%;
+  top: 2px;
+  height: 58px;
+  z-index: 4;
+  opacity: 0.82;
+  transform: translateX(-50%) rotate(-8deg);
   mix-blend-mode: multiply;
   pointer-events: none;
 }
@@ -788,7 +789,7 @@ body.bg-navy-theme .ambient-ornaments {
 .spm-signature {
   position: relative;
   height: 54px;
-  margin-left: 14px;
+  margin-left: 0;
   z-index: 2;
   object-fit: contain;
   mix-blend-mode: multiply;
@@ -1695,14 +1696,16 @@ body.bg-navy-theme .ambient-ornaments {
 
 .phone-splash-center {
   position: relative;
+  width: 100%;
+  min-height: 150px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
 }
 
 .phone-splash-ig-logo {
+  position: absolute;
   width: 40px;
   height: 40px;
   border-radius: 12px;
@@ -1732,6 +1735,7 @@ body.bg-navy-theme .ambient-ornaments {
 }
 
 .phone-splash-brand {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2634,8 +2638,9 @@ dialog.muharrik-dialog::backdrop {
 }
 
 .wrapped-backdrop.has-photo #wrappedBackdropImg {
-  opacity: 0.28;
-  transform: scale(1.0);
+  opacity: 0.34;
+  filter: blur(14px) saturate(1.18) brightness(0.76);
+  transform: scale(1.08);
 }
 
 .wrapped-backdrop-scrim {
@@ -2829,7 +2834,41 @@ dialog.muharrik-dialog::backdrop {
   padding: 24px 12px;
 }
 
+.wrapped-mystery-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(14, 30, 58, 0.6);
+  color: #ffd38c;
+}
+
+.wrapped-mystery-tag.is-ikhwan {
+  border-color: rgba(244, 159, 42, 0.55);
+  color: #ffd38c;
+}
+
+.wrapped-mystery-tag.is-akhwat {
+  border-color: rgba(251, 146, 180, 0.52);
+  color: #ffd6e6;
+}
+
+.wrapped-mystery-tag.is-dept {
+  border-color: rgba(106, 169, 233, 0.55);
+  color: #b9ddff;
+}
+
+.wrapped-mystery-tag.is-proker {
+  border-color: rgba(255, 211, 140, 0.5);
+  background: rgba(244, 159, 42, 0.16);
+  color: #ffe2ad;
+}
+
 .wrapped-mystery-q {
+  position: relative;
   width: 84px;
   height: 84px;
   border-radius: 999px;
@@ -2843,6 +2882,192 @@ dialog.muharrik-dialog::backdrop {
   place-items: center;
   box-shadow: 0 0 40px rgba(244, 159, 42, 0.35);
   animation: pulsePrompt 1.6s ease-in-out infinite;
+}
+
+.wrapped-mystery-q.is-ikhwan {
+  border-radius: 50%;
+  border: 2.5px solid rgba(244, 159, 42, 0.78);
+  background: radial-gradient(circle at 35% 30%, rgba(244, 159, 42, 0.36), rgba(11, 25, 52, 0.85));
+  box-shadow: 0 0 42px rgba(244, 159, 42, 0.42);
+}
+
+.wrapped-mystery-q.is-ikhwan::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  border: 1.8px dashed rgba(255, 211, 140, 0.65);
+  animation: spinOrbitSlow 9s linear infinite;
+}
+
+.wrapped-mystery-q.is-akhwat {
+  border-radius: 38% 62% 55% 45% / 45% 42% 58% 55%;
+  border: 2.5px solid rgba(251, 146, 180, 0.72);
+  background: radial-gradient(circle at 35% 30%, rgba(251, 146, 180, 0.3), rgba(20, 32, 68, 0.82));
+  color: #ffe0ec;
+  box-shadow: 0 0 38px rgba(251, 146, 180, 0.34);
+  animation: frameMorphFloat 4.5s ease-in-out infinite;
+}
+
+.wrapped-mystery-q.is-dept {
+  border-radius: 22px;
+  border: 2.5px solid rgba(106, 169, 233, 0.78);
+  background: radial-gradient(circle at 30% 25%, rgba(106, 169, 233, 0.34), rgba(11, 26, 56, 0.88));
+  color: #d6ecff;
+  box-shadow: 0 0 38px rgba(106, 169, 233, 0.38), inset 0 0 0 4px rgba(244, 159, 42, 0.25);
+  animation: frameDeptFloat 4.2s ease-in-out infinite;
+}
+
+.wrapped-mystery-q.is-proker {
+  border-radius: 14px;
+  border: 2.5px solid rgba(255, 240, 205, 0.88);
+  background: linear-gradient(155deg, rgba(244, 159, 42, 0.34), rgba(14, 30, 58, 0.86));
+  color: #fff3d6;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 32px rgba(244, 159, 42, 0.34);
+  animation: mysteryRock 3.6s ease-in-out infinite;
+}
+
+@keyframes spinOrbitSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes mysteryRock {
+  0%, 100% { transform: rotate(-6deg) translateY(0px); }
+  50% { transform: rotate(6deg) translateY(-6px); }
+}
+
+@keyframes frameMorphFloat {
+  0%, 100% {
+    border-radius: 46% 54% 48% 52% / 40% 44% 56% 60%;
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  50% {
+    border-radius: 52% 48% 56% 44% / 48% 56% 44% 52%;
+    transform: translateY(-6px) rotate(1.5deg);
+  }
+}
+
+@keyframes frameDeptFloat {
+  0%, 100% { transform: translateY(0px) rotate(-1deg); }
+  50% { transform: translateY(-5px) rotate(1.2deg); }
+}
+
+.wrapped-dynamic-frame {
+  margin: 0 auto 12px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+}
+
+.wrapped-dynamic-frame img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.wrapped-dynamic-frame.is-portrait {
+  width: 138px;
+  height: 160px;
+  border-radius: 46% 54% 48% 52% / 40% 44% 56% 60%;
+  border: 2.5px solid rgba(255, 211, 140, 0.74);
+  animation: frameMorphFloat 7s ease-in-out infinite;
+}
+
+.wrapped-dynamic-frame.is-portrait img {
+  object-position: center 18%;
+}
+
+.wrapped-dynamic-frame.is-dept {
+  width: min(226px, 68vw);
+  aspect-ratio: 16 / 10;
+  border-radius: 20px 8px 20px 8px;
+  border: 2px solid rgba(106, 169, 233, 0.68);
+  animation: frameDeptFloat 6.5s ease-in-out infinite;
+}
+
+.wrapped-dynamic-frame.is-dept.is-featured {
+  border-color: rgba(255, 211, 140, 0.85);
+  box-shadow: 0 18px 44px rgba(244, 159, 42, 0.34);
+}
+
+.wrapped-collage-stage {
+  position: relative;
+  width: min(280px, 84vw);
+  height: 132px;
+  margin: 0 auto 12px;
+}
+
+.wrapped-collage-card {
+  position: absolute;
+  top: 6px;
+  width: 108px;
+  height: 112px;
+  border-radius: 14px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.wrapped-collage-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+.wrapped-collage-card.c-left {
+  left: 8px;
+  z-index: 1;
+  transform: rotate(-10deg) translateY(6px);
+  animation: collageFloatA 5.8s ease-in-out infinite;
+}
+
+.wrapped-collage-card.c-center {
+  left: 50%;
+  top: 0;
+  margin-left: -56px;
+  width: 112px;
+  height: 118px;
+  z-index: 3;
+  animation: collageFloatB 5.2s ease-in-out infinite;
+}
+
+.wrapped-collage-card.c-right {
+  right: 8px;
+  z-index: 2;
+  transform: rotate(10deg) translateY(8px);
+  animation: collageFloatC 6.2s ease-in-out infinite;
+}
+
+@keyframes collageFloatA {
+  0%, 100% { transform: rotate(-10deg) translateY(6px); }
+  50% { transform: rotate(-7deg) translateY(-1px); }
+}
+
+@keyframes collageFloatB {
+  0%, 100% { transform: rotate(0deg) translateY(0px); }
+  50% { transform: rotate(1.5deg) translateY(-5px); }
+}
+
+@keyframes collageFloatC {
+  0%, 100% { transform: rotate(10deg) translateY(8px); }
+  50% { transform: rotate(7deg) translateY(1px); }
+}
+
+.wrapped-stage:has(.wrapped-dynamic-frame) .wrapped-giant-title,
+.wrapped-stage:has(.wrapped-collage-stage) .wrapped-giant-title {
+  font-size: clamp(1.5rem, 6.2vw, 2.35rem);
+}
+
+.wrapped-stage:has(.wrapped-dynamic-frame) .wrapped-desc-line,
+.wrapped-stage:has(.wrapped-collage-stage) .wrapped-desc-line {
+  margin-top: 10px;
+  font-size: clamp(0.88rem, 2.5vw, 1.04rem);
+  line-height: 1.52;
 }
 
 .wrapped-buildup {
