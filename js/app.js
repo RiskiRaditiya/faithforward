@@ -257,6 +257,10 @@
     if (prefersReducedMotion) return;
 
     function tick() {
+      if (state.currentPhase === 'phaseFilm' && bursts.length === 0) {
+        requestAnimationFrame(tick);
+        return;
+      }
       ctx.clearRect(0, 0, width, height);
 
       for (const p of particles) {
@@ -602,35 +606,33 @@
       <path d="${pathD}" fill="none" stroke="#c23326" stroke-width="2.5" stroke-linecap="round"/>
     `;
 
-    // 2. Pin rich Mading collage layers: 14 faded dokum polaroids + 8 vintage clippings + 12 cabinet ornaments
+    // 2. Pin rich Mading collage layers with strict geometric clearance (ZERO overlap under any cluster!)
     if (decoWrap) {
       decoWrap.innerHTML = '';
+
+      const isClearOfClusters = (x, y, padX, padY) => {
+        if (Math.abs(x - 1100) < 300 && y < 140) return false;
+        return !events.some((ev) => Math.abs(x - ev.bx) < padX && Math.abs(y - ev.by) < padY);
+      };
 
       const bgPhotos = [
         { src: 'assets/dokum/raker-2.jpg', x: 580, y: 175, rot: -11 },
         { src: 'assets/dokum/ramadhan-2.jpg', x: 1105, y: 185, rot: 9 },
-        { src: 'assets/dokum/halal-bihalal-2.jpg', x: 1630, y: 175, rot: -7 },
+        { src: 'assets/dokum/halal-bihalal-2.jpg', x: 1625, y: 175, rot: -7 },
         { src: 'assets/dokum/dauroh-2.jpg', x: 575, y: 495, rot: 12 },
         { src: 'assets/dokum/ukm-day-2.jpg', x: 1095, y: 485, rot: -9 },
         { src: 'assets/dokum/qurmedia-2.jpg', x: 1620, y: 495, rot: 8 },
         { src: 'assets/dokum/bebenah-2.jpg', x: 575, y: 880, rot: -10 },
         { src: 'assets/dokum/open-house-2.jpg', x: 1100, y: 875, rot: 11 },
         { src: 'assets/dokum/gema-maulid-2.jpg', x: 1625, y: 880, rot: -8 },
-        { src: 'assets/dokum/imip-mengajar-2.jpg', x: 575, y: 1255, rot: 9 },
+        { src: 'assets/dokum/imip-mengajar-2.jpg', x: 575, y: 1235, rot: 9 },
         { src: 'assets/dokum/rihlah-2.jpg', x: 1320, y: 1265, rot: -11 },
         { src: 'assets/dokum/mabit-2.jpg', x: 1890, y: 1420, rot: 8 },
-        { src: 'assets/dokum/riyadoh-2.jpg', x: 250, y: 1420, rot: -12 },
-        { src: 'assets/dokum/stuban-ikmi-2.jpg', x: 805, y: 1265, rot: 7 },
-        { src: 'assets/dokum/stuban-unj-2.jpg', x: 145, y: 240, rot: -14 },
-        { src: 'assets/dokum/raker-1.jpg', x: 2045, y: 235, rot: 11 },
-        { src: 'assets/dokum/ramadhan-3.jpg', x: 145, y: 690, rot: 9 },
-        { src: 'assets/dokum/halal-bihalal-1.jpg', x: 2040, y: 680, rot: -10 },
-        { src: 'assets/dokum/dauroh-1.jpg', x: 145, y: 1090, rot: -8 },
-        { src: 'assets/dokum/gema-maulid-1.jpg', x: 2045, y: 1065, rot: 12 },
-        { src: 'assets/dokum/open-house-1.jpg', x: 580, y: 1625, rot: -9 },
-        { src: 'assets/dokum/qurmedia-1.jpg', x: 1615, y: 1625, rot: 10 }
+        { src: 'assets/dokum/riyadoh-2.jpg', x: 240, y: 1420, rot: -12 },
+        { src: 'assets/dokum/stuban-ikmi-2.jpg', x: 805, y: 1265, rot: 7 }
       ];
       bgPhotos.forEach((bp) => {
+        if (!isClearOfClusters(bp.x, bp.y, 232, 222)) return;
         const el = document.createElement('div');
         el.className = 'mading-bg-photo';
         el.style.left = `${bp.x}px`;
@@ -646,17 +648,14 @@
         { title: 'AGENDA KABINET', x: 575, y: 695, rot: 4 },
         { title: 'NOTULENSI RAPAT', x: 1100, y: 675, rot: -5 },
         { title: 'JEJAK LANGKAH', x: 1615, y: 685, rot: 3 },
-        { title: 'ARSIP IMIP', x: 575, y: 1085, rot: -4 },
+        { title: 'ARSIP IMIP', x: 575, y: 1065, rot: -4 },
         { title: 'MEMO PENGURUS', x: 1105, y: 1080, rot: 5 },
-        { title: 'KALENDER 2026', x: 1865, y: 1275, rot: -3 },
-        { title: 'EVALUASI PROKER', x: 830, y: 175, rot: 3 },
-        { title: 'DOA BERSAMA', x: 1365, y: 180, rot: -4 },
-        { title: 'RUNDOWN ACARA', x: 835, y: 880, rot: -3 },
-        { title: 'TIM KREATIF', x: 1360, y: 880, rot: 4 },
-        { title: 'REKAP KEHADIRAN', x: 1070, y: 1635, rot: -2 },
-        { title: 'PESAN HARAPAN', x: 260, y: 1635, rot: 5 }
+        { title: 'KALENDER 2026', x: 1895, y: 1630, rot: -3 },
+        { title: 'RUNDOWN ACARA', x: 1320, y: 1635, rot: -3 },
+        { title: 'REKAP KEHADIRAN', x: 800, y: 1645, rot: 4 }
       ];
       clippings.forEach((cl) => {
+        if (!isClearOfClusters(cl.x, cl.y, 235, 225)) return;
         const el = document.createElement('div');
         el.className = 'mading-clipping';
         el.style.left = `${cl.x}px`;
@@ -668,19 +667,20 @@
 
       const decoItems = [
         { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 1100, y: 325, w: 62, rot: -12, op: 0.48 },
-        { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 145, y: 490, w: 58, rot: 14, op: 0.46 },
-        { type: 'img', src: 'assets/brand/bintangorange.png', x: 2045, y: 480, w: 46, rot: 8, op: 0.54 },
-        { type: 'img', src: 'assets/brand/element-1.png', x: 145, y: 870, w: 68, rot: -8, op: 0.46 },
+        { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 85, y: 490, w: 58, rot: 14, op: 0.46 },
+        { type: 'img', src: 'assets/brand/bintangorange.png', x: 2110, y: 480, w: 46, rot: 8, op: 0.54 },
+        { type: 'img', src: 'assets/brand/element-1.png', x: 85, y: 880, w: 68, rot: -8, op: 0.46 },
         { type: 'tag', text: '“Satu langkah kecil tetap berarti.”', x: 1625, y: 1085, rot: 2.5 },
-        { type: 'img', src: 'assets/brand/element-2.png', x: 2045, y: 870, w: 68, rot: 10, op: 0.45 },
-        { type: 'img', src: 'assets/brand/logokabinetjelas.png', x: 800, y: 1495, w: 64, rot: -6, op: 0.56 },
-        { type: 'img', src: 'assets/brand/bintangorange.png', x: 1320, y: 1495, w: 44, rot: -15, op: 0.52 },
-        { type: 'img', src: 'assets/brand/element-3.png', x: 2040, y: 1240, w: 66, rot: 12, op: 0.44 },
-        { type: 'tag', text: '“Muharrik 2026 tetap menyala.”', x: 825, y: 500, rot: -2.2 },
-        { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 315, y: 1605, w: 58, rot: -10, op: 0.46 },
-        { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 1850, y: 1605, w: 60, rot: 16, op: 0.46 }
+        { type: 'img', src: 'assets/brand/element-2.png', x: 2110, y: 870, w: 68, rot: 10, op: 0.45 },
+        { type: 'img', src: 'assets/brand/logokabinetjelas.png', x: 540, y: 1685, w: 60, rot: -6, op: 0.56 },
+        { type: 'img', src: 'assets/brand/bintangorange.png', x: 1580, y: 1685, w: 44, rot: -15, op: 0.52 },
+        { type: 'img', src: 'assets/brand/element-3.png', x: 2110, y: 1240, w: 66, rot: 12, op: 0.44 },
+        { type: 'tag', text: '“Muharrik 2026 tetap menyala.”', x: 840, y: 1705, rot: -2.2 },
+        { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 250, y: 1665, w: 58, rot: -10, op: 0.46 },
+        { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 1850, y: 1665, w: 60, rot: 16, op: 0.46 }
       ];
       decoItems.forEach((d) => {
+        if (!isClearOfClusters(d.x, d.y, 200, 195)) return;
         const el = document.createElement('div');
         el.className = 'mading-deco-item';
         el.style.left = `${d.x}px`;
@@ -810,11 +810,6 @@
           ease: 'power2.inOut',
           force3D: true
         });
-
-        const noteEl = document.getElementById(`clusterNote${i}`);
-        if (noteEl) {
-          gsap.fromTo(noteEl, { opacity: 0.72 }, { opacity: 1, duration: 0.5, delay: 0.65, ease: 'power2.out' });
-        }
       } else {
         world.style.transform = `translate(${targetX}px, ${targetY}px) scale(${zoom})`;
       }
@@ -1225,7 +1220,9 @@
     document.querySelectorAll('.ig-quick-emoji').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        SOUND.playSoftClick();
+        const emoji = btn.dataset.emoji || '❤️';
+        SOUND.playSparkle();
+        spawnIgEmojiReaction(emoji);
         if (hasGSAP && !prefersReducedMotion) {
           gsap.fromTo(btn, { y: 0, scale: 1 }, { y: -8, scale: 1.35, duration: 0.16, yoyo: true, repeat: 1, ease: 'power2.out' });
         }
@@ -1471,87 +1468,63 @@
 
       if (!hasGSAP || prefersReducedMotion) return;
 
-      const baseDelay = ii * 0.18;
+      const baseDelay = ii * 0.16;
       if (item.kind === 'svg') {
         animateWrappedSvgMotion(box, item.key, baseDelay);
       }
 
-      if (item.action === 'cekrek') {
-        gsap.fromTo(
+      if (ii === 0 && item.kind === 'svg') {
+        // Spotify Wrapped style Hero-to-Corner choreo: Big center spotlight -> glide & shrink to corner standby!
+        const heroX = -Math.min(180, window.innerWidth * 0.34);
+        const heroY = Math.min(115, window.innerHeight * 0.14);
+        const tl = gsap.timeline({ delay: 0.08 });
+        tl.fromTo(
           box,
-          { opacity: 0, scale: 0.65, rotation: -16 },
+          { x: heroX, y: heroY, scale: 2.35, rotation: -14, opacity: 0 },
           {
-            opacity: 0.92,
-            scale: 1.08,
-            rotation: 4,
-            duration: 0.45,
-            delay: baseDelay,
-            ease: 'back.out(1.6)',
+            x: heroX,
+            y: heroY,
+            scale: 2.05,
+            rotation: item.action === 'cekrek' ? 5 : 2,
+            opacity: 1,
+            duration: 0.44,
+            ease: 'back.out(1.7)',
             onComplete: () => {
-              const flash = box.querySelector('.wrapped-shutter-flash');
-              if (flash) {
-                gsap.fromTo(flash, { opacity: 0.95, scale: 0.6 }, { opacity: 0, scale: 2.2, duration: 0.38, ease: 'power2.out' });
+              if (item.action === 'cekrek') {
+                const flash = box.querySelector('.wrapped-shutter-flash');
+                if (flash) {
+                  gsap.fromTo(flash, { opacity: 0.95, scale: 0.6 }, { opacity: 0, scale: 2.5, duration: 0.38, ease: 'power2.out' });
+                }
               }
-              gsap.to(box, {
-                scale: 0.95,
-                rotation: -4,
-                opacity: 0.74,
-                duration: 0.5,
-                ease: 'power2.out',
-                onComplete: () => gsap.to(box, { y: -5, duration: 2.8, yoyo: true, repeat: -1, ease: 'sine.inOut' })
-              });
             }
           }
-        );
-      } else if (item.action === 'wobble') {
-        gsap.fromTo(
-          box,
-          { opacity: 0, scale: 0.72, rotation: -18 },
-          {
-            opacity: 0.88,
-            scale: 1.05,
-            rotation: 10,
-            duration: 0.45,
-            delay: baseDelay,
-            ease: 'power2.out',
-            onComplete: () => {
-              gsap.to(box, {
-                rotation: 0,
-                scale: 0.96,
-                opacity: 0.74,
-                duration: 0.4,
-                onComplete: () => gsap.to(box, { y: -5, duration: 3, yoyo: true, repeat: -1, ease: 'sine.inOut' })
-              });
-            }
-          }
-        );
-      } else if (item.action === 'swoop') {
-        gsap.fromTo(
-          box,
-          { opacity: 0, x: 24, y: -16, rotation: 15 },
-          {
-            opacity: 0.86,
+        )
+          .to(box, { duration: 0.38 })
+          .to(box, {
             x: 0,
             y: 0,
-            rotation: -6,
+            scale: 1,
+            rotation: item.action === 'cekrek' ? -4 : 0,
+            opacity: 0.86,
             duration: 0.65,
-            delay: baseDelay,
-            ease: 'power3.out',
-            onComplete: () => gsap.to(box, { y: -5, duration: 3.1, yoyo: true, repeat: -1, ease: 'sine.inOut' })
-          }
-        );
-      } else if (item.action === 'spin') {
+            ease: 'power3.inOut',
+            onComplete: () => gsap.to(box, { y: -5, duration: 2.8, yoyo: true, repeat: -1, ease: 'sine.inOut' })
+          });
+      } else if (item.kind === 'svg') {
+        // Secondary SVG sticker sweeps dramatically from left edge into corner
         gsap.fromTo(
           box,
-          { opacity: 0, scale: 0.7, rotation: -40 },
+          { x: -Math.min(120, window.innerWidth * 0.24), y: 20, scale: 1.5, rotation: -20, opacity: 0 },
           {
-            opacity: 0.88,
+            x: 0,
+            y: 0,
             scale: 1,
             rotation: 0,
-            duration: 0.75,
-            delay: baseDelay,
-            ease: 'power2.out',
-            onComplete: () => gsap.to(box, { y: -5, duration: 3.2, yoyo: true, repeat: -1, ease: 'sine.inOut' })
+            opacity: 0.84,
+            duration: 0.72,
+            delay: baseDelay + 0.15,
+            ease: 'back.out(1.35)',
+            onComplete: () => gsap.to(box, { y: -5, duration: 3.1, yoyo: true, repeat: -1, ease: 'sine.inOut' })
           }
         );
       } else {
@@ -1559,7 +1532,7 @@
           box,
           { opacity: 0, scale: 0.75, y: 12 },
           {
-            opacity: item.kind === 'img' ? 1 : 0.86,
+            opacity: 1,
             scale: 1,
             y: 0,
             duration: 0.65,
@@ -1700,6 +1673,234 @@
     `;
   }
 
+  function spawnIgEmojiReaction(emoji) {
+    const stage = document.getElementById('igReactionStage');
+    if (!stage) return;
+
+    const cfgMap = {
+      '🔥': {
+        chars: ['🔥', '✨', '🔥', '🧡'],
+        glow: 'radial-gradient(circle at 50% 62%, rgba(244, 159, 42, 0.34), transparent 72%)',
+        drift: 85,
+        rise: 330
+      },
+      '❤️': {
+        chars: ['❤️', '🧡', '💖', '❤️'],
+        glow: 'radial-gradient(circle at 50% 62%, rgba(255, 76, 108, 0.28), transparent 72%)',
+        drift: 70,
+        rise: 310
+      },
+      '🙌': {
+        chars: ['🙌', '🌟', '✨', '🙌'],
+        glow: 'radial-gradient(circle at 50% 60%, rgba(255, 210, 124, 0.3), transparent 72%)',
+        drift: 110,
+        rise: 320
+      },
+      '👏': {
+        chars: ['👏', '✨', '👏', '💫'],
+        glow: 'radial-gradient(circle at 50% 60%, rgba(106, 169, 233, 0.26), transparent 72%)',
+        drift: 95,
+        rise: 295
+      },
+      '🥺': {
+        chars: ['🥺', '💙', '✨', '🫶'],
+        glow: 'radial-gradient(circle at 50% 60%, rgba(106, 169, 233, 0.28), transparent 72%)',
+        drift: 60,
+        rise: 275
+      }
+    };
+    const cfg = cfgMap[emoji] || cfgMap['❤️'];
+
+    const glow = document.createElement('div');
+    glow.className = 'ig-reaction-glow';
+    glow.style.background = cfg.glow;
+    stage.appendChild(glow);
+    if (hasGSAP && !prefersReducedMotion) {
+      gsap.fromTo(glow, { opacity: 0 }, { opacity: 1, duration: 0.22, yoyo: true, repeat: 1, ease: 'power2.out', onComplete: () => glow.remove() });
+    } else {
+      setTimeout(() => glow.remove(), 450);
+    }
+
+    const count = 14;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('span');
+      p.className = 'ig-reaction-particle';
+      p.textContent = cfg.chars[i % cfg.chars.length];
+      p.style.left = `${10 + Math.random() * 80}%`;
+      stage.appendChild(p);
+
+      if (hasGSAP && !prefersReducedMotion) {
+        const delaySec = i * 0.04;
+        const dx = (Math.random() - 0.5) * cfg.drift;
+        const dy = -(cfg.rise * (0.65 + Math.random() * 0.4));
+        const rot = (Math.random() - 0.5) * 44;
+        gsap.fromTo(
+          p,
+          { y: 10, x: 0, scale: 0.45, opacity: 0, rotation: rot * 0.4 },
+          {
+            y: dy,
+            x: dx,
+            scale: 1.05 + Math.random() * 0.45,
+            opacity: 0,
+            rotation: rot,
+            duration: 1.05 + Math.random() * 0.45,
+            delay: delaySec,
+            ease: 'power2.out',
+            keyframes: [
+              { opacity: 1, scale: 1.25, duration: 0.22 },
+              { y: dy, x: dx, scale: 0.85, opacity: 0, duration: 0.95 }
+            ],
+            onComplete: () => p.remove()
+          }
+        );
+      } else {
+        setTimeout(() => p.remove(), 700);
+      }
+    }
+  }
+
+  function buildWrappedKineticScene(idx, theme) {
+    const layer = document.getElementById('wrappedKineticLayer');
+    if (!layer) return;
+    if (hasGSAP) gsap.killTweensOf(layer.querySelectorAll('*'));
+    layer.innerHTML = '';
+    if (prefersReducedMotion) return;
+
+    const mode = idx % 3;
+    const isGold = theme === 'gold-climax' || theme === 'amber-burst';
+    const clsA = isGold ? 'wk-gold' : 'wk-blue';
+    const clsB = isGold ? 'wk-amber' : 'wk-gold';
+
+    if (mode === 0) {
+      // Rig A: Spotify Wrapped 2024 cascading rotated tunnel cards
+      const sizes = [150, 225, 305, 390, 480, 580];
+      sizes.forEach((sz, i) => {
+        const panel = document.createElement('div');
+        panel.className = `wk-panel ${i % 2 === 0 ? clsA : clsB}`;
+        panel.style.width = `${sz}px`;
+        panel.style.height = `${Math.round(sz * 1.18)}px`;
+        panel.style.marginLeft = `${-sz / 2}px`;
+        panel.style.marginTop = `${-Math.round(sz * 1.18) / 2}px`;
+        layer.appendChild(panel);
+
+        if (hasGSAP) {
+          const baseRot = -18 + i * 11;
+          const targetOp = Math.max(0.18, 0.46 - i * 0.045);
+          gsap.fromTo(
+            panel,
+            { scale: 0.14, rotation: baseRot - 55, opacity: 0 },
+            {
+              scale: 1,
+              rotation: baseRot,
+              opacity: targetOp,
+              duration: 0.78,
+              delay: i * 0.055,
+              ease: 'power3.out',
+              onComplete: () => {
+                gsap.to(panel, {
+                  rotation: baseRot + (i % 2 === 0 ? 18 : -18),
+                  scale: 1.07,
+                  duration: 4.2 + i * 0.3,
+                  yoyo: true,
+                  repeat: -1,
+                  ease: 'sine.inOut'
+                });
+              }
+            }
+          );
+        }
+      });
+    } else if (mode === 1) {
+      // Rig B: Spotify Wrapped 2024 top & bottom fanned card deck
+      const count = 5;
+      for (let i = 0; i < count; i++) {
+        const topCard = document.createElement('div');
+        topCard.className = `wk-panel ${i % 2 === 0 ? clsB : clsA}`;
+        topCard.style.width = `${170 + i * 26}px`;
+        topCard.style.height = `${120 + i * 14}px`;
+        topCard.style.left = `${44 + (i - 2) * 8}%`;
+        topCard.style.top = `${-4 + i * 2}%`;
+        topCard.style.marginLeft = `${-(170 + i * 26) / 2}px`;
+        layer.appendChild(topCard);
+
+        const botCard = document.createElement('div');
+        botCard.className = `wk-panel ${i % 2 === 0 ? clsA : clsB}`;
+        botCard.style.width = `${175 + i * 26}px`;
+        botCard.style.height = `${125 + i * 14}px`;
+        botCard.style.left = `${56 - (i - 2) * 8}%`;
+        botCard.style.top = `${88 - i * 2}%`;
+        botCard.style.marginLeft = `${-(175 + i * 26) / 2}px`;
+        layer.appendChild(botCard);
+
+        if (hasGSAP) {
+          const ang = (i - 2) * 11;
+          gsap.fromTo(
+            topCard,
+            { y: -140, rotation: ang - 28, scale: 0.65, opacity: 0 },
+            {
+              y: 0,
+              rotation: ang,
+              scale: 1,
+              opacity: 0.34,
+              duration: 0.72,
+              delay: i * 0.06,
+              ease: 'back.out(1.2)',
+              onComplete: () => gsap.to(topCard, { rotation: ang + 9, y: 10, duration: 3.4 + i * 0.25, yoyo: true, repeat: -1, ease: 'sine.inOut' })
+            }
+          );
+          gsap.fromTo(
+            botCard,
+            { y: 140, rotation: -ang + 28, scale: 0.65, opacity: 0 },
+            {
+              y: 0,
+              rotation: -ang,
+              scale: 1,
+              opacity: 0.36,
+              duration: 0.72,
+              delay: i * 0.06,
+              ease: 'back.out(1.2)',
+              onComplete: () => gsap.to(botCard, { rotation: -ang - 9, y: -10, duration: 3.4 + i * 0.25, yoyo: true, repeat: -1, ease: 'sine.inOut' })
+            }
+          );
+        }
+      }
+    } else {
+      // Rig C: Sweeping diagonal kinetic ribbons
+      const tops = [10, 28, 48, 68, 86];
+      tops.forEach((tp, i) => {
+        const stripe = document.createElement('div');
+        stripe.className = `wk-stripe ${i % 2 === 0 ? clsA : clsB}`;
+        stripe.style.top = `${tp}%`;
+        layer.appendChild(stripe);
+
+        if (hasGSAP) {
+          const fromX = i % 2 === 0 ? -window.innerWidth * 0.45 : window.innerWidth * 0.45;
+          gsap.fromTo(
+            stripe,
+            { x: fromX, rotation: -19, opacity: 0 },
+            {
+              x: 0,
+              rotation: -19,
+              opacity: 0.28 + (i % 2) * 0.08,
+              duration: 0.8,
+              delay: i * 0.06,
+              ease: 'power3.out',
+              onComplete: () => {
+                gsap.to(stripe, {
+                  x: i % 2 === 0 ? 48 : -48,
+                  duration: 3.8 + i * 0.3,
+                  yoyo: true,
+                  repeat: -1,
+                  ease: 'sine.inOut'
+                });
+              }
+            }
+          );
+        }
+      });
+    }
+  }
+
   async function renderWrappedSlide() {
     const slides = DATA.wrapped.slides;
     const total = slides.length;
@@ -1731,6 +1932,7 @@
     }
     const confettiLayer = document.getElementById('wrappedConfettiLayer');
     if (confettiLayer) confettiLayer.innerHTML = '';
+    buildWrappedKineticScene(idx, s.theme || 'navy-gold');
     populateWrappedDeco(idx);
 
     const closingBtn = document.getElementById('wrappedToClosingBtn');
@@ -1829,10 +2031,14 @@
     }
 
     if (hasGSAP && !prefersReducedMotion) {
+      const kineticLayer = document.getElementById('wrappedKineticLayer');
+      if (kineticLayer) {
+        gsap.fromTo(kineticLayer, { scale: 1.07 }, { scale: 1, duration: 0.65, ease: 'power2.out' });
+      }
       gsap.fromTo(
         stage.children,
-        { opacity: 0, y: 28, scale: 0.92 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.85, stagger: 0.16, ease: 'power2.out' }
+        { opacity: 0, y: 34, scale: 0.82 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.68, stagger: 0.14, ease: 'back.out(1.28)' }
       );
     }
 

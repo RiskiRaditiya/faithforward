@@ -82,6 +82,10 @@ body.film-locked {
   height: 100dvh;
 }
 
+body.film-locked .ambient-ornaments {
+  display: none;
+}
+
 /* Canvases & Ambient Ornaments */
 #venomCanvas {
   position: fixed;
@@ -916,13 +920,14 @@ body.bg-navy-theme .ambient-ornaments {
   width: 2200px;
   height: 1780px;
   z-index: 2;
+  contain: layout style paint;
   background-color: #926a44;
   background-image: url('../assets/brand/cork-texture.png');
   background-repeat: repeat;
   background-size: 256px 256px;
   border: 24px solid #4a2e19;
   border-radius: 14px;
-  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.72), inset 0 0 24px rgba(32, 16, 6, 0.45);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
 }
 
 .room-lamp-fixture {
@@ -965,7 +970,7 @@ body.bg-navy-theme .ambient-ornaments {
   border-radius: 50%;
   transform: rotate(28deg);
   background: radial-gradient(circle, #fff8df 0%, #ffcf72 55%, rgba(255, 180, 70, 0) 100%);
-  box-shadow: 0 0 65px 28px rgba(255, 208, 118, 0.55);
+  box-shadow: 0 0 36px 14px rgba(255, 208, 118, 0.52);
 }
 
 .room-lamp-cone {
@@ -1067,7 +1072,7 @@ body.bg-navy-theme .ambient-ornaments {
   background: #ede3cf;
   border-radius: 2px;
   opacity: 0.36;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -1087,7 +1092,7 @@ body.bg-navy-theme .ambient-ornaments {
   color: #312317;
   border-radius: 2px;
   opacity: 0.56;
-  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
   transform: translate(-50%, -50%);
   pointer-events: none;
   text-align: left;
@@ -1229,6 +1234,7 @@ body.bg-navy-theme .ambient-ornaments {
   position: absolute;
   transform: translate(-50%, -50%);
   width: 310px;
+  contain: layout style;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1291,7 +1297,7 @@ body.bg-navy-theme .ambient-ornaments {
   background: #fbf6eb;
   padding: 5px 5px 12px;
   border-radius: 2px;
-  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.36);
   backface-visibility: hidden;
 }
 
@@ -2282,6 +2288,30 @@ dialog.muharrik-dialog::backdrop {
   transform: scale(1.25);
 }
 
+.ig-reaction-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ig-reaction-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ig-reaction-particle {
+  position: absolute;
+  bottom: 24%;
+  font-size: 1.55rem;
+  line-height: 1;
+  user-select: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.38));
+}
+
 .ig-slide-badge {
   position: absolute;
   top: 10px;
@@ -2504,6 +2534,47 @@ dialog.muharrik-dialog::backdrop {
   background: linear-gradient(180deg, rgba(6, 14, 30, 0.72) 0%, rgba(6, 14, 30, 0.45) 45%, rgba(6, 14, 30, 0.88) 100%);
 }
 
+.wrapped-kinetic-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.wk-panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 16px;
+  transform-origin: center center;
+  pointer-events: none;
+}
+
+.wk-gold {
+  background: linear-gradient(135deg, rgba(255, 210, 124, 0.36) 0%, rgba(244, 159, 42, 0.22) 55%, rgba(16, 37, 74, 0.1) 100%);
+  border: 1px solid rgba(255, 210, 124, 0.3);
+}
+
+.wk-blue {
+  background: linear-gradient(135deg, rgba(106, 169, 233, 0.34) 0%, rgba(31, 95, 168, 0.24) 55%, rgba(7, 18, 38, 0.12) 100%);
+  border: 1px solid rgba(106, 169, 233, 0.3);
+}
+
+.wk-amber {
+  background: linear-gradient(135deg, rgba(244, 159, 42, 0.38) 0%, rgba(180, 92, 18, 0.22) 58%, rgba(8, 18, 36, 0.1) 100%);
+  border: 1px solid rgba(255, 198, 110, 0.32);
+}
+
+.wk-stripe {
+  position: absolute;
+  width: 150vw;
+  height: 54px;
+  left: -25vw;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
 .wrapped-climax-glow {
   position: absolute;
   inset: 0;
@@ -2549,7 +2620,8 @@ dialog.muharrik-dialog::backdrop {
   width: 68px;
   height: 68px;
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
+  transform-origin: center center;
   display: grid;
   place-items: center;
   user-select: none;

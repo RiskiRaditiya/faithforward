@@ -484,7 +484,7 @@ window.IMIP_DATA = {
       id: 'sosmas',
       type: 'dept',
       title: 'Sosial Masyarakat',
-      subtitle: '8 Pengurus',
+      subtitle: '7 Pengurus',
       cover: 'assets/ig/sosmas.jpg',
       likes: 48,
       date: '12 Agustus',
@@ -562,21 +562,8 @@ window.IMIP_DATA = {
               message: 'Terima kasih selalu siap membantu dan menjaga hangatnya barisan Sosial Masyarakat.'
             }
           ]
-        },
-        {
-          img: 'assets/ig/sosmas.jpg',
-          members: [
-            {
-              name: 'Arrafi Malik Satrio',
-              role: 'Staff Departemen',
-              x: 88,
-              y: 48,
-              w: 22,
-              h: 58,
-              message: 'Terima kasih selalu siap turun ke lapangan dan meramaikan suasana dengan semangat kebersamaan.'
-            }
-          ]
         }
+        /* Temporarily hidden until photo is ready: Arrafi Malik Satrio */
       ]
     },
     {
