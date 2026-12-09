@@ -46,9 +46,11 @@
 
     state.currentPhase = nextPhaseId;
     if (nextPhaseId === 'phaseInstagram' || nextPhaseId === 'phaseWrapped') {
-      SOUND.switchTrack('upbeat', 2000);
+      if (SOUND.activeTrack !== 'upbeat') {
+        SOUND.startTrackWithSlowFadeIn('upbeat', 3000);
+      }
     } else if (nextPhaseId === 'phaseClosing') {
-      SOUND.switchTrack('calm', 2200);
+      SOUND.sequentialSwitch('calm', 1500, 350, 2600);
     }
 
     const applyDOM = () => {
@@ -837,6 +839,8 @@
         force3D: true
       });
     }
+    SOUND.fadeOutCurrent(2300);
+    SOUND.preloadTrack('upbeat');
     await delay(finaleMs);
 
     document.body.classList.remove('film-locked');
@@ -867,7 +871,7 @@
 
     document.getElementById('btnToInstagram').addEventListener('click', async () => {
       SOUND.playSparkle();
-      SOUND.switchTrack('upbeat', 2200);
+      SOUND.startTrackWithSlowFadeIn('upbeat', 3200);
 
       const bridge = document.getElementById('filmEndBridge');
       const phoneOverlay = document.getElementById('phoneBootOverlay');

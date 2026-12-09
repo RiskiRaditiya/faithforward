@@ -107,21 +107,60 @@ class SoundEngine {
     requestAnimationFrame(tick);
   }
 
-  switchTrack(nextTrack, crossfadeMs = 1400) {
-    if (!this.trackVolumes[nextTrack] || this.activeTrack === nextTrack) return;
+  preloadTrack(trackName) {
+    const el = this.getTrackEl(trackName);
+    if (!el || el.readyState >= 2) return;
+    el.preload = 'auto';
+    el.load();
+  }
 
-    const prevEl = this.getTrackEl(this.activeTrack);
-    const nextEl = this.getTrackEl(nextTrack);
-    this.activeTrack = nextTrack;
+  fadeOutCurrent(durationMs = 2200) {
+    const token = ++this.fadeToken;
+    const tracks = [this.getTrackEl('calm'), this.getTrackEl('upbeat')].filter(
+      (el) => el && !el.paused
+    );
+    if (!tracks.length) return;
+
+    const startVolumes = tracks.map((el) => el.volume);
+    const startTime = performance.now();
+
+    const tick = (now) => {
+      if (token !== this.fadeToken) return;
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / durationMs, 1);
+      const eased = 0.5 - 0.5 * Math.cos(Math.PI * progress);
+
+      tracks.forEach((el, idx) => {
+        el.volume = Math.max(0, startVolumes[idx] * (1 - eased));
+      });
+
+      if (progress < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        tracks.forEach((el) => {
+          el.pause();
+          el.volume = 0;
+        });
+      }
+    };
+    requestAnimationFrame(tick);
+  }
+
+  startTrackWithSlowFadeIn(trackName, durationMs = 3200) {
+    if (!this.trackVolumes[trackName]) return;
+    const otherTrack = trackName === 'upbeat' ? 'calm' : 'upbeat';
+    const otherEl = this.getTrackEl(otherTrack);
+    const nextEl = this.getTrackEl(trackName);
+    this.activeTrack = trackName;
 
     if (!this.hasStarted || this.isMuted || !nextEl) return;
 
     const token = ++this.fadeToken;
-    const prevStartVol = prevEl ? prevEl.volume : 0;
-    const nextTargetVol = this.trackVolumes[nextTrack];
+    const otherStartVol = otherEl && !otherEl.paused ? otherEl.volume : 0;
+    const targetVol = this.trackVolumes[trackName];
 
     nextEl.muted = false;
-    nextEl.volume = Math.min(0.08, nextTargetVol);
+    nextEl.volume = 0.005;
     const playPromise = nextEl.play();
     if (playPromise && playPromise.catch) {
       playPromise.catch(() => {});
@@ -131,25 +170,96 @@ class SoundEngine {
     const tick = (now) => {
       if (token !== this.fadeToken || this.isMuted) return;
       const elapsed = now - startTime;
-      const progress = Math.min(elapsed / crossfadeMs, 1);
-      const eased = 0.5 - 0.5 * Math.cos(Math.PI * progress);
 
-      if (prevEl && !prevEl.paused) {
-        prevEl.volume = Math.max(0, prevStartVol * (1 - eased));
+      if (otherEl && !otherEl.paused) {
+        const outProg = Math.min(elapsed / 900, 1);
+        const outEase = 0.5 - 0.5 * Math.cos(Math.PI * outProg);
+        otherEl.volume = Math.max(0, otherStartVol * (1 - outEase));
+        if (outProg >= 1) {
+          otherEl.pause();
+          otherEl.volume = 0;
+        }
       }
-      nextEl.volume = Math.min(1, nextTargetVol * eased);
 
-      if (progress < 1) {
+      const inProg = Math.min(elapsed / durationMs, 1);
+      const inEase = 0.5 - 0.5 * Math.cos(Math.PI * inProg);
+      nextEl.volume = Math.min(1, 0.005 + (targetVol - 0.005) * inEase);
+
+      if (inProg < 1) {
         requestAnimationFrame(tick);
       } else {
-        if (prevEl) {
-          prevEl.pause();
-          prevEl.volume = 0;
-        }
-        nextEl.volume = nextTargetVol;
+        nextEl.volume = targetVol;
       }
     };
     requestAnimationFrame(tick);
+  }
+
+  sequentialSwitch(nextTrack, fadeOutMs = 1500, gapMs = 350, fadeInMs = 2600) {
+    if (!this.trackVolumes[nextTrack] || this.activeTrack === nextTrack) return;
+
+    const prevEl = this.getTrackEl(this.activeTrack);
+    const nextEl = this.getTrackEl(nextTrack);
+    this.activeTrack = nextTrack;
+
+    if (!this.hasStarted || this.isMuted || !nextEl) return;
+
+    const token = ++this.fadeToken;
+    const prevStartVol = prevEl && !prevEl.paused ? prevEl.volume : 0;
+
+    const beginFadeIn = () => {
+      if (token !== this.fadeToken || this.isMuted) return;
+      const targetVol = this.trackVolumes[nextTrack];
+      nextEl.muted = false;
+      nextEl.volume = 0.005;
+      const playPromise = nextEl.play();
+      if (playPromise && playPromise.catch) {
+        playPromise.catch(() => {});
+      }
+
+      const inStart = performance.now();
+      const tickIn = (now) => {
+        if (token !== this.fadeToken || this.isMuted) return;
+        const progress = Math.min((now - inStart) / fadeInMs, 1);
+        const eased = 0.5 - 0.5 * Math.cos(Math.PI * progress);
+        nextEl.volume = Math.min(1, 0.005 + (targetVol - 0.005) * eased);
+        if (progress < 1) {
+          requestAnimationFrame(tickIn);
+        } else {
+          nextEl.volume = targetVol;
+        }
+      };
+      requestAnimationFrame(tickIn);
+    };
+
+    if (!prevEl || prevEl.paused || prevStartVol <= 0.005) {
+      if (prevEl) {
+        prevEl.pause();
+        prevEl.volume = 0;
+      }
+      setTimeout(beginFadeIn, gapMs);
+      return;
+    }
+
+    const outStart = performance.now();
+    const tickOut = (now) => {
+      if (token !== this.fadeToken || this.isMuted) return;
+      const progress = Math.min((now - outStart) / fadeOutMs, 1);
+      const eased = 0.5 - 0.5 * Math.cos(Math.PI * progress);
+      prevEl.volume = Math.max(0, prevStartVol * (1 - eased));
+
+      if (progress < 1) {
+        requestAnimationFrame(tickOut);
+      } else {
+        prevEl.pause();
+        prevEl.volume = 0;
+        setTimeout(beginFadeIn, gapMs);
+      }
+    };
+    requestAnimationFrame(tickOut);
+  }
+
+  switchTrack(nextTrack, crossfadeMs = 1400) {
+    this.sequentialSwitch(nextTrack, Math.round(crossfadeMs * 0.6), 250, crossfadeMs);
   }
 
   pauseBGMWithFade() {
