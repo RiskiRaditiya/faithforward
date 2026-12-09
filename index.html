@@ -16,9 +16,8 @@
 </head>
 <body class="bg-pitch-dark">
 
-  <!-- Audio BGM (Dual-Track Crossfade: Monokrom <-> Perunggu 33x) -->
+  <!-- Audio BGM (Full Monokrom Instrumental) -->
   <audio id="bgmAudio" src="music/bgm-monokrom.mp3" preload="auto" loop></audio>
-  <audio id="bgmAudioUpbeat" src="music/bgm-perunggu.mp3" preload="none" loop></audio>
 
   <!-- Organic Venom / Liquid Navy Ink Spread Canvas -->
   <canvas id="venomCanvas" aria-hidden="true"></canvas>
@@ -147,6 +146,32 @@
     </div>
   </div>
 
+  <!-- Curtain Transition from Instagram into IMIP Wrapped -->
+  <div id="wrappedTransitionCurtain" class="wrapped-transition-curtain" aria-hidden="true">
+    <div class="wrapped-curtain-inner">
+      <img src="assets/brand/logokabinetjelas.png" alt="" class="wrapped-curtain-logo">
+      <span class="wrapped-curtain-kicker">REKAP PERJALANAN 2026</span>
+      <strong class="wrapped-curtain-title">IMIP WRAPPED</strong>
+      <div class="wrapped-curtain-line"></div>
+    </div>
+  </div>
+
+  <!-- Camera Shutter Transition from Wrapped into Closing -->
+  <div id="closingTransitionOverlay" class="closing-transition-overlay" aria-hidden="true">
+    <div class="closing-shutter-flash" id="closingShutterFlash"></div>
+    <div class="closing-cam-stage">
+      <div class="closing-cam-icon" id="closingCamIcon">
+        <svg viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 21h10l4-6h16l4 6h10a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V25a4 4 0 0 1 4-4z"/>
+          <circle cx="32" cy="36" r="10"/>
+          <circle cx="32" cy="36" r="4"/>
+          <circle cx="49" cy="27" r="1.5" fill="currentColor"/>
+        </svg>
+      </div>
+      <p class="closing-trans-caption" id="closingTransCaption">Sampai jumpa di langkah berikutnya…</p>
+    </div>
+  </div>
+
   <!-- Subtle Floating Particle & Sparkle Canvas -->
   <canvas id="ambientCanvas" aria-hidden="true"></canvas>
 
@@ -234,9 +259,19 @@
       <article id="letterPaper" class="letter-paper spm-paper" aria-hidden="true">
         <img src="assets/brand/watermark-muharrik.png" alt="" class="spm-watermark" aria-hidden="true">
 
-        <!-- Authentic PDF Kop Surat Image -->
-        <header class="spm-kop-image-wrap">
-          <img src="assets/brand/kop-muharrik.png" alt="Kop Surat LDK IMIP Polimedia Kabinet Muharrik" class="spm-kop-img">
+        <!-- Centered 3-Column Official SPM Kop Surat -->
+        <header class="spm-kop-header">
+          <img src="assets/brand/logo-polimedia.png" alt="Polimedia" class="spm-kop-logo-left">
+          <div class="spm-kop-text">
+            <span class="spm-kop-line1">UNIT KEGIATAN MAHASISWA</span>
+            <span class="spm-kop-line2">LDK IKATAN MAHASISWA ISLAM</span>
+            <span class="spm-kop-line3">POLITEKNIK NEGERI MEDIA KREATIF</span>
+            <span class="spm-kop-email">ldkimip@gmail.com</span>
+          </div>
+          <div class="spm-kop-logos-right">
+            <img src="assets/brand/imip-logo.png" alt="LDK IMIP" class="spm-kop-logo-imip">
+            <img src="assets/brand/logokabinetjelas.png" alt="Kabinet Muharrik" class="spm-kop-logo-kab">
+          </div>
         </header>
 
         <div class="spm-date-row">
@@ -309,20 +344,34 @@
         <!-- Corkboard Frame centered on Room Wall (2200x1780 at left:200, top:130) -->
         <div class="mading-board-frame" id="madingBoardFrame">
           <div class="mading-board-header" aria-hidden="true">
-            <span>MADING KENANGAN</span>
-            <strong>KABINET MUHARRIK | LDK IMIP 2026</strong>
+            <span class="mading-header-tab">ARSIP PROKER</span>
+            <span class="mading-header-stamp">ARSIP KABINET</span>
+            <strong>PROGRAM KERJA &amp; AGENDA</strong>
+            <span class="mading-header-sub">KABINET MUHARRIK | LDK IMIP 2026</span>
           </div>
           <div id="memoryDeco" class="memory-deco" aria-hidden="true"></div>
           <svg id="memoryThreadSvg" class="memory-thread-svg" viewBox="0 0 2200 1780" preserveAspectRatio="none" aria-hidden="true"></svg>
           <div id="memoryClusters" class="memory-clusters"></div>
         </div>
 
-        <!-- Wooden Study Desk Ledge directly under Corkboard (Zooms WITH the board!) -->
+        <!-- Rich Wooden Study Desk Ledge directly under Corkboard (Zooms WITH the board!) -->
         <div class="room-desk-ledge" aria-hidden="true">
-          <div class="desk-books-left"></div>
-          <div class="desk-mug"></div>
-          <div class="desk-papers"></div>
+          <div class="desk-binders">
+            <div class="desk-binder b1"><span>ARSIP LDK IMIP</span></div>
+            <div class="desk-binder b2"><span>PROKER KABINET</span></div>
+          </div>
+          <div class="desk-folder-stack"></div>
+          <div class="desk-coffee-cup">
+            <span class="desk-coffee-steam"></span>
+            <span class="desk-coffee-saucer"></span>
+          </div>
+          <div class="desk-open-notebook">
+            <span class="desk-notebook-pen"></span>
+          </div>
           <div class="desk-polaroid-stack"></div>
+          <div class="desk-camera">
+            <span class="desk-camera-lens"></span>
+          </div>
           <div class="desk-books-right"></div>
         </div>
       </div>

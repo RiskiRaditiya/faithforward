@@ -45,13 +45,6 @@
     if (!nextEl || state.currentPhase === nextPhaseId) return;
 
     state.currentPhase = nextPhaseId;
-    if (nextPhaseId === 'phaseInstagram' || nextPhaseId === 'phaseWrapped') {
-      if (SOUND.activeTrack !== 'upbeat') {
-        SOUND.startTrackWithSlowFadeIn('upbeat', 4800);
-      }
-    } else if (nextPhaseId === 'phaseClosing') {
-      SOUND.sequentialSwitch('calm', 1500, 350, 2600);
-    }
 
     const applyDOM = () => {
       if (prevEl) prevEl.classList.remove('phase-active');
@@ -650,26 +643,61 @@
         decoWrap.appendChild(el);
       });
 
-      const clippings = [
-        { title: 'CATATAN MUHARRIK', x: 575, y: 345, rot: -4 },
-        { title: 'DOKUMENTASI 2026', x: 1620, y: 340, rot: 5 },
-        { title: 'AGENDA KABINET', x: 575, y: 695, rot: 4 },
-        { title: 'NOTULENSI RAPAT', x: 1100, y: 675, rot: -5 },
-        { title: 'JEJAK LANGKAH', x: 1615, y: 685, rot: 3 },
-        { title: 'ARSIP IMIP', x: 575, y: 1065, rot: -4 },
-        { title: 'MEMO PENGURUS', x: 1105, y: 1080, rot: 5 },
-        { title: 'KALENDER 2026', x: 1895, y: 1630, rot: -3 },
-        { title: 'RUNDOWN ACARA', x: 1320, y: 1635, rot: -3 },
-        { title: 'REKAP KEHADIRAN', x: 800, y: 1645, rot: 4 }
+      const archiveProps = [
+        { type: 'calendar', title: 'AGENDA UTAMA & TIMELINE', x: 575, y: 345, rot: -3.5 },
+        { type: 'folder', title: 'DOKUMEN PROKER', x: 1620, y: 340, rot: 4.5 },
+        { type: 'sticky-urgent', title: 'URGENT', x: 575, y: 695, rot: -4 },
+        { type: 'table-absensi', title: 'ABSENSI & KADERISASI', x: 1100, y: 675, rot: 3 },
+        { type: 'sticky-target', title: 'TARGET BULANAN', x: 1615, y: 685, rot: 3.5 },
+        { type: 'chart', title: 'GRAFIK PARTISIPASI', x: 575, y: 1065, rot: -3.5 },
+        { type: 'table-budget', title: 'BUDGET LOG 2026', x: 1105, y: 1080, rot: 4 },
+        { type: 'blueprint', title: 'DENAH ACARA', x: 1895, y: 1630, rot: -3 },
+        { type: 'casefile', title: 'ARSIP #01', x: 1320, y: 1635, rot: -2.5 },
+        { type: 'table-notes', title: 'PROJECT NOTES', x: 800, y: 1645, rot: 3.5 }
       ];
-      clippings.forEach((cl) => {
-        if (!isClearOfClusters(cl.x, cl.y, 235, 225)) return;
+      archiveProps.forEach((ap) => {
+        if (!isClearOfClusters(ap.x, ap.y, 235, 225)) return;
         const el = document.createElement('div');
-        el.className = 'mading-clipping';
-        el.style.left = `${cl.x}px`;
-        el.style.top = `${cl.y}px`;
-        el.style.transform = `translate(-50%, -50%) rotate(${cl.rot}deg)`;
-        el.innerHTML = `<strong>${cl.title}</strong><div class="mading-clipping-lines"><span></span><span></span><span></span></div>`;
+        el.style.left = `${ap.x}px`;
+        el.style.top = `${ap.y}px`;
+        el.style.transform = `translate(-50%, -50%) rotate(${ap.rot}deg)`;
+
+        if (ap.type === 'calendar') {
+          el.className = 'mading-archive-card variant-calendar';
+          const days = Array.from({ length: 28 }, (_, di) => {
+            const d = di + 1;
+            const red = d === 5 || d === 11 || d === 24 ? ' class="is-red"' : '';
+            return `<span${red}>${d}</span>`;
+          }).join('');
+          el.innerHTML = `<span class="archive-cal-title">${ap.title}</span><div class="archive-cal-grid">${days}</div>`;
+        } else if (ap.type === 'folder') {
+          el.className = 'mading-archive-card variant-folder';
+          el.innerHTML = `<div class="archive-folder-box">${ap.title}</div>`;
+        } else if (ap.type === 'sticky-urgent') {
+          el.className = 'mading-archive-card variant-sticky';
+          el.innerHTML = `<span class="archive-sticky-head">${ap.title}</span><div class="archive-note-list">Finalisasi rundown<br>Koordinasi PJ acara<br>Rekap konsumsi</div>`;
+        } else if (ap.type === 'sticky-target') {
+          el.className = 'mading-archive-card variant-sticky is-mint';
+          el.innerHTML = `<span class="archive-sticky-head">${ap.title}</span><div class="archive-note-list">&#10003; Raker &amp; Dauroh<br>&#10003; Open House<br>&#10003; IMIP Mengajar</div>`;
+        } else if (ap.type === 'table-absensi') {
+          el.className = 'mading-archive-card variant-table';
+          el.innerHTML = `<span class="archive-doc-title">${ap.title}</span><div class="archive-table-rows"><div class="archive-table-row"><span>Raker IMIP</span><span>Hadir 45/45</span></div><div class="archive-table-row"><span>Dauroh</span><span>Hadir 42/45</span></div><div class="archive-table-row"><span>MABIT</span><span>Hadir 40/45</span></div></div>`;
+        } else if (ap.type === 'table-budget') {
+          el.className = 'mading-archive-card variant-table';
+          el.innerHTML = `<span class="archive-doc-title">${ap.title}</span><div class="archive-table-rows"><div class="archive-table-row"><span>Konsumsi</span><span>Tertib</span></div><div class="archive-table-row"><span>Perlengkapan</span><span>Lunas</span></div><div class="archive-table-row"><span>Dekorasi</span><span>Selesai</span></div></div>`;
+        } else if (ap.type === 'table-notes') {
+          el.className = 'mading-archive-card variant-table';
+          el.innerHTML = `<span class="archive-doc-title">${ap.title}</span><div class="archive-table-rows"><div class="archive-table-row"><span>Evaluasi</span><span>Selesai</span></div><div class="archive-table-row"><span>Arsip Foto</span><span>2.400+</span></div><div class="archive-table-row"><span>Status</span><span>Lengkap</span></div></div>`;
+        } else if (ap.type === 'chart') {
+          el.className = 'mading-archive-card variant-chart';
+          el.innerHTML = `<span class="archive-doc-title">${ap.title}</span><div class="archive-bars"><span style="height:45%"></span><span style="height:72%"></span><span style="height:58%"></span><span style="height:88%"></span><span style="height:96%"></span></div>`;
+        } else if (ap.type === 'blueprint') {
+          el.className = 'mading-archive-card variant-blueprint';
+          el.innerHTML = `<span class="archive-doc-title">${ap.title}</span><div class="archive-blueprint-box"><span></span><span></span></div>`;
+        } else {
+          el.className = 'mading-archive-card variant-casefile';
+          el.innerHTML = `<span class="archive-doc-title">${ap.title}</span><span class="archive-case-stamp">MUHARRIK 26</span>`;
+        }
         decoWrap.appendChild(el);
       });
 
@@ -822,12 +850,6 @@
         world.style.transform = `translate(${targetX}px, ${targetY}px) scale(${zoom})`;
       }
 
-      if (i === Math.max(0, events.length - 2)) {
-        const remainingMs = (events.length - i) * perEventMs + finaleMs - 200;
-        SOUND.fadeCurrentTo(0.07, remainingMs);
-        SOUND.preloadTrack('upbeat');
-      }
-
       await delay(perEventMs);
     }
 
@@ -845,7 +867,6 @@
         force3D: true
       });
     }
-    SOUND.preloadTrack('upbeat');
     await delay(finaleMs);
 
     document.body.classList.remove('film-locked');
@@ -876,7 +897,6 @@
 
     document.getElementById('btnToInstagram').addEventListener('click', async () => {
       SOUND.playSparkle();
-      SOUND.startTrackWithSlowFadeIn('upbeat', 5600);
 
       const bridge = document.getElementById('filmEndBridge');
       const phoneOverlay = document.getElementById('phoneBootOverlay');
@@ -1289,12 +1309,32 @@
       }
     });
 
-    document.getElementById('btnToWrapped').addEventListener('click', () => {
+    document.getElementById('btnToWrapped').addEventListener('click', async () => {
       SOUND.playSparkle();
       state.wrappedIdx = 0;
       state.wrappedPaused = false;
-      switchPhase('phaseWrapped');
-      renderWrappedSlide();
+
+      const curtain = document.getElementById('wrappedTransitionCurtain');
+      if (curtain && hasGSAP && !prefersReducedMotion) {
+        curtain.classList.add('is-visible');
+        curtain.setAttribute('aria-hidden', 'false');
+        gsap.set(curtain, { yPercent: -100, opacity: 1 });
+        await new Promise((res) =>
+          gsap.to(curtain, { yPercent: 0, duration: 0.56, ease: 'power3.inOut', onComplete: res })
+        );
+        switchPhase('phaseWrapped');
+        renderWrappedSlide();
+        await delay(460);
+        await new Promise((res) =>
+          gsap.to(curtain, { yPercent: 100, duration: 0.62, ease: 'power3.inOut', onComplete: res })
+        );
+        curtain.classList.remove('is-visible');
+        curtain.setAttribute('aria-hidden', 'true');
+        gsap.set(curtain, { clearProps: 'all' });
+      } else {
+        switchPhase('phaseWrapped');
+        renderWrappedSlide();
+      }
     });
   }
 
@@ -1671,19 +1711,20 @@
   }
 
   function buildWrappedFrameHTML(s) {
+    let mediaHTML = '';
     if (s.frameType === 'portrait' && s.frameImg) {
-      return `
+      mediaHTML = `
         <div class="wrapped-dynamic-frame is-portrait">
           <img src="${s.frameImg}" alt="${s.name}">
+          <span class="wrapped-frame-sheen"></span>
         </div>`;
-    }
-    if (s.frameType === 'dept' && s.frameImg) {
-      return `
+    } else if (s.frameType === 'dept' && s.frameImg) {
+      mediaHTML = `
         <div class="wrapped-dynamic-frame is-dept ${s.featured ? 'is-featured' : ''}">
           <img src="${s.frameImg}" alt="${s.name}">
+          <span class="wrapped-frame-sheen"></span>
         </div>`;
-    }
-    if (s.frameType === 'collage' && Array.isArray(s.frameImgs) && s.frameImgs.length) {
+    } else if (s.frameType === 'collage' && Array.isArray(s.frameImgs) && s.frameImgs.length) {
       const classes = ['c-left', 'c-center', 'c-right'];
       const cards = s.frameImgs
         .slice(0, 3)
@@ -1694,9 +1735,24 @@
           </div>`
         )
         .join('');
-      return `<div class="wrapped-collage-stage">${cards}</div>`;
+      mediaHTML = `<div class="wrapped-collage-stage">${cards}</div>`;
     }
-    return '';
+    if (!mediaHTML) return '';
+
+    const icons = Array.isArray(s.frameIcons) ? s.frameIcons : [];
+    const tlBadge = icons[0] ? `<span class="wrapped-clue-badge pos-tl">${icons[0]}</span>` : '';
+    const brBadge = icons[1] ? `<span class="wrapped-clue-badge pos-br">${icons[1]}</span>` : '';
+    const pill = s.frameBadge ? `<span class="wrapped-frame-pill">${s.frameBadge}</span>` : '';
+    const extraClass = s.mysteryType ? `is-${s.mysteryType}` : '';
+
+    return `
+      <div class="wrapped-frame-showcase ${extraClass}">
+        <div class="wrapped-frame-halo"></div>
+        ${tlBadge}
+        ${mediaHTML}
+        ${brBadge}
+        ${pill}
+      </div>`;
   }
 
   function buildSlideContentHTML(s) {
@@ -1974,6 +2030,14 @@
           { opacity: 1, y: 0, scale: 1, duration: 0.68, stagger: 0.12, delay: 0.12, ease: 'back.out(1.4)' }
         );
       }
+      const showcaseDecor = stage.querySelectorAll('.wrapped-clue-badge, .wrapped-frame-pill');
+      if (showcaseDecor.length) {
+        gsap.fromTo(
+          showcaseDecor,
+          { opacity: 0, scale: 0.55 },
+          { opacity: 1, scale: 1, duration: 0.55, stagger: 0.1, delay: 0.25, ease: 'back.out(1.7)' }
+        );
+      }
     }
 
     if (s.featured) {
@@ -2002,6 +2066,48 @@
     } else if (s.type === 'award') {
       SOUND.playSoftClick();
       spawnSparkleBurst(window.innerWidth * 0.5, window.innerHeight * 0.44, 14);
+    }
+  }
+
+  async function transitionToClosing() {
+    stopWrappedTimer();
+    const overlay = document.getElementById('closingTransitionOverlay');
+    const camIcon = document.getElementById('closingCamIcon');
+    const flash = document.getElementById('closingShutterFlash');
+    const caption = document.getElementById('closingTransCaption');
+
+    if (overlay && hasGSAP && !prefersReducedMotion) {
+      overlay.classList.add('is-visible');
+      overlay.setAttribute('aria-hidden', 'false');
+      gsap.set([camIcon, caption, flash], { clearProps: 'all' });
+      gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power2.out' });
+      gsap.fromTo(camIcon, { scale: 0.75, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(1.6)' });
+      await delay(560);
+
+      // Camera shutter click & warm flash
+      SOUND.playSparkle();
+      gsap.to(camIcon, { scale: 0.88, duration: 0.1, yoyo: true, repeat: 1 });
+      gsap.fromTo(flash, { opacity: 0 }, { opacity: 0.9, duration: 0.14, yoyo: true, repeat: 1, ease: 'power2.out' });
+      gsap.fromTo(caption, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.65, delay: 0.12, ease: 'power2.out' });
+      await delay(1400);
+
+      switchPhase('phaseClosing');
+      const heroEls = document.querySelectorAll('#phaseClosing .closing-hero > *');
+      if (heroEls.length) {
+        gsap.fromTo(
+          heroEls,
+          { opacity: 0, y: 26 },
+          { opacity: 1, y: 0, duration: 0.82, stagger: 0.14, delay: 0.18, ease: 'power3.out' }
+        );
+      }
+      await new Promise((res) =>
+        gsap.to(overlay, { opacity: 0, duration: 0.55, ease: 'power2.inOut', onComplete: res })
+      );
+      overlay.classList.remove('is-visible');
+      overlay.setAttribute('aria-hidden', 'true');
+      gsap.set([overlay, camIcon, caption, flash], { clearProps: 'all' });
+    } else {
+      switchPhase('phaseClosing');
     }
   }
 
@@ -2038,8 +2144,7 @@
             state.wrappedIdx++;
             renderWrappedSlide();
           } else {
-            stopWrappedTimer();
-            switchPhase('phaseClosing');
+            transitionToClosing();
           }
         }
       }
@@ -2054,8 +2159,7 @@
     document.getElementById('wrappedToClosingBtn').addEventListener('click', (e) => {
       e.stopPropagation();
       SOUND.playSparkle();
-      stopWrappedTimer();
-      switchPhase('phaseClosing');
+      transitionToClosing();
     });
   }
 
