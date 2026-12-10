@@ -506,7 +506,7 @@
   </section>
 
   <!-- =========================================================
-       PHASE 6: CLEAN 1-PAGE FAREWELL HERO + ANONYMOUS GUESTBOOK
+       PHASE 6: FAREWELL HERO + 45 CREDITS + 4-TAB GALLERY + BUBBLE WALL
        ========================================================= -->
   <section id="phaseClosing" class="phase" aria-label="Penutupan dan Pesan Pengurus">
     <div class="closing-container">
@@ -516,19 +516,46 @@
         <p class="closing-sub">
           Semoga jejak langkah dan tulusnya perjuangan di Kabinet Muharrik selalu hangat tersimpan di hati kita.
         </p>
-        <a href="#guestbookSection" class="scroll-cue-clean" aria-label="Gulir untuk menulis pesan dan kesan">
+        <a href="#closingCreditsSection" class="scroll-cue-clean" aria-label="Gulir untuk melihat kredit pengurus dan kenangan">
           <span class="scroll-cue-line" aria-hidden="true"></span>
-          <span>Gulir untuk menulis pesan &amp; kesan</span>
+          <span>Gulir untuk melihat kredit &amp; kenangan</span>
         </a>
       </div>
 
-      <section id="guestbookSection" class="guestbook-card" aria-labelledby="guestbookTitle">
-        <div class="guestbook-header">
-          <h3 id="guestbookTitle">Jejak Pesan &amp; Kesan</h3>
-          <p>Boleh tulis namamu atau biarkan kosong untuk mengirim sebagai Anonim.</p>
+      <!-- 2. Kredit 45 Pengurus Kabinet Muharrik 2026 -->
+      <section id="closingCreditsSection" class="closing-section closing-credits-section" aria-labelledby="closingCreditsTitle">
+        <header class="closing-section-head">
+          <span class="closing-section-kicker">KREDIT PENGURUS</span>
+          <h3 id="closingCreditsTitle" class="closing-section-title">45 Pejuang Dakwah</h3>
+          <p class="closing-section-sub">Kabinet Muharrik 2026 | LDK IMIP Polimedia</p>
+        </header>
+        <div id="closingCreditsGrid" class="closing-credits-grid"></div>
+      </section>
+
+      <!-- 3. Dokumentasi Interaktif 4 Kategori (Foto & Video) -->
+      <section id="closingGallerySection" class="closing-section closing-gallery-section" aria-labelledby="closingGalleryTitle">
+        <header class="closing-section-head">
+          <span class="closing-section-kicker">DOKUMENTASI</span>
+          <h3 id="closingGalleryTitle" class="closing-section-title">Momen Di Balik Layar</h3>
+        </header>
+        <div id="closingGalleryTabs" class="closing-gallery-tabs" role="tablist" aria-label="Kategori Dokumentasi"></div>
+        <p id="closingGallerySub" class="closing-gallery-sub"></p>
+        <div id="closingGalleryGrid" class="closing-gallery-grid"></div>
+      </section>
+
+      <!-- 4. Interactive Speech-Bubble Guestbook -->
+      <section id="guestbookSection" class="closing-section bubble-guestbook-section" aria-labelledby="guestbookTitle">
+        <header class="closing-section-head">
+          <span class="closing-section-kicker">JEJAK PESAN</span>
+          <h3 id="guestbookTitle" class="closing-section-title">Gelembung Pesan &amp; Kesan</h3>
+          <p class="closing-section-sub">Ketuk gelembung untuk kirim reaksi hangat, atau tulis pesanmu sendiri.</p>
+        </header>
+
+        <div class="bubble-compose-bar">
+          <button type="button" id="toggleBubbleComposerBtn" class="bubble-compose-trigger" aria-expanded="false">+ Tulis Pesanmu</button>
         </div>
 
-        <form id="commentForm" class="comment-form">
+        <form id="commentForm" class="bubble-composer" hidden>
           <label class="field">
             <span>Nama (Opsional, kosongkan untuk Anonim)</span>
             <input type="text" id="commentName" maxlength="60" placeholder="Anonim">
@@ -537,15 +564,23 @@
             <span>Pesan &amp; Kesan</span>
             <textarea id="commentMessage" rows="3" required maxlength="360" placeholder="Tulis kenangan, doa, atau terima kasihmu di sini..."></textarea>
           </label>
-          <button type="submit" class="btn-primary">Kirim Pesan</button>
+          <div class="bubble-composer-actions">
+            <button type="submit" class="btn-primary">Kirim Gelembung Pesan</button>
+          </div>
         </form>
 
-        <div id="commentsList" class="comments-list"></div>
+        <div id="commentsList" class="bubble-wall"></div>
       </section>
 
-      <footer class="site-footer">
-        <p>Kabinet Muharrik | LDK IMIP Politeknik Negeri Media Kreatif | 2026</p>
-      </footer>
+      <!-- 5. Final Thank-You Sign-Off -->
+      <div class="closing-signoff">
+        <img src="assets/brand/logokabinetjelas.png" alt="Logo Kabinet Muharrik" class="closing-signoff-logo">
+        <h3 class="closing-signoff-title">Terima kasih telah menjadi bagian dari cerita indah ini.</h3>
+        <p class="closing-signoff-sub">Sampai bertemu lagi di bab perjalanan selanjutnya, Pejuang Dakwah.</p>
+        <footer class="site-footer">
+          <p>Kabinet Muharrik | LDK IMIP Politeknik Negeri Media Kreatif | 2026</p>
+        </footer>
+      </div>
     </div>
   </section>
 
@@ -636,6 +671,21 @@
       </div>
       <h3 id="infoDialogTitle" class="info-title"></h3>
       <div id="infoDialogBody" class="info-body"></div>
+    </div>
+  </dialog>
+
+  <dialog id="closingLightbox" class="muharrik-dialog closing-lightbox" aria-label="Pratinjau Dokumentasi">
+    <div class="lightbox-shell">
+      <div class="lightbox-top">
+        <span id="closingLightboxMeta" class="lightbox-meta"></span>
+        <button type="button" id="closingLightboxClose" class="dialog-close" aria-label="Tutup pratinjau">&times;</button>
+      </div>
+      <div class="lightbox-stage" id="closingLightboxStage">
+        <div id="closingLightboxMedia" class="lightbox-media"></div>
+        <button type="button" id="closingLightboxPrev" class="lightbox-nav prev" aria-label="Dokumentasi sebelumnya">‹</button>
+        <button type="button" id="closingLightboxNext" class="lightbox-nav next" aria-label="Dokumentasi selanjutnya">›</button>
+      </div>
+      <p id="closingLightboxCaption" class="lightbox-caption"></p>
     </div>
   </dialog>
 

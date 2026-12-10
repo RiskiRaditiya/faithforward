@@ -21,6 +21,7 @@
   }
 
   const STORAGE_KEY = 'imip_muharrik_comments_v2';
+  const BUBBLE_LIKES_KEY = 'imip_muharrik_bubble_likes_v1';
   const STORY_DURATION_MS = 15000;
 
   const state = {
@@ -42,7 +43,11 @@
     wrappedElapsed: 0,
     wrappedLastTick: 0,
     wrappedPaused: false,
-    wrappedRenderToken: 0
+    wrappedRenderToken: 0,
+    closingGalleryTab: 'lucu',
+    lightboxCatIdx: 0,
+    lightboxItemIdx: 0,
+    bubbleLikes: {}
   };
 
   const isWrappedPaused = () => state.wrappedPaused;
@@ -139,8 +144,19 @@
         if (!post) return;
         addUrl(post.cover);
         if (Array.isArray(post.slides)) {
-          post.slides.forEach((s) => addUrl(s && s.src));
+          post.slides.forEach((s) => addUrl(s && (s.img || s.src)));
         }
+      });
+    }
+
+    if (DATA && Array.isArray(DATA.closingGallery)) {
+      DATA.closingGallery.forEach((cat) => {
+        if (!cat || !Array.isArray(cat.items)) return;
+        cat.items.forEach((item) => {
+          if (!item) return;
+          addUrl(item.poster);
+          addUrl(item.src);
+        });
       });
     }
 
@@ -1027,8 +1043,8 @@
         x: hx,
         y: hy,
         scale: headerZoom,
-        duration: 1.55,
-        ease: 'power2.inOut',
+        duration: 1.8,
+        ease: 'sine.inOut',
         force3D: true
       });
       await delay(headerMs);
@@ -1079,24 +1095,32 @@
       }
     }
     if (hasGSAP && !prefersReducedMotion) {
-      gsap.to(world, {
-        x: ox,
-        y: oy,
-        scale: overviewScale,
-        duration: 2.6,
-        ease: 'power3.inOut',
-        force3D: true
+      await new Promise((resolve) => {
+        gsap.to(world, {
+          x: ox,
+          y: oy,
+          scale: overviewScale,
+          duration: 2.9,
+          ease: 'sine.inOut',
+          force3D: true,
+          onComplete: () => {
+            requestAnimationFrame(() => {
+              document.body.classList.remove('film-locked');
+              world.style.willChange = 'auto';
+              gsap.set(world, { clearProps: 'transform' });
+              world.style.transform = `translate(${ox}px, ${oy}px) scale(${overviewScale})`;
+              resolve();
+            });
+          }
+        });
       });
+      await delay(1400);
+    } else {
+      await delay(2700);
+      document.body.classList.remove('film-locked');
+      world.style.willChange = 'auto';
+      await delay(Math.max(1200, finaleMs - 2700));
     }
-    await delay(2700);
-
-    document.body.classList.remove('film-locked');
-    world.style.willChange = 'auto';
-    if (hasGSAP && !prefersReducedMotion) {
-      gsap.set(world, { clearProps: 'transform' });
-      world.style.transform = `translate(${ox}px, ${oy}px) scale(${overviewScale})`;
-    }
-    await delay(Math.max(1200, finaleMs - 2700));
     state.filmRunning = false;
 
     const bridgeCard = bridge.querySelector('.bridge-card');
@@ -2714,7 +2738,7 @@
   }
 
   /* ---------------------------------------------------------
-     PHASE 6: CLEAN 1-PAGE CLOSING HERO + ANONYMOUS GUESTBOOK
+     PHASE 6: 32-SERPENS FAREWELL (CREDITS + 4-TAB GALLERY + BUBBLE WALL)
      --------------------------------------------------------- */
   function loadComments() {
     try {
@@ -2724,7 +2748,7 @@
         if (Array.isArray(parsed)) return parsed;
       }
     } catch {}
-    return [...DATA.initialComments];
+    return DATA.initialComments.map((c) => ({ ...c }));
   }
 
   function saveComments(list) {
@@ -2733,49 +2757,401 @@
     } catch {}
   }
 
+  function loadBubbleLikes() {
+    try {
+      const raw = localStorage.getItem(BUBBLE_LIKES_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch {}
+    return {};
+  }
+
+  function saveBubbleLikes(map) {
+    try {
+      localStorage.setItem(BUBBLE_LIKES_KEY, JSON.stringify(map));
+    } catch {}
+  }
+
+  function renderClosingCredits() {
+    const grid = document.getElementById('closingCreditsGrid');
+    if (!grid || !DATA || !Array.isArray(DATA.cabinetPosts)) return;
+
+    grid.innerHTML = '';
+    const deptPosts = DATA.cabinetPosts.filter((p) => p && p.type !== 'info');
+
+    deptPosts.forEach((post) => {
+      const seen = new Set();
+      const members = [];
+      if (Array.isArray(post.slides)) {
+        post.slides.forEach((s) => {
+          if (!s || !Array.isArray(s.members)) return;
+          s.members.forEach((m) => {
+            if (!m || !m.name || seen.has(m.name)) return;
+            seen.add(m.name);
+            members.push(m);
+          });
+        });
+      }
+      if (members.length === 0) return;
+
+      const groupEl = document.createElement('article');
+      groupEl.className = 'credit-group';
+
+      const titleEl = document.createElement('h4');
+      titleEl.className = 'credit-group-title';
+      titleEl.textContent = post.title;
+
+      const listEl = document.createElement('div');
+      listEl.className = 'credit-names';
+
+      members.forEach((m) => {
+        const pill = document.createElement('div');
+        pill.className = 'credit-pill';
+
+        const nameEl = document.createElement('strong');
+        nameEl.textContent = m.name;
+
+        const roleEl = document.createElement('span');
+        roleEl.className = 'credit-role';
+        roleEl.textContent = m.role || post.title;
+
+        pill.appendChild(nameEl);
+        pill.appendChild(roleEl);
+        listEl.appendChild(pill);
+      });
+
+      groupEl.appendChild(titleEl);
+      groupEl.appendChild(listEl);
+      grid.appendChild(groupEl);
+    });
+  }
+
+  function initClosingGallery() {
+    const tabsEl = document.getElementById('closingGalleryTabs');
+    const subEl = document.getElementById('closingGallerySub');
+    const gridEl = document.getElementById('closingGalleryGrid');
+    const dlg = document.getElementById('closingLightbox');
+    const mediaBox = document.getElementById('closingLightboxMedia');
+    const metaEl = document.getElementById('closingLightboxMeta');
+    const capEl = document.getElementById('closingLightboxCaption');
+    const prevBtn = document.getElementById('closingLightboxPrev');
+    const nextBtn = document.getElementById('closingLightboxNext');
+    const closeBtn = document.getElementById('closingLightboxClose');
+    const stageEl = document.getElementById('closingLightboxStage');
+
+    const categories = (DATA && DATA.closingGallery) || [];
+    if (!tabsEl || !gridEl || categories.length === 0) return;
+
+    state.closingGalleryTab = categories[0].id;
+
+    const stopActiveLightboxMedia = () => {
+      if (mediaBox) {
+        const vid = mediaBox.querySelector('video');
+        if (vid) {
+          vid.pause();
+          vid.removeAttribute('src');
+        }
+        mediaBox.innerHTML = '';
+      }
+      if (SOUND && SOUND.restoreBGM) SOUND.restoreBGM();
+    };
+
+    const renderLightboxItem = () => {
+      const cat = categories[state.lightboxCatIdx] || categories[0];
+      const items = (cat && cat.items) || [];
+      if (items.length === 0 || !mediaBox) return;
+
+      const safeIdx = ((state.lightboxItemIdx % items.length) + items.length) % items.length;
+      state.lightboxItemIdx = safeIdx;
+      const item = items[safeIdx];
+
+      stopActiveLightboxMedia();
+
+      if (metaEl) metaEl.textContent = `${cat.label} | ${safeIdx + 1} / ${items.length}`;
+      if (capEl) capEl.textContent = item.caption || '';
+
+      const isVideo = item.type === 'video' || /\.(mp4|webm|mov)(\?.*)?$/i.test(String(item.src || ''));
+      if (isVideo) {
+        const video = document.createElement('video');
+        video.src = item.src;
+        if (item.poster) video.poster = item.poster;
+        video.controls = true;
+        video.playsInline = true;
+        video.autoplay = true;
+        video.addEventListener('play', () => {
+          if (SOUND && SOUND.duckBGM) SOUND.duckBGM(0.08);
+        });
+        video.addEventListener('pause', () => {
+          if (SOUND && SOUND.restoreBGM) SOUND.restoreBGM();
+        });
+        video.addEventListener('ended', () => {
+          if (SOUND && SOUND.restoreBGM) SOUND.restoreBGM();
+        });
+        mediaBox.appendChild(video);
+      } else {
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.alt = item.caption || cat.label;
+        mediaBox.appendChild(img);
+      }
+    };
+
+    const openLightbox = (catIdx, itemIdx) => {
+      if (!dlg) return;
+      SOUND.playSoftClick();
+      state.lightboxCatIdx = catIdx;
+      state.lightboxItemIdx = itemIdx;
+      renderLightboxItem();
+      if (!dlg.open) dlg.showModal();
+    };
+
+    const closeLightbox = () => {
+      stopActiveLightboxMedia();
+      if (dlg && dlg.open) dlg.close();
+    };
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        SOUND.playSoftClick();
+        state.lightboxItemIdx -= 1;
+        renderLightboxItem();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        SOUND.playSoftClick();
+        state.lightboxItemIdx += 1;
+        renderLightboxItem();
+      });
+    }
+    if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+    if (dlg) {
+      dlg.addEventListener('close', stopActiveLightboxMedia);
+      dlg.addEventListener('click', (e) => {
+        if (e.target === dlg) closeLightbox();
+      });
+      dlg.addEventListener('keydown', (e) => {
+        if (!dlg.open) return;
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          state.lightboxItemIdx -= 1;
+          renderLightboxItem();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          state.lightboxItemIdx += 1;
+          renderLightboxItem();
+        }
+      });
+    }
+
+    if (stageEl) {
+      let touchStartX = null;
+      stageEl.addEventListener('pointerdown', (e) => {
+        touchStartX = e.clientX;
+      });
+      stageEl.addEventListener('pointerup', (e) => {
+        if (touchStartX === null) return;
+        const dx = e.clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 42) {
+          SOUND.playSoftClick();
+          state.lightboxItemIdx += dx < 0 ? 1 : -1;
+          renderLightboxItem();
+        }
+      });
+    }
+
+    const renderGalleryGrid = (catIdx) => {
+      const cat = categories[catIdx] || categories[0];
+      if (!cat) return;
+      state.closingGalleryTab = cat.id;
+
+      tabsEl.querySelectorAll('.gallery-tab-btn').forEach((btn, idx) => {
+        const active = idx === catIdx;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      if (subEl) subEl.textContent = cat.subtitle || '';
+      gridEl.innerHTML = '';
+
+      (cat.items || []).forEach((item, itemIdx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'gallery-card';
+        card.setAttribute('aria-label', `${cat.label}: ${item.caption || 'Foto dokumentasi'}`);
+
+        const mediaWrap = document.createElement('div');
+        mediaWrap.className = 'gallery-card-media';
+
+        const isVideo = item.type === 'video' || /\.(mp4|webm|mov)(\?.*)?$/i.test(String(item.src || ''));
+        if (isVideo) {
+          if (item.poster) {
+            const img = document.createElement('img');
+            img.src = item.poster;
+            img.alt = item.caption || cat.label;
+            img.decoding = 'async';
+            mediaWrap.appendChild(img);
+          } else {
+            const vid = document.createElement('video');
+            vid.src = item.src;
+            vid.muted = true;
+            vid.playsInline = true;
+            vid.preload = 'metadata';
+            mediaWrap.appendChild(vid);
+          }
+          const badge = document.createElement('span');
+          badge.className = 'gallery-video-badge';
+          badge.textContent = '▶';
+          mediaWrap.appendChild(badge);
+        } else {
+          const img = document.createElement('img');
+          img.src = item.src;
+          img.alt = item.caption || cat.label;
+          img.decoding = 'async';
+          mediaWrap.appendChild(img);
+        }
+
+        const cap = document.createElement('span');
+        cap.className = 'gallery-card-cap';
+        cap.textContent = item.caption || '';
+
+        card.appendChild(mediaWrap);
+        card.appendChild(cap);
+        card.addEventListener('click', () => openLightbox(catIdx, itemIdx));
+        gridEl.appendChild(card);
+      });
+
+      if (hasGSAP && !prefersReducedMotion) {
+        gsap.fromTo(gridEl, { opacity: 0.4, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' });
+      }
+    };
+
+    tabsEl.innerHTML = '';
+    categories.forEach((cat, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'gallery-tab-btn';
+      btn.setAttribute('role', 'tab');
+      btn.textContent = cat.label;
+      btn.addEventListener('click', () => {
+        if (state.closingGalleryTab === cat.id) return;
+        SOUND.playSoftClick();
+        renderGalleryGrid(idx);
+      });
+      tabsEl.appendChild(btn);
+    });
+
+    renderGalleryGrid(0);
+  }
+
   function renderComments() {
     const listEl = document.getElementById('commentsList');
+    if (!listEl) return;
     const comments = loadComments();
     listEl.innerHTML = '';
 
-    comments.forEach((c) => {
-      const card = document.createElement('article');
-      card.className = 'comment-item';
+    comments.forEach((c, idx) => {
+      const bubbleKey = `${c.name || 'Anonim'}::${c.text}`;
+      const isLiked = Boolean(state.bubbleLikes[bubbleKey]);
+      const baseLikes = typeof c.likes === 'number' ? c.likes : 3;
+      const displayLikes = baseLikes + (isLiked ? 1 : 0);
 
-      const meta = document.createElement('div');
-      meta.className = 'comment-meta';
+      const card = document.createElement('article');
+      const toneCls = idx % 3 === 1 ? ' is-warm' : '';
+      const sideCls = idx % 2 === 1 ? ' is-right' : '';
+      card.className = `bubble-item${sideCls}${toneCls}`;
+
+      const head = document.createElement('div');
+      head.className = 'bubble-head';
 
       const strong = document.createElement('strong');
+      strong.className = 'bubble-author';
       strong.textContent = c.name || 'Anonim';
 
+      const heartBtn = document.createElement('button');
+      heartBtn.type = 'button';
+      heartBtn.className = `bubble-heart-btn${isLiked ? ' is-liked' : ''}`;
+      heartBtn.setAttribute('aria-pressed', isLiked ? 'true' : 'false');
+      heartBtn.setAttribute('aria-label', 'Kirim reaksi hati');
+      heartBtn.textContent = `${isLiked ? '❤️' : '🤍'} ${displayLikes}`;
+
+      heartBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nextLiked = !Boolean(state.bubbleLikes[bubbleKey]);
+        state.bubbleLikes[bubbleKey] = nextLiked;
+        saveBubbleLikes(state.bubbleLikes);
+
+        const nextCount = baseLikes + (nextLiked ? 1 : 0);
+        heartBtn.classList.toggle('is-liked', nextLiked);
+        heartBtn.setAttribute('aria-pressed', nextLiked ? 'true' : 'false');
+        heartBtn.textContent = `${nextLiked ? '❤️' : '🤍'} ${nextCount}`;
+
+        if (nextLiked) {
+          SOUND.playSparkle();
+          spawnSparkleBurst(e.clientX, e.clientY, 10);
+        } else {
+          SOUND.playSoftClick();
+        }
+      });
+
       const body = document.createElement('p');
+      body.className = 'bubble-text';
       body.textContent = c.text;
 
-      meta.appendChild(strong);
-      card.appendChild(meta);
+      head.appendChild(strong);
+      head.appendChild(heartBtn);
+      card.appendChild(head);
       card.appendChild(body);
       listEl.appendChild(card);
     });
   }
 
   function initPhaseClosing() {
+    state.bubbleLikes = loadBubbleLikes();
+    renderClosingCredits();
+    initClosingGallery();
     renderComments();
 
+    const toggleBtn = document.getElementById('toggleBubbleComposerBtn');
     const form = document.getElementById('commentForm');
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const rawName = document.getElementById('commentName').value.trim();
-      const name = rawName || 'Anonim';
-      const text = document.getElementById('commentMessage').value.trim();
-      if (!text) return;
+    if (toggleBtn && form) {
+      toggleBtn.addEventListener('click', () => {
+        SOUND.playSoftClick();
+        const opening = form.hidden;
+        form.hidden = !opening;
+        toggleBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        toggleBtn.textContent = opening ? 'Tutup Form Pesan' : '+ Tulis Pesanmu';
+        if (opening) {
+          const msgInput = document.getElementById('commentMessage');
+          if (msgInput) msgInput.focus();
+        }
+      });
+    }
 
-      SOUND.playSparkle();
-      const comments = loadComments();
-      comments.unshift({ name, text });
-      saveComments(comments);
-      renderComments();
-      form.reset();
-    });
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawName = document.getElementById('commentName').value.trim();
+        const name = rawName || 'Anonim';
+        const text = document.getElementById('commentMessage').value.trim();
+        if (!text) return;
+
+        SOUND.playSparkle();
+        const comments = loadComments();
+        comments.unshift({ name, text, likes: 1 });
+        saveComments(comments);
+        renderComments();
+        form.reset();
+        form.hidden = true;
+        if (toggleBtn) {
+          toggleBtn.setAttribute('aria-expanded', 'false');
+          toggleBtn.textContent = '+ Tulis Pesanmu';
+        }
+      });
+    }
   }
 
   /* ---------------------------------------------------------

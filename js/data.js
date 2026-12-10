@@ -1102,22 +1102,75 @@ window.IMIP_DATA = {
     ]
   },
 
+  /* Catatan: Untuk menambah video pada galeri penutupan, gunakan format:
+     { type: 'video', src: 'assets/dokum/nama-video.mp4', poster: 'assets/dokum/thumb.jpg', caption: '...' } */
+  closingGallery: [
+    {
+      id: 'lucu',
+      label: 'IMIP Lucu',
+      subtitle: 'Ekspresi random, ketawa lepas, dan momen absurd di sela rapat.',
+      items: [
+        { type: 'image', src: 'assets/dokum/raker-3.jpg', caption: 'Diskusi serius sebentar, sisanya ketawa bareng seisi ruangan.' },
+        { type: 'image', src: 'assets/dokum/stuban-unj-2.jpg', caption: 'Gaya pose dadakan waktu kunjungan studi banding.' },
+        { type: 'image', src: 'assets/dokum/mabit-2.jpg', caption: 'Muka ngantuk tapi tetep semangat ikut rangkaian MABIT.' },
+        { type: 'image', src: 'assets/dokum/imip-mengajar-2.jpg', caption: 'Ikut heboh bareng adik-adik di tengah sesi main.' }
+      ]
+    },
+    {
+      id: 'candid',
+      label: 'IMIP Candid',
+      subtitle: 'Jepretan diam-diam yang ternyata paling jujur merekam kehangatan.',
+      items: [
+        { type: 'image', src: 'assets/dokum/open-house-2.jpg', caption: 'Suasana kumpul hangat waktu menyambut mahasiswa baru.' },
+        { type: 'image', src: 'assets/dokum/halal-bihalal-2.jpg', caption: 'Jabat tangan dan obrolan tulus setelah lebaran.' },
+        { type: 'image', src: 'assets/dokum/riyadoh-2.jpg', caption: 'Senyum lega selesai gerak bareng di lapangan.' },
+        { type: 'image', src: 'assets/dokum/rihlah-2.jpg', caption: 'Cuma duduk bareng, tapi rasanya cukup bikin betah.' }
+      ]
+    },
+    {
+      id: 'sibuk',
+      label: 'IMIP Sibuk',
+      subtitle: 'Mode fokus panitia, bebenah, dan koordinasi demi kelancaran proker.',
+      items: [
+        { type: 'image', src: 'assets/dokum/ukm-day-3.jpg', caption: 'Jaga booth seharian sampai suara serak demi kenalin IMIP.' },
+        { type: 'image', src: 'assets/dokum/bebenah-2.jpg', caption: 'Gotong royong beresin sekre dari pagi sampai rapi lagi.' },
+        { type: 'image', src: 'assets/dokum/qurmedia-1.jpg', caption: 'Persiapan teknis acara biar semua berjalan mulus.' },
+        { type: 'image', src: 'assets/dokum/dauroh-3.jpg', caption: 'Koordinasi cepat panitia di antara padatnya jadwal.' }
+      ]
+    },
+    {
+      id: 'hangat',
+      label: 'IMIP Hangat',
+      subtitle: 'Doa, kebersamaan, dan pengingat kenapa tempat ini selalu layak disebut rumah.',
+      items: [
+        { type: 'image', src: 'assets/dokum/ramadhan-3.jpg', caption: 'Momen tenang berbagi takjil dan murojaah bareng di bulan mulia.' },
+        { type: 'image', src: 'assets/dokum/gema-maulid-2.jpg', caption: 'Menjaga syiar tetap hangat di tengah padatnya kuliah.' },
+        { type: 'image', src: 'assets/dokum/stuban-ikmi-2.jpg', caption: 'Duduk menyimak, bertukar cerita, dan bertumbuh bareng.' },
+        { type: 'image', src: 'assets/dokum/dauroh-4.jpg', caption: 'Menutup lelah dengan kebersamaan yang nggak terganti.' }
+      ]
+    }
+  ],
+
   initialComments: [
     {
       name: 'Talitha Ranti',
-      text: 'Makasih banyak yaa semua pengurus Muharrik 2026. Kalian bukan cuma tim kerja, tapi rumah yang selalu bikin kangen.'
+      text: 'Makasih banyak yaa semua pengurus Muharrik 2026. Kalian bukan cuma tim kerja, tapi rumah yang selalu bikin kangen.',
+      likes: 8
     },
     {
       name: 'Hafiz Alfariz',
-      text: 'Jazakumullahu khairan katsiran untuk seluruh pengorbanan waktu, pikiran, dan hati selama satu periode ini. Semoga Allah balas dengan keberkahan terbaik.'
+      text: 'Jazakumullahu khairan katsiran untuk seluruh pengorbanan waktu, pikiran, dan hati selama satu periode ini. Semoga Allah balas dengan keberkahan terbaik.',
+      likes: 11
     },
     {
       name: 'Anonim',
-      text: 'Ribuan foto di folder dokum jadi saksi kalau kita pernah sekompak dan sehangat ini. Tetap jaga ukhuwah ini ya teman-teman!'
+      text: 'Ribuan foto di folder dokum jadi saksi kalau kita pernah sekompak dan sehangat ini. Tetap jaga ukhuwah ini ya teman-teman!',
+      likes: 6
     },
     {
       name: 'Nurul Kamilah',
-      text: 'Terharu banget liat kilas balik dari Raker sampai Mabit. Sukses terus di langkah selanjutnya keluarga Muharrik!'
+      text: 'Terharu banget liat kilas balik dari Raker sampai Mabit. Sukses terus di langkah selanjutnya keluarga Muharrik!',
+      likes: 7
     }
   ]
 };

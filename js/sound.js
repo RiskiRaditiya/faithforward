@@ -170,6 +170,35 @@ class SoundEngine {
     requestAnimationFrame(tick);
   }
 
+  fadeToVolume(targetVol, durationMs = 500) {
+    const bgm = this.getBGM();
+    if (!bgm || this.isMuted || bgm.paused) return;
+    const token = ++this.fadeToken;
+    const startTime = performance.now();
+    const startVol = bgm.volume;
+    const clampedTarget = Math.max(0, Math.min(1, targetVol));
+
+    const tick = (now) => {
+      if (token !== this.fadeToken || this.isMuted || bgm.paused) return;
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / durationMs, 1);
+      const eased = 1 - Math.pow(1 - progress, 2);
+      bgm.volume = startVol + (clampedTarget - startVol) * eased;
+      if (progress < 1) {
+        requestAnimationFrame(tick);
+      }
+    };
+    requestAnimationFrame(tick);
+  }
+
+  duckBGM(level = 0.08) {
+    this.fadeToVolume(level, 480);
+  }
+
+  restoreBGM() {
+    this.fadeToVolume(this.trackVolumes.calm || 0.46, 650);
+  }
+
   toggle() {
     this.init();
     const bgm = this.getBGM();
