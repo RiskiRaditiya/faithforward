@@ -1144,9 +1144,20 @@ body.film-locked .memory-world {
   will-change: transform;
 }
 
+body.is-lite-device .board-cluster,
+body.is-lite-device .board-polaroid,
+body.is-lite-device .cluster-note,
 body.is-lite-device .mading-archive-card,
-body.is-lite-device .mading-bg-photo {
+body.is-lite-device .mading-bg-photo,
+body.is-lite-device .mading-deco-tag {
   box-shadow: none !important;
+}
+
+body.is-lite-device .opening-loader,
+body.is-lite-device .bg-preload-pill,
+body.is-lite-device .sound-toggle {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .mading-board-frame {

@@ -119,7 +119,7 @@
       'assets/brand/imip-logo.png',
       'assets/brand/logokabinetjelas.png',
       'assets/brand/logo-polimedia.png',
-      'assets/brand/stempel-imip.png',
+      'assets/brand/stempel-ldk-imip.png',
       'assets/brand/ttd-hafiz.png',
       'assets/brand/watermark-muharrik.png'
     ];
@@ -377,7 +377,7 @@
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const particles = Array.from({ length: 38 }, () => ({
+    const particles = Array.from({ length: isLiteDevice ? 16 : 38 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
       r: 0.9 + Math.random() * 2.0,
@@ -827,7 +827,7 @@
         { src: 'assets/dokum/rihlah-2.jpg', x: 1965, y: 1320, rot: -10 },
         { src: 'assets/dokum/stuban-ikmi-2.jpg', x: 205, y: 1335, rot: 8 }
       ];
-      const bgPhotoList = isLiteDevice ? bgPhotos.slice(0, 3) : bgPhotos;
+      const bgPhotoList = isLiteDevice ? [] : bgPhotos;
       bgPhotoList.forEach((bp) => {
         if (!isClearOfClusters(bp.x, bp.y, 230, 220)) return;
         const el = document.createElement('div');
@@ -1037,17 +1037,22 @@
 
     if (hasGSAP && !prefersReducedMotion) {
       gsap.set(world, { x: ox, y: oy, scale: overviewScale, opacity: 0, rotation: 0, force3D: true });
+      await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
       const introStart = performance.now();
       const roomImg = document.querySelector('#memoryWorld .memory-room-bg');
       if (roomImg && roomImg.decode) {
         await Promise.race([roomImg.decode().catch(() => {}), delay(1000)]);
       }
       gsap.to(world, { opacity: 1, duration: 1.25, ease: 'power2.out' });
+      const earlyClusterImgs = Array.from(document.querySelectorAll('#boardCluster0 img, #boardCluster1 img'));
+      earlyClusterImgs.forEach((img) => {
+        if (img.decode) img.decode().catch(() => {});
+      });
       const elapsedIntro = performance.now() - introStart;
       if (introMs > elapsedIntro) {
         await delay(introMs - elapsedIntro);
       }
-      await new Promise((res) => requestAnimationFrame(res));
+      await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
       if (!state.filmRunning) return;
 
       // Smooth initial glide into Mading Board Title Header before Proker #1
