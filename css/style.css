@@ -1812,6 +1812,7 @@ body.bg-navy-theme .ambient-ornaments {
 /* Pinned Kraft Sticky Note directly on Corkboard */
 .cluster-note {
   position: relative;
+  z-index: 4;
   width: 92%;
   background: linear-gradient(165deg, #f8efd8 0%, #eadbb8 100%);
   color: #241911;
@@ -1839,10 +1840,35 @@ body.bg-navy-theme .ambient-ornaments {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
 }
 
-/* In-Cluster Close-Up Archive Props (Visible during camera close-up!) */
+/* Varied Archive Document Cluster Mounts (prevent identical photo-only feel) */
+.board-cluster.style-dossier {
+  background: linear-gradient(168deg, #e7d0a8, #cfb07e);
+  padding: 12px 12px 14px;
+  border-radius: 6px;
+  border-left: 5px solid #9d7743;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.42);
+}
+
+.board-cluster.style-ledger {
+  background: repeating-linear-gradient(180deg, #faf4e6 0px, #faf4e6 13px, #d7e1ea 13px, #d7e1ea 14px);
+  padding: 12px 12px 14px;
+  border-radius: 4px;
+  border-left: 4px solid #cf6a6a;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.42);
+}
+
+.board-cluster.style-blueprint {
+  background: linear-gradient(160deg, #1a3f6b, #112b4c);
+  padding: 12px 12px 14px;
+  border-radius: 6px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.42);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.48);
+}
+
+/* In-Cluster Close-Up Archive Props (Visible during camera close-up, ZERO overlap on caption!) */
 .cluster-prop {
   position: absolute;
-  z-index: 5;
+  z-index: 3;
   pointer-events: none;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.36);
   color: #261a10;
@@ -1852,15 +1878,21 @@ body.bg-navy-theme .ambient-ornaments {
 }
 
 .cluster-prop.pos-tr {
-  top: -6px;
-  right: -18px;
+  top: -12px;
+  right: -20px;
   transform: rotate(7deg);
 }
 
-.cluster-prop.pos-bl {
-  bottom: 24px;
-  left: -20px;
-  transform: rotate(-8deg);
+.cluster-prop.pos-tl {
+  top: -10px;
+  left: -18px;
+  transform: rotate(-7deg);
+}
+
+.cluster-prop.pos-br {
+  bottom: -24px;
+  right: -8px;
+  transform: rotate(5deg);
 }
 
 .cluster-prop.prop-stamp {
@@ -2635,7 +2667,25 @@ body.bg-navy-theme .ambient-ornaments {
 .ig-bottom-cta {
   margin-top: 28px;
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
+  gap: 10px;
+}
+
+.ig-unlock-hint {
+  font-size: 0.82rem;
+  color: rgba(255, 224, 174, 0.88);
+  background: rgba(18, 39, 74, 0.72);
+  border: 1px dashed rgba(244, 159, 42, 0.45);
+  border-radius: 999px;
+  padding: 9px 18px;
+  text-align: center;
+  max-width: 92vw;
+}
+
+#btnToWrapped.is-locked {
+  display: none;
 }
 
 /* IG Post Dialog */
@@ -3818,8 +3868,10 @@ dialog.muharrik-dialog::backdrop {
 }
 
 .wrapped-stage:has(.wrapped-frame-showcase) {
-  justify-content: flex-start;
-  padding-top: 16px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 8px 4px 18px;
 }
 
 .wrapped-stage:has(.wrapped-frame-showcase) .wrapped-giant-title {
@@ -3827,7 +3879,7 @@ dialog.muharrik-dialog::backdrop {
 }
 
 .wrapped-stage:has(.wrapped-frame-showcase) .wrapped-desc-line {
-  margin-top: 8px;
+  margin: 8px auto 0;
   font-size: clamp(0.84rem, 2.4vw, 1rem);
   line-height: 1.48;
 }

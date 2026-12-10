@@ -24,6 +24,7 @@
     activeDept: null,
     activeSlideIdx: 0,
     likedDepts: {},
+    igOpenedDepts: new Set(),
     activeMemberKey: '',
     likedMembers: {},
     wrappedIdx: 0,
@@ -736,9 +737,11 @@
 
     // 3. Place all 15 main clusters cleanly on the 2200x1780 Corkboard
     const tilts = [-4.2, 3.0, -2.2, 3.8];
+    const clusterStyles = ['', 'style-dossier', 'style-ledger', 'style-blueprint'];
     events.forEach((ev, idx) => {
       const cluster = document.createElement('div');
-      cluster.className = 'board-cluster';
+      const styleCls = clusterStyles[idx % clusterStyles.length];
+      cluster.className = styleCls ? `board-cluster ${styleCls}` : 'board-cluster';
       cluster.id = `boardCluster${idx}`;
       cluster.style.left = `${ev.bx}px`;
       cluster.style.top = `${ev.by}px`;
@@ -760,17 +763,17 @@
       const propTemplates = [
         (ev, idx) => `
           <div class="cluster-prop prop-cal pos-tr"><span>${ev.dateLabel}</span></div>
-          <div class="cluster-prop prop-stamp pos-bl">ARSIP #${String(idx + 1).padStart(2, '0')}</div>
+          <div class="cluster-prop prop-stamp pos-br">ARSIP #${String(idx + 1).padStart(2, '0')}</div>
         `,
         (ev) => `
           <div class="cluster-prop prop-sticky pos-tr"><strong>HIGHLIGHT</strong><span>${ev.title}</span></div>
         `,
         () => `
-          <div class="cluster-prop prop-tab pos-tr">DOKUMEN PROKER</div>
-          <div class="cluster-prop prop-stamp pos-bl">TERLAKSANA</div>
+          <div class="cluster-prop prop-tab pos-tl">DOKUMEN PROKER</div>
+          <div class="cluster-prop prop-stamp pos-br">TERLAKSANA</div>
         `,
         (ev) => `
-          <div class="cluster-prop prop-ledger pos-bl">CATATAN ACARA<br>${ev.dateLabel}</div>
+          <div class="cluster-prop prop-ledger pos-br">CATATAN ACARA<br>${ev.dateLabel}</div>
         `,
         () => `
           <div class="cluster-prop prop-sticky is-mint pos-tr"><strong>TARGET</strong><span>Tercapai 2026</span></div>
@@ -1211,6 +1214,22 @@
     SOUND.playSparkle();
     state.activeDept = dept;
     state.activeSlideIdx = 0;
+
+    state.igOpenedDepts.add(dept.id || dept.title);
+    const unlockBtn = document.getElementById('btnToWrapped');
+    const unlockHint = document.getElementById('igUnlockHint');
+    const openedCount = state.igOpenedDepts.size;
+    if (openedCount >= 2) {
+      if (unlockHint) unlockHint.style.display = 'none';
+      if (unlockBtn && unlockBtn.classList.contains('is-locked')) {
+        unlockBtn.classList.remove('is-locked');
+        if (hasGSAP && !prefersReducedMotion) {
+          gsap.fromTo(unlockBtn, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' });
+        }
+      }
+    } else if (unlockHint) {
+      unlockHint.textContent = `Ketuk minimal 2 foto kepengurusan di atas untuk membuka IMIP Wrapped 2026 (${openedCount}/2)`;
+    }
 
     document.getElementById('deptDialogSub').textContent = dept.title;
     updateDeptLikeUI(dept);
