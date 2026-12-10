@@ -630,18 +630,10 @@
 
       const bgPhotos = [
         { src: 'assets/dokum/raker-2.jpg', x: 580, y: 175, rot: -11 },
-        { src: 'assets/dokum/ramadhan-2.jpg', x: 1105, y: 185, rot: 9 },
         { src: 'assets/dokum/halal-bihalal-2.jpg', x: 1625, y: 175, rot: -7 },
-        { src: 'assets/dokum/dauroh-2.jpg', x: 575, y: 495, rot: 12 },
         { src: 'assets/dokum/ukm-day-2.jpg', x: 1095, y: 485, rot: -9 },
-        { src: 'assets/dokum/qurmedia-2.jpg', x: 1620, y: 495, rot: 8 },
-        { src: 'assets/dokum/bebenah-2.jpg', x: 575, y: 880, rot: -10 },
         { src: 'assets/dokum/open-house-2.jpg', x: 1100, y: 875, rot: 11 },
-        { src: 'assets/dokum/gema-maulid-2.jpg', x: 1625, y: 880, rot: -8 },
-        { src: 'assets/dokum/imip-mengajar-2.jpg', x: 575, y: 1235, rot: 9 },
         { src: 'assets/dokum/rihlah-2.jpg', x: 1320, y: 1265, rot: -11 },
-        { src: 'assets/dokum/mabit-2.jpg', x: 1890, y: 1420, rot: 8 },
-        { src: 'assets/dokum/riyadoh-2.jpg', x: 240, y: 1420, rot: -12 },
         { src: 'assets/dokum/stuban-ikmi-2.jpg', x: 805, y: 1265, rot: 7 }
       ];
       bgPhotos.forEach((bp) => {
@@ -651,7 +643,7 @@
         el.style.left = `${bp.x}px`;
         el.style.top = `${bp.y}px`;
         el.style.transform = `translate(-50%, -50%) rotate(${bp.rot}deg)`;
-        el.innerHTML = `<img src="${bp.src}" alt="" decoding="async">`;
+        el.innerHTML = `<img src="${bp.src}" alt="" loading="lazy" decoding="async">`;
         decoWrap.appendChild(el);
       });
 
@@ -660,12 +652,8 @@
         { type: 'folder', title: 'DOKUMEN PROKER', x: 1620, y: 340, rot: 4.5 },
         { type: 'sticky-urgent', title: 'URGENT', x: 575, y: 695, rot: -4 },
         { type: 'table-absensi', title: 'ABSENSI & KADERISASI', x: 1100, y: 675, rot: 3 },
-        { type: 'sticky-target', title: 'TARGET BULANAN', x: 1615, y: 685, rot: 3.5 },
         { type: 'chart', title: 'GRAFIK PARTISIPASI', x: 575, y: 1065, rot: -3.5 },
-        { type: 'table-budget', title: 'BUDGET LOG 2026', x: 1105, y: 1080, rot: 4 },
-        { type: 'blueprint', title: 'DENAH ACARA', x: 1895, y: 1630, rot: -3 },
-        { type: 'casefile', title: 'ARSIP #01', x: 1320, y: 1635, rot: -2.5 },
-        { type: 'table-notes', title: 'PROJECT NOTES', x: 800, y: 1645, rot: 3.5 }
+        { type: 'blueprint', title: 'DENAH ACARA', x: 1895, y: 1630, rot: -3 }
       ];
       archiveProps.forEach((ap) => {
         if (!isClearOfClusters(ap.x, ap.y, 235, 225)) return;
@@ -688,27 +676,15 @@
         } else if (ap.type === 'sticky-urgent') {
           el.className = 'mading-archive-card variant-sticky';
           el.innerHTML = `<span class="archive-sticky-head">${ap.title}</span><div class="archive-note-list">Finalisasi rundown<br>Koordinasi PJ acara<br>Rekap konsumsi</div>`;
-        } else if (ap.type === 'sticky-target') {
-          el.className = 'mading-archive-card variant-sticky is-mint';
-          el.innerHTML = `<span class="archive-sticky-head">${ap.title}</span><div class="archive-note-list">&#10003; Raker &amp; Dauroh<br>&#10003; Open House<br>&#10003; IMIP Mengajar</div>`;
         } else if (ap.type === 'table-absensi') {
           el.className = 'mading-archive-card variant-table';
           el.innerHTML = `<span class="archive-doc-title">${ap.title}</span><div class="archive-table-rows"><div class="archive-table-row"><span>Raker IMIP</span><span>Hadir 45/45</span></div><div class="archive-table-row"><span>Dauroh</span><span>Hadir 42/45</span></div><div class="archive-table-row"><span>MABIT</span><span>Hadir 40/45</span></div></div>`;
-        } else if (ap.type === 'table-budget') {
-          el.className = 'mading-archive-card variant-table';
-          el.innerHTML = `<span class="archive-doc-title">${ap.title}</span><div class="archive-table-rows"><div class="archive-table-row"><span>Konsumsi</span><span>Tertib</span></div><div class="archive-table-row"><span>Perlengkapan</span><span>Lunas</span></div><div class="archive-table-row"><span>Dekorasi</span><span>Selesai</span></div></div>`;
-        } else if (ap.type === 'table-notes') {
-          el.className = 'mading-archive-card variant-table';
-          el.innerHTML = `<span class="archive-doc-title">${ap.title}</span><div class="archive-table-rows"><div class="archive-table-row"><span>Evaluasi</span><span>Selesai</span></div><div class="archive-table-row"><span>Arsip Foto</span><span>2.400+</span></div><div class="archive-table-row"><span>Status</span><span>Lengkap</span></div></div>`;
         } else if (ap.type === 'chart') {
           el.className = 'mading-archive-card variant-chart';
           el.innerHTML = `<span class="archive-doc-title">${ap.title}</span><div class="archive-bars"><span style="height:45%"></span><span style="height:72%"></span><span style="height:58%"></span><span style="height:88%"></span><span style="height:96%"></span></div>`;
-        } else if (ap.type === 'blueprint') {
+        } else {
           el.className = 'mading-archive-card variant-blueprint';
           el.innerHTML = `<span class="archive-doc-title">${ap.title}</span><div class="archive-blueprint-box"><span></span><span></span></div>`;
-        } else {
-          el.className = 'mading-archive-card variant-casefile';
-          el.innerHTML = `<span class="archive-doc-title">${ap.title}</span><span class="archive-case-stamp">MUHARRIK 26</span>`;
         }
         decoWrap.appendChild(el);
       });
@@ -716,16 +692,9 @@
       const decoItems = [
         { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 1100, y: 325, w: 62, rot: -12, op: 0.48 },
         { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 85, y: 490, w: 58, rot: 14, op: 0.46 },
-        { type: 'img', src: 'assets/brand/bintangorange.png', x: 2110, y: 480, w: 46, rot: 8, op: 0.54 },
-        { type: 'img', src: 'assets/brand/element-1.png', x: 85, y: 880, w: 68, rot: -8, op: 0.46 },
         { type: 'tag', text: '“Satu langkah kecil tetap berarti.”', x: 1625, y: 1085, rot: 2.5 },
-        { type: 'img', src: 'assets/brand/element-2.png', x: 2110, y: 870, w: 68, rot: 10, op: 0.45 },
         { type: 'img', src: 'assets/brand/logokabinetjelas.png', x: 540, y: 1685, w: 60, rot: -6, op: 0.56 },
-        { type: 'img', src: 'assets/brand/bintangorange.png', x: 1580, y: 1685, w: 44, rot: -15, op: 0.52 },
-        { type: 'img', src: 'assets/brand/element-3.png', x: 2110, y: 1240, w: 66, rot: 12, op: 0.44 },
-        { type: 'tag', text: '“Muharrik 2026 tetap menyala.”', x: 840, y: 1705, rot: -2.2 },
-        { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 250, y: 1665, w: 58, rot: -10, op: 0.46 },
-        { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 1850, y: 1665, w: 60, rot: 16, op: 0.46 }
+        { type: 'tag', text: '“Muharrik 2026 tetap menyala.”', x: 840, y: 1705, rot: -2.2 }
       ];
       decoItems.forEach((d) => {
         if (!isClearOfClusters(d.x, d.y, 200, 195)) return;
@@ -737,7 +706,7 @@
           el.style.width = `${d.w}px`;
           el.style.opacity = String(d.op);
           el.style.transform = `translate(-50%, -50%) rotate(${d.rot}deg)`;
-          el.innerHTML = `<img src="${d.src}" alt="" decoding="async">`;
+          el.innerHTML = `<img src="${d.src}" alt="" loading="lazy" decoding="async">`;
         } else {
           el.style.transform = `translate(-50%, -50%) rotate(${d.rot}deg)`;
           el.innerHTML = `<div class="mading-deco-tag">${d.text}</div>`;
@@ -769,7 +738,7 @@
             <div class="board-polaroid" style="transform: rotate(${rot}deg)">
               <span class="board-pin"></span>
               <div class="board-polaroid-frame">
-                <img src="${src}" alt="${ev.title}" decoding="async">
+                <img src="${src}" alt="${ev.title}" loading="lazy" decoding="async">
               </div>
             </div>
           `;
@@ -777,23 +746,11 @@
         .join('');
 
       const propTemplates = [
-        (ev, idx) => `
-          <div class="cluster-prop prop-cal pos-tr"><span>${ev.dateLabel}</span></div>
-          <div class="cluster-prop prop-stamp pos-br">ARSIP #${String(idx + 1).padStart(2, '0')}</div>
-        `,
-        (ev) => `
-          <div class="cluster-prop prop-sticky pos-tr"><strong>HIGHLIGHT</strong><span>${ev.title}</span></div>
-        `,
-        () => `
-          <div class="cluster-prop prop-tab pos-tl">DOKUMEN PROKER</div>
-          <div class="cluster-prop prop-stamp pos-br">TERLAKSANA</div>
-        `,
-        (ev) => `
-          <div class="cluster-prop prop-ledger pos-br">CATATAN ACARA<br>${ev.dateLabel}</div>
-        `,
-        () => `
-          <div class="cluster-prop prop-sticky is-mint pos-tr"><strong>TARGET</strong><span>Tercapai 2026</span></div>
-        `
+        (ev, idx) => `<div class="cluster-prop prop-stamp pos-tr">ARSIP #${String(idx + 1).padStart(2, '0')}</div>`,
+        () => `<div class="cluster-prop prop-sticky pos-tr"><strong>HIGHLIGHT</strong><span>2026</span></div>`,
+        () => `<div class="cluster-prop prop-tab pos-tl">DOKUMEN PROKER</div>`,
+        (ev) => `<div class="cluster-prop prop-cal pos-tr"><span>${ev.dateLabel}</span></div>`,
+        () => `<div class="cluster-prop prop-sticky is-mint pos-tl"><strong>TARGET</strong><span>Tercapai</span></div>`
       ];
       const clusterPropHTML = propTemplates[idx % propTemplates.length](ev, idx);
 
@@ -846,18 +803,18 @@
     const vh = viewport.clientHeight || window.innerHeight;
     const isMobile = vw < 680;
 
-    // Room-integrated world (2600x5800): Tall Wall + Lamp + Corkboard (at x:200, y:1520) + Desk + Legs + Floor
+    // Room-integrated compact world (2600x3100): Wall + Window + Shelf + Clock + Lamp + Corkboard (at x:200, y:560) + Desk + Legs + Floor
     const WORLD_W = 2600;
-    const WORLD_H = 5800;
+    const WORLD_H = 3100;
     const BOARD_X = 200;
-    const BOARD_Y = 1520;
+    const BOARD_Y = 560;
     const overviewScale = vh > vw
       ? vw / WORLD_W
-      : Math.min((vw - 16) / WORLD_W, (vh - 16) / 2650);
+      : Math.min((vw - 16) / WORLD_W, (vh - 16) / 2550);
     const ox = (vw - WORLD_W * overviewScale) / 2;
     const oy = vh > vw
-      ? vh * 0.44 - (BOARD_Y + 890) * overviewScale
-      : vh * 0.47 - (BOARD_Y + 950) * overviewScale;
+      ? vh * 0.46 - (BOARD_Y + 890) * overviewScale
+      : vh * 0.48 - (BOARD_Y + 900) * overviewScale;
 
     if (hasGSAP && !prefersReducedMotion) {
       gsap.set(world, { x: ox, y: oy, scale: overviewScale, opacity: 0, rotation: 0, force3D: true });
@@ -993,50 +950,53 @@
           { x: 90, y: 120, scale: 0.78, rotation: 5, opacity: 0 },
           { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.92, ease: 'power3.out' }
         );
-        await delay(950);
+        await delay(720);
 
         // Stage 1 -> 2: Gentle upward swipe on lock screen into Home Screen Page 1
-        await delay(650);
-        gsap.to(phoneThumb, { y: -48, opacity: 0, duration: 0.52, ease: 'power2.inOut' });
-        gsap.to(phoneLock, { y: -250, opacity: 0, duration: 0.65, ease: 'power2.inOut' });
-        gsap.to(phoneHome, { opacity: 1, scale: 1, duration: 0.58, delay: 0.2, ease: 'power2.out' });
-        await delay(850);
+        await delay(450);
+        gsap.to(phoneThumb, { y: -48, opacity: 0, duration: 0.48, ease: 'power2.inOut' });
+        gsap.to(phoneLock, { y: -250, opacity: 0, duration: 0.58, ease: 'power2.inOut' });
+        gsap.to(phoneHome, { opacity: 1, scale: 1, duration: 0.52, delay: 0.16, ease: 'power2.out' });
+        await delay(680);
 
         // Stage 2B: Horizontal slide to Home Screen Page 2 where Instagram lives
         if (phoneHomeTrack) {
-          gsap.to(phoneHomeTrack, { xPercent: -50, duration: 0.78, ease: 'power2.inOut' });
+          gsap.to(phoneHomeTrack, { xPercent: -50, duration: 0.7, ease: 'power2.inOut' });
         }
         if (phoneDot1) phoneDot1.classList.remove('is-active');
         if (phoneDot2) phoneDot2.classList.add('is-active');
-        await delay(1050);
+        await delay(820);
 
         // Stage 2C: Smooth tap pulse on Instagram App Icon
-        gsap.fromTo(phoneRipple, { opacity: 0.9, scale: 0.75 }, { opacity: 0, scale: 1.6, duration: 0.58, ease: 'power2.out' });
-        gsap.fromTo(phoneApp, { scale: 1 }, { scale: 0.88, duration: 0.18, yoyo: true, repeat: 1 });
-        await delay(520);
+        gsap.fromTo(phoneRipple, { opacity: 0.9, scale: 0.75 }, { opacity: 0, scale: 1.6, duration: 0.52, ease: 'power2.out' });
+        gsap.fromTo(phoneApp, { scale: 1 }, { scale: 0.88, duration: 0.16, yoyo: true, repeat: 1 });
+        await delay(450);
 
         // Stage 3A: Centered Instagram Logo breathes alone first
         if (phoneBarTitle) phoneBarTitle.textContent = '';
-        gsap.to(phoneHome, { opacity: 0, scale: 0.94, duration: 0.36 });
-        gsap.to(phoneSplash, { opacity: 1, duration: 0.42 });
-        gsap.fromTo(phoneSplashLogo, { opacity: 0, y: 8, scale: 0.72 }, { opacity: 1, y: 0, scale: 1, duration: 0.52, ease: 'power2.out' });
-        await delay(820);
+        gsap.to(phoneHome, { opacity: 0, scale: 0.94, duration: 0.32 });
+        gsap.to(phoneSplash, { opacity: 1, duration: 0.36 });
+        gsap.fromTo(phoneSplashLogo, { opacity: 0, y: 8, scale: 0.72 }, { opacity: 1, y: 0, scale: 1, duration: 0.46, ease: 'power2.out' });
+        await delay(680);
 
         // Stage 3B: Instagram Logo fades out, replaced cleanly by Kabinet Muharrik & LDK IMIP centered alone
-        gsap.to(phoneSplashLogo, { opacity: 0, y: -14, scale: 0.68, duration: 0.42, ease: 'power2.in' });
-        gsap.fromTo(phoneSplashBrand, { opacity: 0, y: 14, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.68, delay: 0.22, ease: 'power2.out' });
-        await delay(1550);
+        gsap.to(phoneSplashLogo, { opacity: 0, y: -14, scale: 0.68, duration: 0.38, ease: 'power2.in' });
+        gsap.fromTo(phoneSplashBrand, { opacity: 0, y: 14, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.58, delay: 0.18, ease: 'power2.out' });
+        await delay(1200);
 
-        // Smooth breathing zoom straight from Splash into real #phaseInstagram
+        // Seamless opaque transition into #phaseInstagram (NO Mading bleed-through!)
+        gsap.to(phoneOverlay, { backgroundColor: '#091326', duration: 0.45, ease: 'power2.inOut' });
         gsap.to(phoneFrame, {
-          scale: 2.75,
-          y: -20,
-          opacity: 0,
-          duration: 0.82,
+          scale: 2.6,
+          y: -14,
+          duration: 0.65,
           ease: 'power2.inOut'
         });
-        await delay(720);
+        await delay(560);
         switchPhase('phaseInstagram');
+        await new Promise((res) =>
+          gsap.to(phoneOverlay, { opacity: 0, duration: 0.34, ease: 'power2.out', onComplete: res })
+        );
         phoneOverlay.classList.remove('is-visible');
         phoneOverlay.setAttribute('aria-hidden', 'true');
         gsap.set(
@@ -2017,11 +1977,12 @@
       hintText.style.display = 'block';
     }
 
+    setWrappedPaused(false);
     const stage = document.getElementById('wrappedStage');
     const slideDuration = STORY_DURATION_MS;
     startWrappedTimer(slideDuration);
 
-    // 1. Intro beat for Slide 1 OR Mystery '?' Suspense beat (4.4s suspense + 10.6s reveal = 15s total)
+    // 1. Intro beat for Slide 1 OR 4 Distinct Suspense Layouts (4.4s suspense + 10.6s reveal = 15s total)
     const formatWords = (str) =>
       String(str)
         .split(/\s+/)
@@ -2051,26 +2012,68 @@
       }
     } else if (s.buildUp && !prefersReducedMotion) {
       const mType = s.mysteryType || 'dept';
-      stage.innerHTML = `
-        <div class="wrapped-mystery-box">
-          <div class="wrapped-mystery-q is-${mType}">?</div>
-          <p class="wrapped-buildup">${formatWords(s.buildUp)}</p>
-        </div>`;
-      if (hasGSAP) {
-        const qEl = stage.querySelector('.wrapped-mystery-q');
-        const words = stage.querySelectorAll('.buildup-word');
-        if (mType === 'ikhwan') {
-          gsap.fromTo(qEl, { opacity: 0, y: -60, rotation: -180, scale: 0.35 }, { opacity: 1, y: 0, rotation: 0, scale: 1, duration: 0.72, ease: 'back.out(1.6)' });
-          gsap.fromTo(words, { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.52, stagger: 0.11, delay: 0.45, ease: 'power2.out' });
-        } else if (mType === 'akhwat') {
-          gsap.fromTo(qEl, { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.78, ease: 'elastic.out(1, 0.65)' });
-          gsap.fromTo(words, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.58, stagger: 0.12, delay: 0.48, ease: 'power2.out' });
-        } else if (mType === 'dept') {
-          gsap.fromTo(qEl, { opacity: 0, rotationY: -120, scale: 0.65 }, { opacity: 1, rotationY: 0, scale: 1, duration: 0.72, ease: 'power3.out' });
-          gsap.fromTo(words, { opacity: 0, scale: 0.85, y: 12 }, { opacity: 1, scale: 1, y: 0, duration: 0.52, stagger: 0.11, delay: 0.46, ease: 'power2.out' });
-        } else {
-          gsap.fromTo(qEl, { opacity: 0, scale: 1.85, rotation: -12 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.56, ease: 'expo.out' });
-          gsap.fromTo(words, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.52, stagger: 0.11, delay: 0.42, ease: 'power2.out' });
+      if (mType === 'ikhwan') {
+        stage.innerHTML = `
+          <div class="wrapped-mystery-box">
+            <div class="mystery-svg-q">
+              <svg viewBox="0 0 64 64" width="48" height="48" fill="none" stroke="#ffd38c" stroke-width="4.5" stroke-linecap="round">
+                <path class="mystery-q-path" d="M22 22 C22 13, 42 13, 42 23 C42 30, 32 31, 32 38"/>
+                <circle class="mystery-q-dot" cx="32" cy="48" r="2.6" fill="#ffd38c" stroke="none"/>
+              </svg>
+            </div>
+            <p class="wrapped-buildup">${formatWords(s.buildUp)}</p>
+          </div>`;
+        if (hasGSAP) {
+          gsap.fromTo(stage.querySelector('.mystery-q-path'), { strokeDashoffset: 220 }, { strokeDashoffset: 0, duration: 1.05, ease: 'power2.out' });
+          gsap.fromTo(stage.querySelector('.mystery-q-dot'), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, delay: 0.85, ease: 'back.out(2)' });
+          gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.52, stagger: 0.11, delay: 0.45, ease: 'power2.out' });
+        }
+      } else if (mType === 'akhwat') {
+        stage.innerHTML = `
+          <div class="wrapped-mystery-box">
+            <div class="mystery-notif-card">
+              <div class="mystery-notif-head">
+                <span class="mystery-notif-badge">!</span>
+                <span class="mystery-notif-meta">Notifikasi Kabinet | Baru saja</span>
+              </div>
+              <p class="wrapped-buildup">${formatWords(s.buildUp)}</p>
+            </div>
+          </div>`;
+        if (hasGSAP) {
+          gsap.fromTo(stage.querySelector('.mystery-notif-card'), { opacity: 0, y: -36, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: 'back.out(1.5)' });
+          gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.48, stagger: 0.1, delay: 0.35, ease: 'power2.out' });
+        }
+      } else if (mType === 'dept') {
+        stage.innerHTML = `
+          <div class="wrapped-mystery-box">
+            <div class="mystery-editorial-split">
+              <div class="mystery-split-bar"></div>
+              <div class="mystery-split-body">
+                <div class="mystery-split-q">?</div>
+                <p class="wrapped-buildup">${formatWords(s.buildUp)}</p>
+              </div>
+            </div>
+          </div>`;
+        if (hasGSAP) {
+          gsap.fromTo(stage.querySelector('.mystery-split-bar'), { scaleY: 0 }, { scaleY: 1, duration: 0.65, ease: 'power3.out' });
+          gsap.fromTo(stage.querySelector('.mystery-split-q'), { opacity: 0, rotationY: -90 }, { opacity: 1, rotationY: 0, duration: 0.6, delay: 0.15, ease: 'power2.out' });
+          gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.5, stagger: 0.1, delay: 0.3, ease: 'power2.out' });
+        }
+      } else {
+        stage.innerHTML = `
+          <div class="wrapped-mystery-box">
+            <div class="mystery-viewfinder">
+              <span class="vf-corner tl"></span>
+              <span class="vf-corner tr"></span>
+              <span class="vf-corner bl"></span>
+              <span class="vf-corner br"></span>
+              <span class="mystery-rec-pill"><span class="mystery-rec-dot"></span>REC 2026</span>
+              <p class="wrapped-buildup">${formatWords(s.buildUp)}</p>
+            </div>
+          </div>`;
+        if (hasGSAP) {
+          gsap.fromTo(stage.querySelector('.mystery-viewfinder'), { opacity: 0, scale: 1.28 }, { opacity: 1, scale: 1, duration: 0.62, ease: 'expo.out' });
+          gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.48, stagger: 0.1, delay: 0.34, ease: 'power2.out' });
         }
       }
       const ok = await pausableDelay(4160, token);
@@ -2241,6 +2244,23 @@
     }
   }
 
+  function setWrappedPaused(paused) {
+    state.wrappedPaused = paused;
+    const deck = document.getElementById('phaseWrapped');
+    if (deck) deck.classList.toggle('is-paused', paused);
+    if (hasGSAP) {
+      const targets = document.querySelectorAll(
+        '#wrappedStage, #wrappedStage *, #wrappedSlideDeco, #wrappedSlideDeco *, #wrappedClimaxGlow, #wrappedConfettiLayer *'
+      );
+      targets.forEach((el) => {
+        gsap.getTweensOf(el).forEach((tw) => {
+          if (paused) tw.pause();
+          else tw.resume();
+        });
+      });
+    }
+  }
+
   function initPhaseWrapped() {
     const stage = document.getElementById('wrappedStage');
     const total = DATA.wrapped.slides.length;
@@ -2249,12 +2269,12 @@
     stage.addEventListener('pointerdown', (e) => {
       if (e.target.closest('#wrappedToClosingBtn')) return;
       pressStartTime = performance.now();
-      state.wrappedPaused = true;
+      setWrappedPaused(true);
     });
 
     const releaseHold = (e, shouldNavigate) => {
       const heldMs = performance.now() - pressStartTime;
-      state.wrappedPaused = false;
+      setWrappedPaused(false);
 
       if (e && e.target.closest('#wrappedToClosingBtn')) return;
 
@@ -2283,7 +2303,7 @@
     stage.addEventListener('pointerup', (e) => releaseHold(e, true));
     stage.addEventListener('pointercancel', (e) => releaseHold(e, false));
     stage.addEventListener('pointerleave', () => {
-      state.wrappedPaused = false;
+      setWrappedPaused(false);
     });
 
     document.getElementById('wrappedToClosingBtn').addEventListener('click', (e) => {
