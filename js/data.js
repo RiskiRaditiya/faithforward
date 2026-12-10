@@ -939,7 +939,7 @@ window.IMIP_DATA = {
         frameType: 'portrait',
         frameImg: 'assets/ig/syiar-2.jpg',
         frameBadge: '#1 IKHWAN',
-        frameIcons: ['👑', '⚡'],
+        frameIcons: ['NO. 01', 'IKHWAN'],
         note: 'Dari rapat pagi, ngisi kajian, sampai bantu angkat galon divisi lain. Kalau dicari pasti ada, entah tidur jam berapa.'
       },
       {
@@ -956,7 +956,7 @@ window.IMIP_DATA = {
         frameType: 'portrait',
         frameImg: 'assets/ig/kesekretariatan-2.jpg',
         frameBadge: '#1 AKHWAT',
-        frameIcons: ['🌸', '✨'],
+        frameIcons: ['NO. 02', 'AKHWAT'],
         note: 'Notulensi rapi, surat beres bahkan tengah malam, plus tetap sabar ngingetin yang suka lupa absen rapat.'
       },
       {
@@ -972,7 +972,7 @@ window.IMIP_DATA = {
         frameType: 'dept',
         frameImg: 'assets/ig/syiar.jpg',
         frameBadge: 'PALING MENYALA',
-        frameIcons: ['🔥', '⚡'],
+        frameIcons: ['DEPT 01', 'SYIAR'],
         desc: 'Hampir tiap bulan punya gawe, mulai dari Ramadhan, MABIT, sampai Gema Maulid, energinya kayak nggak pernah kehabisan baterai.',
         featured: false
       },
@@ -989,7 +989,7 @@ window.IMIP_DATA = {
         frameType: 'dept',
         frameImg: 'assets/ig/kaderisasi.jpg',
         frameBadge: 'SOLID 100%',
-        frameIcons: ['🛡️', '💫'],
+        frameIcons: ['DEPT 02', 'SOLID'],
         desc: 'Sekali kumpul langsung rame, satu sakit ikut ngerasain, satu ketawa semuanya ikut ngakak. Beneran penjaga hangatnya rumah IMIP.',
         featured: false
       },
@@ -1006,7 +1006,7 @@ window.IMIP_DATA = {
         frameType: 'dept',
         frameImg: 'assets/ig/humed.jpg',
         frameBadge: 'TIM KREATIF',
-        frameIcons: ['📸', '🎨'],
+        frameIcons: ['DEPT 03', 'MEDIA'],
         desc: 'Rapat udah kelar jam 9, mereka masih ngedit feed sampai subuh, semua demi tampilan Kabinet Muharrik tetap paling kece.',
         featured: false
       },
@@ -1023,7 +1023,7 @@ window.IMIP_DATA = {
         frameType: 'dept',
         frameImg: 'assets/ig/kesekretariatan.jpg',
         frameBadge: 'TERBAIK 2026',
-        frameIcons: ['👑', '📋'],
+        frameIcons: ['TOP 01', 'TERBAIK'],
         desc: 'Nggak banyak drama, tahu-tahu surat beres, notulensi rapi, administrasi jalan lancar. Tulang punggung sunyi yang bikin semua proker berdiri tegak.',
         featured: true
       },
@@ -1041,7 +1041,7 @@ window.IMIP_DATA = {
         collageStyle: 'bento',
         frameImgs: ['assets/dokum/gema-maulid-3.jpg', 'assets/dokum/open-house-1.jpg', 'assets/dokum/gema-maulid-1.jpg', 'assets/dokum/open-house-2.jpg'],
         frameBadge: 'PALING RAME',
-        frameIcons: ['🎉', '📸'],
+        frameIcons: ['PROKER 01', 'RAME'],
         desc: 'Sekali buka pintu, aula langsung penuh! Panitia lari ke sana ke mari tapi pulang-pulang senyum lebar lihat hasilnya.',
         featured: false
       },
@@ -1059,7 +1059,7 @@ window.IMIP_DATA = {
         collageStyle: 'scatter',
         frameImgs: ['assets/dokum/rihlah-1.jpg', 'assets/dokum/mabit-1.jpg', 'assets/dokum/rihlah-3.jpg', 'assets/dokum/mabit-2.jpg'],
         frameBadge: 'PALING SERU',
-        frameIcons: ['🏕️', '✨'],
+        frameIcons: ['PROKER 02', 'SERU'],
         desc: 'Nggak ada bahasan revisi proposal, cuma ketawa di jalan, makan bareng, dan ngobrol jujur sampai lupa waktu.',
         featured: false
       },
@@ -1077,7 +1077,7 @@ window.IMIP_DATA = {
         collageStyle: 'filmstrip',
         frameImgs: ['assets/dokum/imip-mengajar-1.jpg', 'assets/dokum/imip-mengajar-2.jpg', 'assets/dokum/imip-mengajar-3.jpg', 'assets/dokum/imip-mengajar-4.jpg'],
         frameBadge: 'PALING HARU',
-        frameIcons: ['🫶', '💛'],
+        frameIcons: ['PROKER 03', 'HARU'],
         desc: 'Niat awalnya cuma ngajarin adik-adik, eh malah kita sendiri yang pulang bawa pelajaran soal bersyukur dan tulus.',
         featured: false
       },
@@ -1095,7 +1095,7 @@ window.IMIP_DATA = {
         collageStyle: 'climax-quad',
         frameImgs: ['assets/dokum/dauroh-1.jpg', 'assets/dokum/dauroh-2.jpg', 'assets/dokum/dauroh-3.jpg', 'assets/dokum/dauroh-4.jpg'],
         frameBadge: 'TAK TERGANTIKAN',
-        frameIcons: ['🌟', '📷'],
+        frameIcons: ['FINALE', '2026'],
         desc: 'Capek tiga harinya udah hilang, tapi momen nangis, ketawa, dan nyatuin 45 kepala jadi satu keluarga di sini bakal kebawa terus.',
         featured: true
       }

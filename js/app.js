@@ -744,13 +744,20 @@
       cluster.style.top = `${ev.by}px`;
 
       const photosHTML = ev.photos
-        .map((src, pi) => {
+        .map((item, pi) => {
           const rot = tilts[pi % tilts.length] * (idx % 2 === 0 ? 1 : -1);
+          const isObj = item && typeof item === 'object';
+          const src = isObj ? item.src : item;
+          const isVideo = (isObj && item.type === 'video') || /\.(mp4|webm|mov)(\?.*)?$/i.test(String(src || ''));
+          const posterAttr = isObj && item.poster ? ` poster="${item.poster}"` : '';
+          const mediaTag = isVideo
+            ? `<video src="${src}"${posterAttr} autoplay muted loop playsinline preload="metadata"></video>`
+            : `<img src="${src}" alt="${ev.title}" decoding="async">`;
           return `
             <div class="board-polaroid" style="transform: rotate(${rot}deg)">
               <span class="board-pin"></span>
               <div class="board-polaroid-frame">
-                <img src="${src}" alt="${ev.title}" decoding="async">
+                ${mediaTag}
               </div>
             </div>
           `;
@@ -827,28 +834,34 @@
     const vh = viewport.clientHeight || window.innerHeight;
     const isMobile = vw < 680;
 
-    // Room-integrated compact world (2600x3100): Wall + Window + Shelf + Clock + Lamp + Corkboard (at x:200, y:560) + Desk + Legs + Floor
+    // Photographed Studio Room world (2600x4158 matching 1300x2079 image) + Corkboard (2200x1780 scaled 0.878 at top:1308)
     const WORLD_W = 2600;
-    const WORLD_H = 3100;
+    const WORLD_H = 4158;
     const BOARD_X = 200;
-    const BOARD_Y = 560;
+    const BOARD_Y = 1308;
+    const BOARD_SCALE = 0.878;
+    const toWorldX = (bx) => BOARD_X + 1100 + (bx - 1100) * BOARD_SCALE;
+    const toWorldY = (by) => BOARD_Y + by * BOARD_SCALE;
     const overviewScale = vh > vw
-      ? vw / WORLD_W
-      : Math.min((vw - 16) / WORLD_W, (vh - 16) / 2550);
+      ? Math.min(vw / WORLD_W, (vh - 16) / WORLD_H)
+      : Math.min((vw - 16) / WORLD_W, (vh - 16) / WORLD_H);
     const ox = (vw - WORLD_W * overviewScale) / 2;
-    const oy = vh > vw
-      ? vh * 0.46 - (BOARD_Y + 890) * overviewScale
-      : vh * 0.48 - (BOARD_Y + 900) * overviewScale;
+    const oy = (vh - WORLD_H * overviewScale) / 2;
 
     if (hasGSAP && !prefersReducedMotion) {
       gsap.set(world, { x: ox, y: oy, scale: overviewScale, opacity: 0, rotation: 0, force3D: true });
-      gsap.to(world, { opacity: 1, duration: 1.25, ease: 'power2.out' });
+      const roomBgImg = new Image();
+      roomBgImg.src = 'assets/brand/mading-studio-room.jpg';
       const introStart = performance.now();
       const allImgs = Array.from(document.querySelectorAll('#memoryWorld img'));
       await Promise.race([
-        Promise.all(allImgs.map((img) => (img.decode ? img.decode().catch(() => {}) : null))),
+        Promise.all([
+          roomBgImg.decode ? roomBgImg.decode().catch(() => {}) : Promise.resolve(),
+          ...allImgs.map((img) => (img.decode ? img.decode().catch(() => {}) : null))
+        ]),
         delay(1600)
       ]);
+      gsap.to(world, { opacity: 1, duration: 1.25, ease: 'power2.out' });
       const elapsedIntro = performance.now() - introStart;
       if (introMs > elapsedIntro) {
         await delay(introMs - elapsedIntro);
@@ -857,9 +870,9 @@
       if (!state.filmRunning) return;
 
       // Smooth initial glide into Mading Board Title Header before Proker #1
-      const headerZoom = isMobile ? Math.min(0.88, (vw - 24) / 390) : 1.15;
-      const hx = vw / 2 - (1100 + BOARD_X) * headerZoom;
-      const hy = vh * 0.44 - (58 + BOARD_Y) * headerZoom;
+      const headerZoom = (isMobile ? Math.min(0.88, (vw - 24) / 390) : 1.15) / BOARD_SCALE;
+      const hx = vw / 2 - toWorldX(1100) * headerZoom;
+      const hy = vh * 0.44 - toWorldY(58) * headerZoom;
       gsap.to(world, {
         x: hx,
         y: hy,
@@ -880,9 +893,9 @@
       counterEl.textContent = `${String(i + 1).padStart(2, '0')} / ${String(events.length).padStart(2, '0')}`;
 
       const baseZoom = isMobile ? Math.min(1.06, (vw - 22) / 315) : 1.32;
-      const zoom = baseZoom;
-      const targetX = vw / 2 - (ev.bx + BOARD_X) * zoom;
-      const targetY = vh * 0.48 - (ev.by + BOARD_Y) * zoom;
+      const zoom = baseZoom / BOARD_SCALE;
+      const targetX = vw / 2 - toWorldX(ev.bx) * zoom;
+      const targetY = vh * 0.48 - toWorldY(ev.by) * zoom;
 
       if (hasGSAP && !prefersReducedMotion) {
         gsap.to(world, {
@@ -1877,14 +1890,13 @@
     if (!mediaHTML) return '';
 
     const icons = Array.isArray(s.frameIcons) ? s.frameIcons : [];
-    const tlBadge = icons[0] ? `<span class="wrapped-clue-badge pos-tl">${icons[0]}</span>` : '';
-    const brBadge = icons[1] ? `<span class="wrapped-clue-badge pos-br">${icons[1]}</span>` : '';
+    const tlBadge = icons[0] ? `<span class="wrapped-editorial-stamp pos-tl">${icons[0]}</span>` : '';
+    const brBadge = icons[1] ? `<span class="wrapped-editorial-stamp pos-br">${icons[1]}</span>` : '';
     const pill = s.frameBadge ? `<span class="wrapped-frame-pill">${s.frameBadge}</span>` : '';
     const extraClass = s.mysteryType ? `is-${s.mysteryType}` : '';
 
     return `
       <div class="wrapped-frame-showcase ${extraClass}">
-        <div class="wrapped-frame-halo"></div>
         ${tlBadge}
         ${mediaHTML}
         ${brBadge}
@@ -2081,7 +2093,12 @@
               <span class="squad-node n2"></span>
               <span class="squad-node n3"></span>
               <span class="squad-node n4"></span>
-              <div class="squad-core">🛡️</div>
+              <div class="squad-core" aria-hidden="true">
+                <svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+                  <path d="M18 4 L30 9 V18 C30 25 24.5 30 18 32 C11.5 30 6 25 6 18 V9 Z"/>
+                  <polyline points="12.5,18.5 16.5,22.5 24,14.5"/>
+                </svg>
+              </div>
             </div>
             <span class="squad-sync-pill">100% SOLID | 1 RUMAH</span>
           </div>
@@ -2097,9 +2114,15 @@
       stage.innerHTML = `
         <div class="wrapped-mystery-box">
           <div class="mystery-midnight">
-            <div class="midnight-clock-row"><span>☕</span><span>02:47 WIB</span></div>
+            <div class="midnight-clock-row">
+              <svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="14" cy="14" r="10"/>
+                <polyline points="14,8 14,14 18,16"/>
+              </svg>
+              <span>02:47 WIB</span>
+            </div>
             <div class="midnight-render-bar"><div class="midnight-render-fill"></div></div>
-            <span class="midnight-render-label">RENDERING FEED 99%</span>
+            <span class="midnight-render-label">EXPORTING FEED 99%</span>
           </div>
           <p class="wrapped-buildup">${wordsHTML}</p>
         </div>`;
@@ -2112,7 +2135,12 @@
       stage.innerHTML = `
         <div class="wrapped-mystery-box">
           <div class="mystery-crown-stage">
-            <div class="crown-emblem-box">👑</div>
+            <div class="crown-emblem-box" aria-hidden="true">
+              <svg viewBox="0 0 40 32" width="38" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+                <path d="M4 26 H36 L34 10 L26 18 L20 6 L14 18 L6 10 Z"/>
+                <line x1="6" y1="30" x2="34" y2="30"/>
+              </svg>
+            </div>
           </div>
           <p class="wrapped-buildup">${wordsHTML}</p>
         </div>`;
@@ -2152,7 +2180,11 @@
           <div class="mystery-warm-pulse">
             <span class="warm-ring r1"></span>
             <span class="warm-ring r2"></span>
-            <span class="warm-heart">🫶</span>
+            <span class="warm-heart" aria-hidden="true">
+              <svg viewBox="0 0 36 32" width="32" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+                <path d="M18 29 C7 21 3 13.5 8 8.5 C11.5 5 16 7.5 18 11 C20 7.5 24.5 5 28 8.5 C33 13.5 29 21 18 29 Z"/>
+              </svg>
+            </span>
           </div>
           <p class="wrapped-buildup">${wordsHTML}</p>
         </div>`;
@@ -2198,6 +2230,10 @@
     }
 
     document.getElementById('wrappedSlideLabel').textContent = `${idx + 1} / ${total}`;
+    const bgIndexEl = document.getElementById('wrappedBgIndex');
+    if (bgIndexEl) {
+      bgIndexEl.textContent = String(idx + 1).padStart(2, '0');
+    }
 
     // Full-bleed background theme; hold photo hidden during mystery '?' suspense
     const backdrop = document.getElementById('wrappedBackdrop');
