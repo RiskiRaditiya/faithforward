@@ -834,12 +834,12 @@
     const vh = viewport.clientHeight || window.innerHeight;
     const isMobile = vw < 680;
 
-    // Photographed Studio Room world (2600x4158 matching 1300x2079 image) + Corkboard (2200x1780 scaled 0.878 at top:1308)
-    const WORLD_W = 2600;
-    const WORLD_H = 4158;
-    const BOARD_X = 200;
-    const BOARD_Y = 1308;
-    const BOARD_SCALE = 0.878;
+    // Photographed Studio Room world (2400x3838 strictly under 4096px mobile GPU limit) + Corkboard (2200x1780 scaled 0.8105 at top:1207)
+    const WORLD_W = 2400;
+    const WORLD_H = 3838;
+    const BOARD_X = 100;
+    const BOARD_Y = 1207;
+    const BOARD_SCALE = 0.8105;
     const toWorldX = (bx) => BOARD_X + 1100 + (bx - 1100) * BOARD_SCALE;
     const toWorldY = (by) => BOARD_Y + by * BOARD_SCALE;
     const overviewScale = vh > vw
@@ -850,15 +850,10 @@
 
     if (hasGSAP && !prefersReducedMotion) {
       gsap.set(world, { x: ox, y: oy, scale: overviewScale, opacity: 0, rotation: 0, force3D: true });
-      const roomBgImg = new Image();
-      roomBgImg.src = 'assets/brand/mading-studio-room.jpg';
       const introStart = performance.now();
       const allImgs = Array.from(document.querySelectorAll('#memoryWorld img'));
       await Promise.race([
-        Promise.all([
-          roomBgImg.decode ? roomBgImg.decode().catch(() => {}) : Promise.resolve(),
-          ...allImgs.map((img) => (img.decode ? img.decode().catch(() => {}) : null))
-        ]),
+        Promise.all(allImgs.map((img) => (img.decode ? img.decode().catch(() => {}) : null))),
         delay(1600)
       ]);
       gsap.to(world, { opacity: 1, duration: 1.25, ease: 'power2.out' });
