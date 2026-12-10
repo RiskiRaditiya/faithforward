@@ -1124,7 +1124,6 @@ body.bg-navy-theme .ambient-ornaments {
   height: 3838px;
   z-index: 2;
   transform-origin: 0 0;
-  backface-visibility: hidden;
   overflow: hidden;
   background: #141f2c;
 }
@@ -1167,7 +1166,6 @@ body.is-lite-device .sound-toggle {
   width: 1784px;
   height: 1444px;
   z-index: 2;
-  contain: layout style;
   background: transparent;
   border-radius: 4px;
 }
@@ -1635,7 +1633,6 @@ body.is-lite-device .sound-toggle {
   padding: 3px 3px 8px;
   border-radius: 2px;
   box-shadow: 0 2px 6px rgba(18, 9, 4, 0.34);
-  backface-visibility: hidden;
 }
 
 .board-cluster.is-active .board-polaroid {

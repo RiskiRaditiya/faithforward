@@ -1044,7 +1044,7 @@
         await Promise.race([roomImg.decode().catch(() => {}), delay(1000)]);
       }
       gsap.to(world, { opacity: 1, duration: 1.25, ease: 'power2.out' });
-      const earlyClusterImgs = Array.from(document.querySelectorAll('#boardCluster0 img, #boardCluster1 img'));
+      const earlyClusterImgs = Array.from(document.querySelectorAll('#boardCluster0 img, #boardCluster1 img, #boardCluster6 img, #boardCluster7 img'));
       earlyClusterImgs.forEach((img) => {
         if (img.decode) img.decode().catch(() => {});
       });
@@ -1063,8 +1063,8 @@
         x: hx,
         y: hy,
         scale: headerZoom,
-        duration: 1.8,
-        ease: 'sine.inOut',
+        duration: 2.1,
+        ease: 'power1.inOut',
         force3D: true
       });
       await delay(headerMs);
@@ -1127,6 +1127,10 @@
         });
       });
       await delay(1400);
+      document.body.classList.remove('film-locked');
+      world.style.willChange = 'auto';
+      world.style.transform = `translate(${ox}px, ${oy}px) scale(${overviewScale})`;
+      await new Promise((res) => requestAnimationFrame(res));
     } else {
       await delay(Math.max(1200, finaleMs));
     }
