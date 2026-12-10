@@ -621,9 +621,9 @@
     });
 
     svgEl.innerHTML = `
-      <path d="${crossD}" fill="none" stroke="rgba(165, 58, 38, 0.38)" stroke-width="1.8" stroke-dasharray="10 8" stroke-linecap="round"/>
-      <path d="${pathD}" fill="none" stroke="rgba(30, 10, 6, 0.35)" stroke-width="5" stroke-linecap="round"/>
-      <path d="${pathD}" fill="none" stroke="#c23326" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="${crossD}" fill="none" stroke="rgba(122, 34, 24, 0.34)" stroke-width="1.6" stroke-dasharray="9 8" stroke-linecap="round"/>
+      <path d="${pathD}" transform="translate(0, 3)" fill="none" stroke="rgba(22, 10, 4, 0.45)" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="${pathD}" fill="none" stroke="#96241b" stroke-width="2.4" stroke-linecap="round"/>
     `;
 
     // 2. Pin rich Mading collage layers with strict geometric clearance (ZERO overlap under any cluster!)
@@ -636,16 +636,16 @@
       };
 
       const bgPhotos = [
-        { src: 'assets/dokum/raker-2.jpg', x: 575, y: 175, rot: -11 },
-        { src: 'assets/dokum/halal-bihalal-2.jpg', x: 1625, y: 175, rot: -7 },
-        { src: 'assets/dokum/ukm-day-2.jpg', x: 1095, y: 485, rot: -9 },
-        { src: 'assets/dokum/open-house-2.jpg', x: 1100, y: 875, rot: 11 },
+        { src: 'assets/dokum/raker-2.jpg', x: 695, y: 185, rot: -11 },
+        { src: 'assets/dokum/halal-bihalal-2.jpg', x: 1650, y: 175, rot: -7 },
+        { src: 'assets/dokum/ukm-day-2.jpg', x: 1175, y: 365, rot: -9 },
+        { src: 'assets/dokum/open-house-2.jpg', x: 1118, y: 675, rot: 11 },
         { src: 'assets/dokum/rihlah-2.jpg', x: 1965, y: 1320, rot: -10 },
         { src: 'assets/dokum/stuban-ikmi-2.jpg', x: 205, y: 1335, rot: 8 }
       ];
       const bgPhotoList = isLiteDevice ? bgPhotos.slice(0, 3) : bgPhotos;
       bgPhotoList.forEach((bp) => {
-        if (!isClearOfClusters(bp.x, bp.y, 240, 225)) return;
+        if (!isClearOfClusters(bp.x, bp.y, 230, 220)) return;
         const el = document.createElement('div');
         el.className = 'mading-bg-photo';
         el.style.left = `${bp.x}px`;
@@ -656,15 +656,15 @@
       });
 
       const archiveProps = [
-        { type: 'calendar', title: 'AGENDA UTAMA & TIMELINE', x: 575, y: 485, rot: -3.5 },
-        { type: 'folder', title: 'DOKUMEN PROKER', x: 1615, y: 480, rot: 4.5 },
-        { type: 'sticky-urgent', title: 'URGENT', x: 575, y: 870, rot: -4 },
-        { type: 'table-absensi', title: 'ABSENSI & KADERISASI', x: 1095, y: 675, rot: 2.5 },
+        { type: 'calendar', title: 'AGENDA UTAMA & TIMELINE', x: 695, y: 375, rot: -3.5 },
+        { type: 'folder', title: 'DOKUMEN PROKER', x: 1650, y: 365, rot: 4.5 },
+        { type: 'sticky-urgent', title: 'URGENT', x: 605, y: 870, rot: -4 },
+        { type: 'table-absensi', title: 'ABSENSI & KADERISASI', x: 1105, y: 1065, rot: 2.5 },
         { type: 'chart', title: 'GRAFIK PARTISIPASI', x: 205, y: 1525, rot: -3.5 },
         { type: 'blueprint', title: 'DENAH ACARA', x: 1965, y: 1510, rot: 3 }
       ];
       archiveProps.forEach((ap) => {
-        if (!isClearOfClusters(ap.x, ap.y, 242, 232)) return;
+        if (!isClearOfClusters(ap.x, ap.y, 232, 225)) return;
         const el = document.createElement('div');
         el.style.left = `${ap.x}px`;
         el.style.top = `${ap.y}px`;
@@ -698,9 +698,9 @@
       });
 
       const decoItems = [
-        { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 1095, y: 295, w: 58, rot: -12, op: 0.48 },
-        { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 92, y: 490, w: 56, rot: 14, op: 0.46 },
-        { type: 'tag', text: '“Satu langkah kecil tetap berarti.”', x: 260, y: 492, rot: -2.2 },
+        { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 1175, y: 210, w: 58, rot: -12, op: 0.48 },
+        { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 120, y: 680, w: 56, rot: 14, op: 0.46 },
+        { type: 'tag', text: '“Satu langkah kecil tetap berarti.”', x: 425, y: 505, rot: -2.2 },
         { type: 'tag', text: '“Rumah ini hangat karena kita saling jaga.”', x: 1390, y: 478, rot: 2.4 },
         { type: 'tag', text: '“Lelahnya sementara, ukhuwahnya selamanya.”', x: 790, y: 1255, rot: -1.8 },
         { type: 'img', src: 'assets/brand/logokabinetjelas.png', x: 205, y: 1665, w: 56, rot: -6, op: 0.56 },
@@ -2066,22 +2066,24 @@
         gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.48, stagger: 0.1, delay: 0.35, ease: 'power2.out' });
       }
     } else if (style === 'full-calendar') {
-      const cells = Array.from({ length: 21 }, (_, idx) => `<span class="cal-c${idx}"></span>`).join('');
+      const weekdays = ['S', 'S', 'R', 'K', 'J', 'S', 'M'].map((d) => `<b>${d}</b>`).join('');
+      const cells = Array.from({ length: 21 }, (_, idx) => `<span class="cal-c${idx}">${idx + 1}</span>`).join('');
       stage.innerHTML = `
         <div class="wrapped-mystery-box">
           <div class="mystery-cal-card">
-            <div class="mystery-cal-head"><span>JADWAL 2026</span><span>FULL</span></div>
+            <div class="mystery-cal-head"><span>KALENDER KABINET 2026</span><span class="cal-full-pill">FULL</span></div>
+            <div class="mystery-cal-weekdays">${weekdays}</div>
             <div class="mystery-cal-dots">${cells}</div>
           </div>
           <p class="wrapped-buildup">${wordsHTML}</p>
         </div>`;
       if (hasGSAP) {
-        gsap.fromTo(stage.querySelector('.mystery-cal-card'), { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.55, ease: 'power2.out' });
+        gsap.fromTo(stage.querySelector('.mystery-cal-card'), { opacity: 0, scale: 0.9, y: 14 }, { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: 'power2.out' });
         const dots = stage.querySelectorAll('.mystery-cal-dots span');
         dots.forEach((d, di) => {
-          if (di % 3 !== 1 || di > 12) d.classList.add('is-busy');
+          if (di % 3 !== 1 || di > 10) d.classList.add('is-busy');
         });
-        gsap.fromTo(dots, { scale: 0.3, opacity: 0.2 }, { scale: 1, opacity: 1, duration: 0.32, stagger: 0.04, delay: 0.2, ease: 'back.out(1.5)' });
+        gsap.fromTo(dots, { scale: 0.45, opacity: 0.15 }, { scale: 1, opacity: 1, duration: 0.32, stagger: 0.035, delay: 0.2, ease: 'back.out(1.5)' });
         gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.48, stagger: 0.1, delay: 0.4, ease: 'power2.out' });
       }
     } else if (style === 'solid-squad') {
@@ -2114,15 +2116,19 @@
       stage.innerHTML = `
         <div class="wrapped-mystery-box">
           <div class="mystery-midnight">
-            <div class="midnight-clock-row">
-              <svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                <circle cx="14" cy="14" r="10"/>
-                <polyline points="14,8 14,14 18,16"/>
-              </svg>
-              <span>02:47 WIB</span>
+            <div class="midnight-win-bar">
+              <div class="midnight-win-dots"><span></span><span></span><span></span></div>
+              <span class="midnight-file-tag">FEED_REVISI_FINAL.PSD</span>
+            </div>
+            <div class="midnight-time-hero">
+              <strong>02:47</strong>
+              <span>WIB</span>
             </div>
             <div class="midnight-render-bar"><div class="midnight-render-fill"></div></div>
-            <span class="midnight-render-label">EXPORTING FEED 99%</span>
+            <div class="midnight-render-foot">
+              <span>LAYER 48 / 48</span>
+              <span>EXPORTING 99%</span>
+            </div>
           </div>
           <p class="wrapped-buildup">${wordsHTML}</p>
         </div>`;
@@ -2149,16 +2155,20 @@
         gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.11, delay: 0.4, ease: 'power2.out' });
       }
     } else if (style === 'crowd-meter') {
-      const heights = [45, 72, 92, 100, 88, 76, 58];
+      const heights = [48, 72, 92, 100, 88, 76, 62];
       stage.innerHTML = `
         <div class="wrapped-mystery-box">
-          <div class="mystery-crowd-bars">
-            ${heights.map((h) => `<span style="height:${h}%"></span>`).join('')}
+          <div class="mystery-crowd-card">
+            <div class="mystery-crowd-head"><span>KAPASITAS AULA</span><span class="crowd-peak-pill">100%+ FULL</span></div>
+            <div class="mystery-crowd-bars">
+              ${heights.map((h) => `<span style="height:${h}%"></span>`).join('')}
+            </div>
           </div>
           <p class="wrapped-buildup">${wordsHTML}</p>
         </div>`;
       if (hasGSAP) {
-        gsap.fromTo(stage.querySelectorAll('.mystery-crowd-bars span'), { scaleY: 0 }, { scaleY: 1, duration: 0.62, stagger: 0.07, ease: 'back.out(1.5)' });
+        gsap.fromTo(stage.querySelector('.mystery-crowd-card'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' });
+        gsap.fromTo(stage.querySelectorAll('.mystery-crowd-bars span'), { scaleY: 0 }, { scaleY: 1, duration: 0.65, stagger: 0.07, delay: 0.12, ease: 'back.out(1.5)' });
         gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.48, stagger: 0.1, delay: 0.36, ease: 'power2.out' });
       }
     } else if (style === 'roadtrip-ticket') {
@@ -2230,10 +2240,6 @@
     }
 
     document.getElementById('wrappedSlideLabel').textContent = `${idx + 1} / ${total}`;
-    const bgIndexEl = document.getElementById('wrappedBgIndex');
-    if (bgIndexEl) {
-      bgIndexEl.textContent = String(idx + 1).padStart(2, '0');
-    }
 
     // Full-bleed background theme; hold photo hidden during mystery '?' suspense
     const backdrop = document.getElementById('wrappedBackdrop');
