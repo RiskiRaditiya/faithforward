@@ -856,14 +856,14 @@
       const decoItems = [
         { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 1175, y: 210, w: 58, rot: -12, op: 0.48 },
         { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 120, y: 680, w: 56, rot: 14, op: 0.46 },
-        { type: 'tag', text: '“Satu langkah kecil tetap berarti.”', x: 425, y: 505, rot: -2.2 },
-        { type: 'tag', text: '“Rumah ini hangat karena kita saling jaga.”', x: 1390, y: 478, rot: 2.4 },
-        { type: 'tag', text: '“Lelahnya sementara, ukhuwahnya selamanya.”', x: 790, y: 1255, rot: -1.8 },
+        { type: 'tag', text: '“Satu langkah kecil tetap berarti.”', x: 1160, y: 485, rot: -2.0 },
+        { type: 'tag', text: '“Rumah ini hangat karena kita saling jaga.”', x: 1625, y: 865, rot: 2.2 },
+        { type: 'tag', text: '“Lelahnya sementara, ukhuwahnya selamanya.”', x: 790, y: 1260, rot: -1.8 },
         { type: 'img', src: 'assets/brand/logokabinetjelas.png', x: 205, y: 1665, w: 56, rot: -6, op: 0.56 },
-        { type: 'tag', text: '“Muharrik 2026 tetap menyala.”', x: 1120, y: 1625, rot: 2.0 }
+        { type: 'tag', text: '“Muharrik 2026 tetap menyala.”', x: 1120, y: 1660, rot: 1.8 }
       ];
       decoItems.forEach((d) => {
-        const padX = d.type === 'tag' ? 180 : 215;
+        const padX = d.type === 'tag' ? 185 : 215;
         const padY = d.type === 'tag' ? 175 : 205;
         if (!isClearOfClusters(d.x, d.y, padX, padY)) return;
         const el = document.createElement('div');
@@ -1042,7 +1042,7 @@
 
       counterEl.textContent = `${String(i + 1).padStart(2, '0')} / ${String(events.length).padStart(2, '0')}`;
 
-      const zoom = isMobile ? Math.min(1.18, (vw - 22) / 264) : 1.48;
+      const zoom = isMobile ? Math.min(1.24, (vw - 24) / 242) : 1.48;
       const targetX = vw / 2 - toWorldX(ev.bx) * zoom;
       const targetY = vh * 0.48 - toWorldY(ev.by) * zoom;
 
@@ -1088,11 +1088,7 @@
         force3D: true
       });
     }
-    await delay(2750);
-
-    document.body.classList.remove('film-locked');
-    world.style.willChange = 'auto';
-    await delay(Math.max(1200, finaleMs - 2750));
+    await delay(Math.max(3950, finaleMs));
     state.filmRunning = false;
 
     const bridgeCard = bridge.querySelector('.bridge-card');
@@ -1256,6 +1252,9 @@
       }
 
       // Free Corkboard DOM/GPU memory after switching cleanly into Instagram
+      document.body.classList.remove('film-locked');
+      const worldEl = document.getElementById('memoryWorld');
+      if (worldEl) worldEl.style.willChange = 'auto';
       const clustersEl = document.getElementById('memoryClusters');
       const decoEl = document.getElementById('memoryDeco');
       const threadEl = document.getElementById('memoryThreadSvg');

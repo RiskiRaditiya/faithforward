@@ -1197,10 +1197,10 @@ body.is-lite-device .mading-bg-photo {
 }
 
 .mading-archive-card.variant-calendar {
-  width: 115px;
+  width: 112px;
   padding: 7px 7px 6px;
-  background: linear-gradient(155deg, #e2ca9e 0%, #d3b481 100%);
-  border: 1px solid rgba(90, 62, 34, 0.3);
+  background: linear-gradient(155deg, #d6be96 0%, #c4a574 100%);
+  border: 1px solid rgba(90, 62, 34, 0.36);
 }
 
 .archive-cal-title {
@@ -1236,11 +1236,11 @@ body.is-lite-device .mading-bg-photo {
 }
 
 .mading-archive-card.variant-folder {
-  width: 98px;
+  width: 96px;
   padding: 10px 8px 9px;
-  background: linear-gradient(155deg, #d8b580 0%, #c49b63 100%);
+  background: linear-gradient(155deg, #cca772 0%, #b88e58 100%);
   border-radius: 5px;
-  border-left: 4px solid #8a6433;
+  border-left: 4px solid #7c582b;
 }
 
 .mading-archive-card.variant-folder::before {
@@ -1299,10 +1299,10 @@ body.is-lite-device .mading-bg-photo {
 }
 
 .mading-archive-card.variant-table {
-  width: 108px;
+  width: 106px;
   padding: 7px 7px;
-  background: repeating-linear-gradient(180deg, #f4ead4 0px, #f4ead4 9px, #d3dce4 9px, #d3dce4 10px);
-  border-left: 3px solid #c26262;
+  background: repeating-linear-gradient(180deg, #e5d8bf 0px, #e5d8bf 9px, #cabfa9 9px, #cabfa9 10px);
+  border-left: 3px solid #a85454;
 }
 
 .archive-doc-title {
@@ -1332,9 +1332,9 @@ body.is-lite-device .mading-bg-photo {
 }
 
 .mading-archive-card.variant-chart {
-  width: 100px;
+  width: 98px;
   padding: 7px;
-  background: repeating-linear-gradient(180deg, #f4ead4 0px, #f4ead4 9px, #d3dce4 9px, #d3dce4 10px);
+  background: repeating-linear-gradient(180deg, #e5d8bf 0px, #e5d8bf 9px, #cabfa9 9px, #cabfa9 10px);
 }
 
 .archive-bars {
@@ -1355,15 +1355,15 @@ body.is-lite-device .mading-bg-photo {
 }
 
 .mading-archive-card.variant-blueprint {
-  width: 108px;
+  width: 106px;
   padding: 7px;
   background:
-    linear-gradient(rgba(165, 210, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(165, 210, 255, 0.08) 1px, transparent 1px),
-    #18304d;
+    linear-gradient(rgba(220, 200, 170, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(220, 200, 170, 0.08) 1px, transparent 1px),
+    #1b2e44;
   background-size: 14px 14px;
-  color: #e6f2ff;
-  border: 1.5px solid rgba(255, 255, 255, 0.36);
+  color: #e6dfd2;
+  border: 1.5px dashed rgba(235, 220, 194, 0.34);
 }
 
 .mading-archive-card.variant-blueprint .archive-doc-title {
@@ -1386,9 +1386,9 @@ body.is-lite-device .mading-bg-photo {
 }
 
 .mading-archive-card.variant-casefile {
-  width: 96px;
+  width: 94px;
   padding: 8px 7px;
-  background: linear-gradient(155deg, #e2ca9e 0%, #d3b481 100%);
+  background: linear-gradient(155deg, #d6be96 0%, #c4a574 100%);
   text-align: center;
   border: 1px solid #755533;
 }
@@ -1427,17 +1427,17 @@ body.is-lite-device .mading-bg-photo {
 
 .mading-deco-tag {
   position: relative;
-  background: linear-gradient(155deg, #e2ca9e 0%, #d3b481 100%);
+  background: linear-gradient(155deg, #dcc49c 0%, #c8a979 100%);
   color: #2b1d12;
   padding: 5px 9px;
-  max-width: 196px;
+  max-width: 184px;
   border-radius: 2px;
-  box-shadow: 0 3px 8px rgba(18, 9, 4, 0.32);
+  box-shadow: 0 3px 8px rgba(18, 9, 4, 0.34), inset 0 0 12px rgba(42, 24, 10, 0.12);
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 0.58rem;
+  font-size: 0.55rem;
   font-weight: 600;
-  line-height: 1.32;
+  line-height: 1.3;
   letter-spacing: 0.02em;
   text-align: center;
   white-space: normal;
@@ -1458,16 +1458,16 @@ body.is-lite-device .mading-bg-photo {
 
 .mading-board-header {
   position: absolute;
-  top: 18px;
+  top: 14px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 3;
   text-align: center;
-  background: linear-gradient(155deg, #e2ca9e 0%, #d3b481 100%);
-  border: 2px solid #7b5934;
-  border-radius: 5px;
-  padding: 9px 28px 8px;
-  box-shadow: 0 4px 10px rgba(18, 9, 4, 0.38);
+  background: linear-gradient(180deg, #251910 0%, #170f09 100%);
+  border: 1.5px solid rgba(218, 174, 104, 0.68);
+  border-radius: 6px;
+  padding: 8px 28px 9px;
+  box-shadow: 0 5px 14px rgba(10, 6, 3, 0.55);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1475,48 +1475,48 @@ body.is-lite-device .mading-bg-photo {
   white-space: nowrap;
 }
 
-.mading-header-tab {
+.mading-board-header::before,
+.mading-board-header::after {
+  content: '';
   position: absolute;
-  top: -16px;
-  left: 22px;
-  padding: 3px 14px;
-  background: #dcc59b;
-  border: 2px solid #8b6840;
-  border-bottom: none;
-  border-radius: 6px 6px 0 0;
-  font-size: 0.56rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  color: #362414;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe0a3, #9e6b27);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
 }
 
-.mading-header-stamp {
-  position: absolute;
-  left: -14px;
-  top: 12px;
-  padding: 3px 8px;
-  border: 2px solid #b52b24;
-  border-radius: 4px;
-  color: #b52b24;
-  background: rgba(255, 248, 235, 0.72);
-  font-size: 0.52rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  transform: rotate(-10deg);
+.mading-board-header::before {
+  left: 10px;
+}
+
+.mading-board-header::after {
+  right: 10px;
+}
+
+.mading-header-kicker {
+  font-size: 0.46rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: #e6b468;
+  text-transform: uppercase;
 }
 
 .mading-board-header strong {
-  font-size: 0.88rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  color: #24180d;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #f7ecda;
 }
 
 .mading-header-sub {
-  font-size: 0.52rem;
-  font-weight: 800;
+  font-size: 0.48rem;
+  font-weight: 700;
   letter-spacing: 0.14em;
-  color: #8f3918;
+  color: rgba(235, 204, 158, 0.78);
 }
 
 .memory-thread-svg {
@@ -1537,30 +1537,30 @@ body.is-lite-device .mading-bg-photo {
 .board-cluster {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 252px;
+  width: 226px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   opacity: 1;
 }
 
 .cluster-header {
   position: relative;
   z-index: 4;
-  margin-top: 4px;
-  max-width: 82%;
+  margin-top: 2px;
+  max-width: 86%;
   text-align: center;
-  background: #2b1a0e;
-  border: 1px solid #d49b52;
-  border-radius: 5px;
-  padding: 3px 10px;
+  background: #23160c;
+  border: 1px solid rgba(212, 155, 82, 0.72);
+  border-radius: 4px;
+  padding: 2px 9px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
 }
 
 .cluster-date {
   display: inline-block;
-  font-size: 0.48rem;
+  font-size: 0.44rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1568,7 +1568,7 @@ body.is-lite-device .mading-bg-photo {
 }
 
 .cluster-title {
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   font-weight: 800;
   color: #ffffff;
   margin-top: 1px;
@@ -1579,28 +1579,28 @@ body.is-lite-device .mading-bg-photo {
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   width: 100%;
 }
 
 .cluster-photos.count-2 .board-polaroid {
-  width: 112px;
+  width: 100px;
 }
 
 .cluster-photos.count-3 .board-polaroid {
-  width: 78px;
+  width: 90px;
 }
 
 .cluster-photos.count-4 .board-polaroid {
-  width: 104px;
+  width: 96px;
 }
 
 .board-polaroid {
   position: relative;
-  background: #efe3cb;
-  padding: 4px 4px 10px;
+  background: #e2d4bc;
+  padding: 3px 3px 8px;
   border-radius: 2px;
-  box-shadow: 0 3px 8px rgba(20, 10, 4, 0.34);
+  box-shadow: 0 2px 6px rgba(18, 9, 4, 0.34);
   backface-visibility: hidden;
 }
 
@@ -1641,15 +1641,15 @@ body.is-lite-device .mading-bg-photo {
   position: relative;
   z-index: 4;
   width: 92%;
-  background: linear-gradient(155deg, #ebd7b3 0%, #dcc193 100%);
+  background: linear-gradient(155deg, #dcc49c 0%, #c9ab7c 100%);
   color: #241911;
-  padding: 6px 9px;
+  padding: 5px 8px;
   border-radius: 2px;
-  box-shadow: 0 3px 8px rgba(18, 9, 4, 0.34);
+  box-shadow: 0 2px 6px rgba(18, 9, 4, 0.32), inset 0 0 12px rgba(42, 24, 10, 0.12);
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 0.6rem;
-  line-height: 1.35;
+  font-size: 0.55rem;
+  line-height: 1.3;
   text-align: center;
   transform: rotate(-0.8deg);
 }
@@ -1669,31 +1669,31 @@ body.is-lite-device .mading-bg-photo {
 
 /* Varied Archive Document Cluster Mounts (prevent identical photo-only feel) */
 .board-cluster.style-dossier {
-  background: linear-gradient(155deg, #e2ca9e 0%, #d3b481 100%);
-  padding: 10px 10px 12px;
+  background: linear-gradient(155deg, #d6be96 0%, #c4a574 100%);
+  padding: 8px 8px 10px;
   border-radius: 5px;
-  border-left: 4px solid #8a6534;
-  box-shadow: 0 4px 10px rgba(18, 9, 4, 0.38);
+  border-left: 4px solid #7d5b2e;
+  box-shadow: 0 4px 10px rgba(14, 7, 3, 0.42), inset 0 0 18px rgba(42, 24, 10, 0.14);
 }
 
 .board-cluster.style-ledger {
-  background: repeating-linear-gradient(180deg, #f4ead4 0px, #f4ead4 11px, #d3dce4 11px, #d3dce4 12px);
-  padding: 10px 10px 12px;
+  background: repeating-linear-gradient(180deg, #e5d8bf 0px, #e5d8bf 10px, #cabfa9 10px, #cabfa9 11px);
+  padding: 8px 8px 10px;
   border-radius: 3px;
-  border-left: 4px solid #b85858;
-  box-shadow: 0 4px 10px rgba(18, 9, 4, 0.38);
+  border-left: 4px solid #a85454;
+  box-shadow: 0 4px 10px rgba(14, 7, 3, 0.42), inset 0 0 18px rgba(42, 24, 10, 0.14);
 }
 
 .board-cluster.style-blueprint {
   background:
-    linear-gradient(rgba(165, 210, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(165, 210, 255, 0.08) 1px, transparent 1px),
-    #18304d;
-  background-size: 16px 16px;
-  padding: 10px 10px 12px;
+    linear-gradient(rgba(220, 200, 170, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(220, 200, 170, 0.08) 1px, transparent 1px),
+    #1b2e44;
+  background-size: 14px 14px;
+  padding: 8px 8px 10px;
   border-radius: 5px;
-  border: 1.5px dashed rgba(244, 232, 208, 0.34);
-  box-shadow: 0 4px 10px rgba(14, 8, 4, 0.42);
+  border: 1.5px dashed rgba(235, 220, 194, 0.3);
+  box-shadow: 0 4px 10px rgba(12, 6, 3, 0.46), inset 0 0 18px rgba(8, 16, 28, 0.35);
 }
 
 /* In-Cluster Close-Up Archive Props (Visible during camera close-up, ZERO overlap on caption or header!) */
@@ -1709,13 +1709,13 @@ body.is-lite-device .mading-bg-photo {
 }
 
 .cluster-prop.pos-tr {
-  top: -18px;
+  top: -13px;
   right: -4px;
   transform: rotate(4deg);
 }
 
 .cluster-prop.pos-tl {
-  top: -18px;
+  top: -13px;
   left: -4px;
   transform: rotate(-4deg);
 }
