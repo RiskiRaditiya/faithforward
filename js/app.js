@@ -738,7 +738,7 @@
             <div class="board-polaroid" style="transform: rotate(${rot}deg)">
               <span class="board-pin"></span>
               <div class="board-polaroid-frame">
-                <img src="${src}" alt="${ev.title}" loading="lazy" decoding="async">
+                <img src="${src}" alt="${ev.title}" decoding="async">
               </div>
             </div>
           `;
@@ -784,7 +784,7 @@
     const events = DATA.timelineEvents;
     const perEventMs = 5200;
     const introMs = 3000;
-    const finaleMs = 5200;
+    const finaleMs = 7800;
     const totalMs = introMs + events.length * perEventMs + finaleMs;
 
     const progressBar = document.getElementById('filmProgressBar');
@@ -819,7 +819,12 @@
     if (hasGSAP && !prefersReducedMotion) {
       gsap.set(world, { x: ox, y: oy, scale: overviewScale, opacity: 0, rotation: 0, force3D: true });
       gsap.to(world, { opacity: 1, duration: 1.25, ease: 'power2.out' });
-      await delay(introMs);
+      const clusterImgs = Array.from(document.querySelectorAll('#memoryClusters img'));
+      await Promise.race([
+        Promise.all(clusterImgs.map((img) => (img.decode ? img.decode().catch(() => {}) : null))),
+        delay(800)
+      ]);
+      await delay(introMs - 800);
     } else {
       world.style.transform = `translate(${ox}px, ${oy}px) scale(${overviewScale})`;
     }
@@ -835,7 +840,7 @@
       });
 
       const baseZoom = isMobile ? Math.min(1.06, (vw - 22) / 315) : 1.32;
-      const zoom = baseZoom * (i % 3 === 0 ? 1.04 : i % 3 === 1 ? 0.97 : 1.0);
+      const zoom = baseZoom;
       const targetX = vw / 2 - (ev.bx + BOARD_X) * zoom;
       const targetY = vh * 0.48 - (ev.by + BOARD_Y) * zoom;
 
@@ -1934,6 +1939,165 @@
     }
   }
 
+  function renderSuspenseBeat(stage, s, formatWords) {
+    const style = s.suspenseStyle || 'notif';
+    const wordsHTML = formatWords(s.buildUp);
+
+    if (style === 'twin-clone') {
+      stage.innerHTML = `
+        <div class="wrapped-mystery-box">
+          <div class="mystery-twin-stage">
+            <div class="mystery-twin-pair">
+              <div class="mystery-twin-disc t-left">?</div>
+              <div class="mystery-twin-disc t-right">?</div>
+            </div>
+            <span class="mystery-twin-tag">2x TERDETEKSI</span>
+          </div>
+          <p class="wrapped-buildup">${wordsHTML}</p>
+        </div>`;
+      if (hasGSAP) {
+        gsap.fromTo(stage.querySelector('.t-left'), { x: 0, scale: 0.5, opacity: 0 }, { x: -34, scale: 1, opacity: 1, duration: 0.85, ease: 'back.out(1.6)' });
+        gsap.fromTo(stage.querySelector('.t-right'), { x: 0, scale: 0.5, opacity: 0 }, { x: 34, scale: 1, opacity: 1, duration: 0.85, ease: 'back.out(1.6)' });
+        gsap.fromTo(stage.querySelector('.mystery-twin-tag'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.45, delay: 0.4 });
+        gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.1, delay: 0.42, ease: 'power2.out' });
+      }
+    } else if (style === 'notif') {
+      stage.innerHTML = `
+        <div class="wrapped-mystery-box">
+          <div class="mystery-notif-card">
+            <div class="mystery-notif-head">
+              <span class="mystery-notif-badge">!</span>
+              <span class="mystery-notif-meta">Notifikasi Kabinet | Baru saja</span>
+            </div>
+            <p class="wrapped-buildup">${wordsHTML}</p>
+          </div>
+        </div>`;
+      if (hasGSAP) {
+        gsap.fromTo(stage.querySelector('.mystery-notif-card'), { opacity: 0, y: -36, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: 'back.out(1.5)' });
+        gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.48, stagger: 0.1, delay: 0.35, ease: 'power2.out' });
+      }
+    } else if (style === 'full-calendar') {
+      const cells = Array.from({ length: 21 }, (_, idx) => `<span class="cal-c${idx}"></span>`).join('');
+      stage.innerHTML = `
+        <div class="wrapped-mystery-box">
+          <div class="mystery-cal-card">
+            <div class="mystery-cal-head"><span>JADWAL 2026</span><span>FULL</span></div>
+            <div class="mystery-cal-dots">${cells}</div>
+          </div>
+          <p class="wrapped-buildup">${wordsHTML}</p>
+        </div>`;
+      if (hasGSAP) {
+        gsap.fromTo(stage.querySelector('.mystery-cal-card'), { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.55, ease: 'power2.out' });
+        const dots = stage.querySelectorAll('.mystery-cal-dots span');
+        dots.forEach((d, di) => {
+          if (di % 3 !== 1 || di > 12) d.classList.add('is-busy');
+        });
+        gsap.fromTo(dots, { scale: 0.3, opacity: 0.2 }, { scale: 1, opacity: 1, duration: 0.32, stagger: 0.04, delay: 0.2, ease: 'back.out(1.5)' });
+        gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.48, stagger: 0.1, delay: 0.4, ease: 'power2.out' });
+      }
+    } else if (style === 'interlock') {
+      stage.innerHTML = `
+        <div class="wrapped-mystery-box">
+          <div class="mystery-interlock">
+            <span class="interlock-ring r-left"></span>
+            <span class="interlock-ring r-right"></span>
+            <span class="interlock-core">🤝</span>
+          </div>
+          <p class="wrapped-buildup">${wordsHTML}</p>
+        </div>`;
+      if (hasGSAP) {
+        gsap.fromTo(stage.querySelector('.r-left'), { x: -48, opacity: 0 }, { x: -16, opacity: 1, duration: 0.78, ease: 'power3.out' });
+        gsap.fromTo(stage.querySelector('.r-right'), { x: 48, opacity: 0 }, { x: 16, opacity: 1, duration: 0.78, ease: 'power3.out' });
+        gsap.fromTo(stage.querySelector('.interlock-core'), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, delay: 0.45, ease: 'back.out(2)' });
+        gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.1, delay: 0.4, ease: 'power2.out' });
+      }
+    } else if (style === 'late-night') {
+      stage.innerHTML = `
+        <div class="wrapped-mystery-box">
+          <div class="mystery-midnight">
+            <div class="midnight-clock-row"><span>☕</span><span>02:47 WIB</span></div>
+            <div class="midnight-render-bar"><div class="midnight-render-fill"></div></div>
+            <span class="midnight-render-label">RENDERING FEED 99%</span>
+          </div>
+          <p class="wrapped-buildup">${wordsHTML}</p>
+        </div>`;
+      if (hasGSAP) {
+        gsap.fromTo(stage.querySelector('.mystery-midnight'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out' });
+        gsap.to(stage.querySelector('.midnight-render-fill'), { width: '99%', duration: 2.2, ease: 'power2.inOut' });
+        gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, x: 14 }, { opacity: 1, x: 0, duration: 0.48, stagger: 0.1, delay: 0.35, ease: 'power2.out' });
+      }
+    } else if (style === 'crown-spotlight') {
+      stage.innerHTML = `
+        <div class="wrapped-mystery-box">
+          <div class="mystery-crown-stage">
+            <div class="crown-emblem-box">👑</div>
+          </div>
+          <p class="wrapped-buildup">${wordsHTML}</p>
+        </div>`;
+      if (hasGSAP) {
+        gsap.fromTo(stage.querySelector('.crown-emblem-box'), { opacity: 0, scale: 0.3, y: -24 }, { opacity: 1, scale: 1, y: 0, duration: 0.8, ease: 'back.out(1.7)' });
+        gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.11, delay: 0.4, ease: 'power2.out' });
+      }
+    } else if (style === 'crowd-meter') {
+      const heights = [45, 72, 92, 100, 88, 76, 58];
+      stage.innerHTML = `
+        <div class="wrapped-mystery-box">
+          <div class="mystery-crowd-bars">
+            ${heights.map((h) => `<span style="height:${h}%"></span>`).join('')}
+          </div>
+          <p class="wrapped-buildup">${wordsHTML}</p>
+        </div>`;
+      if (hasGSAP) {
+        gsap.fromTo(stage.querySelectorAll('.mystery-crowd-bars span'), { scaleY: 0 }, { scaleY: 1, duration: 0.62, stagger: 0.07, ease: 'back.out(1.5)' });
+        gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.48, stagger: 0.1, delay: 0.36, ease: 'power2.out' });
+      }
+    } else if (style === 'roadtrip-ticket') {
+      stage.innerHTML = `
+        <div class="wrapped-mystery-box">
+          <div class="mystery-ticket">
+            <strong>KABINET ESCAPE PASS</strong>
+            <span>TANPA REVISI PROPOSAL</span>
+          </div>
+          <p class="wrapped-buildup">${wordsHTML}</p>
+        </div>`;
+      if (hasGSAP) {
+        gsap.fromTo(stage.querySelector('.mystery-ticket'), { opacity: 0, rotation: -10, scale: 0.78 }, { opacity: 1, rotation: -2, scale: 1, duration: 0.68, ease: 'back.out(1.6)' });
+        gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.48, stagger: 0.1, delay: 0.35, ease: 'power2.out' });
+      }
+    } else if (style === 'warm-pulse') {
+      stage.innerHTML = `
+        <div class="wrapped-mystery-box">
+          <div class="mystery-warm-pulse">
+            <span class="warm-ring r1"></span>
+            <span class="warm-ring r2"></span>
+            <span class="warm-heart">🫶</span>
+          </div>
+          <p class="wrapped-buildup">${wordsHTML}</p>
+        </div>`;
+      if (hasGSAP) {
+        gsap.fromTo(stage.querySelector('.warm-heart'), { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.65, ease: 'elastic.out(1, 0.6)' });
+        gsap.fromTo(stage.querySelectorAll('.warm-ring'), { scale: 0.4, opacity: 0.9 }, { scale: 1.65, opacity: 0, duration: 1.5, stagger: 0.4, repeat: 1, ease: 'power1.out' });
+        gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.52, stagger: 0.11, delay: 0.36, ease: 'power2.out' });
+      }
+    } else {
+      stage.innerHTML = `
+        <div class="wrapped-mystery-box">
+          <div class="mystery-viewfinder">
+            <span class="vf-corner tl"></span>
+            <span class="vf-corner tr"></span>
+            <span class="vf-corner bl"></span>
+            <span class="vf-corner br"></span>
+            <span class="mystery-rec-pill"><span class="mystery-rec-dot"></span>REC 2026</span>
+            <p class="wrapped-buildup">${wordsHTML}</p>
+          </div>
+        </div>`;
+      if (hasGSAP) {
+        gsap.fromTo(stage.querySelector('.mystery-viewfinder'), { opacity: 0, scale: 1.28 }, { opacity: 1, scale: 1, duration: 0.62, ease: 'expo.out' });
+        gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.48, stagger: 0.1, delay: 0.34, ease: 'power2.out' });
+      }
+    }
+  }
+
   async function renderWrappedSlide() {
     const slides = DATA.wrapped.slides;
     const total = slides.length;
@@ -2011,71 +2175,7 @@
         if (!okFade) return;
       }
     } else if (s.buildUp && !prefersReducedMotion) {
-      const mType = s.mysteryType || 'dept';
-      if (mType === 'ikhwan') {
-        stage.innerHTML = `
-          <div class="wrapped-mystery-box">
-            <div class="mystery-svg-q">
-              <svg viewBox="0 0 64 64" width="48" height="48" fill="none" stroke="#ffd38c" stroke-width="4.5" stroke-linecap="round">
-                <path class="mystery-q-path" d="M22 22 C22 13, 42 13, 42 23 C42 30, 32 31, 32 38"/>
-                <circle class="mystery-q-dot" cx="32" cy="48" r="2.6" fill="#ffd38c" stroke="none"/>
-              </svg>
-            </div>
-            <p class="wrapped-buildup">${formatWords(s.buildUp)}</p>
-          </div>`;
-        if (hasGSAP) {
-          gsap.fromTo(stage.querySelector('.mystery-q-path'), { strokeDashoffset: 220 }, { strokeDashoffset: 0, duration: 1.05, ease: 'power2.out' });
-          gsap.fromTo(stage.querySelector('.mystery-q-dot'), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, delay: 0.85, ease: 'back.out(2)' });
-          gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.52, stagger: 0.11, delay: 0.45, ease: 'power2.out' });
-        }
-      } else if (mType === 'akhwat') {
-        stage.innerHTML = `
-          <div class="wrapped-mystery-box">
-            <div class="mystery-notif-card">
-              <div class="mystery-notif-head">
-                <span class="mystery-notif-badge">!</span>
-                <span class="mystery-notif-meta">Notifikasi Kabinet | Baru saja</span>
-              </div>
-              <p class="wrapped-buildup">${formatWords(s.buildUp)}</p>
-            </div>
-          </div>`;
-        if (hasGSAP) {
-          gsap.fromTo(stage.querySelector('.mystery-notif-card'), { opacity: 0, y: -36, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: 'back.out(1.5)' });
-          gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.48, stagger: 0.1, delay: 0.35, ease: 'power2.out' });
-        }
-      } else if (mType === 'dept') {
-        stage.innerHTML = `
-          <div class="wrapped-mystery-box">
-            <div class="mystery-editorial-split">
-              <div class="mystery-split-bar"></div>
-              <div class="mystery-split-body">
-                <div class="mystery-split-q">?</div>
-                <p class="wrapped-buildup">${formatWords(s.buildUp)}</p>
-              </div>
-            </div>
-          </div>`;
-        if (hasGSAP) {
-          gsap.fromTo(stage.querySelector('.mystery-split-bar'), { scaleY: 0 }, { scaleY: 1, duration: 0.65, ease: 'power3.out' });
-          gsap.fromTo(stage.querySelector('.mystery-split-q'), { opacity: 0, rotationY: -90 }, { opacity: 1, rotationY: 0, duration: 0.6, delay: 0.15, ease: 'power2.out' });
-          gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.5, stagger: 0.1, delay: 0.3, ease: 'power2.out' });
-        }
-      } else {
-        stage.innerHTML = `
-          <div class="wrapped-mystery-box">
-            <div class="mystery-viewfinder">
-              <span class="vf-corner tl"></span>
-              <span class="vf-corner tr"></span>
-              <span class="vf-corner bl"></span>
-              <span class="vf-corner br"></span>
-              <span class="mystery-rec-pill"><span class="mystery-rec-dot"></span>REC 2026</span>
-              <p class="wrapped-buildup">${formatWords(s.buildUp)}</p>
-            </div>
-          </div>`;
-        if (hasGSAP) {
-          gsap.fromTo(stage.querySelector('.mystery-viewfinder'), { opacity: 0, scale: 1.28 }, { opacity: 1, scale: 1, duration: 0.62, ease: 'expo.out' });
-          gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.48, stagger: 0.1, delay: 0.34, ease: 'power2.out' });
-        }
-      }
+      renderSuspenseBeat(stage, s, formatWords);
       const ok = await pausableDelay(4160, token);
       if (!ok) return;
       if (hasGSAP && stage.firstElementChild) {
