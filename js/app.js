@@ -26,6 +26,10 @@
   const state = {
     currentPhase: 'phaseOpening',
     openingStarted: false,
+    assetsReady: false,
+    assetsLoaded: 0,
+    assetsTotal: 0,
+    preloadCache: [],
     envAngle: 0,
     filmRunning: false,
     activeDept: null,
@@ -94,18 +98,152 @@
     });
   }
 
-  function preloadImage(src) {
+  function collectAllAssetUrls() {
+    const urls = [];
+    const seen = new Set();
+    const isVideoSrc = (src) => /\.(mp4|webm|mov)(\?.*)?$/i.test(String(src || ''));
+    const addUrl = (src) => {
+      if (!src || typeof src !== 'string') return;
+      const clean = src.trim();
+      if (!clean || isVideoSrc(clean) || seen.has(clean)) return;
+      seen.add(clean);
+      urls.push(clean);
+    };
+
+    const coreBrandAssets = [
+      'assets/brand/mading-studio-room.jpg',
+      'assets/brand/cork-texture.png',
+      'assets/brand/paper-kraft.jpg',
+      'assets/brand/paper-lined.jpg',
+      'assets/brand/paper-blueprint.jpg',
+      'assets/brand/imip-logo.png',
+      'assets/brand/logokabinetjelas.png',
+      'assets/brand/logo-polimedia.png',
+      'assets/brand/stempel-imip.png',
+      'assets/brand/ttd-hafiz.png',
+      'assets/brand/watermark-muharrik.png'
+    ];
+    coreBrandAssets.forEach(addUrl);
+
+    if (DATA && Array.isArray(DATA.timelineEvents)) {
+      DATA.timelineEvents.forEach((ev) => {
+        if (!ev || !Array.isArray(ev.photos)) return;
+        ev.photos.forEach((item) => {
+          if (item && typeof item === 'object') {
+            addUrl(item.poster);
+            addUrl(item.src);
+          } else {
+            addUrl(item);
+          }
+        });
+      });
+    }
+
+    if (DATA && Array.isArray(DATA.cabinetPosts)) {
+      DATA.cabinetPosts.forEach((post) => {
+        if (!post) return;
+        addUrl(post.cover);
+        if (Array.isArray(post.slides)) {
+          post.slides.forEach((s) => addUrl(s && s.src));
+        }
+      });
+    }
+
+    if (DATA && DATA.wrapped && Array.isArray(DATA.wrapped.slides)) {
+      DATA.wrapped.slides.forEach((slide) => {
+        if (!slide) return;
+        addUrl(slide.backdropImg);
+        addUrl(slide.frameImg);
+        if (Array.isArray(slide.frameImgs)) {
+          slide.frameImgs.forEach(addUrl);
+        }
+      });
+    }
+
+    return urls;
+  }
+
+  function preloadSingleImage(src, timeoutMs = 10000) {
     return new Promise((resolve) => {
+      let settled = false;
       const img = new Image();
-      img.onload = () => resolve(src);
-      img.onerror = () => resolve(src);
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (ok) state.preloadCache.push(img);
+        resolve(src);
+      };
+      const timer = setTimeout(() => finish(false), timeoutMs);
+      img.onload = () => finish(true);
+      img.onerror = () => finish(false);
       img.src = src;
     });
   }
 
-  function preloadAllTimelinePhotos() {
-    if (!DATA || !DATA.timelineEvents) return;
-    DATA.timelineEvents.forEach((ev) => ev.photos.forEach((p) => preloadImage(p)));
+  async function startGlobalAssetPreload() {
+    const urls = collectAllAssetUrls();
+    state.assetsLoaded = 0;
+    state.assetsTotal = urls.length;
+
+    const loaderEl = document.getElementById('openingLoader');
+    const pctEl = document.getElementById('openingLoaderPct');
+    const fillEl = document.getElementById('openingLoaderFill');
+    const trackEl = document.getElementById('openingLoaderTrack');
+    const countEl = document.getElementById('openingLoaderCount');
+    const skipBtn = document.getElementById('openingSkipLoadBtn');
+    const promptEl = document.getElementById('openingPrompt');
+    const bgPill = document.getElementById('bgPreloadPill');
+
+    const syncProgressUI = () => {
+      const total = state.assetsTotal;
+      const loaded = state.assetsLoaded;
+      const pct = total > 0 ? Math.round((loaded / total) * 100) : 100;
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (trackEl) trackEl.setAttribute('aria-valuenow', String(pct));
+      if (countEl) countEl.textContent = `Memuat ${loaded} / ${total} aset`;
+      if (bgPill && bgPill.classList.contains('is-visible')) {
+        bgPill.textContent = `Memuat foto ${pct}%`;
+      }
+    };
+
+    const completePreload = () => {
+      state.assetsReady = true;
+      if (loaderEl) loaderEl.classList.add('is-done');
+      if (promptEl) promptEl.classList.remove('is-waiting');
+      if (bgPill) bgPill.classList.remove('is-visible');
+      if (skipBtn) skipBtn.hidden = true;
+    };
+
+    if (urls.length === 0) {
+      syncProgressUI();
+      completePreload();
+      return;
+    }
+
+    syncProgressUI();
+
+    const skipTimer = setTimeout(() => {
+      if (state.assetsLoaded < state.assetsTotal && skipBtn && !state.assetsReady) {
+        skipBtn.hidden = false;
+      }
+    }, 7000);
+
+    let cursor = 0;
+    const concurrency = Math.min(6, urls.length);
+    const worker = async () => {
+      while (cursor < urls.length) {
+        const idx = cursor++;
+        await preloadSingleImage(urls[idx]);
+        state.assetsLoaded += 1;
+        syncProgressUI();
+      }
+    };
+
+    await Promise.all(Array.from({ length: concurrency }, worker));
+    clearTimeout(skipTimer);
+    completePreload();
   }
 
   function triggerLightFlash(peakMs = 220, fadeMs = 680) {
@@ -338,8 +476,11 @@
   }
 
   async function runOpeningSequence(e) {
-    if (state.openingStarted) return;
+    if (!state.assetsReady || state.openingStarted) return;
     state.openingStarted = true;
+
+    const loaderEl = document.getElementById('openingLoader');
+    if (loaderEl) loaderEl.classList.add('is-done');
 
     const promptEl = document.getElementById('openingPrompt');
     if (promptEl) promptEl.classList.add('is-hidden');
@@ -357,7 +498,6 @@
       document.body.classList.remove('bg-pitch-dark');
       document.body.classList.add('bg-navy-theme');
     });
-    preloadAllTimelinePhotos();
 
     await delay(1950);
 
@@ -379,6 +519,25 @@
     const phaseOpening = document.getElementById('phaseOpening');
     if (!phaseOpening) return;
     phaseOpening.addEventListener('click', runOpeningSequence);
+
+    const skipBtn = document.getElementById('openingSkipLoadBtn');
+    if (skipBtn) {
+      skipBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.assetsReady = true;
+        const loaderEl = document.getElementById('openingLoader');
+        const promptEl = document.getElementById('openingPrompt');
+        const bgPill = document.getElementById('bgPreloadPill');
+        if (loaderEl) loaderEl.classList.add('is-done');
+        if (promptEl) promptEl.classList.remove('is-waiting');
+        if (bgPill && state.assetsLoaded < state.assetsTotal) {
+          const pct = state.assetsTotal > 0 ? Math.round((state.assetsLoaded / state.assetsTotal) * 100) : 100;
+          bgPill.textContent = `Memuat foto ${pct}%`;
+          bgPill.classList.add('is-visible');
+        }
+        runOpeningSequence(e);
+      });
+    }
   }
 
   /* ---------------------------------------------------------
@@ -651,7 +810,7 @@
         el.style.left = `${bp.x}px`;
         el.style.top = `${bp.y}px`;
         el.style.transform = `translate(-50%, -50%) rotate(${bp.rot}deg)`;
-        el.innerHTML = `<img src="${bp.src}" alt="" loading="lazy" decoding="async">`;
+        el.innerHTML = `<img src="${bp.src}" alt="" decoding="async">`;
         decoWrap.appendChild(el);
       });
 
@@ -718,7 +877,7 @@
           el.style.width = `${d.w}px`;
           el.style.opacity = String(d.op);
           el.style.transform = `translate(-50%, -50%) rotate(${d.rot}deg)`;
-          el.innerHTML = `<img src="${d.src}" alt="" loading="lazy" decoding="async">`;
+          el.innerHTML = `<img src="${d.src}" alt="" decoding="async">`;
         } else {
           el.style.transform = `translate(-50%, -50%) rotate(${d.rot}deg)`;
           el.innerHTML = `<div class="mading-deco-tag">${d.text}</div>`;
@@ -1138,7 +1297,7 @@
         const countBadge =
           slideCount > 1 ? `<span class="ig-tile-carousel-badge">1/${slideCount}</span>` : '';
         btn.innerHTML = `
-          <img src="${post.cover}" alt="${post.title}" loading="lazy">
+          <img src="${post.cover}" alt="${post.title}">
           ${countBadge}
           <div class="ig-tile-overlay"><span>${post.title}</span></div>
         `;
@@ -2624,6 +2783,7 @@
     initAmbientCanvas();
     initSoundToggle();
     initPhaseOpening();
+    startGlobalAssetPreload();
     initPhaseLetter();
     initPhaseFilm();
     initPhaseInstagram();

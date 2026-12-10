@@ -231,6 +231,7 @@
   <button id="soundToggleBtn" type="button" class="sound-toggle" aria-label="Toggle musik latar" title="Musik Latar">
     <span id="soundIcon">🔇</span>
   </button>
+  <div id="bgPreloadPill" class="bg-preload-pill" aria-hidden="true"></div>
 
   <!-- =========================================================
        PHASE 1: OPENING (No Logo -> Venom Navy Spread -> Slow Typewriter)
@@ -241,7 +242,20 @@
         <p id="quoteLine" class="typewriter-quote"></p>
       </div>
     </div>
-    <p id="openingPrompt" class="tap-prompt-bottom">✨ ( Sentuh di mana saja untuk memulai perjalanan )</p>
+    <div id="openingLoader" class="opening-loader" aria-live="polite">
+      <div class="opening-loader-head">
+        <span id="openingLoaderLabel" class="opening-loader-label">Menyiapkan foto &amp; arsip kenangan...</span>
+        <span id="openingLoaderPct" class="opening-loader-pct">0%</span>
+      </div>
+      <div id="openingLoaderTrack" class="opening-loader-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="openingLoaderFill" class="opening-loader-fill"></div>
+      </div>
+      <div class="opening-loader-foot">
+        <span id="openingLoaderCount" class="opening-loader-count">Memuat 0 / 0 aset</span>
+        <button id="openingSkipLoadBtn" type="button" class="opening-skip-btn" hidden>Tetap lanjutkan</button>
+      </div>
+    </div>
+    <p id="openingPrompt" class="tap-prompt-bottom is-waiting">✨ ( Sentuh di mana saja untuk memulai perjalanan )</p>
   </section>
 
   <!-- =========================================================
@@ -392,6 +406,7 @@
         <img src="assets/brand/mading-studio-room.jpg" class="memory-room-bg" alt="" aria-hidden="true" decoding="async">
         <!-- Corkboard Frame aligned cleanly over the real photographed corkboard -->
         <div class="mading-board-frame" id="madingBoardFrame">
+          <div class="mading-cork-hd" aria-hidden="true"></div>
           <div class="mading-board-header" aria-hidden="true">
             <span class="mading-header-tab">ARSIP PROKER</span>
             <strong>PROGRAM KERJA &amp; AGENDA</strong>

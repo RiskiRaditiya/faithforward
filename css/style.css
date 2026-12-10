@@ -291,6 +291,14 @@ body.bg-navy-theme .ambient-ornaments {
   letter-spacing: 0.04em;
   pointer-events: none;
   animation: pulsePrompt 2.4s ease-in-out infinite;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.tap-prompt-bottom.is-waiting {
+  animation: none !important;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
 }
 
 .tap-prompt-bottom.is-hidden {
@@ -302,6 +310,130 @@ body.bg-navy-theme .ambient-ornaments {
 @keyframes pulsePrompt {
   0%, 100% { opacity: 0.4; }
   50% { opacity: 0.92; }
+}
+
+.opening-loader {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(340px, calc(100vw - 36px));
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(11, 22, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  z-index: 20;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.opening-loader.is-done {
+  opacity: 0;
+  transform: translate(-50%, 10px);
+  pointer-events: none;
+}
+
+.opening-loader-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.opening-loader-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: rgba(248, 241, 226, 0.88);
+  letter-spacing: 0.02em;
+}
+
+.opening-loader-pct {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--orange);
+  font-variant-numeric: tabular-nums;
+}
+
+.opening-loader-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.opening-loader-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--blue-accent), var(--orange));
+  transition: width 0.22s ease-out;
+}
+
+.opening-loader-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  min-height: 20px;
+}
+
+.opening-loader-count {
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.56);
+  font-variant-numeric: tabular-nums;
+}
+
+.opening-skip-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 159, 42, 0.55);
+  background: rgba(244, 159, 42, 0.16);
+  color: #f9d49a;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.opening-skip-btn:hover {
+  background: rgba(244, 159, 42, 0.3);
+}
+
+.opening-skip-btn:active {
+  transform: scale(0.96);
+}
+
+.bg-preload-pill {
+  position: fixed;
+  top: 18px;
+  left: 16px;
+  z-index: 120;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(8, 18, 36, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(248, 241, 226, 0.9);
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.bg-preload-pill.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* =========================================================
@@ -1019,11 +1151,21 @@ body.is-lite-device .mading-bg-photo {
   transform-origin: top center;
   z-index: 2;
   contain: layout style;
-  background-color: #9e7349;
-  background-image: url('../assets/brand/cork-texture.png');
-  background-repeat: repeat;
-  background-size: 220px 220px;
+  background: transparent;
   border-radius: 4px;
+}
+
+.mading-cork-hd {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url('../assets/brand/cork-texture.png') repeat;
+  background-size: 220px 220px;
+  opacity: 0.42;
+  mix-blend-mode: overlay;
+  -webkit-mask-image: radial-gradient(ellipse 320px 300px at 6% 12%, transparent 56%, #000 100%);
+  mask-image: radial-gradient(ellipse 320px 300px at 6% 12%, transparent 56%, #000 100%);
 }
 
 .mading-bg-photo {
@@ -1494,7 +1636,9 @@ body.is-lite-device .mading-bg-photo {
   width: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #1c140e;
+  background: linear-gradient(110deg, #211710 25%, #2f2218 45%, #211710 65%);
+  background-size: 220% 100%;
+  animation: imgShimmer 1.8s ease-in-out infinite;
 }
 
 .board-polaroid-frame img,
@@ -2415,7 +2559,9 @@ body.is-lite-device .mading-bg-photo {
   padding: 0;
   cursor: pointer;
   overflow: hidden;
-  background: #122647;
+  background: linear-gradient(110deg, #10213d 25%, #193159 45%, #10213d 65%);
+  background-size: 220% 100%;
+  animation: imgShimmer 1.8s ease-in-out infinite;
   display: block;
   text-align: left;
 }
@@ -2610,7 +2756,9 @@ dialog.muharrik-dialog::backdrop {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 5;
-  background: #060a10;
+  background: linear-gradient(110deg, #0b1322 25%, #152238 45%, #0b1322 65%);
+  background-size: 220% 100%;
+  animation: imgShimmer 1.8s ease-in-out infinite;
   overflow: hidden;
   touch-action: pan-y;
 }
@@ -4011,6 +4159,14 @@ dialog.muharrik-dialog::backdrop {
   z-index: 2;
   overflow: hidden;
   box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.45);
+  background: linear-gradient(110deg, #131c2e 25%, #1e2d48 45%, #131c2e 65%);
+  background-size: 220% 100%;
+  animation: imgShimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes imgShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -20% 0; }
 }
 
 .wrapped-dynamic-frame img {
