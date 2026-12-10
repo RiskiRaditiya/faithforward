@@ -552,9 +552,20 @@
 
     btnStartFilm.addEventListener('click', async () => {
       SOUND.playSoftClick();
-      triggerLightFlash(180, 560);
-      await delay(180);
+      const paperEl = document.getElementById('letterPaper');
+      const ctaEl = document.getElementById('letterCtaWrap');
+      if (hasGSAP && !prefersReducedMotion) {
+        if (ctaEl) gsap.to(ctaEl, { opacity: 0, y: 12, duration: 0.35, ease: 'power2.in' });
+        if (paperEl) gsap.to(paperEl, { opacity: 0, y: -24, scale: 1.04, duration: 0.65, ease: 'power2.inOut' });
+        triggerLightFlash(420, 950);
+        await delay(620);
+      } else {
+        triggerLightFlash(240, 620);
+        await delay(240);
+      }
       startMotionFilm();
+      if (paperEl) gsap.set(paperEl, { clearProps: 'opacity,y,scale' });
+      if (ctaEl) gsap.set(ctaEl, { clearProps: 'opacity,y' });
     });
   }
 
@@ -737,10 +748,15 @@
 
     // 3. Place all 15 main clusters cleanly on the 2200x1780 Corkboard
     const tilts = [-4.2, 3.0, -2.2, 3.8];
-    const clusterStyles = ['', 'style-dossier', 'style-ledger', 'style-blueprint'];
+    const clusterStyleOrder = [
+      'style-dossier', '', 'style-blueprint', 'style-ledger',
+      'style-blueprint', 'style-ledger', '', 'style-dossier',
+      '', 'style-blueprint', 'style-dossier', 'style-ledger',
+      'style-dossier', '', 'style-blueprint'
+    ];
     events.forEach((ev, idx) => {
       const cluster = document.createElement('div');
-      const styleCls = clusterStyles[idx % clusterStyles.length];
+      const styleCls = clusterStyleOrder[idx % clusterStyleOrder.length];
       cluster.className = styleCls ? `board-cluster ${styleCls}` : 'board-cluster';
       cluster.id = `boardCluster${idx}`;
       cluster.style.left = `${ev.bx}px`;
@@ -810,8 +826,8 @@
 
     const events = DATA.timelineEvents;
     const perEventMs = 5200;
-    const introMs = 1800;
-    const finaleMs = 2600;
+    const introMs = 3000;
+    const finaleMs = 5200;
     const totalMs = introMs + events.length * perEventMs + finaleMs;
 
     const progressBar = document.getElementById('filmProgressBar');
@@ -845,7 +861,7 @@
 
     if (hasGSAP && !prefersReducedMotion) {
       gsap.set(world, { x: ox, y: oy, scale: overviewScale, opacity: 0, rotation: 0, force3D: true });
-      gsap.to(world, { opacity: 1, duration: 0.85, ease: 'power2.out' });
+      gsap.to(world, { opacity: 1, duration: 1.25, ease: 'power2.out' });
       await delay(introMs);
     } else {
       world.style.transform = `translate(${ox}px, ${oy}px) scale(${overviewScale})`;
@@ -891,7 +907,7 @@
         x: ox,
         y: oy,
         scale: overviewScale,
-        duration: 1.85,
+        duration: 2.6,
         ease: 'power3.inOut',
         force3D: true
       });
@@ -1217,18 +1233,11 @@
 
     state.igOpenedDepts.add(dept.id || dept.title);
     const unlockBtn = document.getElementById('btnToWrapped');
-    const unlockHint = document.getElementById('igUnlockHint');
-    const openedCount = state.igOpenedDepts.size;
-    if (openedCount >= 2) {
-      if (unlockHint) unlockHint.style.display = 'none';
-      if (unlockBtn && unlockBtn.classList.contains('is-locked')) {
-        unlockBtn.classList.remove('is-locked');
-        if (hasGSAP && !prefersReducedMotion) {
-          gsap.fromTo(unlockBtn, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' });
-        }
+    if (state.igOpenedDepts.size >= 2 && unlockBtn && unlockBtn.classList.contains('is-locked')) {
+      unlockBtn.classList.remove('is-locked');
+      if (hasGSAP && !prefersReducedMotion) {
+        gsap.fromTo(unlockBtn, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' });
       }
-    } else if (unlockHint) {
-      unlockHint.textContent = `Ketuk minimal 2 foto kepengurusan di atas untuk membuka IMIP Wrapped 2026 (${openedCount}/2)`;
     }
 
     document.getElementById('deptDialogSub').textContent = dept.title;
@@ -2048,12 +2057,21 @@
           <p class="wrapped-buildup">${formatWords(s.buildUp)}</p>
         </div>`;
       if (hasGSAP) {
-        gsap.fromTo(stage.firstElementChild, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'power2.out' });
-        gsap.fromTo(
-          stage.querySelectorAll('.buildup-word'),
-          { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.55, stagger: 0.13, ease: 'power2.out' }
-        );
+        const qEl = stage.querySelector('.wrapped-mystery-q');
+        const words = stage.querySelectorAll('.buildup-word');
+        if (mType === 'ikhwan') {
+          gsap.fromTo(qEl, { opacity: 0, y: -60, rotation: -180, scale: 0.35 }, { opacity: 1, y: 0, rotation: 0, scale: 1, duration: 0.72, ease: 'back.out(1.6)' });
+          gsap.fromTo(words, { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.52, stagger: 0.11, delay: 0.45, ease: 'power2.out' });
+        } else if (mType === 'akhwat') {
+          gsap.fromTo(qEl, { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.78, ease: 'elastic.out(1, 0.65)' });
+          gsap.fromTo(words, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.58, stagger: 0.12, delay: 0.48, ease: 'power2.out' });
+        } else if (mType === 'dept') {
+          gsap.fromTo(qEl, { opacity: 0, rotationY: -120, scale: 0.65 }, { opacity: 1, rotationY: 0, scale: 1, duration: 0.72, ease: 'power3.out' });
+          gsap.fromTo(words, { opacity: 0, scale: 0.85, y: 12 }, { opacity: 1, scale: 1, y: 0, duration: 0.52, stagger: 0.11, delay: 0.46, ease: 'power2.out' });
+        } else {
+          gsap.fromTo(qEl, { opacity: 0, scale: 1.85, rotation: -12 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.56, ease: 'expo.out' });
+          gsap.fromTo(words, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.52, stagger: 0.11, delay: 0.42, ease: 'power2.out' });
+        }
       }
       const ok = await pausableDelay(4160, token);
       if (!ok) return;
