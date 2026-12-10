@@ -1031,14 +1031,20 @@
 
         phoneOverlay.classList.add('is-visible');
         phoneOverlay.setAttribute('aria-hidden', 'false');
-        // Slow, breathing 3-stage Phone Boot so every transition feels relaxed & intentional
-        gsap.fromTo(phoneOverlay, { opacity: 0 }, { opacity: 1, duration: 0.42 });
-        gsap.fromTo(
-          phoneFrame,
-          { x: 90, y: 120, scale: 0.78, rotation: 5, opacity: 0 },
-          { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.92, ease: 'power3.out' }
-        );
-        await delay(720);
+        gsap.set(phoneFrame, { y: 72, scale: 0.9, opacity: 0, force3D: true });
+        gsap.set(phoneOverlay, { opacity: 0 });
+        await new Promise((res) => requestAnimationFrame(res));
+        // Smooth 60 FPS GPU-composited Phone Boot entrance
+        gsap.to(phoneOverlay, { opacity: 1, duration: 0.36, ease: 'power2.out' });
+        gsap.to(phoneFrame, {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 0.78,
+          ease: 'power3.out',
+          force3D: true
+        });
+        await delay(760);
 
         // Stage 1 -> 2: Gentle upward swipe on lock screen into Home Screen Page 1
         await delay(450);
@@ -2187,20 +2193,34 @@
     } else if (style === 'warm-pulse') {
       stage.innerHTML = `
         <div class="wrapped-mystery-box">
-          <div class="mystery-warm-pulse">
-            <span class="warm-ring r1"></span>
-            <span class="warm-ring r2"></span>
-            <span class="warm-heart" aria-hidden="true">
-              <svg viewBox="0 0 36 32" width="32" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
-                <path d="M18 29 C7 21 3 13.5 8 8.5 C11.5 5 16 7.5 18 11 C20 7.5 24.5 5 28 8.5 C33 13.5 29 21 18 29 Z"/>
+          <div class="mystery-warm-card">
+            <div class="mystery-warm-head">
+              <span>CATATAN HATI 2026</span>
+              <span class="warm-pill">TERHANGAT</span>
+            </div>
+            <div class="mystery-warm-stage">
+              <svg class="warm-ecg-line" viewBox="0 0 260 50" fill="none" stroke="rgba(255, 212, 121, 0.72)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="0,28 56,28 72,28 84,12 96,42 110,8 124,36 138,28 188,28 202,18 214,28 260,28"/>
               </svg>
-            </span>
+              <span class="warm-ring r1"></span>
+              <span class="warm-ring r2"></span>
+              <span class="warm-heart-core" aria-hidden="true">
+                <svg viewBox="0 0 36 32" width="28" height="25" fill="rgba(244, 159, 42, 0.28)" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+                  <path d="M18 29 C7 21 3 13.5 8 8.5 C11.5 5 16 7.5 18 11 C20 7.5 24.5 5 28 8.5 C33 13.5 29 21 18 29 Z"/>
+                </svg>
+              </span>
+            </div>
+            <div class="mystery-warm-foot">
+              <span>MOMEN PENUH SYUKUR</span>
+              <span>2026</span>
+            </div>
           </div>
           <p class="wrapped-buildup">${wordsHTML}</p>
         </div>`;
       if (hasGSAP) {
-        gsap.fromTo(stage.querySelector('.warm-heart'), { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.65, ease: 'elastic.out(1, 0.6)' });
-        gsap.fromTo(stage.querySelectorAll('.warm-ring'), { scale: 0.4, opacity: 0.9 }, { scale: 1.65, opacity: 0, duration: 1.5, stagger: 0.4, repeat: 1, ease: 'power1.out' });
+        gsap.fromTo(stage.querySelector('.mystery-warm-card'), { opacity: 0, y: 16, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: 'power2.out' });
+        gsap.to(stage.querySelector('.warm-heart-core'), { scale: 1.12, duration: 0.75, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+        gsap.fromTo(stage.querySelectorAll('.warm-ring'), { scale: 0.5, opacity: 0.85 }, { scale: 2.1, opacity: 0, duration: 1.8, stagger: 0.7, repeat: -1, ease: 'power1.out' });
         gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.52, stagger: 0.11, delay: 0.36, ease: 'power2.out' });
       }
     } else {

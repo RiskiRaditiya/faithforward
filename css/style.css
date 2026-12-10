@@ -1008,7 +1008,11 @@ body.is-lite-device .mading-bg-photo {
   transform-origin: top center;
   z-index: 2;
   contain: layout style;
-  background: transparent;
+  background-color: #9e7349;
+  background-image: url('../assets/brand/cork-texture.png');
+  background-repeat: repeat;
+  background-size: 220px 220px;
+  border-radius: 4px;
 }
 
 .mading-bg-photo {
@@ -1057,8 +1061,8 @@ body.is-lite-device .mading-bg-photo {
 .mading-archive-card.variant-calendar {
   width: 142px;
   padding: 8px 8px 7px;
-  background: linear-gradient(175deg, #f9f2e1, #e8d9bc);
-  border: 1px solid rgba(90, 62, 34, 0.25);
+  background: #dec498 url('../assets/brand/paper-kraft.jpg') center / cover;
+  border: 1px solid rgba(90, 62, 34, 0.3);
 }
 
 .archive-cal-title {
@@ -1096,9 +1100,9 @@ body.is-lite-device .mading-bg-photo {
 .mading-archive-card.variant-folder {
   width: 122px;
   padding: 12px 10px 11px;
-  background: linear-gradient(160deg, #dfc294, #c59f67);
+  background: #cfa974 url('../assets/brand/paper-kraft.jpg') center / cover;
   border-radius: 6px;
-  border-left: 5px solid #9d7743;
+  border-left: 5px solid #8a6433;
 }
 
 .mading-archive-card.variant-folder::before {
@@ -1159,8 +1163,8 @@ body.is-lite-device .mading-bg-photo {
 .mading-archive-card.variant-table {
   width: 134px;
   padding: 8px 8px;
-  background: repeating-linear-gradient(180deg, #faf4e6 0px, #faf4e6 11px, #d7e1ea 11px, #d7e1ea 12px);
-  border-left: 3px solid #d46a6a;
+  background: #f0e4cc url('../assets/brand/paper-lined.jpg') top left / 260px auto repeat;
+  border-left: 3px solid #c26262;
 }
 
 .archive-doc-title {
@@ -1192,7 +1196,7 @@ body.is-lite-device .mading-bg-photo {
 .mading-archive-card.variant-chart {
   width: 124px;
   padding: 8px;
-  background: #faf3e4;
+  background: #f0e4cc url('../assets/brand/paper-lined.jpg') top left / 260px auto repeat;
 }
 
 .archive-bars {
@@ -1215,9 +1219,9 @@ body.is-lite-device .mading-bg-photo {
 .mading-archive-card.variant-blueprint {
   width: 134px;
   padding: 8px;
-  background: linear-gradient(160deg, #1b4b82, #12345e);
+  background: #18304d url('../assets/brand/paper-blueprint.jpg') center / cover;
   color: #e6f2ff;
-  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  border: 1.5px solid rgba(255, 255, 255, 0.36);
 }
 
 .mading-archive-card.variant-blueprint .archive-doc-title {
@@ -1242,7 +1246,7 @@ body.is-lite-device .mading-bg-photo {
 .mading-archive-card.variant-casefile {
   width: 118px;
   padding: 10px 8px;
-  background: linear-gradient(165deg, #efe2c8, #d8c298);
+  background: #dec498 url('../assets/brand/paper-kraft.jpg') center / cover;
   text-align: center;
   border: 1px solid #755533;
 }
@@ -1281,12 +1285,12 @@ body.is-lite-device .mading-bg-photo {
 
 .mading-deco-tag {
   position: relative;
-  background: linear-gradient(160deg, #f4ead2 0%, #e4d4b0 100%);
+  background: #dec498 url('../assets/brand/paper-kraft.jpg') center / cover;
   color: #2b1d12;
   padding: 6px 11px;
   max-width: 240px;
   border-radius: 2px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 4px 10px rgba(18, 9, 4, 0.4);
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 0.68rem;
@@ -1317,11 +1321,11 @@ body.is-lite-device .mading-bg-photo {
   transform: translateX(-50%);
   z-index: 3;
   text-align: center;
-  background: linear-gradient(170deg, #f3e4c7 0%, #dcc59b 100%);
-  border: 2px solid #8b6840;
-  border-radius: 8px;
+  background: #dec498 url('../assets/brand/paper-kraft.jpg') center / cover;
+  border: 2px solid #7b5934;
+  border-radius: 6px;
   padding: 12px 38px 10px;
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 10px 22px rgba(18, 9, 4, 0.5);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1496,11 +1500,11 @@ body.is-lite-device .mading-bg-photo {
   position: relative;
   z-index: 4;
   width: 92%;
-  background: linear-gradient(165deg, #f8efd8 0%, #eadbb8 100%);
+  background: #e6d1aa url('../assets/brand/paper-kraft.jpg') center / cover;
   color: #241911;
   padding: 8px 11px;
   border-radius: 2px;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.36);
+  box-shadow: 0 5px 14px rgba(18, 9, 4, 0.42);
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 0.7rem;
@@ -1524,26 +1528,26 @@ body.is-lite-device .mading-bg-photo {
 
 /* Varied Archive Document Cluster Mounts (prevent identical photo-only feel) */
 .board-cluster.style-dossier {
-  background: linear-gradient(168deg, #dec498, #c4a36e);
+  background: #dec498 url('../assets/brand/paper-kraft.jpg') center / cover;
   padding: 12px 12px 14px;
-  border-radius: 6px;
+  border-radius: 5px;
   border-left: 5px solid #8a6534;
   box-shadow: 0 10px 22px rgba(18, 9, 4, 0.48);
 }
 
 .board-cluster.style-ledger {
-  background: repeating-linear-gradient(180deg, #efe3cc 0px, #efe3cc 13px, #cbd5de 13px, #cbd5de 14px);
+  background: #f0e4cc url('../assets/brand/paper-lined.jpg') top left / 260px auto repeat;
   padding: 12px 12px 14px;
-  border-radius: 4px;
+  border-radius: 3px;
   border-left: 4px solid #b85858;
   box-shadow: 0 10px 22px rgba(18, 9, 4, 0.48);
 }
 
 .board-cluster.style-blueprint {
-  background: linear-gradient(160deg, #1b3452, #12253d);
+  background: #18304d url('../assets/brand/paper-blueprint.jpg') center / cover;
   padding: 12px 12px 14px;
-  border-radius: 6px;
-  border: 1.5px dashed rgba(244, 232, 208, 0.36);
+  border-radius: 5px;
+  border: 1.5px dashed rgba(244, 232, 208, 0.34);
   box-shadow: 0 10px 22px rgba(14, 8, 4, 0.52);
 }
 
@@ -1553,8 +1557,8 @@ body.is-lite-device .mading-bg-photo {
   z-index: 8;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 920px 760px at 8% 28%, rgba(255, 204, 128, 0.16) 0%, transparent 62%),
-    radial-gradient(ellipse at center, transparent 58%, rgba(16, 9, 4, 0.32) 100%);
+    radial-gradient(ellipse 920px 760px at 8% 28%, rgba(255, 206, 132, 0.2) 0%, transparent 62%),
+    radial-gradient(ellipse at center, transparent 58%, rgba(16, 9, 4, 0.34) 100%);
 }
 
 /* In-Cluster Close-Up Archive Props (Visible during camera close-up, ZERO overlap on caption or header!) */
@@ -1670,11 +1674,13 @@ body.is-lite-device .mading-bg-photo {
     inset 0 0 0 1.5px rgba(255, 255, 255, 0.14),
     inset 0 0 0 4px #0b0d12,
     0 0 0 1.5px #454d5c,
-    0 38px 90px rgba(0, 0, 0, 0.88);
+    0 18px 34px rgba(0, 0, 0, 0.68);
   display: flex;
   flex-direction: column;
   position: relative;
   overflow: visible;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 .phone-btn-vol-up,
@@ -1851,26 +1857,91 @@ body.is-lite-device .mading-bg-photo {
 }
 
 .phone-app-box {
-  width: 42px;
-  height: 42px;
-  border-radius: 11px;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
-  font-size: 1.05rem;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.26);
 }
 
-.app-cal { background: linear-gradient(145deg, #f8fafc, #cbd5e1); }
-.app-gallery { background: linear-gradient(145deg, #38bdf8, #2563eb); }
-.app-notes { background: linear-gradient(145deg, #fde047, #eab308); }
-.app-cam { background: linear-gradient(145deg, #475569, #1e293b); }
-.app-quran { background: linear-gradient(145deg, #10b981, #047857); }
-.app-music { background: linear-gradient(145deg, #fb7185, #e11d48); }
-.app-wa { background: linear-gradient(145deg, #4ade80, #16a34a); }
-.app-drive { background: linear-gradient(145deg, #60a5fa, #1d4ed8); }
+.phone-app-box::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 52% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent);
+  pointer-events: none;
+}
+
+.app-cal {
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.os-cal-head {
+  width: 100%;
+  background: linear-gradient(180deg, #ef4444, #dc2626);
+  color: #fff;
+  font-size: 0.42rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-align: center;
+  padding: 2px 0;
+  line-height: 1.1;
+}
+
+.os-cal-day {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1;
+}
+
+.app-notes {
+  background: #fefce8;
+  display: flex;
+  flex-direction: column;
+}
+
+.os-notes-top {
+  width: 100%;
+  height: 12px;
+  background: linear-gradient(180deg, #facc15, #eab308);
+  border-bottom: 1px solid #ca8a04;
+}
+
+.os-notes-lines {
+  flex: 1;
+  width: 100%;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.os-notes-lines i {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(100, 116, 139, 0.45);
+}
+
+.app-gallery { background: linear-gradient(145deg, #60a5fa, #1d4ed8); }
+.app-cam { background: linear-gradient(145deg, #64748b, #1e293b); }
+.app-quran { background: linear-gradient(145deg, #10b981, #065f46); }
+.app-music { background: linear-gradient(145deg, #fb7185, #be123c); }
+.app-wa { background: linear-gradient(145deg, #4ade80, #15803d); }
+.app-drive { background: linear-gradient(145deg, #f8fafc, #e2e8f0); }
 .app-yt { background: linear-gradient(145deg, #ef4444, #b91c1c); }
-.app-map { background: linear-gradient(145deg, #34d399, #0d9488); }
-.app-settings { background: linear-gradient(145deg, #64748b, #334155); }
+.app-map { background: linear-gradient(145deg, #34d399, #0f766e); }
+.app-settings { background: linear-gradient(145deg, #94a3b8, #334155); }
 
 .phone-page-dots {
   display: flex;
@@ -3695,27 +3766,91 @@ dialog.muharrik-dialog::backdrop {
   color: rgba(255, 255, 255, 0.85);
 }
 
-.mystery-warm-pulse {
+.mystery-warm-card {
+  width: min(308px, 86vw);
+  padding: 14px 18px 16px;
+  border-radius: 4px;
+  background: #0c121e;
+  border: 1.5px solid rgba(255, 212, 121, 0.52);
+  box-shadow: 7px 7px 0 rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.mystery-warm-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #ffd479;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 245, 224, 0.16);
+}
+
+.warm-pill {
+  padding: 2px 7px;
+  border-radius: 2px;
+  background: #f49f2a;
+  color: #0c121e;
+  font-size: 0.56rem;
+  font-weight: 900;
+}
+
+.mystery-warm-stage {
   position: relative;
-  width: 84px;
-  height: 84px;
+  width: 100%;
+  height: 112px;
   display: grid;
   place-items: center;
+  border-radius: 4px;
+  background: radial-gradient(circle at 50% 50%, rgba(244, 159, 42, 0.2) 0%, rgba(12, 18, 30, 0.2) 72%);
+  overflow: hidden;
+}
+
+.warm-ecg-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 46px;
+  opacity: 0.55;
 }
 
 .warm-ring {
   position: absolute;
-  inset: 0;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   border: 1.5px solid rgba(255, 212, 121, 0.58);
 }
 
-.warm-heart {
+.warm-heart-core {
   position: relative;
   z-index: 2;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #141c2c;
+  border: 1.5px solid #ffd479;
   color: #ffd479;
   display: grid;
   place-items: center;
+  box-shadow: 0 0 22px rgba(244, 159, 42, 0.35);
+}
+
+.mystery-warm-foot {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: rgba(255, 245, 224, 0.72);
 }
 
 .wrapped-mystery-tag {
