@@ -504,7 +504,9 @@ body.bg-navy-theme .ambient-ornaments {
   position: absolute;
   inset: 0;
   border-radius: 10px;
+  -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+  will-change: transform;
   background:
     radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.9), transparent 55%),
     linear-gradient(155deg, #fcfaf5 0%, #f1ede3 65%, #e7e1d4 100%);
@@ -1044,7 +1046,9 @@ body.bg-navy-theme .ambient-ornaments {
   overflow: hidden;
   padding: 0;
   position: relative;
+  z-index: 1;
   isolation: isolate;
+  contain: layout paint;
   display: none;
   flex-direction: column;
 }
@@ -1077,8 +1081,11 @@ body.bg-navy-theme .ambient-ornaments {
 }
 
 .film-progress-fill {
-  width: 0%;
+  width: 100%;
   height: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  will-change: transform;
   background: linear-gradient(90deg, var(--blue-accent), var(--orange));
 }
 
@@ -5184,39 +5191,47 @@ dialog.muharrik-dialog::backdrop {
   color: #edf2fc;
 }
 
-/* 5. Final Thank-You Sign-Off */
+/* 5. Final Thank-You Sign-Off (Full 1-Screen Viewport) */
 .closing-signoff {
-  margin-top: 52px;
-  padding: 32px 16px 16px;
+  margin-top: 48px;
+  min-height: 100dvh;
+  padding: 64px 20px 36px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 14px;
 }
 
 .closing-signoff-logo {
-  width: 64px;
-  height: 64px;
+  width: 92px;
+  height: 92px;
   object-fit: contain;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .closing-signoff-title {
   font-family: var(--font-serif);
-  font-size: clamp(1.12rem, 3.6vw, 1.4rem);
+  font-size: clamp(1.48rem, 5.2vw, 2.05rem);
   font-weight: 600;
   color: #f8f1e4;
-  max-width: 340px;
-  line-height: 1.42;
+  max-width: 360px;
+  line-height: 1.38;
+  text-wrap: balance;
 }
 
 .closing-signoff-sub {
-  font-size: 0.84rem;
+  font-size: 0.92rem;
   color: var(--text-muted);
-  max-width: 320px;
-  line-height: 1.55;
+  max-width: 330px;
+  line-height: 1.62;
+  text-wrap: balance;
+}
+
+.closing-signoff .site-footer {
+  margin-top: 40px;
 }
 
 .site-footer {

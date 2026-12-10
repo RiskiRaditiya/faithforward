@@ -55,7 +55,7 @@
   /* ---------------------------------------------------------
      Utilities
      --------------------------------------------------------- */
-  function switchPhase(nextPhaseId) {
+  function switchPhase(nextPhaseId, opts = {}) {
     const prevEl = document.getElementById(state.currentPhase);
     const nextEl = document.getElementById(nextPhaseId);
     if (!nextEl || state.currentPhase === nextPhaseId) return;
@@ -68,7 +68,7 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     };
 
-    if (document.startViewTransition && !prefersReducedMotion) {
+    if (document.startViewTransition && !prefersReducedMotion && !opts.skipTransition) {
       document.startViewTransition(applyDOM);
     } else {
       applyDOM();
@@ -584,6 +584,15 @@
 
   function animateEnvelopeEntrance() {
     const envWrap = document.getElementById('envelopeWrap');
+    const envCard = document.getElementById('envelopeCard');
+    if (envCard) {
+      if (hasGSAP) {
+        gsap.set(envCard, { rotationY: 0, force3D: true });
+      }
+      envCard.querySelectorAll('img').forEach((img) => {
+        if (img.decode) img.decode().catch(() => {});
+      });
+    }
     if (hasGSAP && !prefersReducedMotion && envWrap) {
       gsap.fromTo(
         envWrap,
@@ -734,9 +743,12 @@
         if (ctaEl) gsap.to(ctaEl, { opacity: 0, y: 12, duration: 0.35, ease: 'power2.in' });
         if (paperEl) gsap.to(paperEl, { opacity: 0, y: -24, scale: 1.04, duration: 0.65, ease: 'power2.inOut' });
         triggerLightFlash(420, 950);
-        await delay(620);
+        await delay(320);
+        buildMemoryBoard();
+        await delay(300);
       } else {
         triggerLightFlash(240, 620);
+        buildMemoryBoard();
         await delay(240);
       }
       startMotionFilm();
@@ -968,9 +980,12 @@
     bridge.setAttribute('aria-hidden', 'true');
 
     document.body.classList.add('film-locked');
-    switchPhase('phaseFilm');
+    switchPhase('phaseFilm', { skipTransition: true });
 
-    buildMemoryBoard();
+    const clustersEl = document.getElementById('memoryClusters');
+    if (!clustersEl || clustersEl.children.length === 0) {
+      buildMemoryBoard();
+    }
 
     const events = DATA.timelineEvents;
     const perEventMs = 5200;
@@ -996,10 +1011,10 @@
     }
 
     if (hasGSAP && !prefersReducedMotion) {
-      gsap.set(progressBar, { width: '0%' });
-      gsap.to(progressBar, { width: '100%', duration: totalMs / 1000, ease: 'none' });
+      gsap.set(progressBar, { scaleX: 0 });
+      gsap.to(progressBar, { scaleX: 1, duration: totalMs / 1000, ease: 'none', force3D: true });
     } else {
-      progressBar.style.width = '100%';
+      progressBar.style.transform = 'scaleX(1)';
     }
 
     const vw = viewport.clientWidth || window.innerWidth;
@@ -1103,23 +1118,12 @@
           duration: 2.9,
           ease: 'sine.inOut',
           force3D: true,
-          onComplete: () => {
-            requestAnimationFrame(() => {
-              document.body.classList.remove('film-locked');
-              world.style.willChange = 'auto';
-              gsap.set(world, { clearProps: 'transform' });
-              world.style.transform = `translate(${ox}px, ${oy}px) scale(${overviewScale})`;
-              resolve();
-            });
-          }
+          onComplete: resolve
         });
       });
       await delay(1400);
     } else {
-      await delay(2700);
-      document.body.classList.remove('film-locked');
-      world.style.willChange = 'auto';
-      await delay(Math.max(1200, finaleMs - 2700));
+      await delay(Math.max(1200, finaleMs));
     }
     state.filmRunning = false;
 
