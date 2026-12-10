@@ -636,16 +636,16 @@
       };
 
       const bgPhotos = [
-        { src: 'assets/dokum/raker-2.jpg', x: 580, y: 175, rot: -11 },
+        { src: 'assets/dokum/raker-2.jpg', x: 575, y: 175, rot: -11 },
         { src: 'assets/dokum/halal-bihalal-2.jpg', x: 1625, y: 175, rot: -7 },
         { src: 'assets/dokum/ukm-day-2.jpg', x: 1095, y: 485, rot: -9 },
         { src: 'assets/dokum/open-house-2.jpg', x: 1100, y: 875, rot: 11 },
-        { src: 'assets/dokum/rihlah-2.jpg', x: 1320, y: 1265, rot: -11 },
-        { src: 'assets/dokum/stuban-ikmi-2.jpg', x: 805, y: 1265, rot: 7 }
+        { src: 'assets/dokum/rihlah-2.jpg', x: 1965, y: 1320, rot: -10 },
+        { src: 'assets/dokum/stuban-ikmi-2.jpg', x: 205, y: 1335, rot: 8 }
       ];
       const bgPhotoList = isLiteDevice ? bgPhotos.slice(0, 3) : bgPhotos;
       bgPhotoList.forEach((bp) => {
-        if (!isClearOfClusters(bp.x, bp.y, 232, 222)) return;
+        if (!isClearOfClusters(bp.x, bp.y, 240, 225)) return;
         const el = document.createElement('div');
         el.className = 'mading-bg-photo';
         el.style.left = `${bp.x}px`;
@@ -656,15 +656,15 @@
       });
 
       const archiveProps = [
-        { type: 'calendar', title: 'AGENDA UTAMA & TIMELINE', x: 575, y: 345, rot: -3.5 },
-        { type: 'folder', title: 'DOKUMEN PROKER', x: 1620, y: 340, rot: 4.5 },
-        { type: 'sticky-urgent', title: 'URGENT', x: 575, y: 695, rot: -4 },
-        { type: 'table-absensi', title: 'ABSENSI & KADERISASI', x: 1100, y: 675, rot: 3 },
-        { type: 'chart', title: 'GRAFIK PARTISIPASI', x: 575, y: 1065, rot: -3.5 },
-        { type: 'blueprint', title: 'DENAH ACARA', x: 1895, y: 1630, rot: -3 }
+        { type: 'calendar', title: 'AGENDA UTAMA & TIMELINE', x: 575, y: 485, rot: -3.5 },
+        { type: 'folder', title: 'DOKUMEN PROKER', x: 1615, y: 480, rot: 4.5 },
+        { type: 'sticky-urgent', title: 'URGENT', x: 575, y: 870, rot: -4 },
+        { type: 'table-absensi', title: 'ABSENSI & KADERISASI', x: 1095, y: 675, rot: 2.5 },
+        { type: 'chart', title: 'GRAFIK PARTISIPASI', x: 205, y: 1525, rot: -3.5 },
+        { type: 'blueprint', title: 'DENAH ACARA', x: 1965, y: 1510, rot: 3 }
       ];
       archiveProps.forEach((ap) => {
-        if (!isClearOfClusters(ap.x, ap.y, 235, 225)) return;
+        if (!isClearOfClusters(ap.x, ap.y, 242, 232)) return;
         const el = document.createElement('div');
         el.style.left = `${ap.x}px`;
         el.style.top = `${ap.y}px`;
@@ -698,14 +698,14 @@
       });
 
       const decoItems = [
-        { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 1100, y: 325, w: 62, rot: -12, op: 0.48 },
-        { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 85, y: 490, w: 58, rot: 14, op: 0.46 },
-        { type: 'tag', text: '“Satu langkah kecil tetap berarti.”', x: 1625, y: 1085, rot: 2.5 },
-        { type: 'img', src: 'assets/brand/logokabinetjelas.png', x: 540, y: 1685, w: 60, rot: -6, op: 0.56 },
-        { type: 'tag', text: '“Muharrik 2026 tetap menyala.”', x: 840, y: 1705, rot: -2.2 }
+        { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 1095, y: 295, w: 58, rot: -12, op: 0.48 },
+        { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 92, y: 490, w: 56, rot: 14, op: 0.46 },
+        { type: 'tag', text: '“Satu langkah kecil tetap berarti.”', x: 1615, y: 870, rot: 2.5 },
+        { type: 'img', src: 'assets/brand/logokabinetjelas.png', x: 205, y: 1665, w: 56, rot: -6, op: 0.56 },
+        { type: 'tag', text: '“Muharrik 2026 tetap menyala.”', x: 800, y: 1685, rot: -2.2 }
       ];
       decoItems.forEach((d) => {
-        if (!isClearOfClusters(d.x, d.y, 200, 195)) return;
+        if (!isClearOfClusters(d.x, d.y, 215, 205)) return;
         const el = document.createElement('div');
         el.className = 'mading-deco-item';
         el.style.left = `${d.x}px`;
@@ -797,8 +797,19 @@
 
     const progressBar = document.getElementById('filmProgressBar');
     const counterEl = document.getElementById('filmCounter');
+    const filmHud = document.querySelector('#phaseFilm .film-hud');
     const viewport = document.getElementById('memoryViewport');
     const world = document.getElementById('memoryWorld');
+
+    if (viewport) viewport.style.visibility = '';
+    if (filmHud) {
+      if (hasGSAP) gsap.killTweensOf(filmHud);
+      filmHud.style.opacity = '1';
+      filmHud.style.visibility = 'visible';
+    }
+    if (counterEl) {
+      counterEl.textContent = `00 / ${String(events.length).padStart(2, '0')}`;
+    }
 
     if (hasGSAP && !prefersReducedMotion) {
       gsap.set(progressBar, { width: '0%' });
@@ -827,12 +838,17 @@
     if (hasGSAP && !prefersReducedMotion) {
       gsap.set(world, { x: ox, y: oy, scale: overviewScale, opacity: 0, rotation: 0, force3D: true });
       gsap.to(world, { opacity: 1, duration: 1.25, ease: 'power2.out' });
-      const clusterImgs = Array.from(document.querySelectorAll('#memoryClusters img'));
+      const introStart = performance.now();
+      const allImgs = Array.from(document.querySelectorAll('#memoryWorld img'));
       await Promise.race([
-        Promise.all(clusterImgs.map((img) => (img.decode ? img.decode().catch(() => {}) : null))),
-        delay(800)
+        Promise.all(allImgs.map((img) => (img.decode ? img.decode().catch(() => {}) : null))),
+        delay(1600)
       ]);
-      await delay(introMs - 800);
+      const elapsedIntro = performance.now() - introStart;
+      if (introMs > elapsedIntro) {
+        await delay(introMs - elapsedIntro);
+      }
+      await new Promise((res) => requestAnimationFrame(res));
     } else {
       world.style.transform = `translate(${ox}px, ${oy}px) scale(${overviewScale})`;
     }
@@ -842,10 +858,6 @@
       const ev = events[i];
 
       counterEl.textContent = `${String(i + 1).padStart(2, '0')} / ${String(events.length).padStart(2, '0')}`;
-
-      document.querySelectorAll('.board-cluster').forEach((el, ci) => {
-        el.classList.toggle('is-active', ci === i);
-      });
 
       const baseZoom = isMobile ? Math.min(1.06, (vw - 22) / 315) : 1.32;
       const zoom = baseZoom;
@@ -857,8 +869,8 @@
           x: targetX,
           y: targetY,
           scale: zoom,
-          duration: i === 0 ? 1.8 : 2.0,
-          ease: 'power2.inOut',
+          duration: i === 0 ? 2.15 : 2.0,
+          ease: i === 0 ? 'sine.inOut' : 'power2.inOut',
           force3D: true
         });
       } else {
@@ -868,10 +880,22 @@
       await delay(perEventMs);
     }
 
-    // Grand Finale Zoom-Out: show the entire room-framed Corkboard above desk ledge
-    document.querySelectorAll('.board-cluster').forEach((el) => {
-      el.classList.remove('is-active');
-    });
+    // Grand Finale Zoom-Out: hide top HUD bar cleanly and show the entire room-framed Corkboard
+    if (filmHud) {
+      if (hasGSAP && !prefersReducedMotion) {
+        gsap.to(filmHud, {
+          opacity: 0,
+          duration: 0.65,
+          ease: 'power2.out',
+          onComplete: () => {
+            filmHud.style.visibility = 'hidden';
+          }
+        });
+      } else {
+        filmHud.style.opacity = '0';
+        filmHud.style.visibility = 'hidden';
+      }
+    }
     if (hasGSAP && !prefersReducedMotion) {
       gsap.to(world, {
         x: ox,
@@ -999,17 +1023,20 @@
         await delay(1200);
 
         // Seamless opaque transition into #phaseInstagram (NO Mading bleed-through!)
-        gsap.to(phoneOverlay, { backgroundColor: '#091326', duration: 0.45, ease: 'power2.inOut' });
+        gsap.to(phoneOverlay, { backgroundColor: '#091326', duration: 0.36, ease: 'power2.inOut' });
         gsap.to(phoneFrame, {
           scale: 2.6,
           y: -14,
-          duration: 0.65,
+          duration: 0.62,
           ease: 'power2.inOut'
         });
-        await delay(560);
+        await delay(460);
+        const mViewport = document.getElementById('memoryViewport');
+        if (mViewport) mViewport.style.visibility = 'hidden';
         switchPhase('phaseInstagram');
+        await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
         await new Promise((res) =>
-          gsap.to(phoneOverlay, { opacity: 0, duration: 0.34, ease: 'power2.out', onComplete: res })
+          gsap.to(phoneOverlay, { opacity: 0, duration: 0.36, ease: 'power2.out', onComplete: res })
         );
         phoneOverlay.classList.remove('is-visible');
         phoneOverlay.setAttribute('aria-hidden', 'true');
@@ -1018,6 +1045,8 @@
           { clearProps: 'all' }
         );
       } else {
+        const mViewport = document.getElementById('memoryViewport');
+        if (mViewport) mViewport.style.visibility = 'hidden';
         switchPhase('phaseInstagram');
       }
 
@@ -1375,7 +1404,8 @@
     pen: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><g class="svg-pen-body"><path d="M14 50 L20 34 L44 10 L54 20 L30 44 Z" fill="rgba(244,159,42,0.22)" stroke="#ffd27c" stroke-width="2.5" stroke-linejoin="round"/><line x1="38" y1="16" x2="48" y2="26" stroke="#6aa9e9" stroke-width="2.5"/><circle cx="15" cy="49" r="2.5" fill="#ffd27c"/></g></svg>',
     letter: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><rect x="10" y="16" width="44" height="32" rx="4" fill="rgba(16,37,74,0.86)" stroke="#6aa9e9" stroke-width="2.2"/><polyline points="12,18 32,35 52,18" fill="none" stroke="#ffd27c" stroke-width="2.2"/><circle class="svg-letter-seal" cx="32" cy="35" r="4.5" fill="#f49f2a"/></svg>',
     megaphone: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><polygon points="12,26 24,26 44,14 44,50 24,38 12,38" fill="rgba(244,159,42,0.28)" stroke="#ffd27c" stroke-width="2.2" stroke-linejoin="round"/><rect x="18" y="38" width="6" height="12" rx="2" fill="#6aa9e9"/><path class="svg-wave-1" d="M50 24 Q55 32 50 40" stroke="#ffd27c" stroke-width="2.5" fill="none" stroke-linecap="round"/><path class="svg-wave-2" d="M55 19 Q62 32 55 45" stroke="#6aa9e9" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
-    rings: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><circle class="svg-ring-l" cx="24" cy="32" r="14" fill="none" stroke="#6aa9e9" stroke-width="3"/><circle class="svg-ring-r" cx="40" cy="32" r="14" fill="none" stroke="#f49f2a" stroke-width="3"/></svg>',
+    huddle: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><polygon class="svg-huddle-tri" points="32,14 49,44 15,44" fill="rgba(106,169,233,0.14)" stroke="#6aa9e9" stroke-width="2" stroke-linejoin="round"/><circle class="svg-huddle-n1" cx="32" cy="14" r="5" fill="#f49f2a" stroke="#fff4d8" stroke-width="1.6"/><circle class="svg-huddle-n2" cx="49" cy="44" r="5" fill="#6aa9e9" stroke="#fff4d8" stroke-width="1.6"/><circle class="svg-huddle-n3" cx="15" cy="44" r="5" fill="#ffd27c" stroke="#fff4d8" stroke-width="1.6"/><circle cx="32" cy="34" r="3.5" fill="#ffd27c"/></svg>',
+    lantern: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><line x1="32" y1="8" x2="32" y2="16" stroke="#ffd27c" stroke-width="2.2" stroke-linecap="round"/><rect x="20" y="16" width="24" height="30" rx="8" fill="rgba(244,159,42,0.22)" stroke="#ffd27c" stroke-width="2.2"/><circle class="svg-lantern-glow" cx="32" cy="31" r="7" fill="#ffd27c"/><rect x="23" y="46" width="18" height="5" rx="2" fill="#6aa9e9"/></svg>',
     bubble: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path d="M12 16 H52 V42 H28 L16 52 V42 H12 Z" fill="rgba(16,37,74,0.85)" stroke="#ffd27c" stroke-width="2.2" stroke-linejoin="round"/><circle class="svg-dot-1" cx="24" cy="29" r="2.8" fill="#f49f2a"/><circle class="svg-dot-2" cx="32" cy="29" r="2.8" fill="#ffd27c"/><circle class="svg-dot-3" cx="40" cy="29" r="2.8" fill="#6aa9e9"/></svg>',
     camera: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><rect x="8" y="20" width="48" height="30" rx="6" fill="rgba(16,37,74,0.9)" stroke="#ffd27c" stroke-width="2.4"/><path d="M22 20 L26 13 H38 L42 20" fill="rgba(244,159,42,0.3)" stroke="#ffd27c" stroke-width="2"/><circle cx="32" cy="35" r="9" fill="#09152b" stroke="#6aa9e9" stroke-width="2.5"/><circle cx="32" cy="35" r="4" fill="#ffd27c"/><circle cx="47" cy="26" r="2.2" fill="#f49f2a"/></svg><span class="wrapped-shutter-flash"></span>',
     bulb: '<svg viewBox="0 0 64 64" class="wrapped-corner-svg"><path class="svg-bulb-glass" d="M24 40 C17 34 17 20 32 14 C47 20 47 34 40 40 L38 46 H26 Z" fill="rgba(244,159,42,0.28)" stroke="#ffd27c" stroke-width="2.2"/><rect x="26" y="47" width="12" height="5" rx="2" fill="#6aa9e9"/><g class="svg-bulb-rays"><line x1="32" y1="6" x2="32" y2="10" stroke="#ffd27c" stroke-width="2.2" stroke-linecap="round"/><line x1="14" y1="14" x2="18" y2="18" stroke="#ffd27c" stroke-width="2" stroke-linecap="round"/><line x1="50" y1="14" x2="46" y2="18" stroke="#ffd27c" stroke-width="2" stroke-linecap="round"/></g></svg>',
@@ -1414,8 +1444,8 @@
       { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.42 }
     ],
     [
-      { pos: 'pos-tr', kind: 'svg', key: 'rings' },
-      { pos: 'pos-bl', kind: 'svg', key: 'bubble' },
+      { pos: 'pos-tr', kind: 'svg', key: 'huddle' },
+      { pos: 'pos-bl', kind: 'svg', key: 'lantern' },
       { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.38 },
       { pos: 'pos-br', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.34 }
     ],
@@ -1504,11 +1534,12 @@
       const w2 = box.querySelector('.svg-wave-2');
       if (w1) gsap.fromTo(w1, { opacity: 0.25, x: -2 }, { opacity: 1, x: 2, duration: 0.55, delay: delaySec, repeat: -1, yoyo: true, ease: 'sine.inOut' });
       if (w2) gsap.fromTo(w2, { opacity: 0.2, x: -3 }, { opacity: 1, x: 3, duration: 0.55, delay: delaySec + 0.22, repeat: -1, yoyo: true, ease: 'sine.inOut' });
-    } else if (key === 'rings') {
-      const rL = box.querySelector('.svg-ring-l');
-      const rR = box.querySelector('.svg-ring-r');
-      if (rL) gsap.fromTo(rL, { x: -5 }, { x: 2, duration: 0.85, delay: delaySec, repeat: -1, yoyo: true, ease: 'sine.inOut' });
-      if (rR) gsap.fromTo(rR, { x: 5 }, { x: -2, duration: 0.85, delay: delaySec, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+    } else if (key === 'huddle') {
+      const tri = box.querySelector('.svg-huddle-tri');
+      if (tri) gsap.to(tri, { rotation: 360, svgOrigin: '32 34', duration: 9, delay: delaySec, repeat: -1, ease: 'none' });
+    } else if (key === 'lantern') {
+      const glow = box.querySelector('.svg-lantern-glow');
+      if (glow) gsap.fromTo(glow, { scale: 0.78, opacity: 0.65, svgOrigin: '32 31' }, { scale: 1.25, opacity: 1, duration: 0.9, delay: delaySec, repeat: -1, yoyo: true, ease: 'sine.inOut' });
     } else if (key === 'bubble') {
       const dots = box.querySelectorAll('.svg-dot-1, .svg-dot-2, .svg-dot-3');
       if (dots.length) {
@@ -2004,20 +2035,25 @@
         gsap.fromTo(dots, { scale: 0.3, opacity: 0.2 }, { scale: 1, opacity: 1, duration: 0.32, stagger: 0.04, delay: 0.2, ease: 'back.out(1.5)' });
         gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.48, stagger: 0.1, delay: 0.4, ease: 'power2.out' });
       }
-    } else if (style === 'interlock') {
+    } else if (style === 'solid-squad') {
       stage.innerHTML = `
         <div class="wrapped-mystery-box">
-          <div class="mystery-interlock">
-            <span class="interlock-ring r-left"></span>
-            <span class="interlock-ring r-right"></span>
-            <span class="interlock-core">🤝</span>
+          <div class="mystery-squad-crest">
+            <div class="squad-crest-ring">
+              <span class="squad-node n1"></span>
+              <span class="squad-node n2"></span>
+              <span class="squad-node n3"></span>
+              <span class="squad-node n4"></span>
+              <div class="squad-core">🛡️</div>
+            </div>
+            <span class="squad-sync-pill">100% SOLID | 1 RUMAH</span>
           </div>
           <p class="wrapped-buildup">${wordsHTML}</p>
         </div>`;
       if (hasGSAP) {
-        gsap.fromTo(stage.querySelector('.r-left'), { x: -48, opacity: 0 }, { x: -16, opacity: 1, duration: 0.78, ease: 'power3.out' });
-        gsap.fromTo(stage.querySelector('.r-right'), { x: 48, opacity: 0 }, { x: 16, opacity: 1, duration: 0.78, ease: 'power3.out' });
-        gsap.fromTo(stage.querySelector('.interlock-core'), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, delay: 0.45, ease: 'back.out(2)' });
+        gsap.fromTo(stage.querySelector('.squad-crest-ring'), { scale: 0.5, rotation: -35, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.82, ease: 'back.out(1.6)' });
+        gsap.fromTo(stage.querySelectorAll('.squad-node'), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.36, stagger: 0.1, delay: 0.28, ease: 'back.out(2)' });
+        gsap.fromTo(stage.querySelector('.squad-sync-pill'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.42, delay: 0.55 });
         gsap.fromTo(stage.querySelectorAll('.buildup-word'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.1, delay: 0.4, ease: 'power2.out' });
       }
     } else if (style === 'late-night') {

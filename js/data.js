@@ -981,7 +981,7 @@ window.IMIP_DATA = {
         theme: 'royal-blue',
         badge: 'PENGHARGAAN DEPARTEMEN',
         mysteryType: 'dept',
-        suspenseStyle: 'interlock',
+        suspenseStyle: 'solid-squad',
         buildUp: 'Kalau yang satu ini… urusan kekompakan dan saling jaga udah nggak perlu diragukan lagi…',
         tag: 'Departemen Paling Kompak & Solid',
         name: 'Departemen Kaderisasi',
@@ -989,7 +989,7 @@ window.IMIP_DATA = {
         frameType: 'dept',
         frameImg: 'assets/ig/kaderisasi.jpg',
         frameBadge: 'SOLID 100%',
-        frameIcons: ['🤝', '💙'],
+        frameIcons: ['🛡️', '💫'],
         desc: 'Sekali kumpul langsung rame, satu sakit ikut ngerasain, satu ketawa semuanya ikut ngakak. Beneran penjaga hangatnya rumah IMIP.',
         featured: false
       },
