@@ -29,7 +29,6 @@
     assetsReady: false,
     assetsLoaded: 0,
     assetsTotal: 0,
-    preloadCache: [],
     envAngle: 0,
     filmRunning: false,
     activeDept: null,
@@ -112,9 +111,6 @@
 
     const coreBrandAssets = [
       'assets/brand/mading-studio-room.jpg',
-      'assets/brand/paper-kraft.jpg',
-      'assets/brand/paper-lined.jpg',
-      'assets/brand/paper-blueprint.jpg',
       'assets/brand/imip-logo.png',
       'assets/brand/logokabinetjelas.png',
       'assets/brand/logo-polimedia.png',
@@ -166,16 +162,15 @@
     return new Promise((resolve) => {
       let settled = false;
       const img = new Image();
-      const finish = (ok) => {
+      const finish = () => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
-        if (ok) state.preloadCache.push(img);
         resolve(src);
       };
-      const timer = setTimeout(() => finish(false), timeoutMs);
-      img.onload = () => finish(true);
-      img.onerror = () => finish(false);
+      const timer = setTimeout(finish, timeoutMs);
+      img.onload = finish;
+      img.onerror = finish;
       img.src = src;
     });
   }
@@ -744,18 +739,21 @@
     if (!clustersWrap || !svgEl) return;
 
     const events = DATA.timelineEvents;
+    const BS = 0.8105;
     clustersWrap.innerHTML = '';
 
-    // 1. Build crimson detective yarn + 10 cross-webbing links across 2200x1780 board
+    // 1. Build crimson detective yarn + 10 cross-webbing links across native 1784x1444 board
     let pathD = '';
     events.forEach((ev, idx) => {
+      const ex = (ev.bx * BS).toFixed(1);
+      const ey = (ev.by * BS).toFixed(1);
       if (idx === 0) {
-        pathD += `M ${ev.bx} ${ev.by}`;
+        pathD += `M ${ex} ${ey}`;
       } else {
         const prev = events[idx - 1];
-        const midX = (prev.bx + ev.bx) / 2;
-        const midY = (prev.by + ev.by) / 2 + (idx % 2 === 0 ? -42 : 42);
-        pathD += ` Q ${midX} ${midY}, ${ev.bx} ${ev.by}`;
+        const midX = (((prev.bx + ev.bx) / 2) * BS).toFixed(1);
+        const midY = (((prev.by + ev.by) / 2 + (idx % 2 === 0 ? -42 : 42)) * BS).toFixed(1);
+        pathD += ` Q ${midX} ${midY}, ${ex} ${ey}`;
       }
     });
 
@@ -774,14 +772,14 @@
     let crossD = '';
     crossLinks.forEach(([a, b]) => {
       if (events[a] && events[b]) {
-        crossD += `M ${events[a].bx} ${events[a].by} L ${events[b].bx} ${events[b].by} `;
+        crossD += `M ${(events[a].bx * BS).toFixed(1)} ${(events[a].by * BS).toFixed(1)} L ${(events[b].bx * BS).toFixed(1)} ${(events[b].by * BS).toFixed(1)} `;
       }
     });
 
     svgEl.innerHTML = `
-      <path d="${crossD}" fill="none" stroke="rgba(122, 34, 24, 0.34)" stroke-width="1.6" stroke-dasharray="9 8" stroke-linecap="round"/>
-      <path d="${pathD}" transform="translate(0, 3)" fill="none" stroke="rgba(22, 10, 4, 0.45)" stroke-width="4.5" stroke-linecap="round"/>
-      <path d="${pathD}" fill="none" stroke="#96241b" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="${crossD}" fill="none" stroke="rgba(122, 34, 24, 0.34)" stroke-width="1.3" stroke-dasharray="7 6" stroke-linecap="round"/>
+      <path d="${pathD}" transform="translate(0, 2.5)" fill="none" stroke="rgba(22, 10, 4, 0.42)" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="${pathD}" fill="none" stroke="#96241b" stroke-width="2.0" stroke-linecap="round"/>
     `;
 
     // 2. Pin rich Mading collage layers with strict geometric clearance (ZERO overlap under any cluster!)
@@ -806,8 +804,8 @@
         if (!isClearOfClusters(bp.x, bp.y, 230, 220)) return;
         const el = document.createElement('div');
         el.className = 'mading-bg-photo';
-        el.style.left = `${bp.x}px`;
-        el.style.top = `${bp.y}px`;
+        el.style.left = `${(bp.x * BS).toFixed(1)}px`;
+        el.style.top = `${(bp.y * BS).toFixed(1)}px`;
         el.style.transform = `translate(-50%, -50%) rotate(${bp.rot}deg)`;
         el.innerHTML = `<img src="${bp.src}" alt="" decoding="async">`;
         decoWrap.appendChild(el);
@@ -824,8 +822,8 @@
       archiveProps.forEach((ap) => {
         if (!isClearOfClusters(ap.x, ap.y, 232, 225)) return;
         const el = document.createElement('div');
-        el.style.left = `${ap.x}px`;
-        el.style.top = `${ap.y}px`;
+        el.style.left = `${(ap.x * BS).toFixed(1)}px`;
+        el.style.top = `${(ap.y * BS).toFixed(1)}px`;
         el.style.transform = `translate(-50%, -50%) rotate(${ap.rot}deg)`;
 
         if (ap.type === 'calendar') {
@@ -870,10 +868,10 @@
         if (!isClearOfClusters(d.x, d.y, padX, padY)) return;
         const el = document.createElement('div');
         el.className = 'mading-deco-item';
-        el.style.left = `${d.x}px`;
-        el.style.top = `${d.y}px`;
+        el.style.left = `${(d.x * BS).toFixed(1)}px`;
+        el.style.top = `${(d.y * BS).toFixed(1)}px`;
         if (d.type === 'img') {
-          el.style.width = `${d.w}px`;
+          el.style.width = `${Math.round(d.w * BS)}px`;
           el.style.opacity = String(d.op);
           el.style.transform = `translate(-50%, -50%) rotate(${d.rot}deg)`;
           el.innerHTML = `<img src="${d.src}" alt="" decoding="async">`;
@@ -885,7 +883,7 @@
       });
     }
 
-    // 3. Place all 15 main clusters cleanly on the 2200x1780 Corkboard
+    // 3. Place all 15 main clusters cleanly on the native 1784x1444 Corkboard
     const tilts = [-4.2, 3.0, -2.2, 3.8];
     const clusterStyleOrder = [
       'style-dossier', 'style-ledger', 'style-blueprint', 'style-dossier',
@@ -898,8 +896,8 @@
       const styleCls = clusterStyleOrder[idx % clusterStyleOrder.length];
       cluster.className = styleCls ? `board-cluster ${styleCls}` : 'board-cluster';
       cluster.id = `boardCluster${idx}`;
-      cluster.style.left = `${ev.bx}px`;
-      cluster.style.top = `${ev.by}px`;
+      cluster.style.left = `${(ev.bx * BS).toFixed(1)}px`;
+      cluster.style.top = `${(ev.by * BS).toFixed(1)}px`;
 
       const photosHTML = ev.photos
         .map((item, pi) => {
@@ -992,13 +990,13 @@
     const vh = viewport.clientHeight || window.innerHeight;
     const isMobile = vw < 680;
 
-    // Photographed Studio Room world (2400x3838 strictly under 4096px mobile GPU limit) + Corkboard (2200x1780 scaled 0.8105 at top:1207)
+    // Photographed Studio Room world (2400x3838 strictly under 4096px mobile GPU limit) + native Corkboard (1784x1444 at 308,1207)
     const WORLD_W = 2400;
     const WORLD_H = 3838;
-    const BOARD_X = 100;
+    const BOARD_X = 308;
     const BOARD_Y = 1207;
     const BOARD_SCALE = 0.8105;
-    const toWorldX = (bx) => BOARD_X + 1100 + (bx - 1100) * BOARD_SCALE;
+    const toWorldX = (bx) => BOARD_X + bx * BOARD_SCALE;
     const toWorldY = (by) => BOARD_Y + by * BOARD_SCALE;
     const overviewScale = vh > vw
       ? Math.min(vw / WORLD_W, (vh - 16) / WORLD_H)
@@ -1009,11 +1007,10 @@
     if (hasGSAP && !prefersReducedMotion) {
       gsap.set(world, { x: ox, y: oy, scale: overviewScale, opacity: 0, rotation: 0, force3D: true });
       const introStart = performance.now();
-      const allImgs = Array.from(document.querySelectorAll('#memoryWorld img'));
-      await Promise.race([
-        Promise.all(allImgs.map((img) => (img.decode ? img.decode().catch(() => {}) : null))),
-        delay(1600)
-      ]);
+      const roomImg = document.querySelector('#memoryWorld .memory-room-bg');
+      if (roomImg && roomImg.decode) {
+        await Promise.race([roomImg.decode().catch(() => {}), delay(1000)]);
+      }
       gsap.to(world, { opacity: 1, duration: 1.25, ease: 'power2.out' });
       const elapsedIntro = performance.now() - introStart;
       if (introMs > elapsedIntro) {
@@ -1023,7 +1020,7 @@
       if (!state.filmRunning) return;
 
       // Smooth initial glide into Mading Board Title Header before Proker #1
-      const headerZoom = (isMobile ? Math.min(0.88, (vw - 24) / 390) : 1.15) / BOARD_SCALE;
+      const headerZoom = isMobile ? Math.min(1.06, (vw - 24) / 316) : 1.32;
       const hx = vw / 2 - toWorldX(1100) * headerZoom;
       const hy = vh * 0.44 - toWorldY(58) * headerZoom;
       gsap.to(world, {
@@ -1045,8 +1042,7 @@
 
       counterEl.textContent = `${String(i + 1).padStart(2, '0')} / ${String(events.length).padStart(2, '0')}`;
 
-      const baseZoom = isMobile ? Math.min(1.06, (vw - 22) / 315) : 1.32;
-      const zoom = baseZoom / BOARD_SCALE;
+      const zoom = isMobile ? Math.min(1.18, (vw - 22) / 264) : 1.48;
       const targetX = vw / 2 - toWorldX(ev.bx) * zoom;
       const targetY = vh * 0.48 - toWorldY(ev.by) * zoom;
 

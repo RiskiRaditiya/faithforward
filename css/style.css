@@ -1143,12 +1143,10 @@ body.is-lite-device .mading-bg-photo {
 
 .mading-board-frame {
   position: absolute;
-  left: 100px;
+  left: 308px;
   top: 1207px;
-  width: 2200px;
-  height: 1780px;
-  transform: scale(0.8105);
-  transform-origin: top center;
+  width: 1784px;
+  height: 1444px;
   z-index: 2;
   contain: layout style;
   background: transparent;
@@ -1157,12 +1155,12 @@ body.is-lite-device .mading-bg-photo {
 
 .mading-bg-photo {
   position: absolute;
-  width: 88px;
-  padding: 4px 4px 10px;
+  width: 72px;
+  padding: 3px 3px 8px;
   background: #ede3cf;
   border-radius: 2px;
   opacity: 0.36;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -1181,7 +1179,7 @@ body.is-lite-device .mading-bg-photo {
   color: #241911;
   text-align: left;
   border-radius: 3px;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.34);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
   opacity: 0.92;
 }
 
@@ -1199,9 +1197,9 @@ body.is-lite-device .mading-bg-photo {
 }
 
 .mading-archive-card.variant-calendar {
-  width: 142px;
-  padding: 8px 8px 7px;
-  background: #dec498 url('../assets/brand/paper-kraft.jpg') center / cover;
+  width: 115px;
+  padding: 7px 7px 6px;
+  background: linear-gradient(155deg, #e2ca9e 0%, #d3b481 100%);
   border: 1px solid rgba(90, 62, 34, 0.3);
 }
 
@@ -1238,11 +1236,11 @@ body.is-lite-device .mading-bg-photo {
 }
 
 .mading-archive-card.variant-folder {
-  width: 122px;
-  padding: 12px 10px 11px;
-  background: #cfa974 url('../assets/brand/paper-kraft.jpg') center / cover;
-  border-radius: 6px;
-  border-left: 5px solid #8a6433;
+  width: 98px;
+  padding: 10px 8px 9px;
+  background: linear-gradient(155deg, #d8b580 0%, #c49b63 100%);
+  border-radius: 5px;
+  border-left: 4px solid #8a6433;
 }
 
 .mading-archive-card.variant-folder::before {
@@ -1267,10 +1265,10 @@ body.is-lite-device .mading-bg-photo {
 }
 
 .mading-archive-card.variant-sticky {
-  width: 106px;
-  padding: 8px 8px;
+  width: 86px;
+  padding: 7px 7px;
   background: linear-gradient(170deg, #fff09e, #f1d86b);
-  border-bottom-right-radius: 14px;
+  border-bottom-right-radius: 12px;
 }
 
 .mading-archive-card.variant-sticky.is-mint {
@@ -1301,9 +1299,9 @@ body.is-lite-device .mading-bg-photo {
 }
 
 .mading-archive-card.variant-table {
-  width: 134px;
-  padding: 8px 8px;
-  background: #f0e4cc url('../assets/brand/paper-lined.jpg') top left / 260px auto repeat;
+  width: 108px;
+  padding: 7px 7px;
+  background: repeating-linear-gradient(180deg, #f4ead4 0px, #f4ead4 9px, #d3dce4 9px, #d3dce4 10px);
   border-left: 3px solid #c26262;
 }
 
@@ -1334,9 +1332,9 @@ body.is-lite-device .mading-bg-photo {
 }
 
 .mading-archive-card.variant-chart {
-  width: 124px;
-  padding: 8px;
-  background: #f0e4cc url('../assets/brand/paper-lined.jpg') top left / 260px auto repeat;
+  width: 100px;
+  padding: 7px;
+  background: repeating-linear-gradient(180deg, #f4ead4 0px, #f4ead4 9px, #d3dce4 9px, #d3dce4 10px);
 }
 
 .archive-bars {
@@ -1357,9 +1355,13 @@ body.is-lite-device .mading-bg-photo {
 }
 
 .mading-archive-card.variant-blueprint {
-  width: 134px;
-  padding: 8px;
-  background: #18304d url('../assets/brand/paper-blueprint.jpg') center / cover;
+  width: 108px;
+  padding: 7px;
+  background:
+    linear-gradient(rgba(165, 210, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(165, 210, 255, 0.08) 1px, transparent 1px),
+    #18304d;
+  background-size: 14px 14px;
   color: #e6f2ff;
   border: 1.5px solid rgba(255, 255, 255, 0.36);
 }
@@ -1384,9 +1386,9 @@ body.is-lite-device .mading-bg-photo {
 }
 
 .mading-archive-card.variant-casefile {
-  width: 118px;
-  padding: 10px 8px;
-  background: #dec498 url('../assets/brand/paper-kraft.jpg') center / cover;
+  width: 96px;
+  padding: 8px 7px;
+  background: linear-gradient(155deg, #e2ca9e 0%, #d3b481 100%);
   text-align: center;
   border: 1px solid #755533;
 }
@@ -1425,15 +1427,15 @@ body.is-lite-device .mading-bg-photo {
 
 .mading-deco-tag {
   position: relative;
-  background: #dec498 url('../assets/brand/paper-kraft.jpg') center / cover;
+  background: linear-gradient(155deg, #e2ca9e 0%, #d3b481 100%);
   color: #2b1d12;
-  padding: 6px 11px;
-  max-width: 240px;
+  padding: 5px 9px;
+  max-width: 196px;
   border-radius: 2px;
-  box-shadow: 0 4px 10px rgba(18, 9, 4, 0.4);
+  box-shadow: 0 3px 8px rgba(18, 9, 4, 0.32);
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 0.68rem;
+  font-size: 0.58rem;
   font-weight: 600;
   line-height: 1.32;
   letter-spacing: 0.02em;
@@ -1456,16 +1458,16 @@ body.is-lite-device .mading-bg-photo {
 
 .mading-board-header {
   position: absolute;
-  top: 22px;
+  top: 18px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 3;
   text-align: center;
-  background: #dec498 url('../assets/brand/paper-kraft.jpg') center / cover;
+  background: linear-gradient(155deg, #e2ca9e 0%, #d3b481 100%);
   border: 2px solid #7b5934;
-  border-radius: 6px;
-  padding: 12px 38px 10px;
-  box-shadow: 0 10px 22px rgba(18, 9, 4, 0.5);
+  border-radius: 5px;
+  padding: 9px 28px 8px;
+  box-shadow: 0 4px 10px rgba(18, 9, 4, 0.38);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1504,16 +1506,16 @@ body.is-lite-device .mading-bg-photo {
 }
 
 .mading-board-header strong {
-  font-size: 1.05rem;
+  font-size: 0.88rem;
   font-weight: 900;
   letter-spacing: 0.08em;
   color: #24180d;
 }
 
 .mading-header-sub {
-  font-size: 0.62rem;
+  font-size: 0.52rem;
   font-weight: 800;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   color: #8f3918;
 }
 
@@ -1535,38 +1537,38 @@ body.is-lite-device .mading-bg-photo {
 .board-cluster {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 310px;
+  width: 252px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   opacity: 1;
 }
 
 .cluster-header {
   position: relative;
   z-index: 4;
-  margin-top: 6px;
-  max-width: 78%;
+  margin-top: 4px;
+  max-width: 82%;
   text-align: center;
   background: #2b1a0e;
   border: 1px solid #d49b52;
-  border-radius: 6px;
-  padding: 4px 12px;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.32);
+  border-radius: 5px;
+  padding: 3px 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
 }
 
 .cluster-date {
   display: inline-block;
-  font-size: 0.56rem;
+  font-size: 0.48rem;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #ffd38e;
 }
 
 .cluster-title {
-  font-size: 0.96rem;
+  font-size: 0.8rem;
   font-weight: 800;
   color: #ffffff;
   margin-top: 1px;
@@ -1577,28 +1579,28 @@ body.is-lite-device .mading-bg-photo {
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   width: 100%;
 }
 
 .cluster-photos.count-2 .board-polaroid {
-  width: 138px;
+  width: 112px;
 }
 
 .cluster-photos.count-3 .board-polaroid {
-  width: 96px;
+  width: 78px;
 }
 
 .cluster-photos.count-4 .board-polaroid {
-  width: 128px;
+  width: 104px;
 }
 
 .board-polaroid {
   position: relative;
   background: #efe3cb;
-  padding: 5px 5px 12px;
+  padding: 4px 4px 10px;
   border-radius: 2px;
-  box-shadow: 0 5px 12px rgba(20, 10, 4, 0.44);
+  box-shadow: 0 3px 8px rgba(20, 10, 4, 0.34);
   backface-visibility: hidden;
 }
 
@@ -1639,15 +1641,15 @@ body.is-lite-device .mading-bg-photo {
   position: relative;
   z-index: 4;
   width: 92%;
-  background: #e6d1aa url('../assets/brand/paper-kraft.jpg') center / cover;
+  background: linear-gradient(155deg, #ebd7b3 0%, #dcc193 100%);
   color: #241911;
-  padding: 8px 11px;
+  padding: 6px 9px;
   border-radius: 2px;
-  box-shadow: 0 5px 14px rgba(18, 9, 4, 0.42);
+  box-shadow: 0 3px 8px rgba(18, 9, 4, 0.34);
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 0.7rem;
-  line-height: 1.38;
+  font-size: 0.6rem;
+  line-height: 1.35;
   text-align: center;
   transform: rotate(-0.8deg);
 }
@@ -1667,27 +1669,31 @@ body.is-lite-device .mading-bg-photo {
 
 /* Varied Archive Document Cluster Mounts (prevent identical photo-only feel) */
 .board-cluster.style-dossier {
-  background: #dec498 url('../assets/brand/paper-kraft.jpg') center / cover;
-  padding: 12px 12px 14px;
+  background: linear-gradient(155deg, #e2ca9e 0%, #d3b481 100%);
+  padding: 10px 10px 12px;
   border-radius: 5px;
-  border-left: 5px solid #8a6534;
-  box-shadow: 0 10px 22px rgba(18, 9, 4, 0.48);
+  border-left: 4px solid #8a6534;
+  box-shadow: 0 4px 10px rgba(18, 9, 4, 0.38);
 }
 
 .board-cluster.style-ledger {
-  background: #f0e4cc url('../assets/brand/paper-lined.jpg') top left / 260px auto repeat;
-  padding: 12px 12px 14px;
+  background: repeating-linear-gradient(180deg, #f4ead4 0px, #f4ead4 11px, #d3dce4 11px, #d3dce4 12px);
+  padding: 10px 10px 12px;
   border-radius: 3px;
   border-left: 4px solid #b85858;
-  box-shadow: 0 10px 22px rgba(18, 9, 4, 0.48);
+  box-shadow: 0 4px 10px rgba(18, 9, 4, 0.38);
 }
 
 .board-cluster.style-blueprint {
-  background: #18304d url('../assets/brand/paper-blueprint.jpg') center / cover;
-  padding: 12px 12px 14px;
+  background:
+    linear-gradient(rgba(165, 210, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(165, 210, 255, 0.08) 1px, transparent 1px),
+    #18304d;
+  background-size: 16px 16px;
+  padding: 10px 10px 12px;
   border-radius: 5px;
   border: 1.5px dashed rgba(244, 232, 208, 0.34);
-  box-shadow: 0 10px 22px rgba(14, 8, 4, 0.52);
+  box-shadow: 0 4px 10px rgba(14, 8, 4, 0.42);
 }
 
 /* In-Cluster Close-Up Archive Props (Visible during camera close-up, ZERO overlap on caption or header!) */
@@ -1695,9 +1701,9 @@ body.is-lite-device .mading-bg-photo {
   position: absolute;
   z-index: 2;
   pointer-events: none;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.36);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
   color: #261a10;
-  font-size: 0.44rem;
+  font-size: 0.4rem;
   font-weight: 800;
   line-height: 1.25;
 }
