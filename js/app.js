@@ -700,12 +700,16 @@
       const decoItems = [
         { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 1095, y: 295, w: 58, rot: -12, op: 0.48 },
         { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 92, y: 490, w: 56, rot: 14, op: 0.46 },
-        { type: 'tag', text: '“Satu langkah kecil tetap berarti.”', x: 1615, y: 870, rot: 2.5 },
+        { type: 'tag', text: '“Satu langkah kecil tetap berarti.”', x: 260, y: 492, rot: -2.2 },
+        { type: 'tag', text: '“Rumah ini hangat karena kita saling jaga.”', x: 1390, y: 478, rot: 2.4 },
+        { type: 'tag', text: '“Lelahnya sementara, ukhuwahnya selamanya.”', x: 790, y: 1255, rot: -1.8 },
         { type: 'img', src: 'assets/brand/logokabinetjelas.png', x: 205, y: 1665, w: 56, rot: -6, op: 0.56 },
-        { type: 'tag', text: '“Muharrik 2026 tetap menyala.”', x: 800, y: 1685, rot: -2.2 }
+        { type: 'tag', text: '“Muharrik 2026 tetap menyala.”', x: 1120, y: 1625, rot: 2.0 }
       ];
       decoItems.forEach((d) => {
-        if (!isClearOfClusters(d.x, d.y, 215, 205)) return;
+        const padX = d.type === 'tag' ? 180 : 215;
+        const padY = d.type === 'tag' ? 175 : 205;
+        if (!isClearOfClusters(d.x, d.y, padX, padY)) return;
         const el = document.createElement('div');
         el.className = 'mading-deco-item';
         el.style.left = `${d.x}px`;
@@ -792,8 +796,9 @@
     const events = DATA.timelineEvents;
     const perEventMs = 5200;
     const introMs = 3000;
+    const headerMs = 2300;
     const finaleMs = 7800;
-    const totalMs = introMs + events.length * perEventMs + finaleMs;
+    const totalMs = introMs + headerMs + events.length * perEventMs + finaleMs;
 
     const progressBar = document.getElementById('filmProgressBar');
     const counterEl = document.getElementById('filmCounter');
@@ -849,6 +854,21 @@
         await delay(introMs - elapsedIntro);
       }
       await new Promise((res) => requestAnimationFrame(res));
+      if (!state.filmRunning) return;
+
+      // Smooth initial glide into Mading Board Title Header before Proker #1
+      const headerZoom = isMobile ? Math.min(0.88, (vw - 24) / 390) : 1.15;
+      const hx = vw / 2 - (1100 + BOARD_X) * headerZoom;
+      const hy = vh * 0.44 - (58 + BOARD_Y) * headerZoom;
+      gsap.to(world, {
+        x: hx,
+        y: hy,
+        scale: headerZoom,
+        duration: 1.55,
+        ease: 'power2.inOut',
+        force3D: true
+      });
+      await delay(headerMs);
     } else {
       world.style.transform = `translate(${ox}px, ${oy}px) scale(${overviewScale})`;
     }
@@ -869,7 +889,7 @@
           x: targetX,
           y: targetY,
           scale: zoom,
-          duration: i === 0 ? 2.15 : 2.0,
+          duration: i === 0 ? 1.85 : 2.0,
           ease: i === 0 ? 'sine.inOut' : 'power2.inOut',
           force3D: true
         });
@@ -906,23 +926,36 @@
         force3D: true
       });
     }
-    await delay(finaleMs);
+    await delay(2750);
 
     document.body.classList.remove('film-locked');
     world.style.willChange = 'auto';
+    await delay(Math.max(1200, finaleMs - 2750));
     state.filmRunning = false;
 
-    bridge.classList.add('is-visible');
-    bridge.setAttribute('aria-hidden', 'false');
-
+    const bridgeCard = bridge.querySelector('.bridge-card');
+    const bridgeEls = bridge.querySelectorAll('.bridge-el');
     if (hasGSAP && !prefersReducedMotion) {
-      const bridgeEls = bridge.querySelectorAll('.bridge-el');
-      gsap.fromTo(bridge, { opacity: 0 }, { opacity: 1, duration: 0.9, ease: 'power2.out' });
-      gsap.fromTo(
-        bridgeEls,
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.8, stagger: 0.22, delay: 0.25, ease: 'power3.out' }
-      );
+      gsap.set(bridge, { opacity: 0 });
+      if (bridgeCard) gsap.set(bridgeCard, { opacity: 0, y: 18 });
+      gsap.set(bridgeEls, { opacity: 0, y: 12 });
+      bridge.classList.add('is-visible');
+      bridge.setAttribute('aria-hidden', 'false');
+      await new Promise((res) => requestAnimationFrame(res));
+      const tl = gsap.timeline();
+      tl.to(bridge, { opacity: 1, duration: 0.55, ease: 'power2.out' });
+      if (bridgeCard) {
+        tl.to(bridgeCard, { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' }, 0.12);
+      }
+      tl.to(bridgeEls, { opacity: 1, y: 0, duration: 0.55, stagger: 0.14, ease: 'power3.out' }, 0.24);
+    } else {
+      bridge.style.opacity = '1';
+      if (bridgeCard) {
+        bridgeCard.style.opacity = '1';
+        bridgeCard.style.transform = 'none';
+      }
+      bridge.classList.add('is-visible');
+      bridge.setAttribute('aria-hidden', 'false');
     }
   }
 
@@ -955,13 +988,17 @@
       const phoneBarTitle = document.getElementById('phoneBarTitle');
 
       if (bridge) {
+        const bridgeCard = bridge.querySelector('.bridge-card');
+        const bridgeEls = bridge.querySelectorAll('.bridge-el');
         if (hasGSAP && !prefersReducedMotion) {
           gsap.to(bridge, { opacity: 0, duration: 0.3 });
           await delay(300);
         }
         bridge.classList.remove('is-visible');
         bridge.setAttribute('aria-hidden', 'true');
-        gsap.set(bridge, { clearProps: 'opacity' });
+        if (hasGSAP) {
+          gsap.set([bridge, bridgeCard, ...bridgeEls].filter(Boolean), { clearProps: 'all' });
+        }
       }
 
       // 3-Stage Phone Boot OVER visible Room-Framed Mading:
