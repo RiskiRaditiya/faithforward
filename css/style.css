@@ -1155,19 +1155,6 @@ body.is-lite-device .mading-bg-photo {
   border-radius: 4px;
 }
 
-.mading-cork-hd {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: url('../assets/brand/cork-texture.png') repeat;
-  background-size: 220px 220px;
-  opacity: 0.42;
-  mix-blend-mode: overlay;
-  -webkit-mask-image: radial-gradient(ellipse 320px 300px at 6% 12%, transparent 56%, #000 100%);
-  mask-image: radial-gradient(ellipse 320px 300px at 6% 12%, transparent 56%, #000 100%);
-}
-
 .mading-bg-photo {
   position: absolute;
   width: 88px;
@@ -1636,9 +1623,7 @@ body.is-lite-device .mading-bg-photo {
   width: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: linear-gradient(110deg, #211710 25%, #2f2218 45%, #211710 65%);
-  background-size: 220% 100%;
-  animation: imgShimmer 1.8s ease-in-out infinite;
+  background: #1c140e;
 }
 
 .board-polaroid-frame img,
@@ -1647,7 +1632,6 @@ body.is-lite-device .mading-bg-photo {
   height: 100%;
   object-fit: cover;
   display: block;
-  filter: contrast(1.03) saturate(0.95) sepia(0.08);
 }
 
 /* Pinned Kraft Sticky Note directly on Corkboard */
@@ -1704,16 +1688,6 @@ body.is-lite-device .mading-bg-photo {
   border-radius: 5px;
   border: 1.5px dashed rgba(244, 232, 208, 0.34);
   box-shadow: 0 10px 22px rgba(14, 8, 4, 0.52);
-}
-
-.mading-light-blend {
-  position: absolute;
-  inset: 0;
-  z-index: 8;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 920px 760px at 8% 28%, rgba(255, 206, 132, 0.2) 0%, transparent 62%),
-    radial-gradient(ellipse at center, transparent 58%, rgba(16, 9, 4, 0.34) 100%);
 }
 
 /* In-Cluster Close-Up Archive Props (Visible during camera close-up, ZERO overlap on caption or header!) */
@@ -2559,9 +2533,7 @@ body.is-lite-device .mading-bg-photo {
   padding: 0;
   cursor: pointer;
   overflow: hidden;
-  background: linear-gradient(110deg, #10213d 25%, #193159 45%, #10213d 65%);
-  background-size: 220% 100%;
-  animation: imgShimmer 1.8s ease-in-out infinite;
+  background: #122647;
   display: block;
   text-align: left;
 }
@@ -2756,9 +2728,7 @@ dialog.muharrik-dialog::backdrop {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 5;
-  background: linear-gradient(110deg, #0b1322 25%, #152238 45%, #0b1322 65%);
-  background-size: 220% 100%;
-  animation: imgShimmer 1.8s ease-in-out infinite;
+  background: #060a10;
   overflow: hidden;
   touch-action: pan-y;
 }
@@ -4159,14 +4129,7 @@ dialog.muharrik-dialog::backdrop {
   z-index: 2;
   overflow: hidden;
   box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.45);
-  background: linear-gradient(110deg, #131c2e 25%, #1e2d48 45%, #131c2e 65%);
-  background-size: 220% 100%;
-  animation: imgShimmer 1.8s ease-in-out infinite;
-}
-
-@keyframes imgShimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -20% 0; }
+  background: #131c2e;
 }
 
 .wrapped-dynamic-frame img {

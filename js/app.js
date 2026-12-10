@@ -112,7 +112,6 @@
 
     const coreBrandAssets = [
       'assets/brand/mading-studio-room.jpg',
-      'assets/brand/cork-texture.png',
       'assets/brand/paper-kraft.jpg',
       'assets/brand/paper-lined.jpg',
       'assets/brand/paper-blueprint.jpg',
@@ -889,10 +888,10 @@
     // 3. Place all 15 main clusters cleanly on the 2200x1780 Corkboard
     const tilts = [-4.2, 3.0, -2.2, 3.8];
     const clusterStyleOrder = [
-      'style-dossier', '', 'style-blueprint', 'style-ledger',
-      'style-blueprint', 'style-ledger', '', 'style-dossier',
-      '', 'style-blueprint', 'style-dossier', 'style-ledger',
-      'style-dossier', '', 'style-blueprint'
+      'style-dossier', 'style-ledger', 'style-blueprint', 'style-dossier',
+      'style-blueprint', 'style-dossier', 'style-ledger', 'style-blueprint',
+      'style-ledger', 'style-blueprint', 'style-dossier', 'style-ledger',
+      'style-dossier', 'style-ledger', 'style-blueprint'
     ];
     events.forEach((ev, idx) => {
       const cluster = document.createElement('div');
