@@ -980,7 +980,6 @@ body.bg-navy-theme .ambient-ornaments {
   height: 3100px;
   z-index: 2;
   transform-origin: 0 0;
-  will-change: transform;
   backface-visibility: hidden;
   overflow: hidden;
   background:
@@ -992,6 +991,23 @@ body.bg-navy-theme .ambient-ornaments {
       transparent 68px
     ),
     linear-gradient(180deg, #1e3141 0%, #162634 45%, #111d28 72%, #0c141d 100%);
+}
+
+body.film-locked .memory-world {
+  will-change: transform;
+}
+
+body.is-lite-device .mading-archive-card,
+body.is-lite-device .mading-bg-photo,
+body.is-lite-device .room-window,
+body.is-lite-device .room-wall-clock,
+body.is-lite-device .desk-binders,
+body.is-lite-device .desk-folder-stack,
+body.is-lite-device .desk-coffee-cup,
+body.is-lite-device .desk-open-notebook,
+body.is-lite-device .desk-camera,
+body.is-lite-device .desk-books-right {
+  box-shadow: none !important;
 }
 
 .mading-board-frame {
@@ -2207,7 +2223,10 @@ body.bg-navy-theme .ambient-ornaments {
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 95;
+  transform: translate3d(0, 0, 20px);
+  isolation: isolate;
+  backface-visibility: hidden;
   background: rgba(4, 9, 18, 0.44);
   align-items: center;
   justify-content: center;
@@ -2613,8 +2632,10 @@ body.bg-navy-theme .ambient-ornaments {
   inset: 0;
   width: 100vw;
   height: 100dvh;
-  z-index: 40;
-  transform: translateZ(0);
+  z-index: 60;
+  transform: translate3d(0, 0, 10px);
+  isolation: isolate;
+  backface-visibility: hidden;
   background: rgba(5, 10, 22, 0.42);
   flex-direction: column;
   align-items: center;

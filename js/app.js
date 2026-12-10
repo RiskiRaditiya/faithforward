@@ -12,6 +12,13 @@
   const SOUND = window.soundEngine;
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hasGSAP = typeof window.gsap !== 'undefined';
+  const isLiteDevice = Boolean(
+    (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)
+  );
+  if (isLiteDevice) {
+    document.body.classList.add('is-lite-device');
+  }
 
   const STORAGE_KEY = 'imip_muharrik_comments_v2';
   const STORY_DURATION_MS = 15000;
@@ -636,7 +643,8 @@
         { src: 'assets/dokum/rihlah-2.jpg', x: 1320, y: 1265, rot: -11 },
         { src: 'assets/dokum/stuban-ikmi-2.jpg', x: 805, y: 1265, rot: 7 }
       ];
-      bgPhotos.forEach((bp) => {
+      const bgPhotoList = isLiteDevice ? bgPhotos.slice(0, 3) : bgPhotos;
+      bgPhotoList.forEach((bp) => {
         if (!isClearOfClusters(bp.x, bp.y, 232, 222)) return;
         const el = document.createElement('div');
         el.className = 'mading-bg-photo';
@@ -877,6 +885,7 @@
     await delay(finaleMs);
 
     document.body.classList.remove('film-locked');
+    world.style.willChange = 'auto';
     state.filmRunning = false;
 
     bridge.classList.add('is-visible');
