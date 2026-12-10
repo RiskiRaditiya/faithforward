@@ -1044,6 +1044,7 @@ body.bg-navy-theme .ambient-ornaments {
   overflow: hidden;
   padding: 0;
   position: relative;
+  isolation: isolate;
   display: none;
   flex-direction: column;
 }
@@ -1548,30 +1549,45 @@ body.is-lite-device .mading-bg-photo {
 .cluster-header {
   position: relative;
   z-index: 4;
-  margin-top: 2px;
-  max-width: 86%;
+  width: 92%;
+  margin-top: 1px;
+  margin-bottom: 2px;
+  padding: 1px 4px 4px;
   text-align: center;
-  background: #23160c;
-  border: 1px solid rgba(212, 155, 82, 0.72);
-  border-radius: 4px;
-  padding: 2px 9px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(45, 28, 14, 0.24);
+  box-shadow: none;
 }
 
 .cluster-date {
-  display: inline-block;
-  font-size: 0.44rem;
+  display: block;
+  font-size: 0.42rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #ffd38e;
+  color: #7c381a;
 }
 
 .cluster-title {
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: #ffffff;
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1f140c;
+  line-height: 1.18;
   margin-top: 1px;
+}
+
+.board-cluster.style-blueprint .cluster-header {
+  border-bottom-color: rgba(244, 236, 224, 0.28);
+}
+
+.board-cluster.style-blueprint .cluster-date {
+  color: #e6b872;
+}
+
+.board-cluster.style-blueprint .cluster-title {
+  color: #f4ece0;
 }
 
 .cluster-photos {
@@ -1785,9 +1801,7 @@ body.is-lite-device .mading-bg-photo {
   position: fixed;
   inset: 0;
   z-index: 95;
-  transform: translate3d(0, 0, 20px);
   isolation: isolate;
-  backface-visibility: hidden;
   background: rgba(4, 9, 18, 0.44);
   align-items: center;
   justify-content: center;

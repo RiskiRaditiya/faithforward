@@ -1088,7 +1088,15 @@
         force3D: true
       });
     }
-    await delay(Math.max(3950, finaleMs));
+    await delay(2700);
+
+    document.body.classList.remove('film-locked');
+    world.style.willChange = 'auto';
+    if (hasGSAP && !prefersReducedMotion) {
+      gsap.set(world, { clearProps: 'transform' });
+      world.style.transform = `translate(${ox}px, ${oy}px) scale(${overviewScale})`;
+    }
+    await delay(Math.max(1200, finaleMs - 2700));
     state.filmRunning = false;
 
     const bridgeCard = bridge.querySelector('.bridge-card');
