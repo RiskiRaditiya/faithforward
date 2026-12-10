@@ -1417,8 +1417,8 @@ body.is-lite-device .desk-books-right {
 
 .desk-binders {
   position: absolute;
-  left: 175px;
-  top: -168px;
+  left: 200px;
+  top: -170px;
   display: flex;
   gap: 8px;
 }
@@ -1450,8 +1450,8 @@ body.is-lite-device .desk-books-right {
 
 .desk-folder-stack {
   position: absolute;
-  left: 330px;
-  top: -54px;
+  left: 365px;
+  top: -58px;
   width: 220px;
   height: 62px;
   background: linear-gradient(180deg, #d7b888 0%, #b8915c 100%);
@@ -1472,8 +1472,8 @@ body.is-lite-device .desk-books-right {
 
 .desk-coffee-cup {
   position: absolute;
-  left: 555px;
-  top: -92px;
+  left: 650px;
+  top: -90px;
   width: 96px;
   height: 92px;
   background: linear-gradient(90deg, #f6efe0 0%, #dfd2b8 70%, #c6b697 100%);
@@ -1516,48 +1516,10 @@ body.is-lite-device .desk-books-right {
   border-radius: 50%;
 }
 
-.desk-open-notebook {
-  position: absolute;
-  left: 880px;
-  top: -42px;
-  width: 440px;
-  height: 82px;
-  background: linear-gradient(90deg, #f4ebd8 0%, #e7dac0 48%, #bda988 50%, #f6eedb 52%, #e8dcc4 100%);
-  border-radius: 8px;
-  border-bottom: 10px solid #3c2618;
-  box-shadow: 0 20px 38px rgba(0, 0, 0, 0.56);
-  transform: rotate(-1.5deg);
-}
-
-.desk-notebook-pen {
-  position: absolute;
-  right: 46px;
-  top: 22px;
-  width: 150px;
-  height: 10px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #1b2d4d 0%, #d49b3d 84%, #222 100%);
-  transform: rotate(16deg);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-}
-
-.desk-polaroid-stack {
-  position: absolute;
-  left: 1460px;
-  top: -40px;
-  width: 190px;
-  height: 84px;
-  background: #fbf6eb;
-  border-radius: 6px;
-  border-top: 20px solid #2b2621;
-  transform: rotate(7deg);
-  box-shadow: -30px 10px 0 0 #eae0cc, 0 16px 32px rgba(0, 0, 0, 0.52);
-}
-
 .desk-camera {
   position: absolute;
-  right: 525px;
-  top: -92px;
+  right: 540px;
+  top: -88px;
   width: 142px;
   height: 92px;
   border-radius: 14px;
@@ -1591,8 +1553,8 @@ body.is-lite-device .desk-books-right {
 
 .desk-books-right {
   position: absolute;
-  right: 210px;
-  top: -118px;
+  right: 215px;
+  top: -120px;
   width: 255px;
   height: 124px;
   background: linear-gradient(180deg, #75452b 0%, #5d3622 31%, #261910 31%, #261910 35%, #27426b 35%, #1d3152 66%, #131c2e 66%, #131c2e 70%, #3a5d47 70%, #2b4735 100%);
@@ -2631,10 +2593,9 @@ body.is-lite-device .desk-books-right {
   inset: 0;
   width: 100vw;
   height: 100dvh;
-  z-index: 60;
-  transform: translate3d(0, 0, 10px);
+  z-index: 90;
   isolation: isolate;
-  backface-visibility: hidden;
+  will-change: opacity;
   background: rgba(5, 10, 22, 0.42);
   flex-direction: column;
   align-items: center;
