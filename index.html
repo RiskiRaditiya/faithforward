@@ -222,58 +222,33 @@
   </section>
 
   <!-- =========================================================
-       PHASE 3: GUIDED SCROLL SCRAPBOOK (FREE & EMOTIONAL)
+       PHASE 3: 4 BAB MUSIM PERJALANAN (FULL-SCREEN, ZERO SCROLL)
        ========================================================= -->
-  <section id="phaseFilm" class="phase" aria-label="Kilas Balik Perjalanan">
-    <div class="journey-backdrop" aria-hidden="true">
-      <img src="assets/brand/scrapbook-night-bg.jpg" alt="" class="journey-backdrop-img" decoding="async">
-      <div class="journey-backdrop-scrim"></div>
-      <img src="assets/brand/bungabirublur.png" alt="" class="journey-watermark wm-top">
-      <img src="assets/brand/element-2.png" alt="" class="journey-watermark wm-bottom">
+  <section id="phaseFilm" class="phase" aria-label="4 Bab Musim Perjalanan">
+    <div class="chapter-backdrop" aria-hidden="true">
+      <img id="chapterBackdropImg" src="assets/brand/journey-header-still.jpg" alt="" class="chapter-backdrop-img" decoding="async">
+      <div id="chapterBackdropTint" class="chapter-backdrop-scrim"></div>
+      <img src="assets/brand/bungabirublur.png" alt="" class="chapter-watermark wm-top">
+      <img id="chapterOrnamentImg" src="assets/brand/element-2.png" alt="" class="chapter-watermark wm-bottom">
     </div>
 
-    <div class="journey-hud" id="journeyHud">
-      <div class="journey-progress-track">
-        <div id="filmProgressBar" class="journey-progress-fill"></div>
-      </div>
-      <div class="journey-hud-bar">
-        <span id="filmCounter" class="journey-counter">FEBRUARI 2026 | 01 / 15</span>
-        <button type="button" id="btnSkipJourneyToWrapped" class="journey-skip-btn">Lanjut ke Wrapped</button>
-      </div>
-    </div>
-
-    <div class="journey-container">
-      <header class="journey-hero">
-        <div class="journey-hero-visual">
-          <img src="assets/brand/journey-header-still.jpg" alt="" decoding="async">
-          <div class="journey-hero-fade"></div>
-        </div>
-        <span class="journey-kicker">CATATAN SATU PERIODE</span>
-        <h1 class="journey-title">Jejak yang Pernah Kita Tapaki Bersama</h1>
-        <p class="journey-lead">
-          Lima belas singgahan dari Februari hingga penghujung tahun. Gulir perlahan sesuai ritmemu, dan ketuk foto mana saja untuk melihat kenangannya lebih dekat.
-        </p>
-        <div class="journey-scroll-cue" aria-hidden="true">
-          <span>Gulir perlahan</span>
-          <i class="journey-cue-line"></i>
+    <div class="chapter-shell" id="chapterShell">
+      <header class="chapter-hud" id="chapterHud">
+        <div id="chapterProgressBars" class="chapter-progress-bars" aria-hidden="true"></div>
+        <div class="chapter-hud-row">
+          <div id="chapterTabs" class="chapter-tabs" role="tablist" aria-label="Pilih Bab Perjalanan"></div>
+          <button type="button" id="btnSkipJourneyToWrapped" class="chapter-skip-btn">Lewati</button>
         </div>
       </header>
 
-      <div class="journey-timeline" id="journeyTimeline">
-        <div class="journey-rail" aria-hidden="true">
-          <div id="journeyRailFill" class="journey-rail-fill"></div>
-        </div>
-        <div id="journeyEntries" class="journey-entries"></div>
+      <div id="chapterStage" class="chapter-stage" aria-live="polite">
+        <!-- Populated dynamically per chapter (Bab I - Bab IV) -->
       </div>
 
-      <footer class="journey-outro">
-        <img src="assets/brand/element-3.png" alt="" class="journey-outro-ornament" aria-hidden="true">
-        <span class="journey-kicker">AKHIR KILAS BALIK</span>
-        <h2>Setiap langkah tadi meninggalkan warna yang tak tergantikan.</h2>
-        <p>Mari lihat rangkuman angka, sosok, dan momen paling berkesan sepanjang perjalanan kita.</p>
-        <button type="button" id="btnToWrapped" class="btn-primary btn-glow">
-          <span>Buka IMIP Wrapped 2026</span>
-        </button>
+      <footer class="chapter-footer">
+        <button type="button" id="btnChapterPrev" class="chapter-nav-btn is-ghost">Sebelumnya</button>
+        <button type="button" id="btnChapterAlbum" class="chapter-album-btn">Lihat Foto Bab</button>
+        <button type="button" id="btnChapterNext" class="chapter-nav-btn is-primary">Bab Selanjutnya</button>
       </footer>
     </div>
   </section>
