@@ -1127,10 +1127,11 @@
     });
   }
 
-  function buildJourneySvgPath() {
+  function buildJourneySvgPath(skipScrollSync = false) {
     const wrap = document.getElementById('journeyPathWrap');
     const svg = document.getElementById('journeySvg');
     const basePath = document.getElementById('journeyPathBase');
+    const auraPath = document.getElementById('journeyPathAura');
     const glowPath = document.getElementById('journeyPathGlow');
     const orb = document.getElementById('journeyTravelerOrb');
     if (!wrap || !svg || !basePath || !glowPath) return;
@@ -1165,16 +1166,26 @@
     }
 
     basePath.setAttribute('d', d);
+    if (auraPath) auraPath.setAttribute('d', d);
     glowPath.setAttribute('d', d);
 
     const totalLen = glowPath.getTotalLength();
     state.journeyPathLen = totalLen;
-    glowPath.style.strokeDasharray = `${totalLen.toFixed(1)}`;
-    glowPath.style.strokeDashoffset = `${totalLen.toFixed(1)}`;
+    const lenStr = `${totalLen.toFixed(1)}`;
+    glowPath.style.strokeDasharray = lenStr;
+    glowPath.style.strokeDashoffset = lenStr;
+    if (auraPath) {
+      auraPath.style.strokeDasharray = lenStr;
+      auraPath.style.strokeDashoffset = lenStr;
+    }
 
     if (orb && totalLen > 0) {
       const pStart = glowPath.getPointAtLength(0);
       orb.style.transform = `translate3d(${pStart.x.toFixed(1)}px, ${pStart.y.toFixed(1)}px, 0)`;
+    }
+
+    if (!skipScrollSync) {
+      updateJourneyOnScroll();
     }
   }
 
@@ -1183,11 +1194,16 @@
 
     const section = document.getElementById('journeyPathSection');
     const wrap = document.getElementById('journeyPathWrap');
+    const auraPath = document.getElementById('journeyPathAura');
     const glowPath = document.getElementById('journeyPathGlow');
     const orb = document.getElementById('journeyTravelerOrb');
     const hud = document.getElementById('journeyCompassHud');
     const bar = document.getElementById('journeyProgressBar');
     if (!wrap) return;
+
+    if (state.journeyPathLen <= 0) {
+      buildJourneySvgPath(true);
+    }
 
     const rect = wrap.getBoundingClientRect();
     const anchorY = window.innerHeight * 0.52;
@@ -1199,7 +1215,9 @@
 
     if (glowPath && state.journeyPathLen > 0) {
       const drawn = state.journeyPathLen * progress;
-      glowPath.style.strokeDashoffset = `${(state.journeyPathLen - drawn).toFixed(1)}`;
+      const offsetStr = `${(state.journeyPathLen - drawn).toFixed(1)}`;
+      glowPath.style.strokeDashoffset = offsetStr;
+      if (auraPath) auraPath.style.strokeDashoffset = offsetStr;
       if (orb) {
         const pt = glowPath.getPointAtLength(drawn);
         orb.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0)`;
@@ -1213,12 +1231,12 @@
       hud.setAttribute('aria-hidden', inJourney ? 'false' : 'true');
     }
 
-    // Smooth 4-season sky crossfade (holds Starry Midnight at 0.42 through Credits & Guestbook)
+    // Smooth vivid 4-season sky crossfade (holds Starry Midnight through Credits & Guestbook)
     const sky0 = document.getElementById('skyLayer0');
     const sky1 = document.getElementById('skyLayer1');
     const sky2 = document.getElementById('skyLayer2');
     const sky3 = document.getElementById('skyLayer3');
-    const peak = 0.44;
+    const peak = 0.92;
     const lerpOp = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
 
     if (sky0 && sky1 && sky2 && sky3) {
@@ -1279,14 +1297,21 @@
     );
 
     let resizeTimer = null;
-    window.addEventListener('resize', () => {
+    const schedulePathRebuild = () => {
       if (state.currentPhase !== 'phaseClosing') return;
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         buildJourneySvgPath();
-        updateJourneyOnScroll();
-      }, 150);
-    });
+      }, 120);
+    };
+
+    window.addEventListener('resize', schedulePathRebuild);
+
+    const wrapEl = document.getElementById('journeyPathWrap');
+    if (wrapEl && 'ResizeObserver' in window) {
+      const ro = new ResizeObserver(schedulePathRebuild);
+      ro.observe(wrapEl);
+    }
   }
 
   /* ---------------------------------------------------------
@@ -2215,11 +2240,10 @@
       gsap.fromTo(caption, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.58, delay: 0.12, ease: 'power2.out' });
       await delay(1050);
 
-      // Continuous upward follow-up pan: activate Closing behind overlay, then pan camera upward as hero rises into place
-      switchPhase('phaseClosing');
+      // Continuous upward follow-up pan: activate Closing synchronously so SVG measures correctly
+      switchPhase('phaseClosing', { skipTransition: true });
       requestAnimationFrame(() => {
         buildJourneySvgPath();
-        updateJourneyOnScroll();
       });
       const closingWrap = document.querySelector('#phaseClosing .closing-container');
       const heroEls = document.querySelectorAll('#phaseClosing .closing-hero > *');
@@ -2239,11 +2263,13 @@
       overlay.classList.remove('is-visible');
       overlay.setAttribute('aria-hidden', 'true');
       gsap.set([overlay, camStage, camIcon, caption, flash, closingWrap], { clearProps: 'all' });
-    } else {
-      switchPhase('phaseClosing');
       requestAnimationFrame(() => {
         buildJourneySvgPath();
-        updateJourneyOnScroll();
+      });
+    } else {
+      switchPhase('phaseClosing', { skipTransition: true });
+      requestAnimationFrame(() => {
+        buildJourneySvgPath();
       });
     }
   }

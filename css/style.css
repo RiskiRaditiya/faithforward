@@ -57,7 +57,7 @@ html, body {
   font-family: var(--font-sans);
   color: var(--text-light);
   background-color: var(--bg-pitch);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -1061,7 +1061,7 @@ body.bg-navy-theme .ambient-ornaments {
 }
 
 .sky-layer.sky-dawn {
-  opacity: 0.42;
+  opacity: 0.92;
 }
 
 .journey-sky-scrim {
@@ -1069,9 +1069,9 @@ body.bg-navy-theme .ambient-ornaments {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(5, 11, 24, 0.86) 0%,
-    rgba(6, 15, 32, 0.68) 46%,
-    rgba(5, 11, 24, 0.9) 100%
+    rgba(4, 10, 22, 0.48) 0%,
+    rgba(6, 15, 32, 0.26) 44%,
+    rgba(4, 10, 22, 0.58) 100%
   );
 }
 
@@ -1210,29 +1210,34 @@ body:has(#phaseClosing.phase-active .journey-compass-hud.is-visible) .sound-togg
 }
 
 .journey-path-base {
-  stroke: rgba(140, 194, 255, 0.18);
-  stroke-width: 2.2;
-  stroke-dasharray: 5 7;
+  stroke: rgba(176, 218, 255, 0.34);
+  stroke-width: 2.6;
+  stroke-dasharray: 6 8;
   stroke-linecap: round;
 }
 
-.journey-path-glow {
-  stroke-width: 3;
+.journey-path-aura {
+  stroke-width: 12;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 8px rgba(140, 194, 255, 0.55));
+  opacity: 0.28;
+}
+
+.journey-path-glow {
+  stroke-width: 3.8;
+  stroke-linecap: round;
 }
 
 .journey-traveler-orb {
   position: absolute;
   top: 0;
   left: 0;
-  width: 16px;
-  height: 16px;
-  margin: -8px 0 0 -8px;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
   border-radius: 999px;
-  background: radial-gradient(circle, #fff8e6 0%, #9fd0ff 48%, rgba(140, 194, 255, 0) 78%);
-  box-shadow: 0 0 18px 4px rgba(140, 194, 255, 0.72), 0 0 32px 6px rgba(244, 186, 98, 0.35);
-  z-index: 3;
+  background: radial-gradient(circle, #ffffff 0%, #c8e6ff 40%, rgba(140, 194, 255, 0) 74%);
+  box-shadow: 0 0 22px 6px rgba(140, 194, 255, 0.85), 0 0 38px 8px rgba(244, 186, 98, 0.45);
+  z-index: 5;
   pointer-events: none;
   will-change: transform;
 }
@@ -1248,11 +1253,13 @@ body:has(#phaseClosing.phase-active .journey-compass-hud.is-visible) .sound-togg
   position: relative;
   z-index: 2;
   max-width: 420px;
-  margin: 44px auto 28px;
+  margin: 54px auto 34px;
   text-align: center;
   padding: 16px 18px;
   border-radius: 16px;
-  background: rgba(7, 17, 36, 0.78);
+  background: rgba(7, 17, 36, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   border: 1px solid rgba(140, 194, 255, 0.22);
   box-shadow: 0 12px 30px rgba(2, 6, 16, 0.42);
 }
@@ -1294,35 +1301,35 @@ body:has(#phaseClosing.phase-active .journey-compass-hud.is-visible) .sound-togg
   width: 100%;
   display: flex;
   flex-direction: column;
-  margin-bottom: 42px;
+  margin-bottom: 64px;
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
-  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.65s ease;
 }
 
 .journey-waypoint.is-revealed {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
 }
 
 .waypoint-card {
   position: relative;
   padding: 14px 14px 15px;
   border-radius: 18px;
-  background: rgba(9, 21, 44, 0.78);
-  border: 1px solid rgba(140, 194, 255, 0.18);
+  background: rgba(7, 17, 36, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(158, 203, 255, 0.24);
   box-shadow: 0 14px 34px rgba(2, 6, 16, 0.45);
 }
 
 .journey-waypoint.is-left .waypoint-card {
   align-self: flex-start;
-  width: min(88%, 460px);
+  width: min(82%, 430px);
   margin-left: 6px;
 }
 
 .journey-waypoint.is-right .waypoint-card {
   align-self: flex-end;
-  width: min(88%, 460px);
+  width: min(82%, 430px);
   margin-right: 6px;
 }
 
@@ -1507,6 +1514,8 @@ dialog.muharrik-dialog::backdrop {
 }
 
 body.is-lite-device .journey-compass-hud,
+body.is-lite-device .waypoint-card,
+body.is-lite-device .journey-season-interlude,
 body.is-lite-device .opening-loader,
 body.is-lite-device .bg-preload-pill,
 body.is-lite-device .sound-toggle {
