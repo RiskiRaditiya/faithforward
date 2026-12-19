@@ -215,95 +215,71 @@
 
       <div id="letterCtaWrap" class="letter-cta-wrap" aria-hidden="true">
         <button type="button" id="btnStartFilm" class="btn-primary btn-glow">
-          <span>Putar Kilas Balik Perjalanan</span>
+          <span>Susuri Jejak Perjalanan</span>
         </button>
       </div>
     </div>
   </section>
 
   <!-- =========================================================
-       PHASE 3: HYBRID CREDIT-SCENE MOTION FILM (DOUBLE BUFFERED)
+       PHASE 3: GUIDED SCROLL SCRAPBOOK (FREE & EMOTIONAL)
        ========================================================= -->
-  <section id="phaseFilm" class="phase phase-locked" aria-label="Kilas Balik Perjalanan">
-    <div class="film-hud">
-      <div class="film-progress-track">
-        <div id="filmProgressBar" class="film-progress-fill"></div>
+  <section id="phaseFilm" class="phase" aria-label="Kilas Balik Perjalanan">
+    <div class="journey-backdrop" aria-hidden="true">
+      <img src="assets/brand/scrapbook-night-bg.jpg" alt="" class="journey-backdrop-img" decoding="async">
+      <div class="journey-backdrop-scrim"></div>
+      <img src="assets/brand/bungabirublur.png" alt="" class="journey-watermark wm-top">
+      <img src="assets/brand/element-2.png" alt="" class="journey-watermark wm-bottom">
+    </div>
+
+    <div class="journey-hud" id="journeyHud">
+      <div class="journey-progress-track">
+        <div id="filmProgressBar" class="journey-progress-fill"></div>
       </div>
-      <div class="film-meta-bar">
-        <span id="filmCounter" class="film-counter">01 / 15</span>
+      <div class="journey-hud-bar">
+        <span id="filmCounter" class="journey-counter">FEBRUARI 2026 | 01 / 15</span>
+        <button type="button" id="btnSkipJourneyToWrapped" class="journey-skip-btn">Lanjut ke Wrapped</button>
       </div>
     </div>
 
-    <!-- Giant Memory Board Camera Stage with Real Photographed Studio Room -->
-    <div class="memory-viewport" id="memoryViewport">
-      <div class="memory-world" id="memoryWorld">
-        <img src="assets/brand/mading-studio-room.jpg" class="memory-room-bg" alt="" aria-hidden="true" decoding="async">
-        <!-- Corkboard Frame aligned cleanly over the real photographed corkboard -->
-        <div class="mading-board-frame" id="madingBoardFrame">
-          <div class="mading-board-header" aria-hidden="true">
-            <span class="mading-header-kicker">ARSIP PERJALANAN 2026</span>
-            <strong>KABINET MUHARRIK</strong>
-            <span class="mading-header-sub">PROGRAM KERJA &amp; AGENDA | LDK IMIP</span>
-          </div>
-          <div id="memoryDeco" class="memory-deco" aria-hidden="true"></div>
-          <svg id="memoryThreadSvg" class="memory-thread-svg" viewBox="0 0 1784 1444" preserveAspectRatio="none" aria-hidden="true"></svg>
-          <div id="memoryClusters" class="memory-clusters"></div>
+    <div class="journey-container">
+      <header class="journey-hero">
+        <div class="journey-hero-visual">
+          <img src="assets/brand/journey-header-still.jpg" alt="" decoding="async">
+          <div class="journey-hero-fade"></div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================
-       PHASE 4: INTERACTIVE INSTAGRAM FEED (@ldkimip)
-       ========================================================= -->
-  <section id="phaseInstagram" class="phase" aria-label="Struktur Kepengurusan Kabinet Muharrik">
-    <div class="ig-container">
-      <header class="ig-profile-header">
-        <div class="ig-avatar-ring">
-          <img src="assets/brand/imip-logo.png" alt="LDK IMIP" class="ig-avatar">
-        </div>
-        <div class="ig-profile-info">
-          <div class="ig-username-row">
-            <h2>ldkimip</h2>
-            <span class="ig-verified" title="Kabinet Muharrik 2026">✦</span>
-          </div>
-          <div class="ig-stats-row">
-            <span><strong>15</strong> proker</span>
-            <span><strong>45</strong> pengurus</span>
-            <span><strong>8</strong> barisan</span>
-          </div>
-          <p class="ig-bio">
-            <strong>Kabinet Muharrik | LDK IMIP Polimedia 2026</strong><br>
-            Satukan Langkah, Nyalakan Cahaya Dakwah.<br>
-            <span class="ig-bio-hint">Ketuk postingan lalu sentuh langsung orang di fotonya.</span>
-          </p>
+        <span class="journey-kicker">CATATAN SATU PERIODE</span>
+        <h1 class="journey-title">Jejak yang Pernah Kita Tapaki Bersama</h1>
+        <p class="journey-lead">
+          Lima belas singgahan dari Februari hingga penghujung tahun. Gulir perlahan sesuai ritmemu, dan ketuk foto mana saja untuk melihat kenangannya lebih dekat.
+        </p>
+        <div class="journey-scroll-cue" aria-hidden="true">
+          <span>Gulir perlahan</span>
+          <i class="journey-cue-line"></i>
         </div>
       </header>
 
-      <div class="ig-grid-wrapper">
-        <div class="ig-banner-3col">
-          <div class="ig-banner-inner">
-            <img src="assets/brand/bungaorangejelas.png" alt="" class="ig-banner-deco left" aria-hidden="true">
-            <img src="assets/brand/bungabirujelas.png" alt="" class="ig-banner-deco right" aria-hidden="true">
-            <span class="ig-banner-kicker">STRUKTUR KEPENGURUSAN</span>
-            <h3>Kabinet Muharrik</h3>
-            <span class="ig-banner-pill">LDK IMIP POLIMEDIA 2026</span>
-          </div>
+      <div class="journey-timeline" id="journeyTimeline">
+        <div class="journey-rail" aria-hidden="true">
+          <div id="journeyRailFill" class="journey-rail-fill"></div>
         </div>
-
-        <div id="igFeedGrid" class="ig-feed-grid"></div>
+        <div id="journeyEntries" class="journey-entries"></div>
       </div>
 
-      <div class="ig-bottom-cta">
-        <button type="button" id="btnToWrapped" class="btn-primary btn-glow is-locked">
-          <span>Lihat IMIP Wrapped 2026</span>
+      <footer class="journey-outro">
+        <img src="assets/brand/element-3.png" alt="" class="journey-outro-ornament" aria-hidden="true">
+        <span class="journey-kicker">AKHIR KILAS BALIK</span>
+        <h2>Setiap langkah tadi meninggalkan warna yang tak tergantikan.</h2>
+        <p>Mari lihat rangkuman angka, sosok, dan momen paling berkesan sepanjang perjalanan kita.</p>
+        <button type="button" id="btnToWrapped" class="btn-primary btn-glow">
+          <span>Buka IMIP Wrapped 2026</span>
         </button>
-      </div>
+      </footer>
     </div>
   </section>
 
   <!-- =========================================================
-       PHASE 5: FULL-BLEED SPOTIFY/YOUTUBE RECAP WRAPPED (11 SLIDES)
+       PHASE 4: FULL-BLEED SPOTIFY/YOUTUBE RECAP WRAPPED (11 SLIDES)
        ========================================================= -->
   <section id="phaseWrapped" class="phase" aria-label="IMIP Wrapped 2026">
     <div id="wrappedBackdrop" class="wrapped-backdrop" aria-hidden="true">
@@ -356,14 +332,20 @@
         </a>
       </div>
 
-      <!-- 2. Kredit 45 Pengurus Kabinet Muharrik 2026 -->
+      <!-- 2. Kredit Akhir Periode Sinematik (Rolling End-Credits) -->
       <section id="closingCreditsSection" class="closing-section closing-credits-section" aria-labelledby="closingCreditsTitle">
+        <div class="credits-hero-banner">
+          <img src="assets/brand/credits-still-divider.jpg" alt="" decoding="async">
+          <div class="credits-hero-fade"></div>
+        </div>
         <header class="closing-section-head">
-          <span class="closing-section-kicker">KREDIT PENGURUS</span>
-          <h3 id="closingCreditsTitle" class="closing-section-title">45 Pejuang Dakwah</h3>
-          <p class="closing-section-sub">Kabinet Muharrik 2026 | LDK IMIP Polimedia</p>
+          <span class="closing-section-kicker">KREDIT AKHIR PERIODE</span>
+          <h3 id="closingCreditsTitle" class="closing-section-title">45 Nama yang Pernah Menjadikan Tempat Ini Rumah</h3>
+          <p class="credits-epigraph">&ldquo;Satukan Langkah, Nyalakan Cahaya Dakwah.&rdquo;</p>
+          <p class="closing-section-sub">Ketuk nama siapa saja untuk membaca pesan terima kasih personalnya.</p>
+          <button type="button" id="toggleCreditsRollBtn" class="credits-roll-btn" aria-pressed="false">Putar Gulungan Kredit</button>
         </header>
-        <div id="closingCreditsGrid" class="closing-credits-grid"></div>
+        <div id="closingCreditsRoll" class="cinema-credits-roll"></div>
       </section>
 
       <!-- 3. Dokumentasi Interaktif 4 Kategori (Foto & Video) -->
@@ -418,259 +400,20 @@
     </div>
   </section>
 
-  <!-- Breathing End-of-Film Bridge (Placed AFTER #phaseFilm in DOM so GPU compositor never slices it behind #memoryWorld) -->
-  <div id="filmEndBridge" class="film-end-bridge" aria-hidden="true">
-    <div class="bridge-card">
-      <img src="assets/brand/logokabinetjelas.png" alt="" class="bridge-logo bridge-el">
-      <h2 class="bridge-el">Setiap langkah itu ada karena orang-orang di baliknya.</h2>
-      <p class="bridge-el">45 nama. 8 barisan. 1 keluarga Kabinet Muharrik.</p>
-      <button type="button" id="btnToInstagram" class="btn-primary btn-glow bridge-el">
-        <span>Lihat Keluarga Kabinet Muharrik</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- Smartphone Boot Interstitial into Instagram (Placed AFTER #phaseFilm in DOM) -->
-  <div id="phoneBootOverlay" class="phone-boot-overlay" aria-hidden="true">
-    <div class="phone-frame" id="phoneBootFrame">
-      <span class="phone-btn-vol-up" aria-hidden="true"></span>
-      <span class="phone-btn-vol-down" aria-hidden="true"></span>
-      <span class="phone-btn-power" aria-hidden="true"></span>
-      <div class="phone-screen" id="phoneBootScreen">
-        <div class="phone-glass-glare" aria-hidden="true"></div>
-        <div class="phone-dynamic-island" aria-hidden="true">
-          <span class="phone-speaker-slit"></span>
-          <span class="phone-front-cam"></span>
-        </div>
-        <div class="phone-ig-bar">
-          <span>9:41</span>
-          <span class="phone-ig-app-title" id="phoneBarTitle">Muharrik OS</span>
-          <span>5G</span>
-        </div>
-        <!-- Stage 1: Smartphone Lock Screen with Upward Swipe -->
-        <div class="phone-lock-view" id="phoneLockView">
-          <div class="phone-lock-top">
-            <span class="phone-lock-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-            </span>
-            <strong>20:26</strong>
-            <span>Kabinet Muharrik 2026</span>
-          </div>
-          <div class="phone-lock-swipe" id="phoneLockSwipe">
-            <span class="phone-swipe-thumb" id="phoneSwipeThumb"></span>
-            <span class="phone-swipe-label">Geser ke atas untuk membuka</span>
-          </div>
-        </div>
-        <!-- Stage 2: 2-Page Swipeable Phone Home Screen with Clean Vector App Icons -->
-        <div class="phone-home-view" id="phoneHomeView">
-          <div class="phone-home-clock">
-            <strong>20:26</strong>
-            <span>Kabinet Muharrik LDK IMIP</span>
-          </div>
-          <div class="phone-pages-viewport">
-            <div class="phone-pages-track" id="phoneHomeTrack">
-              <div class="phone-app-page">
-                <div class="phone-app-grid">
-                  <div class="phone-app-item">
-                    <div class="phone-app-box app-cal">
-                      <span class="os-cal-head">DES</span>
-                      <strong class="os-cal-day">10</strong>
-                    </div>
-                    <span>Kalender</span>
-                  </div>
-                  <div class="phone-app-item">
-                    <div class="phone-app-box app-gallery">
-                      <svg viewBox="0 0 36 36" width="32" height="32"><circle cx="11.5" cy="11.5" r="3.5" fill="#fde047"/><path d="M4 28l8-9 6 6 5-7 9 10H4z" fill="rgba(255,255,255,0.92)"/><path d="M13 28l6-7 6 7H13z" fill="rgba(191,219,254,0.85)"/></svg>
-                    </div>
-                    <span>Galeri</span>
-                  </div>
-                  <div class="phone-app-item">
-                    <div class="phone-app-box app-notes">
-                      <span class="os-notes-top"></span>
-                      <span class="os-notes-lines"><i></i><i></i><i></i></span>
-                    </div>
-                    <span>Catatan</span>
-                  </div>
-                  <div class="phone-app-item">
-                    <div class="phone-app-box app-cam">
-                      <svg viewBox="0 0 36 36" width="30" height="30"><circle cx="18" cy="19" r="8.5" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="18" cy="19" r="4.5" fill="#38bdf8" stroke="#1e293b" stroke-width="1.5"/><circle cx="27" cy="10" r="1.8" fill="#fbbf24"/></svg>
-                    </div>
-                    <span>Kamera</span>
-                  </div>
-                  <div class="phone-app-item">
-                    <div class="phone-app-box app-quran">
-                      <svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="#fde68a" stroke-width="1.8" stroke-linejoin="round"><path d="M5 7c4-2 8 0 11 2.5C19 7 23 5 27 7v16c-4-2-8 0-11 2.5C13 23 9 21 5 23V7z"/><line x1="16" y1="9.5" x2="16" y2="25.5"/><path d="M16 5l1.5 2-1.5 1-1.5-1z" fill="#fde68a" stroke="none"/></svg>
-                    </div>
-                    <span>Al-Qur'an</span>
-                  </div>
-                  <div class="phone-app-item">
-                    <div class="phone-app-box app-music">
-                      <svg viewBox="0 0 32 32" width="24" height="24" fill="#fff"><path d="M12 22.5V8l13-2.5v14.5h-2.4V9.2l-8.2 1.6v11.7H12z"/><circle cx="10.2" cy="22.5" r="3.4"/><circle cx="20.8" cy="20" r="3.4"/></svg>
-                    </div>
-                    <span>Musik</span>
-                  </div>
-                </div>
-              </div>
-              <div class="phone-app-page">
-                <div class="phone-app-grid">
-                  <div class="phone-app-item">
-                    <div class="phone-app-box app-wa">
-                      <svg viewBox="0 0 32 32" width="25" height="25"><path d="M16 4.5a11 11 0 0 0-9.6 16.3L5 27l6.4-1.7A11 11 0 1 0 16 4.5z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M12.2 11.4c.3-.6.7-.6 1-.6h.7c.3 0 .6.2.7.5l.8 1.9c.1.3 0 .6-.2.8l-.6.6c.7 1.3 1.7 2.3 3 3l.7-.6c.2-.2.5-.3.8-.2l1.8.8c.3.1.5.4.5.7v.8c0 .5-.5 1-1.1 1-4.3-.2-8-3.8-8.2-8.1 0-.3.1-.5.1-.6z" fill="#fff"/></svg>
-                    </div>
-                    <span>WhatsApp</span>
-                  </div>
-                  <div class="phone-app-item">
-                    <div class="phone-app-box app-drive">
-                      <svg viewBox="0 0 32 32" width="26" height="26"><polygon points="12.5,5 19.5,5 28,19.5 21,19.5" fill="#facc15"/><polygon points="12.5,5 16,11 8,24.5 4.5,18.5" fill="#22c55e"/><polygon points="8,24.5 11.5,18.5 28,19.5 24.5,24.5" fill="#2563eb"/></svg>
-                    </div>
-                    <span>Drive</span>
-                  </div>
-                  <div class="phone-app-item is-ig" id="phoneIgAppIcon">
-                    <div class="phone-ig-icon-box">
-                      <span class="phone-ig-icon-cam"></span>
-                      <span class="phone-tap-ripple" id="phoneTapRipple"></span>
-                    </div>
-                    <span>Instagram</span>
-                  </div>
-                  <div class="phone-app-item">
-                    <div class="phone-app-box app-yt">
-                      <svg viewBox="0 0 32 32" width="24" height="24"><rect x="3" y="7" width="26" height="18" rx="5" fill="#fff"/><polygon points="13.5,11.5 21.5,16 13.5,20.5" fill="#dc2626"/></svg>
-                    </div>
-                    <span>YouTube</span>
-                  </div>
-                  <div class="phone-app-item">
-                    <div class="phone-app-box app-map">
-                      <svg viewBox="0 0 32 32" width="25" height="25"><rect x="4" y="6" width="24" height="20" rx="4" fill="#d1fae5"/><path d="M4 19L16 13l12 4" stroke="#facc15" stroke-width="3" fill="none"/><path d="M16 21s-4.5-4.4-4.5-8a4.5 4.5 0 1 1 9 0c0 3.6-4.5 8-4.5 8z" fill="#ef4444"/><circle cx="16" cy="13" r="1.6" fill="#fff"/></svg>
-                    </div>
-                    <span>Peta</span>
-                  </div>
-                  <div class="phone-app-item">
-                    <div class="phone-app-box app-settings">
-                      <svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="#f1f5f9" stroke-width="2.2" stroke-linecap="round"><circle cx="16" cy="16" r="4.2"/><path d="M16 4.5v3M16 24.5v3M4.5 16h3M24.5 16h3M7.9 7.9l2.1 2.1M22 22l2.1 2.1M24.1 7.9L22 10M10 22l-2.1 2.1"/></svg>
-                    </div>
-                    <span>Setelan</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="phone-page-dots" aria-hidden="true">
-            <span class="phone-dot is-active" id="phoneDot1"></span>
-            <span class="phone-dot" id="phoneDot2"></span>
-          </div>
-          <div class="phone-dock" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3,7 12,13 21,7"/></svg>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          </div>
-        </div>
-        <!-- Stage 3: Centered Animated Instagram -> Kabinet Muharrik Splash -->
-        <div class="phone-splash-view" id="phoneSplashView">
-          <div class="phone-splash-center">
-            <div class="phone-splash-ig-logo" id="phoneSplashIgLogo">
-              <span class="phone-ig-icon-cam"></span>
-            </div>
-            <div class="phone-splash-brand" id="phoneSplashBrand">
-              <div class="phone-splash-logos">
-                <img src="assets/brand/imip-logo.png" alt="">
-                <img src="assets/brand/logokabinetjelas.png" alt="">
-              </div>
-              <strong>Kabinet Muharrik</strong>
-              <span>LDK IMIP Polimedia</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- =========================================================
-       NATIVE DIALOGS (Authentic Instagram Post + Visi/Misi)
+       NATIVE DIALOGS (Member Appreciation Note + Media Lightbox)
        ========================================================= -->
-  <dialog id="deptDialog" class="muharrik-dialog ig-post-dialog" aria-labelledby="deptDialogTitle">
-    <div class="ig-post-shell">
-      <div class="ig-post-head">
-        <div class="ig-post-user">
-          <img src="assets/brand/imip-logo.png" alt="ldkimip">
-          <div>
-            <strong id="deptDialogTitle">ldkimip</strong>
-            <span id="deptDialogSub"></span>
-          </div>
-        </div>
-        <button type="button" id="deptDialogClose" class="dialog-close" aria-label="Tutup">&times;</button>
-      </div>
-
-      <div class="ig-post-media" id="igPostMedia">
-        <div class="ig-slide-stage" id="igSlideStage">
-          <img id="igSlideImg" src="" alt="" class="ig-slide-img">
-          <div class="ig-slide-scrim"></div>
-          <!-- 100% Invisible Full-Body Hitboxes -->
-          <div id="igHotspotsLayer" class="ig-hotspots-layer"></div>
-
-          <div id="igPersonSheet" class="ig-person-sheet" aria-hidden="true">
-            <div class="ig-sheet-handle" aria-hidden="true"></div>
-            <div class="ig-sheet-header">
-              <span class="ig-sheet-title">Komentar</span>
-              <button type="button" id="igPersonSheetClose" class="ig-sheet-close" aria-label="Tutup komentar">&times;</button>
-            </div>
-            <div class="ig-comment-row">
-              <img src="assets/brand/imip-logo.png" alt="ldkimip" class="ig-comment-avatar">
-              <div class="ig-comment-body">
-                <div class="ig-comment-meta">
-                  <strong class="ig-comment-user">ldkimip</strong>
-                  <span class="ig-comment-badge">✦</span>
-                  <span id="igSheetRole" class="spotlight-role"></span>
-                </div>
-                <p class="ig-comment-text">
-                  <strong id="igSheetName" class="spotlight-name"></strong>
-                  <span id="igSheetMessage" class="spotlight-message"></span>
-                </p>
-                <span class="ig-comment-submeta">Kabinet Muharrik 2026</span>
-              </div>
-              <button type="button" id="igSheetLikeBtn" class="ig-comment-like" aria-label="Suka komentar" aria-pressed="false">🤍</button>
-            </div>
-            <div class="ig-emoji-bar" aria-label="Reaksi cepat">
-              <button type="button" class="ig-quick-emoji" data-emoji="❤️">❤️</button>
-              <button type="button" class="ig-quick-emoji" data-emoji="🙌">🙌</button>
-              <button type="button" class="ig-quick-emoji" data-emoji="🔥">🔥</button>
-              <button type="button" class="ig-quick-emoji" data-emoji="👏">👏</button>
-              <button type="button" class="ig-quick-emoji" data-emoji="🥺">🥺</button>
-            </div>
-          </div>
-        </div>
-
-        <span id="igSlideBadge" class="ig-slide-badge">1/1</span>
-        <button type="button" id="igSlidePrev" class="ig-carousel-arrow prev" aria-label="Slide sebelumnya">‹</button>
-        <button type="button" id="igSlideNext" class="ig-carousel-arrow next" aria-label="Slide selanjutnya">›</button>
-        <div id="igReactionStage" class="ig-reaction-stage" aria-hidden="true"></div>
-      </div>
-
-      <div id="igCarouselDots" class="ig-carousel-dots"></div>
-
-      <div class="ig-post-footer">
-        <div class="ig-action-row">
-          <div class="ig-action-left">
-            <button type="button" id="igLikeBtn" class="ig-like-btn" aria-label="Suka postingan" aria-pressed="false">🤍</button>
-            <span class="ig-action-icon" aria-hidden="true">💬</span>
-            <span class="ig-action-icon" aria-hidden="true">✈️</span>
-          </div>
-          <span class="ig-tap-person-hint">Sentuh langsung orang di foto</span>
-        </div>
-        <p id="igLikesLine" class="ig-likes-line"></p>
-        <p class="ig-post-caption"><strong>ldkimip</strong> <span id="deptCaption"></span></p>
-        <span id="igDateLine" class="ig-date-line"></span>
-      </div>
-    </div>
-  </dialog>
-
-  <dialog id="infoDialog" class="muharrik-dialog info-dialog" aria-labelledby="infoDialogTitle">
-    <div class="dialog-shell info-shell">
+  <dialog id="memberNoteDialog" class="muharrik-dialog member-note-dialog" aria-labelledby="memberNoteName">
+    <div class="member-note-shell">
+      <img src="assets/brand/bungabirublur.png" alt="" class="member-note-glow" aria-hidden="true">
       <div class="dialog-top">
-        <span id="infoDialogBadge" class="dialog-kicker"></span>
-        <button type="button" id="infoDialogClose" class="dialog-close" aria-label="Tutup">&times;</button>
+        <span id="memberNoteDiv" class="dialog-kicker"></span>
+        <button type="button" id="memberNoteClose" class="dialog-close" aria-label="Tutup pesan">&times;</button>
       </div>
-      <h3 id="infoDialogTitle" class="info-title"></h3>
-      <div id="infoDialogBody" class="info-body"></div>
+      <h3 id="memberNoteName" class="member-note-name"></h3>
+      <p id="memberNoteRole" class="member-note-role"></p>
+      <div class="member-note-divider" aria-hidden="true"></div>
+      <p id="memberNoteBody" class="member-note-body"></p>
     </div>
   </dialog>
 

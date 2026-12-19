@@ -1,8 +1,8 @@
 /**
- * Main Application Logic for IMIP Wrapped 2026 | Kabinet Muharrik (V9)
- * Features: Venom ink-spread opening, cumulative-angle 3D envelope + SPM letter,
- * anti-flicker room-framed Detective Corkboard Mading, 3-stage Phone OS IG splash,
- * invisible full-body IG hitboxes, and bespoke Spotify/YouTube Recap Wrapped.
+ * Main Application Logic for IMIP Wrapped 2026 | Kabinet Muharrik (V12)
+ * Features: Fast progressive preloader, Venom ink-spread opening, cumulative 3D envelope
+ * + SPM letter, melancholic-blue Guided Scroll Scrapbook (Option A),
+ * 11-slide Wrapped Recap, and Cinematic Rolling End-Credits + Bubble Guestbook.
  */
 
 (function () {
@@ -31,13 +31,8 @@
     assetsLoaded: 0,
     assetsTotal: 0,
     envAngle: 0,
-    filmRunning: false,
-    activeDept: null,
-    activeSlideIdx: 0,
-    likedDepts: {},
-    igOpenedDepts: new Set(),
-    activeMemberKey: '',
-    likedMembers: {},
+    journeyBuilt: false,
+    journeyScrollRAF: null,
     wrappedIdx: 0,
     wrappedTimerRAF: null,
     wrappedElapsed: 0,
@@ -45,8 +40,13 @@
     wrappedPaused: false,
     wrappedRenderToken: 0,
     closingGalleryTab: 'lucu',
-    lightboxCatIdx: 0,
+    lightboxMode: 'gallery',
+    lightboxLabel: '',
+    lightboxItems: [],
     lightboxItemIdx: 0,
+    creditsRolling: false,
+    creditsRollRAF: null,
+    creditsLastTs: 0,
     bubbleLikes: {}
   };
 
@@ -102,9 +102,24 @@
     });
   }
 
-  function collectAllAssetUrls() {
+  function collectPrimaryAssetUrls() {
+    const urls = [
+      'assets/brand/imip-logo.png',
+      'assets/brand/logokabinetjelas.png',
+      'assets/brand/logo-polimedia.png',
+      'assets/brand/stempel-ldk-imip.png',
+      'assets/brand/ttd-hafiz.png',
+      'assets/brand/watermark-muharrik.png',
+      'assets/brand/bungabirublur.png',
+      'assets/brand/scrapbook-night-bg.jpg',
+      'assets/brand/journey-header-still.jpg'
+    ];
+    return urls;
+  }
+
+  function collectBackgroundAssetUrls() {
     const urls = [];
-    const seen = new Set();
+    const seen = new Set(collectPrimaryAssetUrls());
     const isVideoSrc = (src) => /\.(mp4|webm|mov)(\?.*)?$/i.test(String(src || ''));
     const addUrl = (src) => {
       if (!src || typeof src !== 'string') return;
@@ -114,16 +129,9 @@
       urls.push(clean);
     };
 
-    const coreBrandAssets = [
-      'assets/brand/mading-studio-room.jpg',
-      'assets/brand/imip-logo.png',
-      'assets/brand/logokabinetjelas.png',
-      'assets/brand/logo-polimedia.png',
-      'assets/brand/stempel-ldk-imip.png',
-      'assets/brand/ttd-hafiz.png',
-      'assets/brand/watermark-muharrik.png'
-    ];
-    coreBrandAssets.forEach(addUrl);
+    addUrl('assets/brand/credits-still-divider.jpg');
+    addUrl('assets/brand/element-2.png');
+    addUrl('assets/brand/element-3.png');
 
     if (DATA && Array.isArray(DATA.timelineEvents)) {
       DATA.timelineEvents.forEach((ev) => {
@@ -139,12 +147,13 @@
       });
     }
 
-    if (DATA && Array.isArray(DATA.cabinetPosts)) {
-      DATA.cabinetPosts.forEach((post) => {
-        if (!post) return;
-        addUrl(post.cover);
-        if (Array.isArray(post.slides)) {
-          post.slides.forEach((s) => addUrl(s && (s.img || s.src)));
+    if (DATA && DATA.wrapped && Array.isArray(DATA.wrapped.slides)) {
+      DATA.wrapped.slides.forEach((slide) => {
+        if (!slide) return;
+        addUrl(slide.backdropImg);
+        addUrl(slide.frameImg);
+        if (Array.isArray(slide.frameImgs)) {
+          slide.frameImgs.forEach(addUrl);
         }
       });
     }
@@ -157,17 +166,6 @@
           addUrl(item.poster);
           addUrl(item.src);
         });
-      });
-    }
-
-    if (DATA && DATA.wrapped && Array.isArray(DATA.wrapped.slides)) {
-      DATA.wrapped.slides.forEach((slide) => {
-        if (!slide) return;
-        addUrl(slide.backdropImg);
-        addUrl(slide.frameImg);
-        if (Array.isArray(slide.frameImgs)) {
-          slide.frameImgs.forEach(addUrl);
-        }
       });
     }
 
@@ -191,8 +189,23 @@
     });
   }
 
+  async function startBackgroundAssetPreload() {
+    const bgUrls = collectBackgroundAssetUrls();
+    if (bgUrls.length === 0) return;
+
+    let cursor = 0;
+    const concurrency = Math.min(3, bgUrls.length);
+    const worker = async () => {
+      while (cursor < bgUrls.length) {
+        const idx = cursor++;
+        await preloadSingleImage(bgUrls[idx], 12000);
+      }
+    };
+    await Promise.all(Array.from({ length: concurrency }, worker));
+  }
+
   async function startGlobalAssetPreload() {
-    const urls = collectAllAssetUrls();
+    const urls = collectPrimaryAssetUrls();
     state.assetsLoaded = 0;
     state.assetsTotal = urls.length;
 
@@ -224,6 +237,7 @@
       if (promptEl) promptEl.classList.remove('is-waiting');
       if (bgPill) bgPill.classList.remove('is-visible');
       if (skipBtn) skipBtn.hidden = true;
+      startBackgroundAssetPreload();
     };
 
     if (urls.length === 0) {
@@ -238,10 +252,10 @@
       if (state.assetsLoaded < state.assetsTotal && skipBtn && !state.assetsReady) {
         skipBtn.hidden = false;
       }
-    }, 7000);
+    }, 5000);
 
     let cursor = 0;
-    const concurrency = Math.min(6, urls.length);
+    const concurrency = Math.min(4, urls.length);
     const worker = async () => {
       while (cursor < urls.length) {
         const idx = cursor++;
@@ -741,767 +755,31 @@
       const ctaEl = document.getElementById('letterCtaWrap');
       if (hasGSAP && !prefersReducedMotion) {
         if (ctaEl) gsap.to(ctaEl, { opacity: 0, y: 12, duration: 0.35, ease: 'power2.in' });
-        if (paperEl) gsap.to(paperEl, { opacity: 0, y: -24, scale: 1.04, duration: 0.65, ease: 'power2.inOut' });
-        triggerLightFlash(420, 950);
-        await delay(320);
-        buildMemoryBoard();
+        if (paperEl) gsap.to(paperEl, { opacity: 0, y: -20, scale: 1.02, duration: 0.55, ease: 'power2.inOut' });
+        triggerLightFlash(380, 860);
         await delay(300);
-      } else {
-        triggerLightFlash(240, 620);
-        buildMemoryBoard();
+        buildJourneyScrapbook();
         await delay(240);
+      } else {
+        triggerLightFlash(220, 560);
+        buildJourneyScrapbook();
+        await delay(220);
       }
-      startMotionFilm();
-      if (paperEl) gsap.set(paperEl, { clearProps: 'opacity,y,scale' });
-      if (ctaEl) gsap.set(ctaEl, { clearProps: 'opacity,y' });
+      startJourneyPhase();
+      if (hasGSAP) {
+        if (paperEl) gsap.set(paperEl, { clearProps: 'opacity,y,scale' });
+        if (ctaEl) gsap.set(ctaEl, { clearProps: 'opacity,y' });
+      }
     });
   }
 
   /* ---------------------------------------------------------
-     PHASE 3: GIANT MEMORY PHOTO BOARD CAMERA WALKTHROUGH
+     SHARED LIGHTBOX CONTROLLER (Used by Scrapbook & Closing Gallery)
      --------------------------------------------------------- */
-  function buildMemoryBoard() {
-    const clustersWrap = document.getElementById('memoryClusters');
-    const decoWrap = document.getElementById('memoryDeco');
-    const svgEl = document.getElementById('memoryThreadSvg');
-    if (!clustersWrap || !svgEl) return;
-
-    const events = DATA.timelineEvents;
-    const BS = 0.8105;
-    clustersWrap.innerHTML = '';
-
-    // 1. Build crimson detective yarn + 10 cross-webbing links across native 1784x1444 board
-    let pathD = '';
-    events.forEach((ev, idx) => {
-      const ex = (ev.bx * BS).toFixed(1);
-      const ey = (ev.by * BS).toFixed(1);
-      if (idx === 0) {
-        pathD += `M ${ex} ${ey}`;
-      } else {
-        const prev = events[idx - 1];
-        const midX = (((prev.bx + ev.bx) / 2) * BS).toFixed(1);
-        const midY = (((prev.by + ev.by) / 2 + (idx % 2 === 0 ? -42 : 42)) * BS).toFixed(1);
-        pathD += ` Q ${midX} ${midY}, ${ex} ${ey}`;
-      }
-    });
-
-    const crossLinks = [
-      [0, 6],
-      [1, 7],
-      [2, 9],
-      [3, 11],
-      [4, 13],
-      [5, 12],
-      [6, 9],
-      [8, 13],
-      [10, 14],
-      [11, 12]
-    ];
-    let crossD = '';
-    crossLinks.forEach(([a, b]) => {
-      if (events[a] && events[b]) {
-        crossD += `M ${(events[a].bx * BS).toFixed(1)} ${(events[a].by * BS).toFixed(1)} L ${(events[b].bx * BS).toFixed(1)} ${(events[b].by * BS).toFixed(1)} `;
-      }
-    });
-
-    svgEl.innerHTML = `
-      <path d="${crossD}" fill="none" stroke="rgba(122, 34, 24, 0.34)" stroke-width="1.3" stroke-dasharray="7 6" stroke-linecap="round"/>
-      <path d="${pathD}" transform="translate(0, 2.5)" fill="none" stroke="rgba(22, 10, 4, 0.42)" stroke-width="3.6" stroke-linecap="round"/>
-      <path d="${pathD}" fill="none" stroke="#96241b" stroke-width="2.0" stroke-linecap="round"/>
-    `;
-
-    // 2. Pin rich Mading collage layers with strict geometric clearance (ZERO overlap under any cluster!)
-    if (decoWrap) {
-      decoWrap.innerHTML = '';
-
-      const isClearOfClusters = (x, y, padX, padY) => {
-        if (Math.abs(x - 1100) < 300 && y < 140) return false;
-        return !events.some((ev) => Math.abs(x - ev.bx) < padX && Math.abs(y - ev.by) < padY);
-      };
-
-      const bgPhotos = [
-        { src: 'assets/dokum/raker-2.jpg', x: 695, y: 185, rot: -11 },
-        { src: 'assets/dokum/halal-bihalal-2.jpg', x: 1650, y: 175, rot: -7 },
-        { src: 'assets/dokum/ukm-day-2.jpg', x: 1175, y: 365, rot: -9 },
-        { src: 'assets/dokum/open-house-2.jpg', x: 1118, y: 675, rot: 11 },
-        { src: 'assets/dokum/rihlah-2.jpg', x: 1965, y: 1320, rot: -10 },
-        { src: 'assets/dokum/stuban-ikmi-2.jpg', x: 205, y: 1335, rot: 8 }
-      ];
-      const bgPhotoList = isLiteDevice ? [] : bgPhotos;
-      bgPhotoList.forEach((bp) => {
-        if (!isClearOfClusters(bp.x, bp.y, 230, 220)) return;
-        const el = document.createElement('div');
-        el.className = 'mading-bg-photo';
-        el.style.left = `${(bp.x * BS).toFixed(1)}px`;
-        el.style.top = `${(bp.y * BS).toFixed(1)}px`;
-        el.style.transform = `translate(-50%, -50%) rotate(${bp.rot}deg)`;
-        el.innerHTML = `<img src="${bp.src}" alt="" decoding="async">`;
-        decoWrap.appendChild(el);
-      });
-
-      const archiveProps = [
-        { type: 'calendar', title: 'AGENDA UTAMA & TIMELINE', x: 695, y: 375, rot: -3.5 },
-        { type: 'folder', title: 'DOKUMEN PROKER', x: 1650, y: 365, rot: 4.5 },
-        { type: 'sticky-urgent', title: 'URGENT', x: 605, y: 870, rot: -4 },
-        { type: 'table-absensi', title: 'ABSENSI & KADERISASI', x: 1105, y: 1065, rot: 2.5 },
-        { type: 'chart', title: 'GRAFIK PARTISIPASI', x: 205, y: 1525, rot: -3.5 },
-        { type: 'blueprint', title: 'DENAH ACARA', x: 1965, y: 1510, rot: 3 }
-      ];
-      archiveProps.forEach((ap) => {
-        if (!isClearOfClusters(ap.x, ap.y, 232, 225)) return;
-        const el = document.createElement('div');
-        el.style.left = `${(ap.x * BS).toFixed(1)}px`;
-        el.style.top = `${(ap.y * BS).toFixed(1)}px`;
-        el.style.transform = `translate(-50%, -50%) rotate(${ap.rot}deg)`;
-
-        if (ap.type === 'calendar') {
-          el.className = 'mading-archive-card variant-calendar';
-          const days = Array.from({ length: 28 }, (_, di) => {
-            const d = di + 1;
-            const red = d === 5 || d === 11 || d === 24 ? ' class="is-red"' : '';
-            return `<span${red}>${d}</span>`;
-          }).join('');
-          el.innerHTML = `<span class="archive-cal-title">${ap.title}</span><div class="archive-cal-grid">${days}</div>`;
-        } else if (ap.type === 'folder') {
-          el.className = 'mading-archive-card variant-folder';
-          el.innerHTML = `<div class="archive-folder-box">${ap.title}</div>`;
-        } else if (ap.type === 'sticky-urgent') {
-          el.className = 'mading-archive-card variant-sticky';
-          el.innerHTML = `<span class="archive-sticky-head">${ap.title}</span><div class="archive-note-list">Finalisasi rundown<br>Koordinasi PJ acara<br>Rekap konsumsi</div>`;
-        } else if (ap.type === 'table-absensi') {
-          el.className = 'mading-archive-card variant-table';
-          el.innerHTML = `<span class="archive-doc-title">${ap.title}</span><div class="archive-table-rows"><div class="archive-table-row"><span>Raker IMIP</span><span>Hadir 45/45</span></div><div class="archive-table-row"><span>Dauroh</span><span>Hadir 42/45</span></div><div class="archive-table-row"><span>MABIT</span><span>Hadir 40/45</span></div></div>`;
-        } else if (ap.type === 'chart') {
-          el.className = 'mading-archive-card variant-chart';
-          el.innerHTML = `<span class="archive-doc-title">${ap.title}</span><div class="archive-bars"><span style="height:45%"></span><span style="height:72%"></span><span style="height:58%"></span><span style="height:88%"></span><span style="height:96%"></span></div>`;
-        } else {
-          el.className = 'mading-archive-card variant-blueprint';
-          el.innerHTML = `<span class="archive-doc-title">${ap.title}</span><div class="archive-blueprint-box"><span></span><span></span></div>`;
-        }
-        decoWrap.appendChild(el);
-      });
-
-      const decoItems = [
-        { type: 'img', src: 'assets/brand/bungaorangejelas.png', x: 1175, y: 210, w: 58, rot: -12, op: 0.48 },
-        { type: 'img', src: 'assets/brand/bungabirujelas.png', x: 120, y: 680, w: 56, rot: 14, op: 0.46 },
-        { type: 'tag', text: '“Satu langkah kecil tetap berarti.”', x: 1160, y: 485, rot: -2.0 },
-        { type: 'tag', text: '“Rumah ini hangat karena kita saling jaga.”', x: 1625, y: 865, rot: 2.2 },
-        { type: 'tag', text: '“Lelahnya sementara, ukhuwahnya selamanya.”', x: 790, y: 1260, rot: -1.8 },
-        { type: 'img', src: 'assets/brand/logokabinetjelas.png', x: 205, y: 1665, w: 56, rot: -6, op: 0.56 },
-        { type: 'tag', text: '“Muharrik 2026 tetap menyala.”', x: 1120, y: 1660, rot: 1.8 }
-      ];
-      decoItems.forEach((d) => {
-        const padX = d.type === 'tag' ? 185 : 215;
-        const padY = d.type === 'tag' ? 175 : 205;
-        if (!isClearOfClusters(d.x, d.y, padX, padY)) return;
-        const el = document.createElement('div');
-        el.className = 'mading-deco-item';
-        el.style.left = `${(d.x * BS).toFixed(1)}px`;
-        el.style.top = `${(d.y * BS).toFixed(1)}px`;
-        if (d.type === 'img') {
-          el.style.width = `${Math.round(d.w * BS)}px`;
-          el.style.opacity = String(d.op);
-          el.style.transform = `translate(-50%, -50%) rotate(${d.rot}deg)`;
-          el.innerHTML = `<img src="${d.src}" alt="" decoding="async">`;
-        } else {
-          el.style.transform = `translate(-50%, -50%) rotate(${d.rot}deg)`;
-          el.innerHTML = `<div class="mading-deco-tag">${d.text}</div>`;
-        }
-        decoWrap.appendChild(el);
-      });
-    }
-
-    // 3. Place all 15 main clusters cleanly on the native 1784x1444 Corkboard
-    const tilts = [-4.2, 3.0, -2.2, 3.8];
-    const clusterStyleOrder = [
-      'style-dossier', 'style-ledger', 'style-blueprint', 'style-dossier',
-      'style-blueprint', 'style-dossier', 'style-ledger', 'style-blueprint',
-      'style-ledger', 'style-blueprint', 'style-dossier', 'style-ledger',
-      'style-dossier', 'style-ledger', 'style-blueprint'
-    ];
-    events.forEach((ev, idx) => {
-      const cluster = document.createElement('div');
-      const styleCls = clusterStyleOrder[idx % clusterStyleOrder.length];
-      cluster.className = styleCls ? `board-cluster ${styleCls}` : 'board-cluster';
-      cluster.id = `boardCluster${idx}`;
-      cluster.style.left = `${(ev.bx * BS).toFixed(1)}px`;
-      cluster.style.top = `${(ev.by * BS).toFixed(1)}px`;
-
-      const photosHTML = ev.photos
-        .map((item, pi) => {
-          const rot = tilts[pi % tilts.length] * (idx % 2 === 0 ? 1 : -1);
-          const isObj = item && typeof item === 'object';
-          const src = isObj ? item.src : item;
-          const isVideo = (isObj && item.type === 'video') || /\.(mp4|webm|mov)(\?.*)?$/i.test(String(src || ''));
-          const posterAttr = isObj && item.poster ? ` poster="${item.poster}"` : '';
-          const mediaTag = isVideo
-            ? `<video src="${src}"${posterAttr} autoplay muted loop playsinline preload="metadata"></video>`
-            : `<img src="${src}" alt="${ev.title}" decoding="async">`;
-          return `
-            <div class="board-polaroid" style="transform: rotate(${rot}deg)">
-              <span class="board-pin"></span>
-              <div class="board-polaroid-frame">
-                ${mediaTag}
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-
-      const propTemplates = [
-        (ev, idx) => `<div class="cluster-prop prop-stamp pos-tr">ARSIP #${String(idx + 1).padStart(2, '0')}</div>`,
-        () => `<div class="cluster-prop prop-sticky pos-tr"><strong>HIGHLIGHT</strong><span>2026</span></div>`,
-        () => `<div class="cluster-prop prop-tab pos-tl">DOKUMEN PROKER</div>`,
-        (ev) => `<div class="cluster-prop prop-cal pos-tr"><span>${ev.dateLabel}</span></div>`,
-        () => `<div class="cluster-prop prop-sticky is-mint pos-tl"><strong>TARGET</strong><span>Tercapai</span></div>`
-      ];
-      const clusterPropHTML = propTemplates[idx % propTemplates.length](ev, idx);
-
-      cluster.innerHTML = `
-        <div class="cluster-header">
-          <span class="cluster-date">${ev.dateLabel}</span>
-          <h3 class="cluster-title">${ev.title}</h3>
-        </div>
-        ${clusterPropHTML}
-        <div class="cluster-photos count-${ev.photos.length}">${photosHTML}</div>
-        <div class="cluster-note" id="clusterNote${idx}">${ev.shortNote || ev.caption}</div>
-      `;
-
-      clustersWrap.appendChild(cluster);
-    });
-  }
-
-  async function startMotionFilm() {
-    if (state.filmRunning) return;
-    state.filmRunning = true;
-
-    const bridge = document.getElementById('filmEndBridge');
-    bridge.classList.remove('is-visible');
-    bridge.setAttribute('aria-hidden', 'true');
-
-    document.body.classList.add('film-locked');
-    switchPhase('phaseFilm', { skipTransition: true });
-
-    const clustersEl = document.getElementById('memoryClusters');
-    if (!clustersEl || clustersEl.children.length === 0) {
-      buildMemoryBoard();
-    }
-
-    const events = DATA.timelineEvents;
-    const perEventMs = 5200;
-    const introMs = 3000;
-    const headerMs = 2300;
-    const finaleMs = 7800;
-    const totalMs = introMs + headerMs + events.length * perEventMs + finaleMs;
-
-    const progressBar = document.getElementById('filmProgressBar');
-    const counterEl = document.getElementById('filmCounter');
-    const filmHud = document.querySelector('#phaseFilm .film-hud');
-    const viewport = document.getElementById('memoryViewport');
-    const world = document.getElementById('memoryWorld');
-
-    if (viewport) viewport.style.visibility = '';
-    if (filmHud) {
-      if (hasGSAP) gsap.killTweensOf(filmHud);
-      filmHud.style.opacity = '1';
-      filmHud.style.visibility = 'visible';
-    }
-    if (counterEl) {
-      counterEl.textContent = `00 / ${String(events.length).padStart(2, '0')}`;
-    }
-
-    if (hasGSAP && !prefersReducedMotion) {
-      gsap.set(progressBar, { scaleX: 0 });
-      gsap.to(progressBar, { scaleX: 1, duration: totalMs / 1000, ease: 'none', force3D: true });
-    } else {
-      progressBar.style.transform = 'scaleX(1)';
-    }
-
-    const vw = viewport.clientWidth || window.innerWidth;
-    const vh = viewport.clientHeight || window.innerHeight;
-    const isMobile = vw < 680;
-
-    // Photographed Studio Room world (2400x3838 strictly under 4096px mobile GPU limit) + native Corkboard (1784x1444 at 308,1207)
-    const WORLD_W = 2400;
-    const WORLD_H = 3838;
-    const BOARD_X = 308;
-    const BOARD_Y = 1207;
-    const BOARD_SCALE = 0.8105;
-    const toWorldX = (bx) => BOARD_X + bx * BOARD_SCALE;
-    const toWorldY = (by) => BOARD_Y + by * BOARD_SCALE;
-    const overviewScale = vh > vw
-      ? Math.min(vw / WORLD_W, (vh - 16) / WORLD_H)
-      : Math.min((vw - 16) / WORLD_W, (vh - 16) / WORLD_H);
-    const ox = (vw - WORLD_W * overviewScale) / 2;
-    const oy = (vh - WORLD_H * overviewScale) / 2;
-
-    if (hasGSAP && !prefersReducedMotion) {
-      gsap.set(world, { x: ox, y: oy, scale: overviewScale, opacity: 0, rotation: 0, force3D: true });
-      await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
-      const introStart = performance.now();
-      const roomImg = document.querySelector('#memoryWorld .memory-room-bg');
-      if (roomImg && roomImg.decode) {
-        await Promise.race([roomImg.decode().catch(() => {}), delay(1000)]);
-      }
-      gsap.to(world, { opacity: 1, duration: 1.25, ease: 'power2.out' });
-      const earlyClusterImgs = Array.from(document.querySelectorAll('#boardCluster0 img, #boardCluster1 img, #boardCluster6 img, #boardCluster7 img'));
-      earlyClusterImgs.forEach((img) => {
-        if (img.decode) img.decode().catch(() => {});
-      });
-      const elapsedIntro = performance.now() - introStart;
-      if (introMs > elapsedIntro) {
-        await delay(introMs - elapsedIntro);
-      }
-      await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
-      if (!state.filmRunning) return;
-
-      // Smooth initial glide into Mading Board Title Header before Proker #1
-      const headerZoom = isMobile ? Math.min(1.06, (vw - 24) / 316) : 1.32;
-      const hx = vw / 2 - toWorldX(1100) * headerZoom;
-      const hy = vh * 0.44 - toWorldY(58) * headerZoom;
-      gsap.to(world, {
-        x: hx,
-        y: hy,
-        scale: headerZoom,
-        duration: 2.1,
-        ease: 'power1.inOut',
-        force3D: true
-      });
-      await delay(headerMs);
-    } else {
-      world.style.transform = `translate(${ox}px, ${oy}px) scale(${overviewScale})`;
-    }
-
-    for (let i = 0; i < events.length; i++) {
-      if (!state.filmRunning) return;
-      const ev = events[i];
-
-      counterEl.textContent = `${String(i + 1).padStart(2, '0')} / ${String(events.length).padStart(2, '0')}`;
-
-      const zoom = isMobile ? Math.min(1.24, (vw - 24) / 242) : 1.48;
-      const targetX = vw / 2 - toWorldX(ev.bx) * zoom;
-      const targetY = vh * 0.48 - toWorldY(ev.by) * zoom;
-
-      if (hasGSAP && !prefersReducedMotion) {
-        gsap.to(world, {
-          x: targetX,
-          y: targetY,
-          scale: zoom,
-          duration: i === 0 ? 1.85 : 2.0,
-          ease: i === 0 ? 'sine.inOut' : 'power2.inOut',
-          force3D: true
-        });
-      } else {
-        world.style.transform = `translate(${targetX}px, ${targetY}px) scale(${zoom})`;
-      }
-
-      await delay(perEventMs);
-    }
-
-    // Grand Finale Zoom-Out: hide top HUD bar cleanly and show the entire room-framed Corkboard
-    if (filmHud) {
-      if (hasGSAP && !prefersReducedMotion) {
-        gsap.to(filmHud, {
-          opacity: 0,
-          duration: 0.65,
-          ease: 'power2.out',
-          onComplete: () => {
-            filmHud.style.visibility = 'hidden';
-          }
-        });
-      } else {
-        filmHud.style.opacity = '0';
-        filmHud.style.visibility = 'hidden';
-      }
-    }
-    if (hasGSAP && !prefersReducedMotion) {
-      await new Promise((resolve) => {
-        gsap.to(world, {
-          x: ox,
-          y: oy,
-          scale: overviewScale,
-          duration: 2.9,
-          ease: 'sine.inOut',
-          force3D: true,
-          onComplete: resolve
-        });
-      });
-      await delay(1400);
-      document.body.classList.remove('film-locked');
-      world.style.willChange = 'auto';
-      world.style.transform = `translate(${ox}px, ${oy}px) scale(${overviewScale})`;
-      await new Promise((res) => requestAnimationFrame(res));
-    } else {
-      await delay(Math.max(1200, finaleMs));
-    }
-    state.filmRunning = false;
-
-    const bridgeCard = bridge.querySelector('.bridge-card');
-    const bridgeEls = bridge.querySelectorAll('.bridge-el');
-    if (hasGSAP && !prefersReducedMotion) {
-      gsap.set(bridge, { opacity: 0 });
-      if (bridgeCard) gsap.set(bridgeCard, { opacity: 0, y: 18 });
-      gsap.set(bridgeEls, { opacity: 0, y: 12 });
-      bridge.classList.add('is-visible');
-      bridge.setAttribute('aria-hidden', 'false');
-      await new Promise((res) => requestAnimationFrame(res));
-      const tl = gsap.timeline();
-      tl.to(bridge, { opacity: 1, duration: 0.55, ease: 'power2.out' });
-      if (bridgeCard) {
-        tl.to(bridgeCard, { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' }, 0.12);
-      }
-      tl.to(bridgeEls, { opacity: 1, y: 0, duration: 0.55, stagger: 0.14, ease: 'power3.out' }, 0.24);
-    } else {
-      bridge.style.opacity = '1';
-      if (bridgeCard) {
-        bridgeCard.style.opacity = '1';
-        bridgeCard.style.transform = 'none';
-      }
-      bridge.classList.add('is-visible');
-      bridge.setAttribute('aria-hidden', 'false');
-    }
-  }
-
-  function initPhaseFilm() {
-    const filmEl = document.getElementById('phaseFilm');
-
-    // Interactive golden sparkles on touch without pausing camera
-    filmEl.addEventListener('pointerdown', (e) => {
-      if (!state.filmRunning) return;
-      spawnSparkleBurst(e.clientX, e.clientY, 14);
-    });
-
-    document.getElementById('btnToInstagram').addEventListener('click', async () => {
-      SOUND.playSparkle();
-
-      const bridge = document.getElementById('filmEndBridge');
-      const phoneOverlay = document.getElementById('phoneBootOverlay');
-      const phoneFrame = document.getElementById('phoneBootFrame');
-      const phoneLock = document.getElementById('phoneLockView');
-      const phoneThumb = document.getElementById('phoneSwipeThumb');
-      const phoneHome = document.getElementById('phoneHomeView');
-      const phoneHomeTrack = document.getElementById('phoneHomeTrack');
-      const phoneDot1 = document.getElementById('phoneDot1');
-      const phoneDot2 = document.getElementById('phoneDot2');
-      const phoneSplash = document.getElementById('phoneSplashView');
-      const phoneSplashLogo = document.getElementById('phoneSplashIgLogo');
-      const phoneSplashBrand = document.getElementById('phoneSplashBrand');
-      const phoneApp = document.getElementById('phoneIgAppIcon');
-      const phoneRipple = document.getElementById('phoneTapRipple');
-      const phoneBarTitle = document.getElementById('phoneBarTitle');
-
-      if (bridge) {
-        const bridgeCard = bridge.querySelector('.bridge-card');
-        const bridgeEls = bridge.querySelectorAll('.bridge-el');
-        if (hasGSAP && !prefersReducedMotion) {
-          gsap.to(bridge, { opacity: 0, duration: 0.3 });
-          await delay(300);
-        }
-        bridge.classList.remove('is-visible');
-        bridge.setAttribute('aria-hidden', 'true');
-        if (hasGSAP) {
-          gsap.set([bridge, bridgeCard, ...bridgeEls].filter(Boolean), { clearProps: 'all' });
-        }
-      }
-
-      // 3-Stage Phone Boot OVER visible Room-Framed Mading:
-      // 1. Lock Screen Swipe -> 2. Home Screen Page 1 -> Slide to Page 2 -> Tap IG -> 3. Centered Animated Splash -> Direct Zoom into IG!
-      if (phoneOverlay && hasGSAP && !prefersReducedMotion) {
-        if (phoneBarTitle) phoneBarTitle.textContent = 'Muharrik OS';
-        gsap.set(phoneLock, { opacity: 1, y: 0 });
-        gsap.set(phoneThumb, { y: 0, opacity: 0.9 });
-        gsap.set(phoneHome, { opacity: 0, scale: 0.96 });
-        if (phoneHomeTrack) gsap.set(phoneHomeTrack, { xPercent: 0 });
-        if (phoneDot1) phoneDot1.classList.add('is-active');
-        if (phoneDot2) phoneDot2.classList.remove('is-active');
-        gsap.set(phoneSplash, { opacity: 0 });
-        gsap.set(phoneSplashLogo, { opacity: 0, y: 8, scale: 0.72 });
-        gsap.set(phoneSplashBrand, { opacity: 0, y: 14, scale: 0.94 });
-        gsap.set(phoneRipple, { opacity: 0, scale: 0.7 });
-
-        phoneOverlay.classList.add('is-visible');
-        phoneOverlay.setAttribute('aria-hidden', 'false');
-        gsap.set(phoneFrame, { y: 72, scale: 0.9, opacity: 0, force3D: true });
-        gsap.set(phoneOverlay, { opacity: 0 });
-        await new Promise((res) => requestAnimationFrame(res));
-        // Smooth 60 FPS GPU-composited Phone Boot entrance
-        gsap.to(phoneOverlay, { opacity: 1, duration: 0.36, ease: 'power2.out' });
-        gsap.to(phoneFrame, {
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.78,
-          ease: 'power3.out',
-          force3D: true
-        });
-        await delay(760);
-
-        // Stage 1 -> 2: Gentle upward swipe on lock screen into Home Screen Page 1
-        await delay(450);
-        gsap.to(phoneThumb, { y: -48, opacity: 0, duration: 0.48, ease: 'power2.inOut' });
-        gsap.to(phoneLock, { y: -250, opacity: 0, duration: 0.58, ease: 'power2.inOut' });
-        gsap.to(phoneHome, { opacity: 1, scale: 1, duration: 0.52, delay: 0.16, ease: 'power2.out' });
-        await delay(680);
-
-        // Stage 2B: Horizontal slide to Home Screen Page 2 where Instagram lives
-        if (phoneHomeTrack) {
-          gsap.to(phoneHomeTrack, { xPercent: -50, duration: 0.7, ease: 'power2.inOut' });
-        }
-        if (phoneDot1) phoneDot1.classList.remove('is-active');
-        if (phoneDot2) phoneDot2.classList.add('is-active');
-        await delay(820);
-
-        // Stage 2C: Smooth tap pulse on Instagram App Icon
-        gsap.fromTo(phoneRipple, { opacity: 0.9, scale: 0.75 }, { opacity: 0, scale: 1.6, duration: 0.52, ease: 'power2.out' });
-        gsap.fromTo(phoneApp, { scale: 1 }, { scale: 0.88, duration: 0.16, yoyo: true, repeat: 1 });
-        await delay(450);
-
-        // Stage 3A: Centered Instagram Logo breathes alone first
-        if (phoneBarTitle) phoneBarTitle.textContent = '';
-        gsap.to(phoneHome, { opacity: 0, scale: 0.94, duration: 0.32 });
-        gsap.to(phoneSplash, { opacity: 1, duration: 0.36 });
-        gsap.fromTo(phoneSplashLogo, { opacity: 0, y: 8, scale: 0.72 }, { opacity: 1, y: 0, scale: 1, duration: 0.46, ease: 'power2.out' });
-        await delay(680);
-
-        // Stage 3B: Instagram Logo fades out, replaced cleanly by Kabinet Muharrik & LDK IMIP centered alone
-        gsap.to(phoneSplashLogo, { opacity: 0, y: -14, scale: 0.68, duration: 0.38, ease: 'power2.in' });
-        gsap.fromTo(phoneSplashBrand, { opacity: 0, y: 14, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.58, delay: 0.18, ease: 'power2.out' });
-        await delay(1200);
-
-        // Seamless opaque transition into #phaseInstagram (NO Mading bleed-through!)
-        gsap.to(phoneOverlay, { backgroundColor: '#091326', duration: 0.36, ease: 'power2.inOut' });
-        gsap.to(phoneFrame, {
-          scale: 2.6,
-          y: -14,
-          duration: 0.62,
-          ease: 'power2.inOut'
-        });
-        await delay(460);
-        const mViewport = document.getElementById('memoryViewport');
-        if (mViewport) mViewport.style.visibility = 'hidden';
-        switchPhase('phaseInstagram');
-        await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
-        await new Promise((res) =>
-          gsap.to(phoneOverlay, { opacity: 0, duration: 0.36, ease: 'power2.out', onComplete: res })
-        );
-        phoneOverlay.classList.remove('is-visible');
-        phoneOverlay.setAttribute('aria-hidden', 'true');
-        gsap.set(
-          [phoneFrame, phoneOverlay, phoneLock, phoneThumb, phoneHome, phoneSplash, phoneSplashLogo, phoneSplashBrand, phoneApp, phoneRipple],
-          { clearProps: 'all' }
-        );
-      } else {
-        const mViewport = document.getElementById('memoryViewport');
-        if (mViewport) mViewport.style.visibility = 'hidden';
-        switchPhase('phaseInstagram');
-      }
-
-      // Free Corkboard DOM/GPU memory after switching cleanly into Instagram
-      document.body.classList.remove('film-locked');
-      const worldEl = document.getElementById('memoryWorld');
-      if (worldEl) worldEl.style.willChange = 'auto';
-      const clustersEl = document.getElementById('memoryClusters');
-      const decoEl = document.getElementById('memoryDeco');
-      const threadEl = document.getElementById('memoryThreadSvg');
-      if (clustersEl) clustersEl.innerHTML = '';
-      if (decoEl) decoEl.innerHTML = '';
-      if (threadEl) threadEl.innerHTML = '';
-    });
-  }
-
-  /* ---------------------------------------------------------
-     PHASE 4: INSTAGRAM FEED & INVISIBLE FULL-BODY HITBOXES
-     --------------------------------------------------------- */
-  function renderInstagramGrid() {
-    const grid = document.getElementById('igFeedGrid');
-    grid.innerHTML = '';
-
-    DATA.cabinetPosts.forEach((post) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-
-      if (post.type === 'info') {
-        btn.className = 'ig-tile ig-tile-info';
-        btn.setAttribute('aria-label', `${post.title} Kabinet Muharrik`);
-        btn.innerHTML = `
-          <span class="ig-info-kicker">${post.subtitle}</span>
-          <span class="ig-info-title">${post.title}</span>
-          <span class="ig-info-sub">Ketuk untuk baca</span>
-        `;
-        btn.addEventListener('click', () => openInfoDialog(post));
-      } else {
-        btn.className = 'ig-tile';
-        btn.setAttribute('aria-label', `${post.title}`);
-        const slideCount = post.slides.length;
-        const countBadge =
-          slideCount > 1 ? `<span class="ig-tile-carousel-badge">1/${slideCount}</span>` : '';
-        btn.innerHTML = `
-          <img src="${post.cover}" alt="${post.title}">
-          ${countBadge}
-          <div class="ig-tile-overlay"><span>${post.title}</span></div>
-        `;
-        btn.addEventListener('click', () => openDeptDialog(post));
-      }
-
-      grid.appendChild(btn);
-    });
-  }
-
-  function openInfoDialog(post) {
-    SOUND.playSoftClick();
-    const dlg = document.getElementById('infoDialog');
-    document.getElementById('infoDialogBadge').textContent = post.badge;
-    document.getElementById('infoDialogTitle').textContent = post.headline;
-
-    const bodyEl = document.getElementById('infoDialogBody');
-    bodyEl.innerHTML = '';
-
-    if (post.body) {
-      const p = document.createElement('p');
-      p.textContent = post.body;
-      bodyEl.appendChild(p);
-    }
-    if (post.bullets) {
-      const ul = document.createElement('ul');
-      post.bullets.forEach((b) => {
-        const li = document.createElement('li');
-        li.textContent = b;
-        ul.appendChild(li);
-      });
-      bodyEl.appendChild(ul);
-    }
-
-    dlg.showModal();
-  }
-
-  function closePersonSheet() {
-    const stage = document.getElementById('igSlideStage');
-    const sheet = document.getElementById('igPersonSheet');
-    stage.classList.remove('is-revealed');
-    sheet.setAttribute('aria-hidden', 'true');
-  }
-
-  function updateDeptLikeUI(dept) {
-    if (!dept) return;
-    const liked = Boolean(state.likedDepts[dept.id]);
-    const likeBtn = document.getElementById('igLikeBtn');
-    const likesLine = document.getElementById('igLikesLine');
-    if (likeBtn) {
-      likeBtn.textContent = liked ? '❤️' : '🤍';
-      likeBtn.classList.toggle('is-liked', liked);
-      likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
-    }
-    if (likesLine) {
-      likesLine.textContent = `${dept.likes + (liked ? 1 : 0)} suka`;
-    }
-  }
-
-  function updateMemberLikeUI() {
-    const btn = document.getElementById('igSheetLikeBtn');
-    if (!btn) return;
-    const liked = Boolean(state.likedMembers[state.activeMemberKey]);
-    btn.textContent = liked ? '❤️' : '🤍';
-    btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
-  }
-
-  function showPersonSheet(member) {
-    SOUND.playSparkle();
-    const stage = document.getElementById('igSlideStage');
-    const sheet = document.getElementById('igPersonSheet');
-    state.activeMemberKey = `${state.activeDept ? state.activeDept.id : 'dept'}:${member.name}`;
-    document.getElementById('igSheetRole').textContent = member.role;
-    document.getElementById('igSheetName').textContent = member.name;
-    document.getElementById('igSheetMessage').textContent = `“${member.message}”`;
-    updateMemberLikeUI();
-    stage.classList.add('is-revealed');
-    sheet.setAttribute('aria-hidden', 'false');
-  }
-
-  function renderDeptSlide() {
-    const dept = state.activeDept;
-    if (!dept) return;
-    const slides = dept.slides;
-    const slide = slides[state.activeSlideIdx];
-    if (!slide) return;
-
-    closePersonSheet();
-
-    // Prevent ghosting of previous department photo
-    const img = document.getElementById('igSlideImg');
-    img.style.opacity = '0';
-    img.onload = () => {
-      img.style.opacity = '1';
-    };
-    img.src = slide.img;
-    img.alt = dept.title;
-    if (img.complete && img.naturalWidth > 0) {
-      img.style.opacity = '1';
-    }
-
-    // Invisible full-body hitboxes directly over each person
-    const hotspotsLayer = document.getElementById('igHotspotsLayer');
-    hotspotsLayer.innerHTML = '';
-    slide.members.forEach((m) => {
-      const spot = document.createElement('button');
-      spot.type = 'button';
-      spot.className = 'person-hotspot';
-      spot.style.left = `${m.x}%`;
-      spot.style.top = `${m.y}%`;
-      spot.style.width = `${m.w || 26}%`;
-      spot.style.height = `${m.h || 62}%`;
-      spot.setAttribute('aria-label', `Baca pesan untuk ${m.name}`);
-      spot.addEventListener('click', (e) => {
-        e.stopPropagation();
-        showPersonSheet(m);
-      });
-      hotspotsLayer.appendChild(spot);
-    });
-
-    const badge = document.getElementById('igSlideBadge');
-    const prevArrow = document.getElementById('igSlidePrev');
-    const nextArrow = document.getElementById('igSlideNext');
-    const dotsWrap = document.getElementById('igCarouselDots');
-
-    if (slides.length > 1) {
-      badge.style.display = 'inline-block';
-      badge.textContent = `${state.activeSlideIdx + 1}/${slides.length}`;
-      prevArrow.style.display = 'grid';
-      nextArrow.style.display = 'grid';
-      dotsWrap.innerHTML = slides
-        .map((_, idx) => `<span class="ig-dot${idx === state.activeSlideIdx ? ' is-active' : ''}"></span>`)
-        .join('');
-    } else {
-      badge.style.display = 'none';
-      prevArrow.style.display = 'none';
-      nextArrow.style.display = 'none';
-      dotsWrap.innerHTML = '';
-    }
-  }
-
-  function openDeptDialog(dept) {
-    SOUND.playSparkle();
-    state.activeDept = dept;
-    state.activeSlideIdx = 0;
-
-    state.igOpenedDepts.add(dept.id || dept.title);
-    const unlockBtn = document.getElementById('btnToWrapped');
-    if (state.igOpenedDepts.size >= 2 && unlockBtn && unlockBtn.classList.contains('is-locked')) {
-      unlockBtn.classList.remove('is-locked');
-      if (hasGSAP && !prefersReducedMotion) {
-        gsap.fromTo(unlockBtn, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' });
-      }
-    }
-
-    document.getElementById('deptDialogSub').textContent = dept.title;
-    updateDeptLikeUI(dept);
-    document.getElementById('deptCaption').textContent = dept.caption;
-    document.getElementById('igDateLine').textContent = dept.date || '12 Agustus';
-
-    renderDeptSlide();
-    document.getElementById('deptDialog').showModal();
-  }
+  let openMediaLightbox = () => {};
 
   function setupDialogDismiss(dlg, closeBtn) {
+    if (!dlg || !closeBtn) return;
     closeBtn.addEventListener('click', () => {
       SOUND.playSoftClick();
       dlg.close();
@@ -1511,137 +789,354 @@
     });
   }
 
-  function initPhaseInstagram() {
-    renderInstagramGrid();
+  function initSharedLightbox() {
+    const dlg = document.getElementById('closingLightbox');
+    const mediaBox = document.getElementById('closingLightboxMedia');
+    const metaEl = document.getElementById('closingLightboxMeta');
+    const capEl = document.getElementById('closingLightboxCaption');
+    const prevBtn = document.getElementById('closingLightboxPrev');
+    const nextBtn = document.getElementById('closingLightboxNext');
+    const closeBtn = document.getElementById('closingLightboxClose');
+    const stageEl = document.getElementById('closingLightboxStage');
+    if (!dlg || !mediaBox) return;
 
-    const deptDialog = document.getElementById('deptDialog');
-    const infoDialog = document.getElementById('infoDialog');
-    setupDialogDismiss(deptDialog, document.getElementById('deptDialogClose'));
-    setupDialogDismiss(infoDialog, document.getElementById('infoDialogClose'));
-
-    deptDialog.addEventListener('close', () => {
-      const img = document.getElementById('igSlideImg');
-      if (img) {
-        img.style.opacity = '0';
-        img.removeAttribute('src');
+    const stopActiveLightboxMedia = () => {
+      const vid = mediaBox.querySelector('video');
+      if (vid) {
+        vid.pause();
+        vid.removeAttribute('src');
       }
-      closePersonSheet();
-    });
-
-    document.getElementById('igPersonSheetClose').addEventListener('click', (e) => {
-      e.stopPropagation();
-      SOUND.playSoftClick();
-      closePersonSheet();
-    });
-
-    document.getElementById('igSlideStage').addEventListener('click', (e) => {
-      const stage = document.getElementById('igSlideStage');
-      if (stage.classList.contains('is-revealed') && !e.target.closest('#igPersonSheet')) {
-        closePersonSheet();
-      }
-    });
-
-    const igLikeBtn = document.getElementById('igLikeBtn');
-    if (igLikeBtn) {
-      igLikeBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (!state.activeDept) return;
-        const id = state.activeDept.id;
-        const nextLiked = !state.likedDepts[id];
-        state.likedDepts[id] = nextLiked;
-        if (nextLiked) SOUND.playSparkle();
-        else SOUND.playSoftClick();
-        updateDeptLikeUI(state.activeDept);
-        if (hasGSAP && !prefersReducedMotion) {
-          gsap.fromTo(igLikeBtn, { scale: 0.78 }, { scale: 1.25, duration: 0.16, yoyo: true, repeat: 1, ease: 'back.out(2)' });
-        }
-      });
-    }
-
-    const sheetLikeBtn = document.getElementById('igSheetLikeBtn');
-    if (sheetLikeBtn) {
-      sheetLikeBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (!state.activeMemberKey) return;
-        const nextLiked = !state.likedMembers[state.activeMemberKey];
-        state.likedMembers[state.activeMemberKey] = nextLiked;
-        if (nextLiked) SOUND.playSparkle();
-        else SOUND.playSoftClick();
-        updateMemberLikeUI();
-        if (hasGSAP && !prefersReducedMotion) {
-          gsap.fromTo(sheetLikeBtn, { scale: 0.78 }, { scale: 1.3, duration: 0.15, yoyo: true, repeat: 1 });
-        }
-      });
-    }
-
-    document.querySelectorAll('.ig-quick-emoji').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const emoji = btn.dataset.emoji || '❤️';
-        SOUND.playSparkle();
-        spawnIgEmojiReaction(emoji);
-        if (hasGSAP && !prefersReducedMotion) {
-          gsap.fromTo(btn, { y: 0, scale: 1 }, { y: -8, scale: 1.35, duration: 0.16, yoyo: true, repeat: 1, ease: 'power2.out' });
-        }
-      });
-    });
-
-    const stepSlide = (dir) => {
-      if (!state.activeDept || state.activeDept.slides.length <= 1) return;
-      SOUND.playSoftClick();
-      const len = state.activeDept.slides.length;
-      state.activeSlideIdx = (state.activeSlideIdx + dir + len) % len;
-      renderDeptSlide();
+      mediaBox.innerHTML = '';
+      if (SOUND && SOUND.restoreBGM) SOUND.restoreBGM();
     };
 
-    document.getElementById('igSlidePrev').addEventListener('click', (e) => {
-      e.stopPropagation();
-      stepSlide(-1);
-    });
-    document.getElementById('igSlideNext').addEventListener('click', (e) => {
-      e.stopPropagation();
-      stepSlide(1);
-    });
+    const renderLightboxItem = () => {
+      const items = state.lightboxItems || [];
+      if (items.length === 0) return;
 
-    let igStartX = 0;
-    const mediaEl = document.getElementById('igPostMedia');
-    mediaEl.addEventListener('pointerdown', (e) => {
-      igStartX = e.clientX;
-    });
-    mediaEl.addEventListener('pointerup', (e) => {
-      const dx = e.clientX - igStartX;
-      if (Math.abs(dx) > 48) {
-        stepSlide(dx < 0 ? 1 : -1);
-      }
-    });
+      const safeIdx = ((state.lightboxItemIdx % items.length) + items.length) % items.length;
+      state.lightboxItemIdx = safeIdx;
+      const item = items[safeIdx];
 
-    document.getElementById('btnToWrapped').addEventListener('click', async () => {
-      SOUND.playSparkle();
-      state.wrappedIdx = 0;
-      state.wrappedPaused = false;
+      stopActiveLightboxMedia();
 
-      const curtain = document.getElementById('wrappedTransitionCurtain');
-      if (curtain && hasGSAP && !prefersReducedMotion) {
-        curtain.classList.add('is-visible');
-        curtain.setAttribute('aria-hidden', 'false');
-        gsap.set(curtain, { yPercent: -100, opacity: 1 });
-        await new Promise((res) =>
-          gsap.to(curtain, { yPercent: 0, duration: 0.56, ease: 'power3.inOut', onComplete: res })
-        );
-        switchPhase('phaseWrapped');
-        renderWrappedSlide();
-        await delay(460);
-        await new Promise((res) =>
-          gsap.to(curtain, { yPercent: 100, duration: 0.62, ease: 'power3.inOut', onComplete: res })
-        );
-        curtain.classList.remove('is-visible');
-        curtain.setAttribute('aria-hidden', 'true');
-        gsap.set(curtain, { clearProps: 'all' });
+      if (metaEl) metaEl.textContent = `${state.lightboxLabel} | ${safeIdx + 1} / ${items.length}`;
+      if (capEl) capEl.textContent = item.caption || '';
+
+      const hasMultiple = items.length > 1;
+      if (prevBtn) prevBtn.style.display = hasMultiple ? 'grid' : 'none';
+      if (nextBtn) nextBtn.style.display = hasMultiple ? 'grid' : 'none';
+
+      const isVideo = item.type === 'video' || /\.(mp4|webm|mov)(\?.*)?$/i.test(String(item.src || ''));
+      if (isVideo) {
+        const video = document.createElement('video');
+        video.src = item.src;
+        if (item.poster) video.poster = item.poster;
+        video.controls = true;
+        video.playsInline = true;
+        video.autoplay = true;
+        video.addEventListener('play', () => {
+          if (SOUND && SOUND.duckBGM) SOUND.duckBGM(0.08);
+        });
+        video.addEventListener('pause', () => {
+          if (SOUND && SOUND.restoreBGM) SOUND.restoreBGM();
+        });
+        video.addEventListener('ended', () => {
+          if (SOUND && SOUND.restoreBGM) SOUND.restoreBGM();
+        });
+        mediaBox.appendChild(video);
       } else {
-        switchPhase('phaseWrapped');
-        renderWrappedSlide();
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.alt = item.caption || state.lightboxLabel;
+        mediaBox.appendChild(img);
+      }
+    };
+
+    openMediaLightbox = (label, items, startIdx = 0) => {
+      if (!Array.isArray(items) || items.length === 0) return;
+      SOUND.playSoftClick();
+      state.lightboxLabel = label || 'Dokumentasi';
+      state.lightboxItems = items;
+      state.lightboxItemIdx = startIdx;
+      renderLightboxItem();
+      if (!dlg.open) dlg.showModal();
+    };
+
+    const closeLightbox = () => {
+      stopActiveLightboxMedia();
+      if (dlg.open) dlg.close();
+    };
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        SOUND.playSoftClick();
+        state.lightboxItemIdx -= 1;
+        renderLightboxItem();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        SOUND.playSoftClick();
+        state.lightboxItemIdx += 1;
+        renderLightboxItem();
+      });
+    }
+    if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+
+    dlg.addEventListener('close', stopActiveLightboxMedia);
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) closeLightbox();
+    });
+    dlg.addEventListener('keydown', (e) => {
+      if (!dlg.open) return;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        state.lightboxItemIdx -= 1;
+        renderLightboxItem();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        state.lightboxItemIdx += 1;
+        renderLightboxItem();
       }
     });
+
+    if (stageEl) {
+      let touchStartX = null;
+      stageEl.addEventListener('pointerdown', (e) => {
+        touchStartX = e.clientX;
+      });
+      stageEl.addEventListener('pointerup', (e) => {
+        if (touchStartX === null) return;
+        const dx = e.clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 42 && state.lightboxItems.length > 1) {
+          SOUND.playSoftClick();
+          state.lightboxItemIdx += dx < 0 ? 1 : -1;
+          renderLightboxItem();
+        }
+      });
+    }
+  }
+
+  /* ---------------------------------------------------------
+     PHASE 3: GUIDED SCROLL SCRAPBOOK (OPTION A)
+     --------------------------------------------------------- */
+  let journeyObserver = null;
+
+  function buildJourneyScrapbook() {
+    if (state.journeyBuilt) return;
+    const entriesWrap = document.getElementById('journeyEntries');
+    if (!entriesWrap || !DATA || !Array.isArray(DATA.timelineEvents)) return;
+
+    state.journeyBuilt = true;
+    entriesWrap.innerHTML = '';
+    const tilts = [-1.4, 1.2, -0.9, 1.0];
+
+    DATA.timelineEvents.forEach((ev, idx) => {
+      const article = document.createElement('article');
+      article.className = idx === 0 ? 'journey-entry is-revealed' : 'journey-entry';
+      article.dataset.idx = String(idx);
+      article.dataset.date = ev.dateLabel || '';
+
+      const node = document.createElement('span');
+      node.className = 'journey-node';
+      node.setAttribute('aria-hidden', 'true');
+
+      const head = document.createElement('header');
+      head.className = 'journey-entry-head';
+      const dateEl = document.createElement('span');
+      dateEl.className = 'journey-entry-date';
+      dateEl.textContent = `${String(idx + 1).padStart(2, '0')} | ${ev.dateLabel}`;
+      const titleEl = document.createElement('h2');
+      titleEl.className = 'journey-entry-title';
+      titleEl.textContent = ev.title;
+      head.appendChild(dateEl);
+      head.appendChild(titleEl);
+
+      const photos = Array.isArray(ev.photos) ? ev.photos : [];
+      const lightboxItems = photos.map((item) => {
+        const isObj = item && typeof item === 'object';
+        const src = isObj ? item.src : item;
+        const isVideo = (isObj && item.type === 'video') || /\.(mp4|webm|mov)(\?.*)?$/i.test(String(src || ''));
+        return {
+          type: isVideo ? 'video' : 'image',
+          src,
+          poster: isObj ? item.poster : undefined,
+          caption: (isObj && item.caption) || ev.shortNote || ev.caption || ev.title
+        };
+      });
+
+      const collage = document.createElement('div');
+      const countClass = photos.length === 2 ? 'count-2' : photos.length === 3 ? 'count-3' : 'count-4';
+      collage.className = `journey-collage ${countClass}`;
+
+      lightboxItems.forEach((item, pi) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'journey-photo-btn';
+        btn.style.setProperty('--tilt', `${tilts[(pi + idx) % tilts.length]}deg`);
+        btn.setAttribute('aria-label', `Perbesar foto ${ev.title} (${pi + 1}/${lightboxItems.length})`);
+
+        const frame = document.createElement('div');
+        frame.className = 'journey-photo-frame';
+
+        if (item.type === 'video') {
+          const vid = document.createElement('video');
+          vid.src = item.src;
+          if (item.poster) vid.poster = item.poster;
+          vid.muted = true;
+          vid.loop = true;
+          vid.playsInline = true;
+          vid.preload = 'metadata';
+          frame.appendChild(vid);
+        } else {
+          const img = document.createElement('img');
+          img.src = item.src;
+          img.alt = ev.title;
+          img.decoding = 'async';
+          frame.appendChild(img);
+        }
+
+        btn.appendChild(frame);
+        btn.addEventListener('click', () => openMediaLightbox(ev.title, lightboxItems, pi));
+        collage.appendChild(btn);
+      });
+
+      const story = document.createElement('div');
+      story.className = 'journey-story';
+      if (ev.shortNote) {
+        const quote = document.createElement('p');
+        quote.className = 'journey-pullquote';
+        quote.textContent = `“${ev.shortNote}”`;
+        story.appendChild(quote);
+      }
+      if (ev.caption) {
+        const cap = document.createElement('p');
+        cap.className = 'journey-caption';
+        cap.textContent = ev.caption;
+        story.appendChild(cap);
+      }
+
+      article.appendChild(node);
+      article.appendChild(head);
+      article.appendChild(collage);
+      article.appendChild(story);
+      entriesWrap.appendChild(article);
+    });
+  }
+
+  function updateJourneyScrollProgress() {
+    if (state.currentPhase !== 'phaseFilm') return;
+    const progressBar = document.getElementById('filmProgressBar');
+    const railFill = document.getElementById('journeyRailFill');
+    const timeline = document.getElementById('journeyTimeline');
+
+    const docMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const overallProgress = Math.max(0, Math.min(1, window.scrollY / docMax));
+    if (progressBar) {
+      progressBar.style.transform = `scaleX(${overallProgress.toFixed(4)})`;
+    }
+
+    if (timeline && railFill) {
+      const rect = timeline.getBoundingClientRect();
+      const anchorY = window.innerHeight * 0.55;
+      const railProgress = Math.max(0, Math.min(1, (anchorY - rect.top) / Math.max(1, rect.height)));
+      railFill.style.transform = `scaleY(${railProgress.toFixed(4)})`;
+    }
+  }
+
+  function attachJourneyObservers() {
+    const entries = document.querySelectorAll('#journeyEntries .journey-entry');
+    const counterEl = document.getElementById('filmCounter');
+    const total = entries.length || 15;
+
+    if (journeyObserver) {
+      journeyObserver.disconnect();
+      journeyObserver = null;
+    }
+
+    if ('IntersectionObserver' in window) {
+      journeyObserver = new IntersectionObserver(
+        (obsEntries) => {
+          obsEntries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            el.classList.add('is-revealed');
+            const idx = Number(el.dataset.idx || 0);
+            const dateLabel = (el.dataset.date || '').toUpperCase();
+            if (counterEl && state.currentPhase === 'phaseFilm') {
+              counterEl.textContent = `${dateLabel} | ${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+            }
+          });
+        },
+        { threshold: 0.14, rootMargin: '0px 0px -8% 0px' }
+      );
+      entries.forEach((el) => journeyObserver.observe(el));
+    } else {
+      entries.forEach((el) => el.classList.add('is-revealed'));
+    }
+
+    updateJourneyScrollProgress();
+  }
+
+  function startJourneyPhase() {
+    buildJourneyScrapbook();
+    switchPhase('phaseFilm', { skipTransition: true });
+    const firstEv = DATA && DATA.timelineEvents && DATA.timelineEvents[0];
+    const counterEl = document.getElementById('filmCounter');
+    if (counterEl && firstEv) {
+      counterEl.textContent = `${String(firstEv.dateLabel).toUpperCase()} | 01 / ${String(DATA.timelineEvents.length).padStart(2, '0')}`;
+    }
+    requestAnimationFrame(() => attachJourneyObservers());
+  }
+
+  async function startWrappedTransition() {
+    SOUND.playSparkle();
+    state.wrappedIdx = 0;
+    state.wrappedPaused = false;
+
+    const curtain = document.getElementById('wrappedTransitionCurtain');
+    if (curtain && hasGSAP && !prefersReducedMotion) {
+      curtain.classList.add('is-visible');
+      curtain.setAttribute('aria-hidden', 'false');
+      gsap.set(curtain, { yPercent: -100, opacity: 1 });
+      await new Promise((res) =>
+        gsap.to(curtain, { yPercent: 0, duration: 0.56, ease: 'power3.inOut', onComplete: res })
+      );
+      switchPhase('phaseWrapped', { skipTransition: true });
+      renderWrappedSlide();
+      await delay(460);
+      await new Promise((res) =>
+        gsap.to(curtain, { yPercent: 100, duration: 0.62, ease: 'power3.inOut', onComplete: res })
+      );
+      curtain.classList.remove('is-visible');
+      curtain.setAttribute('aria-hidden', 'true');
+      gsap.set(curtain, { clearProps: 'all' });
+    } else {
+      switchPhase('phaseWrapped', { skipTransition: true });
+      renderWrappedSlide();
+    }
+  }
+
+  function initPhaseFilm() {
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (state.currentPhase !== 'phaseFilm' || state.journeyScrollRAF) return;
+        state.journeyScrollRAF = requestAnimationFrame(() => {
+          state.journeyScrollRAF = null;
+          updateJourneyScrollProgress();
+        });
+      },
+      { passive: true }
+    );
+
+    const skipBtn = document.getElementById('btnSkipJourneyToWrapped');
+    if (skipBtn) skipBtn.addEventListener('click', startWrappedTransition);
+
+    const toWrappedBtn = document.getElementById('btnToWrapped');
+    if (toWrappedBtn) toWrappedBtn.addEventListener('click', startWrappedTransition);
   }
 
   /* ---------------------------------------------------------
@@ -2139,92 +1634,6 @@
       <h2 class="wrapped-giant-title ${s.featured ? 'is-gold' : ''}">${s.name}</h2>
       <p class="wrapped-desc-line">${s.desc}</p>
     `;
-  }
-
-  function spawnIgEmojiReaction(emoji) {
-    const stage = document.getElementById('igReactionStage');
-    if (!stage) return;
-
-    const cfgMap = {
-      '🔥': {
-        chars: ['🔥', '✨', '🔥', '🧡'],
-        glow: 'radial-gradient(circle at 50% 62%, rgba(244, 159, 42, 0.34), transparent 72%)',
-        drift: 85,
-        rise: 330
-      },
-      '❤️': {
-        chars: ['❤️', '🧡', '💖', '❤️'],
-        glow: 'radial-gradient(circle at 50% 62%, rgba(255, 76, 108, 0.28), transparent 72%)',
-        drift: 70,
-        rise: 310
-      },
-      '🙌': {
-        chars: ['🙌', '🌟', '✨', '🙌'],
-        glow: 'radial-gradient(circle at 50% 60%, rgba(255, 210, 124, 0.3), transparent 72%)',
-        drift: 110,
-        rise: 320
-      },
-      '👏': {
-        chars: ['👏', '✨', '👏', '💫'],
-        glow: 'radial-gradient(circle at 50% 60%, rgba(106, 169, 233, 0.26), transparent 72%)',
-        drift: 95,
-        rise: 295
-      },
-      '🥺': {
-        chars: ['🥺', '💙', '✨', '🫶'],
-        glow: 'radial-gradient(circle at 50% 60%, rgba(106, 169, 233, 0.28), transparent 72%)',
-        drift: 60,
-        rise: 275
-      }
-    };
-    const cfg = cfgMap[emoji] || cfgMap['❤️'];
-
-    const glow = document.createElement('div');
-    glow.className = 'ig-reaction-glow';
-    glow.style.background = cfg.glow;
-    stage.appendChild(glow);
-    if (hasGSAP && !prefersReducedMotion) {
-      gsap.fromTo(glow, { opacity: 0 }, { opacity: 1, duration: 0.22, yoyo: true, repeat: 1, ease: 'power2.out', onComplete: () => glow.remove() });
-    } else {
-      setTimeout(() => glow.remove(), 450);
-    }
-
-    const count = 14;
-    for (let i = 0; i < count; i++) {
-      const p = document.createElement('span');
-      p.className = 'ig-reaction-particle';
-      p.textContent = cfg.chars[i % cfg.chars.length];
-      p.style.left = `${10 + Math.random() * 80}%`;
-      stage.appendChild(p);
-
-      if (hasGSAP && !prefersReducedMotion) {
-        const delaySec = i * 0.04;
-        const dx = (Math.random() - 0.5) * cfg.drift;
-        const dy = -(cfg.rise * (0.65 + Math.random() * 0.4));
-        const rot = (Math.random() - 0.5) * 44;
-        gsap.fromTo(
-          p,
-          { y: 10, x: 0, scale: 0.45, opacity: 0, rotation: rot * 0.4 },
-          {
-            y: dy,
-            x: dx,
-            scale: 1.05 + Math.random() * 0.45,
-            opacity: 0,
-            rotation: rot,
-            duration: 1.05 + Math.random() * 0.45,
-            delay: delaySec,
-            ease: 'power2.out',
-            keyframes: [
-              { opacity: 1, scale: 1.25, duration: 0.22 },
-              { y: dy, x: dx, scale: 0.85, opacity: 0, duration: 0.95 }
-            ],
-            onComplete: () => p.remove()
-          }
-        );
-      } else {
-        setTimeout(() => p.remove(), 700);
-      }
-    }
   }
 
   function renderSuspenseBeat(stage, s, formatWords) {
@@ -2787,12 +2196,46 @@
     } catch {}
   }
 
-  function renderClosingCredits() {
-    const grid = document.getElementById('closingCreditsGrid');
-    if (!grid || !DATA || !Array.isArray(DATA.cabinetPosts)) return;
+  function stopCreditsAutoRoll() {
+    state.creditsRolling = false;
+    if (state.creditsRollRAF) {
+      cancelAnimationFrame(state.creditsRollRAF);
+      state.creditsRollRAF = null;
+    }
+    const btn = document.getElementById('toggleCreditsRollBtn');
+    if (btn) {
+      btn.classList.remove('is-rolling');
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = 'Putar Gulungan Kredit';
+    }
+  }
 
-    grid.innerHTML = '';
+  function openMemberNoteDialog(divTitle, member) {
+    const dlg = document.getElementById('memberNoteDialog');
+    if (!dlg || !member) return;
+    SOUND.playSparkle();
+    stopCreditsAutoRoll();
+    const divEl = document.getElementById('memberNoteDiv');
+    const nameEl = document.getElementById('memberNoteName');
+    const roleEl = document.getElementById('memberNoteRole');
+    const bodyEl = document.getElementById('memberNoteBody');
+    if (divEl) divEl.textContent = divTitle || 'Kabinet Muharrik';
+    if (nameEl) nameEl.textContent = member.name || '';
+    if (roleEl) roleEl.textContent = member.role || divTitle || '';
+    if (bodyEl) bodyEl.textContent = member.message ? `“${member.message}”` : 'Terima kasih telah berjuang bersama Kabinet Muharrik 2026.';
+    if (!dlg.open) dlg.showModal();
+  }
+
+  function renderClosingCredits() {
+    const rollEl = document.getElementById('closingCreditsRoll');
+    if (!rollEl || !DATA || !Array.isArray(DATA.cabinetPosts)) return;
+
+    rollEl.innerHTML = '';
     const deptPosts = DATA.cabinetPosts.filter((p) => p && p.type !== 'info');
+
+    const pimpinanIds = new Set(['ketum', 'koor-akhwat', 'sekjen']);
+    const groups = [];
+    const pimpinanMembers = [];
 
     deptPosts.forEach((post) => {
       const seen = new Set();
@@ -2803,41 +2246,146 @@
           s.members.forEach((m) => {
             if (!m || !m.name || seen.has(m.name)) return;
             seen.add(m.name);
-            members.push(m);
+            members.push({ ...m, divLabel: post.title });
           });
         });
       }
       if (members.length === 0) return;
 
-      const groupEl = document.createElement('article');
-      groupEl.className = 'credit-group';
+      if (pimpinanIds.has(post.id)) {
+        pimpinanMembers.push(...members);
+      } else {
+        groups.push({ title: post.title, members });
+      }
+    });
+
+    if (pimpinanMembers.length > 0) {
+      groups.unshift({ title: 'Pimpinan Utama', members: pimpinanMembers });
+    }
+
+    const interludes = [
+      { src: 'assets/dokum/raker-1.jpg', cap: 'Berawal dari satu ruangan penuh mimpi.', orn: 'assets/brand/element-2.png', tilt: '-1.8deg' },
+      { src: 'assets/dokum/dauroh-1.jpg', cap: 'Lelah yang akhirnya meluruhkan rasa canggung.', orn: 'assets/brand/element-3.png', tilt: '1.6deg' },
+      { src: 'assets/dokum/open-house-1.jpg', cap: 'Pintu yang selalu terbuka bagi yang ingin pulang.', orn: 'assets/brand/element-2.png', tilt: '-1.4deg' },
+      { src: 'assets/dokum/rihlah-1.jpg', cap: 'Menepi sebentar, tertawa tanpa beban.', orn: 'assets/brand/element-3.png', tilt: '1.8deg' },
+      { src: 'assets/dokum/mabit-1.jpg', cap: 'Malam hening yang merangkum rasa syukur.', orn: 'assets/brand/element-2.png', tilt: '-1.2deg' }
+    ];
+
+    groups.forEach((group, gIdx) => {
+      const block = document.createElement('div');
+      block.className = 'cinema-dept-block';
 
       const titleEl = document.createElement('h4');
-      titleEl.className = 'credit-group-title';
-      titleEl.textContent = post.title;
+      titleEl.className = 'cinema-dept-title';
+      titleEl.textContent = group.title;
 
       const listEl = document.createElement('div');
-      listEl.className = 'credit-names';
+      listEl.className = 'cinema-member-list';
 
-      members.forEach((m) => {
-        const pill = document.createElement('div');
-        pill.className = 'credit-pill';
+      group.members.forEach((m) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cinema-member-btn';
+        btn.setAttribute('aria-label', `Baca pesan terima kasih untuk ${m.name}`);
 
-        const nameEl = document.createElement('strong');
+        const nameEl = document.createElement('span');
+        nameEl.className = 'cinema-member-name';
         nameEl.textContent = m.name;
 
         const roleEl = document.createElement('span');
-        roleEl.className = 'credit-role';
-        roleEl.textContent = m.role || post.title;
+        roleEl.className = 'cinema-member-role';
+        roleEl.textContent = m.role || m.divLabel || group.title;
 
-        pill.appendChild(nameEl);
-        pill.appendChild(roleEl);
-        listEl.appendChild(pill);
+        const hintEl = document.createElement('span');
+        hintEl.className = 'cinema-member-hint';
+        hintEl.textContent = 'Ketuk untuk baca pesan';
+
+        btn.appendChild(nameEl);
+        btn.appendChild(roleEl);
+        btn.appendChild(hintEl);
+        btn.addEventListener('click', () => openMemberNoteDialog(m.divLabel || group.title, m));
+        listEl.appendChild(btn);
       });
 
-      groupEl.appendChild(titleEl);
-      groupEl.appendChild(listEl);
-      grid.appendChild(groupEl);
+      block.appendChild(titleEl);
+      block.appendChild(listEl);
+      rollEl.appendChild(block);
+
+      if ((gIdx + 1) % 2 === 0 && gIdx < groups.length - 1) {
+        const interludeData = interludes[Math.floor(gIdx / 2) % interludes.length];
+        const interlude = document.createElement('figure');
+        interlude.className = 'cinema-candid-interlude';
+        interlude.innerHTML = `
+          <img src="${interludeData.orn}" alt="" class="cinema-interlude-orn" aria-hidden="true">
+          <div class="cinema-interlude-frame" style="--tilt: ${interludeData.tilt}">
+            <img src="${interludeData.src}" alt="${interludeData.cap}" decoding="async">
+          </div>
+          <figcaption class="cinema-interlude-cap">${interludeData.cap}</figcaption>
+        `;
+        rollEl.appendChild(interlude);
+      }
+    });
+  }
+
+  function initCreditsAutoRoll() {
+    const btn = document.getElementById('toggleCreditsRollBtn');
+    const section = document.getElementById('closingCreditsSection');
+    const noteDlg = document.getElementById('memberNoteDialog');
+    const noteClose = document.getElementById('memberNoteClose');
+
+    setupDialogDismiss(noteDlg, noteClose);
+
+    if (!btn || !section) return;
+
+    let creditsCarryPx = 0;
+
+    const pauseOnManual = (e) => {
+      if (e && e.target && e.target.closest && e.target.closest('#toggleCreditsRollBtn')) return;
+      if (state.creditsRolling) {
+        stopCreditsAutoRoll();
+        btn.textContent = 'Lanjutkan Gulungan Kredit';
+      }
+    };
+
+    window.addEventListener('wheel', pauseOnManual, { passive: true });
+    window.addEventListener('touchstart', pauseOnManual, { passive: true });
+
+    const stepRoll = (ts) => {
+      if (!state.creditsRolling || state.currentPhase !== 'phaseClosing') {
+        stopCreditsAutoRoll();
+        return;
+      }
+      const dt = Math.min(0.05, (ts - state.creditsLastTs) / 1000);
+      state.creditsLastTs = ts;
+      creditsCarryPx += 46 * dt;
+      if (creditsCarryPx >= 1) {
+        const wholePx = Math.floor(creditsCarryPx);
+        creditsCarryPx -= wholePx;
+        window.scrollBy(0, wholePx);
+      }
+
+      const sectionBottom = section.getBoundingClientRect().bottom;
+      if (sectionBottom <= window.innerHeight * 0.65 || window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        stopCreditsAutoRoll();
+        return;
+      }
+      state.creditsRollRAF = requestAnimationFrame(stepRoll);
+    };
+
+    btn.addEventListener('click', () => {
+      SOUND.playSoftClick();
+      if (state.creditsRolling) {
+        stopCreditsAutoRoll();
+        btn.textContent = 'Lanjutkan Gulungan Kredit';
+      } else {
+        creditsCarryPx = 0;
+        state.creditsRolling = true;
+        state.creditsLastTs = performance.now();
+        btn.classList.add('is-rolling');
+        btn.setAttribute('aria-pressed', 'true');
+        btn.textContent = 'Jeda Gulungan Kredit';
+        state.creditsRollRAF = requestAnimationFrame(stepRoll);
+      }
     });
   }
 
@@ -2845,136 +2393,11 @@
     const tabsEl = document.getElementById('closingGalleryTabs');
     const subEl = document.getElementById('closingGallerySub');
     const gridEl = document.getElementById('closingGalleryGrid');
-    const dlg = document.getElementById('closingLightbox');
-    const mediaBox = document.getElementById('closingLightboxMedia');
-    const metaEl = document.getElementById('closingLightboxMeta');
-    const capEl = document.getElementById('closingLightboxCaption');
-    const prevBtn = document.getElementById('closingLightboxPrev');
-    const nextBtn = document.getElementById('closingLightboxNext');
-    const closeBtn = document.getElementById('closingLightboxClose');
-    const stageEl = document.getElementById('closingLightboxStage');
 
     const categories = (DATA && DATA.closingGallery) || [];
     if (!tabsEl || !gridEl || categories.length === 0) return;
 
     state.closingGalleryTab = categories[0].id;
-
-    const stopActiveLightboxMedia = () => {
-      if (mediaBox) {
-        const vid = mediaBox.querySelector('video');
-        if (vid) {
-          vid.pause();
-          vid.removeAttribute('src');
-        }
-        mediaBox.innerHTML = '';
-      }
-      if (SOUND && SOUND.restoreBGM) SOUND.restoreBGM();
-    };
-
-    const renderLightboxItem = () => {
-      const cat = categories[state.lightboxCatIdx] || categories[0];
-      const items = (cat && cat.items) || [];
-      if (items.length === 0 || !mediaBox) return;
-
-      const safeIdx = ((state.lightboxItemIdx % items.length) + items.length) % items.length;
-      state.lightboxItemIdx = safeIdx;
-      const item = items[safeIdx];
-
-      stopActiveLightboxMedia();
-
-      if (metaEl) metaEl.textContent = `${cat.label} | ${safeIdx + 1} / ${items.length}`;
-      if (capEl) capEl.textContent = item.caption || '';
-
-      const isVideo = item.type === 'video' || /\.(mp4|webm|mov)(\?.*)?$/i.test(String(item.src || ''));
-      if (isVideo) {
-        const video = document.createElement('video');
-        video.src = item.src;
-        if (item.poster) video.poster = item.poster;
-        video.controls = true;
-        video.playsInline = true;
-        video.autoplay = true;
-        video.addEventListener('play', () => {
-          if (SOUND && SOUND.duckBGM) SOUND.duckBGM(0.08);
-        });
-        video.addEventListener('pause', () => {
-          if (SOUND && SOUND.restoreBGM) SOUND.restoreBGM();
-        });
-        video.addEventListener('ended', () => {
-          if (SOUND && SOUND.restoreBGM) SOUND.restoreBGM();
-        });
-        mediaBox.appendChild(video);
-      } else {
-        const img = document.createElement('img');
-        img.src = item.src;
-        img.alt = item.caption || cat.label;
-        mediaBox.appendChild(img);
-      }
-    };
-
-    const openLightbox = (catIdx, itemIdx) => {
-      if (!dlg) return;
-      SOUND.playSoftClick();
-      state.lightboxCatIdx = catIdx;
-      state.lightboxItemIdx = itemIdx;
-      renderLightboxItem();
-      if (!dlg.open) dlg.showModal();
-    };
-
-    const closeLightbox = () => {
-      stopActiveLightboxMedia();
-      if (dlg && dlg.open) dlg.close();
-    };
-
-    if (prevBtn) {
-      prevBtn.addEventListener('click', () => {
-        SOUND.playSoftClick();
-        state.lightboxItemIdx -= 1;
-        renderLightboxItem();
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        SOUND.playSoftClick();
-        state.lightboxItemIdx += 1;
-        renderLightboxItem();
-      });
-    }
-    if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
-    if (dlg) {
-      dlg.addEventListener('close', stopActiveLightboxMedia);
-      dlg.addEventListener('click', (e) => {
-        if (e.target === dlg) closeLightbox();
-      });
-      dlg.addEventListener('keydown', (e) => {
-        if (!dlg.open) return;
-        if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          state.lightboxItemIdx -= 1;
-          renderLightboxItem();
-        } else if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          state.lightboxItemIdx += 1;
-          renderLightboxItem();
-        }
-      });
-    }
-
-    if (stageEl) {
-      let touchStartX = null;
-      stageEl.addEventListener('pointerdown', (e) => {
-        touchStartX = e.clientX;
-      });
-      stageEl.addEventListener('pointerup', (e) => {
-        if (touchStartX === null) return;
-        const dx = e.clientX - touchStartX;
-        touchStartX = null;
-        if (Math.abs(dx) > 42) {
-          SOUND.playSoftClick();
-          state.lightboxItemIdx += dx < 0 ? 1 : -1;
-          renderLightboxItem();
-        }
-      });
-    }
 
     const renderGalleryGrid = (catIdx) => {
       const cat = categories[catIdx] || categories[0];
@@ -2990,7 +2413,8 @@
       if (subEl) subEl.textContent = cat.subtitle || '';
       gridEl.innerHTML = '';
 
-      (cat.items || []).forEach((item, itemIdx) => {
+      const catItems = cat.items || [];
+      catItems.forEach((item, itemIdx) => {
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'gallery-card';
@@ -3033,7 +2457,7 @@
 
         card.appendChild(mediaWrap);
         card.appendChild(cap);
-        card.addEventListener('click', () => openLightbox(catIdx, itemIdx));
+        card.addEventListener('click', () => openMediaLightbox(cat.label, catItems, itemIdx));
         gridEl.appendChild(card);
       });
 
@@ -3125,6 +2549,7 @@
   function initPhaseClosing() {
     state.bubbleLikes = loadBubbleLikes();
     renderClosingCredits();
+    initCreditsAutoRoll();
     initClosingGallery();
     renderComments();
 
@@ -3177,7 +2602,7 @@
     startGlobalAssetPreload();
     initPhaseLetter();
     initPhaseFilm();
-    initPhaseInstagram();
+    initSharedLightbox();
     initPhaseWrapped();
     initPhaseClosing();
   });
