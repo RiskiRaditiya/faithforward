@@ -1,8 +1,8 @@
 /**
  * Main Application Logic for IMIP Wrapped 2026 | Kabinet Muharrik (V12)
  * Features: Fast progressive preloader, Venom ink-spread opening, cumulative 3D envelope
- * + SPM letter, melancholic-blue 4-Chapter Journey (Option B, zero scroll),
- * 11-slide Wrapped Recap, and Cinematic Rolling End-Credits + Bubble Guestbook.
+ * + SPM letter, 11-slide Wrapped Recap, and Unified 1-Scroll Winding Journey
+ * ("Jejak Cahaya" + 4-season sky crossfade) + Cinematic Rolling End-Credits + Guestbook.
  */
 
 (function () {
@@ -22,7 +22,6 @@
 
   const STORAGE_KEY = 'imip_muharrik_comments_v2';
   const BUBBLE_LIKES_KEY = 'imip_muharrik_bubble_likes_v1';
-  const CHAPTER_DURATION_MS = 12500;
   const STORY_DURATION_MS = 15000;
 
   const state = {
@@ -32,11 +31,9 @@
     assetsLoaded: 0,
     assetsTotal: 0,
     envAngle: 0,
-    chapterIdx: 0,
-    chapterTimerRAF: null,
-    chapterElapsed: 0,
-    chapterLastTick: 0,
-    chapterHoldPaused: false,
+    journeyBuilt: false,
+    journeyPathLen: 0,
+    journeyScrollRAF: null,
     wrappedIdx: 0,
     wrappedTimerRAF: null,
     wrappedElapsed: 0,
@@ -134,6 +131,9 @@
       urls.push(clean);
     };
 
+    addUrl('assets/brand/sky-dawn.jpg');
+    addUrl('assets/brand/sky-afternoon.jpg');
+    addUrl('assets/brand/sky-midnight.jpg');
     addUrl('assets/brand/element-2.png');
     addUrl('assets/brand/element-3.png');
 
@@ -785,7 +785,7 @@
         triggerLightFlash(220, 560);
         await delay(220);
       }
-      startJourneyPhase();
+      startWrappedTransition();
       if (hasGSAP) {
         if (paperEl) gsap.set(paperEl, { clearProps: 'opacity,y,scale' });
         if (ctaEl) gsap.set(ctaEl, { clearProps: 'opacity,y' });
@@ -940,381 +940,9 @@
   }
 
   /* ---------------------------------------------------------
-     PHASE 3: 4 BAB MUSIM PERJALANAN (OPTION B, ZERO SCROLL)
+     TRANSITION: LETTER -> WRAPPED
      --------------------------------------------------------- */
-  const JOURNEY_CHAPTERS = [
-    {
-      id: 'bab-1',
-      roman: 'Bab I',
-      kicker: 'BAB I | FEBRUARI - APRIL 2026',
-      title: 'Awal Mimpi & Hangatnya Ramadhan',
-      eventIds: ['raker', 'ramadhan', 'halal-bihalal'],
-      layout: 'layout-editorial',
-      backdrop: 'assets/brand/journey-header-still.jpg',
-      ornament: 'assets/brand/element-2.png',
-      scrim: 'linear-gradient(180deg, rgba(6, 15, 32, 0.84) 0%, rgba(10, 25, 52, 0.68) 50%, rgba(5, 11, 24, 0.94) 100%)',
-      heroPhotos: [
-        { src: 'assets/dokum/raker-1.jpg', label: 'Raker IMIP', tilt: '-1.5deg' },
-        { src: 'assets/dokum/ramadhan-1.jpg', label: 'Ramadhan', tilt: '1.3deg' },
-        { src: 'assets/dokum/ramadhan-3.jpg', label: "I'tikaf", tilt: '1.0deg' },
-        { src: 'assets/dokum/halal-bihalal-1.jpg', label: 'Halal Bi Halal', tilt: '-1.2deg' }
-      ],
-      quote: 'Masih sedikit canggung di awal, tapi penuh semangat menyatukan niat.',
-      narrative: 'Dari ruang Raker hingga berbagi takjil, qiyamul lail, dan saling memaafkan selepas Syawal. Di musim inilah barisan kita mulai terasa seperti rumah.'
-    },
-    {
-      id: 'bab-2',
-      roman: 'Bab II',
-      kicker: 'BAB II | MEI - JUNI 2026',
-      title: 'Bertumbuh & Saling Menguatkan',
-      eventIds: ['dauroh', 'qurmedia', 'stuban-unj'],
-      layout: 'layout-spotlight',
-      backdrop: 'assets/brand/scrapbook-night-bg.jpg',
-      ornament: 'assets/brand/element-3.png',
-      scrim: 'linear-gradient(180deg, rgba(7, 16, 34, 0.82) 0%, rgba(11, 27, 54, 0.68) 52%, rgba(5, 12, 26, 0.94) 100%)',
-      heroPhotos: [
-        { src: 'assets/dokum/dauroh-1.jpg', label: 'Dauroh 2026', tilt: '-0.8deg' },
-        { src: 'assets/dokum/dauroh-2.jpg', label: 'Kebersamaan', tilt: '1.4deg' },
-        { src: 'assets/dokum/qurmedia-1.jpg', label: 'Qurmedia', tilt: '-1.2deg' },
-        { src: 'assets/dokum/stuban-unj-1.jpg', label: 'Stuban UNJ', tilt: '1.1deg' }
-      ],
-      quote: 'Lelah tiga hari yang meruntuhkan rasa canggung menjadi saudara.',
-      narrative: 'Tengah periode mengajarkan kita turun tangan tanpa sekat jabatan. Dari Dauroh, terik kurban Qurmedia, hingga bertukar cerita lintas kampus.'
-    },
-    {
-      id: 'bab-3',
-      roman: 'Bab III',
-      kicker: 'BAB III | AGUSTUS - OKTOBER 2026',
-      title: 'Pintu Terbuka & Syiar Bersama',
-      eventIds: ['ukm-day', 'riyadoh', 'bebenah', 'open-house', 'gema-maulid', 'stuban-ikmi'],
-      layout: 'layout-asym',
-      backdrop: 'assets/brand/journey-header-still.jpg',
-      ornament: 'assets/brand/element-2.png',
-      scrim: 'linear-gradient(180deg, rgba(6, 14, 30, 0.84) 0%, rgba(12, 26, 52, 0.66) 48%, rgba(5, 11, 24, 0.94) 100%)',
-      heroPhotos: [
-        { src: 'assets/dokum/open-house-1.jpg', label: 'Open House', tilt: '-1.3deg' },
-        { src: 'assets/dokum/ukm-day-1.jpg', label: 'UKM Day', tilt: '1.2deg' },
-        { src: 'assets/dokum/bebenah-1.jpg', label: 'Bebenah', tilt: '-1.0deg' },
-        { src: 'assets/dokum/gema-maulid-1.jpg', label: 'Gema Maulid', tilt: '1.1deg' }
-      ],
-      quote: 'Pintu sekretariat terbuka lebar menyambut wajah-wajah baru.',
-      narrative: 'Musim paling riuh dan penuh senyum: menyapa mahasiswa baru di UKM Day, merawat rumah kita, tertawa saat Riyadoh, hingga syiar syahdu Gema Maulid.'
-    },
-    {
-      id: 'bab-4',
-      roman: 'Bab IV',
-      kicker: 'BAB IV | NOVEMBER 2026',
-      title: 'Puncak & Malam Penuh Syukur',
-      eventIds: ['imip-mengajar', 'rihlah', 'mabit'],
-      layout: 'layout-farewell',
-      backdrop: 'assets/brand/credits-still-divider.jpg',
-      ornament: 'assets/brand/element-3.png',
-      scrim: 'linear-gradient(180deg, rgba(5, 12, 28, 0.8) 0%, rgba(16, 26, 48, 0.68) 52%, rgba(5, 10, 22, 0.95) 100%)',
-      heroPhotos: [
-        { src: 'assets/dokum/rihlah-1.jpg', label: 'Rihlah 2026', tilt: '-1.4deg' },
-        { src: 'assets/dokum/imip-mengajar-1.jpg', label: 'IMIP Mengajar', tilt: '1.3deg' },
-        { src: 'assets/dokum/rihlah-2.jpg', label: 'Tawa Bersama', tilt: '0.9deg' },
-        { src: 'assets/dokum/mabit-1.jpg', label: 'MABIT Muharrik', tilt: '-1.1deg' }
-      ],
-      quote: 'Ada doa diam-diam agar kebersamaan ini jangan cepat berlalu.',
-      narrative: 'Menutup perjalanan dengan berbagi ilmu di IMIP Mengajar, melepas penat di Rihlah, dan malam hening MABIT yang merangkum seluruh rasa syukur.'
-    }
-  ];
-
-  function buildChapterAlbum(chapter) {
-    const eventsById = new Map();
-    if (DATA && Array.isArray(DATA.timelineEvents)) {
-      DATA.timelineEvents.forEach((ev) => {
-        if (ev && ev.id) eventsById.set(ev.id, ev);
-      });
-    }
-
-    const allPhotos = [];
-    const eventStartIdxMap = {};
-    const photoIndexBySrc = {};
-
-    (chapter.eventIds || []).forEach((id) => {
-      const ev = eventsById.get(id);
-      if (!ev || !Array.isArray(ev.photos)) return;
-      eventStartIdxMap[id] = allPhotos.length;
-      ev.photos.forEach((item) => {
-        const isObj = item && typeof item === 'object';
-        const src = isObj ? item.src : item;
-        if (!src) return;
-        const isVideo = (isObj && item.type === 'video') || /\.(mp4|webm|mov)(\?.*)?$/i.test(String(src));
-        const idx = allPhotos.length;
-        if (photoIndexBySrc[src] === undefined) photoIndexBySrc[src] = idx;
-        allPhotos.push({
-          type: isVideo ? 'video' : 'image',
-          src,
-          poster: isObj ? item.poster : undefined,
-          caption: (isObj && item.caption) || `${ev.title}: ${ev.shortNote || ev.caption || ''}`
-        });
-      });
-    });
-
-    return { allPhotos, eventStartIdxMap, photoIndexBySrc, eventsById };
-  }
-
-  function isChapterPaused() {
-    const dlg = document.getElementById('closingLightbox');
-    return Boolean(state.chapterHoldPaused || document.hidden || (dlg && dlg.open));
-  }
-
-  function stopChapterTimer() {
-    if (state.chapterTimerRAF) {
-      cancelAnimationFrame(state.chapterTimerRAF);
-      state.chapterTimerRAF = null;
-    }
-  }
-
-  function startChapterTimer() {
-    stopChapterTimer();
-    const total = JOURNEY_CHAPTERS.length;
-    state.chapterElapsed = 0;
-    state.chapterLastTick = performance.now();
-
-    const loop = (now) => {
-      if (state.currentPhase !== 'phaseFilm') {
-        stopChapterTimer();
-        return;
-      }
-
-      const dt = now - state.chapterLastTick;
-      state.chapterLastTick = now;
-
-      if (!isChapterPaused()) {
-        state.chapterElapsed += dt;
-        const pct = Math.min(100, (state.chapterElapsed / CHAPTER_DURATION_MS) * 100);
-        const fill = document.getElementById(`chapterFill${state.chapterIdx}`);
-        if (fill) fill.style.width = `${pct}%`;
-
-        if (state.chapterElapsed >= CHAPTER_DURATION_MS) {
-          if (state.chapterIdx < total - 1) {
-            renderJourneyChapter(state.chapterIdx + 1, 1);
-            return;
-          }
-          const nextBtn = document.getElementById('btnChapterNext');
-          if (nextBtn) nextBtn.classList.add('is-pulsing');
-          stopChapterTimer();
-          return;
-        }
-      }
-
-      state.chapterTimerRAF = requestAnimationFrame(loop);
-    };
-
-    state.chapterTimerRAF = requestAnimationFrame(loop);
-  }
-
-  function ensureChapterChrome() {
-    const barsEl = document.getElementById('chapterProgressBars');
-    const tabsEl = document.getElementById('chapterTabs');
-
-    if (barsEl && barsEl.children.length === 0) {
-      JOURNEY_CHAPTERS.forEach((_, idx) => {
-        const seg = document.createElement('div');
-        seg.className = 'chapter-prog-seg';
-        const fill = document.createElement('div');
-        fill.id = `chapterFill${idx}`;
-        fill.className = 'chapter-prog-fill';
-        seg.appendChild(fill);
-        barsEl.appendChild(seg);
-      });
-    }
-
-    if (tabsEl && tabsEl.children.length === 0) {
-      JOURNEY_CHAPTERS.forEach((ch, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'chapter-tab-btn';
-        btn.setAttribute('role', 'tab');
-        btn.setAttribute('aria-selected', 'false');
-        btn.textContent = ch.roman;
-        btn.addEventListener('click', () => {
-          if (idx === state.chapterIdx) return;
-          SOUND.playSoftClick();
-          renderJourneyChapter(idx, idx > state.chapterIdx ? 1 : -1);
-        });
-        tabsEl.appendChild(btn);
-      });
-    }
-  }
-
-  function createChapterPhotoButton(photo, idx, chapterTitle, album) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = idx % 2 === 1 ? 'chapter-photo-btn kb-alt' : 'chapter-photo-btn';
-    btn.style.setProperty('--tilt', photo.tilt || '0deg');
-    btn.setAttribute('aria-label', `Perbesar foto ${photo.label}`);
-
-    const frame = document.createElement('div');
-    frame.className = 'chapter-photo-frame';
-
-    const img = document.createElement('img');
-    img.src = photo.src;
-    img.alt = photo.label;
-    img.decoding = 'async';
-
-    const tag = document.createElement('span');
-    tag.className = 'chapter-photo-tag';
-    tag.textContent = photo.label;
-
-    frame.appendChild(img);
-    frame.appendChild(tag);
-    btn.appendChild(frame);
-
-    btn.addEventListener('click', () => {
-      const startIdx = album.photoIndexBySrc[photo.src] !== undefined ? album.photoIndexBySrc[photo.src] : 0;
-      openMediaLightbox(chapterTitle, album.allPhotos, startIdx);
-    });
-    return btn;
-  }
-
-  function renderJourneyChapter(idx, dir = 1) {
-    const total = JOURNEY_CHAPTERS.length;
-    const safeIdx = Math.max(0, Math.min(total - 1, idx));
-    state.chapterIdx = safeIdx;
-    state.chapterHoldPaused = false;
-
-    const ch = JOURNEY_CHAPTERS[safeIdx];
-    const stage = document.getElementById('chapterStage');
-    const bgImg = document.getElementById('chapterBackdropImg');
-    const bgTint = document.getElementById('chapterBackdropTint');
-    const ornImg = document.getElementById('chapterOrnamentImg');
-    const prevBtn = document.getElementById('btnChapterPrev');
-    const nextBtn = document.getElementById('btnChapterNext');
-    const albumBtn = document.getElementById('btnChapterAlbum');
-    if (!stage || !ch) return;
-
-    ensureChapterChrome();
-
-    if (bgImg && bgImg.getAttribute('src') !== ch.backdrop) bgImg.src = ch.backdrop;
-    if (bgTint) bgTint.style.background = ch.scrim;
-    if (ornImg && ornImg.getAttribute('src') !== ch.ornament) ornImg.src = ch.ornament;
-
-    JOURNEY_CHAPTERS.forEach((_, i) => {
-      const fill = document.getElementById(`chapterFill${i}`);
-      if (fill) fill.style.width = i < safeIdx ? '100%' : '0%';
-    });
-
-    const tabsEl = document.getElementById('chapterTabs');
-    if (tabsEl) {
-      tabsEl.querySelectorAll('.chapter-tab-btn').forEach((tb, i) => {
-        const active = i === safeIdx;
-        tb.classList.toggle('is-active', active);
-        tb.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
-    }
-
-    const album = buildChapterAlbum(ch);
-
-    if (prevBtn) prevBtn.classList.toggle('is-hidden', safeIdx === 0);
-    if (albumBtn) {
-      albumBtn.textContent = `${album.allPhotos.length} Foto`;
-      albumBtn.onclick = () => openMediaLightbox(ch.title, album.allPhotos, 0);
-    }
-    if (nextBtn) {
-      nextBtn.classList.remove('is-pulsing');
-      const isLast = safeIdx === total - 1;
-      nextBtn.textContent = isLast ? 'Buka IMIP Wrapped 2026' : 'Bab Selanjutnya';
-      nextBtn.classList.toggle('is-climax-cta', isLast);
-      nextBtn.classList.toggle('is-primary', !isLast);
-    }
-
-    stage.innerHTML = '';
-
-    const head = document.createElement('header');
-    head.className = 'chapter-head';
-
-    const kicker = document.createElement('span');
-    kicker.className = 'chapter-kicker';
-    kicker.textContent = ch.kicker;
-
-    const title = document.createElement('h1');
-    title.className = 'chapter-title';
-    title.textContent = ch.title;
-
-    const chips = document.createElement('div');
-    chips.className = 'chapter-proker-chips';
-    ch.eventIds.forEach((evId) => {
-      const ev = album.eventsById.get(evId);
-      if (!ev) return;
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'chapter-proker-chip';
-      chip.textContent = ev.title;
-      chip.addEventListener('click', () => {
-        openMediaLightbox(ch.title, album.allPhotos, album.eventStartIdxMap[evId] || 0);
-      });
-      chips.appendChild(chip);
-    });
-
-    head.appendChild(kicker);
-    head.appendChild(title);
-    head.appendChild(chips);
-
-    const collage = document.createElement('div');
-    collage.className = `chapter-collage ${ch.layout}`;
-
-    if (ch.layout === 'layout-asym' && ch.heroPhotos.length >= 4) {
-      collage.appendChild(createChapterPhotoButton(ch.heroPhotos[0], 0, ch.title, album));
-      collage.appendChild(createChapterPhotoButton(ch.heroPhotos[1], 1, ch.title, album));
-      const subDuo = document.createElement('div');
-      subDuo.className = 'chapter-sub-duo';
-      subDuo.appendChild(createChapterPhotoButton(ch.heroPhotos[2], 2, ch.title, album));
-      subDuo.appendChild(createChapterPhotoButton(ch.heroPhotos[3], 3, ch.title, album));
-      collage.appendChild(subDuo);
-    } else {
-      ch.heroPhotos.forEach((p, pi) => {
-        collage.appendChild(createChapterPhotoButton(p, pi, ch.title, album));
-      });
-    }
-
-    const story = document.createElement('div');
-    story.className = 'chapter-story';
-
-    const quote = document.createElement('p');
-    quote.className = 'chapter-quote';
-    quote.textContent = `“${ch.quote}”`;
-
-    const narr = document.createElement('p');
-    narr.className = 'chapter-narrative';
-    narr.textContent = ch.narrative;
-
-    story.appendChild(quote);
-    story.appendChild(narr);
-
-    stage.appendChild(head);
-    stage.appendChild(collage);
-    stage.appendChild(story);
-
-    if (hasGSAP && !prefersReducedMotion) {
-      const photos = collage.querySelectorAll('.chapter-photo-btn');
-      gsap.fromTo(
-        [head, story],
-        { opacity: 0, x: dir * 24 },
-        { opacity: 1, x: 0, duration: 0.48, stagger: 0.08, ease: 'power3.out' }
-      );
-      gsap.fromTo(
-        photos,
-        { opacity: 0, y: 16, scale: 0.95 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.54, stagger: 0.07, delay: 0.06, ease: 'power2.out' }
-      );
-    }
-
-    startChapterTimer();
-  }
-
-  function startJourneyPhase() {
-    state.chapterIdx = 0;
-    switchPhase('phaseFilm', { skipTransition: true });
-    ensureChapterChrome();
-    renderJourneyChapter(0, 1);
-  }
-
   async function startWrappedTransition() {
-    stopChapterTimer();
     SOUND.playSparkle();
     state.wrappedIdx = 0;
     state.wrappedPaused = false;
@@ -1342,103 +970,322 @@
     }
   }
 
-  function initPhaseFilm() {
-    const skipBtn = document.getElementById('btnSkipJourneyToWrapped');
-    if (skipBtn) skipBtn.addEventListener('click', startWrappedTransition);
-
-    const prevBtn = document.getElementById('btnChapterPrev');
-    if (prevBtn) {
-      prevBtn.addEventListener('click', () => {
-        if (state.chapterIdx > 0) {
-          SOUND.playSoftClick();
-          renderJourneyChapter(state.chapterIdx - 1, -1);
-        }
-      });
+  /* ---------------------------------------------------------
+     UNIFIED 1-SCROLL WINDING JOURNEY ("JEJAK CAHAYA")
+     --------------------------------------------------------- */
+  const JOURNEY_SEASONS = {
+    0: {
+      badge: 'FAJAR',
+      kicker: 'MUSIM I | FEBRUARI - APRIL 2026',
+      title: 'Fajar Mimpi & Hangatnya Ramadhan',
+      sub: 'Dari ruangan masih sedikit canggung, hingga lelah yang dibagi berubah menjadi tenang.'
+    },
+    3: {
+      badge: 'SORE',
+      kicker: 'MUSIM II | MEI - JUNI 2026',
+      title: 'Runtuhnya Canggung, Lahirnya Saudara',
+      sub: 'Tengah periode mengajarkan kita turun tangan tanpa sekat jabatan.'
+    },
+    6: {
+      badge: 'SENJA',
+      kicker: 'MUSIM III | AGUSTUS - OKTOBER 2026',
+      title: 'Merawat Rumah & Menyalakan Syiar',
+      sub: 'Pintu sekretariat terbuka lebar menyambut wajah-wajah baru.'
+    },
+    12: {
+      badge: 'MALAM',
+      kicker: 'MUSIM IV | NOVEMBER 2026',
+      title: 'Malam Hening Penuh Syukur',
+      sub: 'Ada doa diam-diam agar kebersamaan ini jangan cepat berlalu.'
     }
+  };
 
-    const nextBtn = document.getElementById('btnChapterNext');
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        if (state.chapterIdx < JOURNEY_CHAPTERS.length - 1) {
-          SOUND.playSoftClick();
-          renderJourneyChapter(state.chapterIdx + 1, 1);
-        } else {
-          startWrappedTransition();
-        }
-      });
-    }
+  function getSeasonLabelForIdx(idx) {
+    if (idx >= 12) return 'MALAM';
+    if (idx >= 6) return 'SENJA';
+    if (idx >= 3) return 'SORE';
+    return 'FAJAR';
+  }
 
-    const stage = document.getElementById('chapterStage');
-    if (stage) {
-      let startX = null;
-      let startY = null;
-      let pointerOnBtn = false;
+  function buildJourneyWaypoints() {
+    if (state.journeyBuilt) return;
+    const container = document.getElementById('journeyWaypoints');
+    if (!container || !DATA || !Array.isArray(DATA.timelineEvents)) return;
 
-      stage.addEventListener('pointerdown', (e) => {
-        pointerOnBtn = Boolean(e.target && e.target.closest && e.target.closest('button'));
-        startX = e.clientX;
-        startY = e.clientY;
-        if (!pointerOnBtn) state.chapterHoldPaused = true;
-      });
+    state.journeyBuilt = true;
+    container.innerHTML = '';
 
-      const endGesture = (e) => {
-        state.chapterHoldPaused = false;
-        if (startX === null || pointerOnBtn) {
-          startX = null;
-          startY = null;
-          pointerOnBtn = false;
-          return;
-        }
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        startX = null;
-        startY = null;
-        pointerOnBtn = false;
+    const collageStyles = ['style-feature', 'style-polaroid', 'style-strip'];
+    const tilts = [-1.5, 1.3, -1.0, 1.1];
 
-        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
-          if (dx < 0) {
-            if (state.chapterIdx < JOURNEY_CHAPTERS.length - 1) {
-              SOUND.playSoftClick();
-              renderJourneyChapter(state.chapterIdx + 1, 1);
-            } else {
-              startWrappedTransition();
-            }
-          } else if (state.chapterIdx > 0) {
-            SOUND.playSoftClick();
-            renderJourneyChapter(state.chapterIdx - 1, -1);
-          }
-        }
-      };
-
-      stage.addEventListener('pointerup', endGesture);
-      stage.addEventListener('pointercancel', () => {
-        state.chapterHoldPaused = false;
-        startX = null;
-        startY = null;
-        pointerOnBtn = false;
-      });
-      stage.addEventListener('pointerleave', () => {
-        state.chapterHoldPaused = false;
-      });
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if (state.currentPhase !== 'phaseFilm') return;
-      const dlg = document.getElementById('closingLightbox');
-      if (dlg && dlg.open) return;
-      if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        if (state.chapterIdx < JOURNEY_CHAPTERS.length - 1) {
-          SOUND.playSoftClick();
-          renderJourneyChapter(state.chapterIdx + 1, 1);
-        } else {
-          startWrappedTransition();
-        }
-      } else if (e.key === 'ArrowLeft' && state.chapterIdx > 0) {
-        e.preventDefault();
-        SOUND.playSoftClick();
-        renderJourneyChapter(state.chapterIdx - 1, -1);
+    DATA.timelineEvents.forEach((ev, idx) => {
+      const season = JOURNEY_SEASONS[idx];
+      if (season) {
+        const interlude = document.createElement('div');
+        interlude.className = 'journey-season-interlude';
+        interlude.innerHTML = `
+          <span class="season-kicker">${season.kicker}</span>
+          <h4 class="season-title">${season.title}</h4>
+          <p class="season-sub">${season.sub}</p>
+        `;
+        container.appendChild(interlude);
       }
+
+      const sideClass = idx % 2 === 0 ? 'is-left' : 'is-right';
+      const styleClass = collageStyles[idx % collageStyles.length];
+
+      const wp = document.createElement('article');
+      wp.className = idx === 0 ? `journey-waypoint ${sideClass} is-revealed` : `journey-waypoint ${sideClass}`;
+      wp.dataset.idx = String(idx);
+      wp.dataset.date = ev.dateLabel || '';
+
+      const card = document.createElement('div');
+      card.className = 'waypoint-card';
+
+      const knot = document.createElement('span');
+      knot.className = 'waypoint-knot';
+      knot.setAttribute('aria-hidden', 'true');
+
+      const head = document.createElement('header');
+      head.className = 'waypoint-head';
+      const dateEl = document.createElement('span');
+      dateEl.className = 'waypoint-date';
+      dateEl.textContent = `${String(idx + 1).padStart(2, '0')} | ${ev.dateLabel}`;
+      const titleEl = document.createElement('h4');
+      titleEl.className = 'waypoint-title';
+      titleEl.textContent = ev.title;
+      head.appendChild(dateEl);
+      head.appendChild(titleEl);
+
+      const photos = Array.isArray(ev.photos) ? ev.photos : [];
+      const lightboxItems = photos.map((item) => {
+        const isObj = item && typeof item === 'object';
+        const src = isObj ? item.src : item;
+        const isVideo = (isObj && item.type === 'video') || /\.(mp4|webm|mov)(\?.*)?$/i.test(String(src || ''));
+        return {
+          type: isVideo ? 'video' : 'image',
+          src,
+          poster: isObj ? item.poster : undefined,
+          caption: (isObj && item.caption) || ev.shortNote || ev.caption || ev.title
+        };
+      });
+
+      const collage = document.createElement('div');
+      collage.className = `wp-collage ${styleClass}`;
+
+      lightboxItems.forEach((item, pi) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'wp-photo-btn';
+        btn.style.setProperty('--tilt', `${tilts[(pi + idx) % tilts.length]}deg`);
+        btn.setAttribute('aria-label', `Perbesar foto ${ev.title} (${pi + 1}/${lightboxItems.length})`);
+
+        const frame = document.createElement('div');
+        frame.className = 'wp-photo-frame';
+
+        if (item.type === 'video') {
+          const vid = document.createElement('video');
+          vid.src = item.src;
+          if (item.poster) vid.poster = item.poster;
+          vid.muted = true;
+          vid.loop = true;
+          vid.playsInline = true;
+          vid.preload = 'metadata';
+          frame.appendChild(vid);
+        } else {
+          const img = document.createElement('img');
+          img.src = item.src;
+          img.alt = ev.title;
+          img.decoding = 'async';
+          frame.appendChild(img);
+        }
+
+        btn.appendChild(frame);
+        btn.addEventListener('click', () => openMediaLightbox(ev.title, lightboxItems, pi));
+        collage.appendChild(btn);
+      });
+
+      card.appendChild(knot);
+      card.appendChild(head);
+      card.appendChild(collage);
+
+      if (ev.shortNote) {
+        const quote = document.createElement('p');
+        quote.className = 'waypoint-quote';
+        quote.textContent = `“${ev.shortNote}”`;
+        card.appendChild(quote);
+      }
+      if (ev.caption) {
+        const cap = document.createElement('p');
+        cap.className = 'waypoint-caption';
+        cap.textContent = ev.caption;
+        card.appendChild(cap);
+      }
+
+      wp.appendChild(card);
+      container.appendChild(wp);
+    });
+  }
+
+  function buildJourneySvgPath() {
+    const wrap = document.getElementById('journeyPathWrap');
+    const svg = document.getElementById('journeySvg');
+    const basePath = document.getElementById('journeyPathBase');
+    const glowPath = document.getElementById('journeyPathGlow');
+    const orb = document.getElementById('journeyTravelerOrb');
+    if (!wrap || !svg || !basePath || !glowPath) return;
+
+    const wrapRect = wrap.getBoundingClientRect();
+    if (wrapRect.width < 10 || wrapRect.height < 10) return;
+
+    const knots = wrap.querySelectorAll('.waypoint-knot');
+    if (knots.length === 0) return;
+
+    const w = wrapRect.width;
+    const h = wrapRect.height;
+    svg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
+
+    const pts = [];
+    pts.push({ x: w * 0.5, y: 8 });
+    knots.forEach((k) => {
+      const r = k.getBoundingClientRect();
+      pts.push({
+        x: r.left - wrapRect.left + r.width * 0.5,
+        y: r.top - wrapRect.top + r.height * 0.5
+      });
+    });
+    pts.push({ x: w * 0.5, y: h - 6 });
+
+    let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 1; i < pts.length; i++) {
+      const p0 = pts[i - 1];
+      const p1 = pts[i];
+      const midY = (p0.y + p1.y) * 0.5;
+      d += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+    }
+
+    basePath.setAttribute('d', d);
+    glowPath.setAttribute('d', d);
+
+    const totalLen = glowPath.getTotalLength();
+    state.journeyPathLen = totalLen;
+    glowPath.style.strokeDasharray = `${totalLen.toFixed(1)}`;
+    glowPath.style.strokeDashoffset = `${totalLen.toFixed(1)}`;
+
+    if (orb && totalLen > 0) {
+      const pStart = glowPath.getPointAtLength(0);
+      orb.style.transform = `translate3d(${pStart.x.toFixed(1)}px, ${pStart.y.toFixed(1)}px, 0)`;
+    }
+  }
+
+  function updateJourneyOnScroll() {
+    if (state.currentPhase !== 'phaseClosing') return;
+
+    const section = document.getElementById('journeyPathSection');
+    const wrap = document.getElementById('journeyPathWrap');
+    const glowPath = document.getElementById('journeyPathGlow');
+    const orb = document.getElementById('journeyTravelerOrb');
+    const hud = document.getElementById('journeyCompassHud');
+    const bar = document.getElementById('journeyProgressBar');
+    if (!wrap) return;
+
+    const rect = wrap.getBoundingClientRect();
+    const anchorY = window.innerHeight * 0.52;
+    const progress = Math.max(0, Math.min(1, (anchorY - rect.top) / Math.max(1, rect.height)));
+
+    if (bar) {
+      bar.style.transform = `scaleX(${progress.toFixed(4)})`;
+    }
+
+    if (glowPath && state.journeyPathLen > 0) {
+      const drawn = state.journeyPathLen * progress;
+      glowPath.style.strokeDashoffset = `${(state.journeyPathLen - drawn).toFixed(1)}`;
+      if (orb) {
+        const pt = glowPath.getPointAtLength(drawn);
+        orb.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0)`;
+      }
+    }
+
+    if (hud && section) {
+      const sRect = section.getBoundingClientRect();
+      const inJourney = sRect.top < window.innerHeight * 0.72 && sRect.bottom > window.innerHeight * 0.25;
+      hud.classList.toggle('is-visible', inJourney);
+      hud.setAttribute('aria-hidden', inJourney ? 'false' : 'true');
+    }
+
+    // Smooth 4-season sky crossfade (holds Starry Midnight at 0.42 through Credits & Guestbook)
+    const sky0 = document.getElementById('skyLayer0');
+    const sky1 = document.getElementById('skyLayer1');
+    const sky2 = document.getElementById('skyLayer2');
+    const sky3 = document.getElementById('skyLayer3');
+    const peak = 0.44;
+    const lerpOp = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+
+    if (sky0 && sky1 && sky2 && sky3) {
+      const w0 = progress < 0.28 ? 1 : 1 - lerpOp(progress, 0.28, 0.44);
+      const w1 = progress < 0.2 ? 0 : progress < 0.44 ? lerpOp(progress, 0.2, 0.36) : 1 - lerpOp(progress, 0.48, 0.64);
+      const w2 = progress < 0.46 ? 0 : progress < 0.68 ? lerpOp(progress, 0.46, 0.62) : 1 - lerpOp(progress, 0.72, 0.88);
+      const w3 = progress < 0.72 ? 0 : lerpOp(progress, 0.72, 0.9);
+      sky0.style.opacity = (w0 * peak).toFixed(3);
+      sky1.style.opacity = (w1 * peak).toFixed(3);
+      sky2.style.opacity = (w2 * peak).toFixed(3);
+      sky3.style.opacity = (w3 * peak).toFixed(3);
+    }
+  }
+
+  let journeyWaypointObserver = null;
+
+  function initClosingJourney() {
+    buildJourneyWaypoints();
+
+    const wps = document.querySelectorAll('#journeyWaypoints .journey-waypoint');
+    const monthLabel = document.getElementById('journeyMonthLabel');
+    if (journeyWaypointObserver) {
+      journeyWaypointObserver.disconnect();
+      journeyWaypointObserver = null;
+    }
+
+    if ('IntersectionObserver' in window) {
+      journeyWaypointObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            el.classList.add('is-revealed');
+            const idx = Number(el.dataset.idx || 0);
+            const dateText = (el.dataset.date || '').toUpperCase();
+            if (monthLabel && state.currentPhase === 'phaseClosing') {
+              monthLabel.textContent = `${getSeasonLabelForIdx(idx)} | ${dateText}`;
+            }
+          });
+        },
+        { threshold: 0.14, rootMargin: '0px 0px -8% 0px' }
+      );
+      wps.forEach((el) => journeyWaypointObserver.observe(el));
+    } else {
+      wps.forEach((el) => el.classList.add('is-revealed'));
+    }
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (state.currentPhase !== 'phaseClosing' || state.journeyScrollRAF) return;
+        state.journeyScrollRAF = requestAnimationFrame(() => {
+          state.journeyScrollRAF = null;
+          updateJourneyOnScroll();
+        });
+      },
+      { passive: true }
+    );
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (state.currentPhase !== 'phaseClosing') return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        buildJourneySvgPath();
+        updateJourneyOnScroll();
+      }, 150);
     });
   }
 
@@ -2370,6 +2217,10 @@
 
       // Continuous upward follow-up pan: activate Closing behind overlay, then pan camera upward as hero rises into place
       switchPhase('phaseClosing');
+      requestAnimationFrame(() => {
+        buildJourneySvgPath();
+        updateJourneyOnScroll();
+      });
       const closingWrap = document.querySelector('#phaseClosing .closing-container');
       const heroEls = document.querySelectorAll('#phaseClosing .closing-hero > *');
       if (closingWrap) gsap.set(closingWrap, { y: 95, opacity: 0.25 });
@@ -2390,6 +2241,10 @@
       gsap.set([overlay, camStage, camIcon, caption, flash, closingWrap], { clearProps: 'all' });
     } else {
       switchPhase('phaseClosing');
+      requestAnimationFrame(() => {
+        buildJourneySvgPath();
+        updateJourneyOnScroll();
+      });
     }
   }
 
@@ -2851,6 +2706,7 @@
 
   function initPhaseClosing() {
     state.bubbleLikes = loadBubbleLikes();
+    initClosingJourney();
     renderClosingCredits();
     initCreditsAutoRoll();
     initClosingGallery();
@@ -2904,7 +2760,6 @@
     initPhaseOpening();
     startGlobalAssetPreload();
     initPhaseLetter();
-    initPhaseFilm();
     initSharedLightbox();
     initPhaseWrapped();
     initPhaseClosing();

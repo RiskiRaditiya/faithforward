@@ -215,46 +215,14 @@
 
       <div id="letterCtaWrap" class="letter-cta-wrap" aria-hidden="true">
         <button type="button" id="btnStartFilm" class="btn-primary btn-glow">
-          <span>Susuri Jejak Perjalanan</span>
+          <span>Buka IMIP Wrapped 2026</span>
         </button>
       </div>
     </div>
   </section>
 
   <!-- =========================================================
-       PHASE 3: 4 BAB MUSIM PERJALANAN (FULL-SCREEN, ZERO SCROLL)
-       ========================================================= -->
-  <section id="phaseFilm" class="phase" aria-label="4 Bab Musim Perjalanan">
-    <div class="chapter-backdrop" aria-hidden="true">
-      <img id="chapterBackdropImg" src="assets/brand/journey-header-still.jpg" alt="" class="chapter-backdrop-img" decoding="async">
-      <div id="chapterBackdropTint" class="chapter-backdrop-scrim"></div>
-      <img src="assets/brand/bungabirublur.png" alt="" class="chapter-watermark wm-top">
-      <img id="chapterOrnamentImg" src="assets/brand/element-2.png" alt="" class="chapter-watermark wm-bottom">
-    </div>
-
-    <div class="chapter-shell" id="chapterShell">
-      <header class="chapter-hud" id="chapterHud">
-        <div id="chapterProgressBars" class="chapter-progress-bars" aria-hidden="true"></div>
-        <div class="chapter-hud-row">
-          <div id="chapterTabs" class="chapter-tabs" role="tablist" aria-label="Pilih Bab Perjalanan"></div>
-          <button type="button" id="btnSkipJourneyToWrapped" class="chapter-skip-btn">Lewati</button>
-        </div>
-      </header>
-
-      <div id="chapterStage" class="chapter-stage" aria-live="polite">
-        <!-- Populated dynamically per chapter (Bab I - Bab IV) -->
-      </div>
-
-      <footer class="chapter-footer">
-        <button type="button" id="btnChapterPrev" class="chapter-nav-btn is-ghost">Sebelumnya</button>
-        <button type="button" id="btnChapterAlbum" class="chapter-album-btn">Lihat Foto Bab</button>
-        <button type="button" id="btnChapterNext" class="chapter-nav-btn is-primary">Bab Selanjutnya</button>
-      </footer>
-    </div>
-  </section>
-
-  <!-- =========================================================
-       PHASE 4: FULL-BLEED SPOTIFY/YOUTUBE RECAP WRAPPED (11 SLIDES)
+       PHASE 3: FULL-BLEED SPOTIFY/YOUTUBE RECAP WRAPPED (11 SLIDES)
        ========================================================= -->
   <section id="phaseWrapped" class="phase" aria-label="IMIP Wrapped 2026">
     <div id="wrappedBackdrop" class="wrapped-backdrop" aria-hidden="true">
@@ -284,16 +252,36 @@
       <div class="wrapped-footer-hint" id="wrappedFooterHint">
         <span id="wrappedHintText">Ketuk kiri / kanan | Tahan layar untuk jeda</span>
         <button type="button" id="wrappedToClosingBtn" class="btn-primary btn-glow wrapped-closing-btn" style="display: none;">
-          <span>Menuju Penutupan</span>
+          <span>Susuri Perjalanan &amp; Penutupan</span>
         </button>
       </div>
     </div>
   </section>
 
   <!-- =========================================================
-       PHASE 6: FAREWELL HERO + 45 CREDITS + 4-TAB GALLERY + BUBBLE WALL
+       PHASE 4: UNIFIED 1-SCROLL JOURNEY + CREDITS + GALLERY + BUBBLE WALL
        ========================================================= -->
-  <section id="phaseClosing" class="phase" aria-label="Penutupan dan Pesan Pengurus">
+  <section id="phaseClosing" class="phase" aria-label="Perjalanan dan Penutupan">
+    <div class="journey-sky-backdrop" id="journeySkyBackdrop" aria-hidden="true">
+      <img src="assets/brand/sky-dawn.jpg" alt="" class="sky-layer sky-dawn" id="skyLayer0" decoding="async">
+      <img src="assets/brand/sky-afternoon.jpg" alt="" class="sky-layer sky-afternoon" id="skyLayer1" decoding="async">
+      <img src="assets/brand/credits-still-divider.jpg" alt="" class="sky-layer sky-dusk" id="skyLayer2" decoding="async">
+      <img src="assets/brand/sky-midnight.jpg" alt="" class="sky-layer sky-midnight" id="skyLayer3" decoding="async">
+      <div class="journey-sky-scrim"></div>
+      <img src="assets/brand/bungabirublur.png" alt="" class="journey-sky-orn orn-a">
+      <img src="assets/brand/element-2.png" alt="" class="journey-sky-orn orn-b">
+    </div>
+
+    <div class="journey-compass-hud" id="journeyCompassHud" aria-hidden="true">
+      <div class="compass-track">
+        <div id="journeyProgressBar" class="compass-fill"></div>
+      </div>
+      <div class="compass-row">
+        <span id="journeyMonthLabel" class="compass-label">FAJAR | FEBRUARI 2026</span>
+        <a href="#closingCreditsSection" class="compass-jump-btn">Ke Kredit</a>
+      </div>
+    </div>
+
     <div class="closing-container">
       <div class="closing-hero">
         <h1 class="closing-brand-title">Kabinet Muharrik 2026</h1>
@@ -301,11 +289,37 @@
         <p class="closing-sub">
           Semoga jejak langkah dan tulusnya perjuangan di Kabinet Muharrik selalu hangat tersimpan di hati kita.
         </p>
-        <a href="#closingCreditsSection" class="scroll-cue-clean" aria-label="Gulir untuk melihat kredit pengurus dan kenangan">
+        <a href="#journeyPathSection" class="scroll-cue-clean" aria-label="Gulir perlahan menyusuri jejak perjalanan">
           <span class="scroll-cue-line" aria-hidden="true"></span>
-          <span>Gulir untuk melihat kredit &amp; kenangan</span>
+          <span>Gulir perlahan menyusuri jejak</span>
         </a>
       </div>
+
+      <!-- 1.5. Winding Luminous Journey Path (15 Singgahan Feb - Nov 2026) -->
+      <section id="journeyPathSection" class="closing-section journey-path-section" aria-label="Jejak Perjalanan Satu Periode">
+        <header class="closing-section-head journey-path-head">
+          <span class="closing-section-kicker">JEJAK CAHAYA SATU PERIODE</span>
+          <h3 class="closing-section-title">Lima Belas Singgahan yang Membawa Kita Sampai di Sini</h3>
+          <p class="closing-section-sub">Gulir perlahan mengikuti jalur cahaya dari fajar Februari hingga malam syukur di November. Ketuk foto mana saja untuk memperbesar.</p>
+        </header>
+
+        <div id="journeyPathWrap" class="journey-path-wrap">
+          <svg id="journeySvg" class="journey-svg" aria-hidden="true" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="journeyPathGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#8cc8ff"/>
+                <stop offset="45%" stop-color="#b8dcff"/>
+                <stop offset="78%" stop-color="#f2c47d"/>
+                <stop offset="100%" stop-color="#8cc8ff"/>
+              </linearGradient>
+            </defs>
+            <path id="journeyPathBase" class="journey-path-base" fill="none"/>
+            <path id="journeyPathGlow" class="journey-path-glow" fill="none" stroke="url(#journeyPathGrad)"/>
+          </svg>
+          <div id="journeyTravelerOrb" class="journey-traveler-orb" aria-hidden="true"></div>
+          <div id="journeyWaypoints" class="journey-waypoints"></div>
+        </div>
+      </section>
 
       <!-- 2. Kredit Akhir Periode Sinematik (Rolling End-Credits) -->
       <section id="closingCreditsSection" class="closing-section closing-credits-section" aria-labelledby="closingCreditsTitle">
