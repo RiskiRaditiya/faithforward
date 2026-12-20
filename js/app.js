@@ -119,84 +119,18 @@
   }
 
   function collectBackgroundAssetUrls() {
-    const urls = [];
-    const seen = new Set(collectPrimaryAssetUrls());
-    const isVideoSrc = (src) => /\.(mp4|webm|mov)(\?.*)?$/i.test(String(src || ''));
-    const addUrl = (src) => {
-      if (!src || typeof src !== 'string') return;
-      const clean = src.trim();
-      if (!clean || isVideoSrc(clean) || seen.has(clean)) return;
-      seen.add(clean);
-      urls.push(clean);
-    };
-
-    addUrl('assets/brand/sky-dawn.webp');
-    addUrl('assets/brand/sky-afternoon.webp');
-    addUrl('assets/brand/sky-dusk-journey.webp');
-    addUrl('assets/brand/sky-midnight.webp');
-    addUrl('assets/brand/cloud-wisps-cool.webp');
-    addUrl('assets/brand/cloud-wisps-warm.webp');
-    addUrl('assets/brand/cloud-wisps-dusk.webp');
-    addUrl('assets/brand/credits-still-divider.webp');
-    addUrl('assets/brand/element-2.webp');
-    addUrl('assets/brand/element-3.webp');
-
-    [
-      'assets/dokum/raker-1.webp',
-      'assets/dokum/ramadhan-1.webp',
-      'assets/dokum/ramadhan-3.webp',
-      'assets/dokum/halal-bihalal-1.webp',
-      'assets/dokum/dauroh-1.webp',
-      'assets/dokum/dauroh-2.webp',
-      'assets/dokum/qurmedia-1.webp',
-      'assets/dokum/stuban-unj-1.webp',
-      'assets/dokum/open-house-1.webp',
-      'assets/dokum/ukm-day-1.webp',
-      'assets/dokum/bebenah-1.webp',
-      'assets/dokum/gema-maulid-1.webp',
-      'assets/dokum/rihlah-1.webp',
-      'assets/dokum/imip-mengajar-1.webp',
-      'assets/dokum/rihlah-2.webp',
-      'assets/dokum/mabit-1.webp'
-    ].forEach(addUrl);
-
-    if (DATA && Array.isArray(DATA.timelineEvents)) {
-      DATA.timelineEvents.forEach((ev) => {
-        if (!ev || !Array.isArray(ev.photos)) return;
-        ev.photos.forEach((item) => {
-          if (item && typeof item === 'object') {
-            addUrl(item.poster);
-            addUrl(item.src);
-          } else {
-            addUrl(item);
-          }
-        });
-      });
-    }
-
-    if (DATA && DATA.wrapped && Array.isArray(DATA.wrapped.slides)) {
-      DATA.wrapped.slides.forEach((slide) => {
-        if (!slide) return;
-        addUrl(slide.backdropImg);
-        addUrl(slide.frameImg);
-        if (Array.isArray(slide.frameImgs)) {
-          slide.frameImgs.forEach(addUrl);
-        }
-      });
-    }
-
-    if (DATA && Array.isArray(DATA.closingGallery)) {
-      DATA.closingGallery.forEach((cat) => {
-        if (!cat || !Array.isArray(cat.items)) return;
-        cat.items.forEach((item) => {
-          if (!item) return;
-          addUrl(item.poster);
-          addUrl(item.src);
-        });
-      });
-    }
-
-    return urls;
+    // Only pre-warm the 8 lightweight Phase 4 sky/cloud/divider assets (~230 KB total)
+    // so dokum/IG/gallery images never starve BGM audio on slow 4G connections.
+    return [
+      'assets/brand/sky-dawn.webp',
+      'assets/brand/sky-afternoon.webp',
+      'assets/brand/sky-dusk-journey.webp',
+      'assets/brand/sky-midnight.webp',
+      'assets/brand/cloud-wisps-cool.webp',
+      'assets/brand/cloud-wisps-warm.webp',
+      'assets/brand/cloud-wisps-dusk.webp',
+      'assets/brand/credits-still-divider.webp'
+    ];
   }
 
   function preloadSingleImage(src, timeoutMs = 10000) {
@@ -220,14 +154,14 @@
     const bgUrls = collectBackgroundAssetUrls();
     if (bgUrls.length === 0) return;
 
-    // Give BGM audio first priority on mobile cellular networks before fetching images
+    // Give BGM audio full network priority before fetching the 8 lightweight sky/cloud assets
     if (SOUND && typeof SOUND.waitForAudioBuffer === 'function') {
-      await SOUND.waitForAudioBuffer(3500);
+      await SOUND.waitForAudioBuffer(10000);
     }
 
     for (let i = 0; i < bgUrls.length; i++) {
       await preloadSingleImage(bgUrls[i], 12000);
-      await delay(180);
+      await delay(350);
     }
   }
 

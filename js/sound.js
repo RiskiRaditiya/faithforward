@@ -9,12 +9,13 @@ class SoundEngine {
     this.masterGain = null;
     this.activeTrack = 'calm';
     this.trackVolumes = { calm: 0.46 };
-    this.trackStartOffsets = { calm: 5.25 };
+    this.trackStartOffsets = { calm: 0 };
     this.bgmFadeDuration = 900;
     this.fadeToken = 0;
     this.isMuted = false;
     this.hasStarted = false;
     this.audioPrimed = false;
+    this.gestureRetryBound = false;
 
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => this.initTrackOffsets(), { once: true });
@@ -71,40 +72,35 @@ class SoundEngine {
 
   initTrackOffsets() {
     const el = this.getTrackEl();
-    const offset = this.trackStartOffsets.calm || 0;
     if (!el || el.dataset.offsetGuarded) return;
 
     el.dataset.offsetGuarded = '1';
-    el.loop = false;
-    if (offset > 0) {
-      this.applyStartOffset(el, 'calm');
-    }
-    el.addEventListener('ended', () => {
-      if (this.isMuted) return;
-      try {
-        el.currentTime = offset;
-      } catch (_) {}
-      const p = el.play();
-      if (p && typeof p.catch === 'function') p.catch(() => {});
+    el.loop = true;
+
+    el.addEventListener('canplay', () => {
+      if (this.hasStarted && !this.isMuted && el.paused) {
+        const p = el.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => this.fadeInBGM()).catch(() => {});
+        }
+      }
     });
   }
 
-  waitForAudioBuffer(maxWaitMs = 3500) {
+  waitForAudioBuffer(maxWaitMs = 10000) {
     const el = this.getTrackEl();
-    if (!el || el.readyState >= 3) return Promise.resolve();
+    if (!el || el.readyState >= 4) return Promise.resolve();
     return new Promise((resolve) => {
       let done = false;
       const finish = () => {
         if (done) return;
         done = true;
         clearTimeout(timer);
-        el.removeEventListener('canplay', finish);
         el.removeEventListener('canplaythrough', finish);
         el.removeEventListener('error', finish);
         resolve();
       };
       const timer = setTimeout(finish, maxWaitMs);
-      el.addEventListener('canplay', finish, { once: true });
       el.addEventListener('canplaythrough', finish, { once: true });
       el.addEventListener('error', finish, { once: true });
     });
@@ -112,12 +108,9 @@ class SoundEngine {
 
   primeAudio() {
     const el = this.getTrackEl();
-    if (!el || this.audioPrimed || el.readyState >= 3) return;
+    if (!el || this.audioPrimed) return;
     this.audioPrimed = true;
     el.preload = 'auto';
-    try {
-      el.load();
-    } catch (_) {}
   }
 
   primeSecondaryTrack() {}
@@ -134,6 +127,25 @@ class SoundEngine {
 
   switchTrack() {}
 
+  bindGestureRetry() {
+    if (this.gestureRetryBound) return;
+    this.gestureRetryBound = true;
+    const retry = () => {
+      this.gestureRetryBound = false;
+      document.removeEventListener('pointerdown', retry, true);
+      document.removeEventListener('click', retry, true);
+      const bgm = this.getBGM();
+      if (bgm && this.hasStarted && !this.isMuted && bgm.paused) {
+        const p = bgm.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => this.fadeInBGM()).catch(() => {});
+        }
+      }
+    };
+    document.addEventListener('pointerdown', retry, { capture: true, once: true });
+    document.addEventListener('click', retry, { capture: true, once: true });
+  }
+
   playBGM() {
     this.init();
     this.activeTrack = 'calm';
@@ -146,11 +158,8 @@ class SoundEngine {
       bgm.volume = 0.24;
     }
     this.hasStarted = true;
-    if (bgm.readyState < 3 && bgm.preload !== 'auto') {
-      bgm.preload = 'auto';
-    }
+    bgm.preload = 'auto';
     this.audioPrimed = true;
-    this.applyStartOffset(bgm, 'calm');
 
     const promise = bgm.play();
     if (promise !== undefined) {
@@ -159,7 +168,7 @@ class SoundEngine {
           this.fadeInBGM();
         })
         .catch(() => {
-          // Autoplay blocked until user gesture
+          this.bindGestureRetry();
         });
     }
   }
