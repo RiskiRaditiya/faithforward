@@ -1015,8 +1015,13 @@
     state.journeyBuilt = true;
     container.innerHTML = '';
 
-    const collageStyles = ['style-feature', 'style-polaroid', 'style-strip'];
-    const tilts = [-1.5, 1.3, -1.0, 1.1];
+    const tilts = [-1.6, 1.4, -1.1, 1.2];
+    const layouts4 = ['layout-4-hero3', 'layout-4-masonry', 'layout-4-scatter'];
+    const layouts3 = ['layout-3-feature', 'layout-3-side', 'layout-3-fan'];
+    const layouts2 = ['layout-2-split', 'layout-2-stack'];
+    let count4Idx = 0;
+    let count3Idx = 0;
+    let count2Idx = 0;
 
     DATA.timelineEvents.forEach((ev, idx) => {
       const season = JOURNEY_SEASONS[idx];
@@ -1032,10 +1037,21 @@
       }
 
       const sideClass = idx % 2 === 0 ? 'is-left' : 'is-right';
-      const styleClass = collageStyles[idx % collageStyles.length];
+      const seasonClass = idx >= 12 ? 'season-midnight' : idx >= 6 ? 'season-dusk' : idx >= 3 ? 'season-afternoon' : 'season-dawn';
+      const photos = Array.isArray(ev.photos) ? ev.photos : [];
+      let styleClass = 'layout-1-single';
+      if (photos.length >= 4) {
+        styleClass = layouts4[count4Idx++ % layouts4.length];
+      } else if (photos.length === 3) {
+        styleClass = layouts3[count3Idx++ % layouts3.length];
+      } else if (photos.length === 2) {
+        styleClass = layouts2[count2Idx++ % layouts2.length];
+      }
 
       const wp = document.createElement('article');
-      wp.className = idx === 0 ? `journey-waypoint ${sideClass} is-revealed` : `journey-waypoint ${sideClass}`;
+      wp.className = idx === 0
+        ? `journey-waypoint ${sideClass} ${seasonClass} is-revealed`
+        : `journey-waypoint ${sideClass} ${seasonClass}`;
       wp.dataset.idx = String(idx);
       wp.dataset.date = ev.dateLabel || '';
 
@@ -1045,6 +1061,10 @@
       const knot = document.createElement('span');
       knot.className = 'waypoint-knot';
       knot.setAttribute('aria-hidden', 'true');
+
+      const exitAnchor = document.createElement('span');
+      exitAnchor.className = 'waypoint-exit';
+      exitAnchor.setAttribute('aria-hidden', 'true');
 
       const head = document.createElement('header');
       head.className = 'waypoint-head';
@@ -1057,7 +1077,6 @@
       head.appendChild(dateEl);
       head.appendChild(titleEl);
 
-      const photos = Array.isArray(ev.photos) ? ev.photos : [];
       const lightboxItems = photos.map((item) => {
         const isObj = item && typeof item === 'object';
         const src = isObj ? item.src : item;
@@ -1073,7 +1092,7 @@
       const collage = document.createElement('div');
       collage.className = `wp-collage ${styleClass}`;
 
-      lightboxItems.forEach((item, pi) => {
+      const createPhotoBtn = (item, pi) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'wp-photo-btn';
@@ -1102,10 +1121,30 @@
 
         btn.appendChild(frame);
         btn.addEventListener('click', () => openMediaLightbox(ev.title, lightboxItems, pi));
-        collage.appendChild(btn);
-      });
+        return btn;
+      };
+
+      if (styleClass === 'layout-4-masonry' && lightboxItems.length >= 4) {
+        const colA = document.createElement('div');
+        colA.className = 'wp-masonry-col col-a';
+        colA.appendChild(createPhotoBtn(lightboxItems[0], 0));
+        colA.appendChild(createPhotoBtn(lightboxItems[1], 1));
+
+        const colB = document.createElement('div');
+        colB.className = 'wp-masonry-col col-b';
+        colB.appendChild(createPhotoBtn(lightboxItems[2], 2));
+        colB.appendChild(createPhotoBtn(lightboxItems[3], 3));
+
+        collage.appendChild(colA);
+        collage.appendChild(colB);
+      } else {
+        lightboxItems.forEach((item, pi) => {
+          collage.appendChild(createPhotoBtn(item, pi));
+        });
+      }
 
       card.appendChild(knot);
+      card.appendChild(exitAnchor);
       card.appendChild(head);
       card.appendChild(collage);
 
@@ -1139,31 +1178,74 @@
     const wrapRect = wrap.getBoundingClientRect();
     if (wrapRect.width < 10 || wrapRect.height < 10) return;
 
-    const knots = wrap.querySelectorAll('.waypoint-knot');
-    if (knots.length === 0) return;
+    const waypoints = wrap.querySelectorAll('.journey-waypoint');
+    if (waypoints.length === 0) return;
 
     const w = wrapRect.width;
     const h = wrapRect.height;
     svg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
 
-    const pts = [];
-    pts.push({ x: w * 0.5, y: 8 });
-    knots.forEach((k) => {
-      const r = k.getBoundingClientRect();
-      pts.push({
-        x: r.left - wrapRect.left + r.width * 0.5,
-        y: r.top - wrapRect.top + r.height * 0.5
-      });
-    });
-    pts.push({ x: w * 0.5, y: h - 6 });
+    const clampX = (x) => Math.max(8, Math.min(w - 8, x));
+    let curX = w * 0.5;
+    let curY = 6;
+    let d = `M ${curX.toFixed(1)} ${curY.toFixed(1)}`;
 
-    let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-    for (let i = 1; i < pts.length; i++) {
-      const p0 = pts[i - 1];
-      const p1 = pts[i];
-      const midY = (p0.y + p1.y) * 0.5;
-      d += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
-    }
+    waypoints.forEach((wp, i) => {
+      const knot = wp.querySelector('.waypoint-knot');
+      const exitAnchor = wp.querySelector('.waypoint-exit');
+      if (!knot || !exitAnchor) return;
+
+      const isLeftCard = wp.classList.contains('is-left');
+      const outwardSign = isLeftCard ? 1 : -1;
+
+      const kRect = knot.getBoundingClientRect();
+      const eRect = exitAnchor.getBoundingClientRect();
+      const entryX = clampX(kRect.left - wrapRect.left + kRect.width * 0.5);
+      const entryY = kRect.top - wrapRect.top + kRect.height * 0.5;
+      const exitX = clampX(eRect.left - wrapRect.left + eRect.width * 0.5);
+      const exitY = eRect.top - wrapRect.top + eRect.height * 0.5;
+
+      // 1. Sweep gracefully across the OPEN SKY GAP between cards (varied organic curves)
+      const gapY = entryY - curY;
+      const mode = i % 3;
+      if (mode === 0) {
+        const c1y = curY + gapY * 0.42;
+        const c2y = curY + gapY * 0.62;
+        d += ` C ${curX.toFixed(1)} ${c1y.toFixed(1)}, ${entryX.toFixed(1)} ${c2y.toFixed(1)}, ${entryX.toFixed(1)} ${entryY.toFixed(1)}`;
+      } else if (mode === 1) {
+        const midX = clampX((curX + entryX) * 0.5 + outwardSign * Math.min(34, w * 0.08));
+        const midY = curY + gapY * 0.5;
+        d += ` C ${curX.toFixed(1)} ${(curY + gapY * 0.25).toFixed(1)}, ${midX.toFixed(1)} ${(midY - gapY * 0.1).toFixed(1)}, ${midX.toFixed(1)} ${midY.toFixed(1)}`;
+        d += ` C ${midX.toFixed(1)} ${(midY + gapY * 0.12).toFixed(1)}, ${entryX.toFixed(1)} ${(entryY - gapY * 0.2).toFixed(1)}, ${entryX.toFixed(1)} ${entryY.toFixed(1)}`;
+      } else {
+        const c1x = clampX(curX + (entryX - curX) * 0.25);
+        const c2x = clampX(entryX + outwardSign * Math.min(18, w * 0.04));
+        const c1y = curY + gapY * 0.58;
+        const c2y = curY + gapY * 0.36;
+        d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${entryX.toFixed(1)} ${entryY.toFixed(1)}`;
+      }
+
+      // 2. Glide STRICTLY along the outer sky corridor beside the card (never crosses card/photo!)
+      const bow = outwardSign * (8 + (i % 3) * 4);
+      const railX = clampX(entryX + bow);
+      const cardMidY = (entryY + exitY) * 0.5;
+      const bowY1 = entryY + (exitY - entryY) * 0.32;
+      const bowY2 = entryY + (exitY - entryY) * 0.68;
+      if (i % 2 === 0) {
+        d += ` C ${railX.toFixed(1)} ${bowY1.toFixed(1)}, ${railX.toFixed(1)} ${bowY2.toFixed(1)}, ${exitX.toFixed(1)} ${exitY.toFixed(1)}`;
+      } else {
+        const waveIn = clampX(entryX + outwardSign * 3);
+        d += ` C ${railX.toFixed(1)} ${bowY1.toFixed(1)}, ${waveIn.toFixed(1)} ${cardMidY.toFixed(1)}, ${exitX.toFixed(1)} ${exitY.toFixed(1)}`;
+      }
+
+      curX = exitX;
+      curY = exitY;
+    });
+
+    const endX = w * 0.5;
+    const endY = h - 6;
+    const endMidY = (curY + endY) * 0.5;
+    d += ` C ${curX.toFixed(1)} ${endMidY.toFixed(1)}, ${endX.toFixed(1)} ${endMidY.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
 
     basePath.setAttribute('d', d);
     if (auraPath) auraPath.setAttribute('d', d);
