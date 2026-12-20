@@ -30,8 +30,8 @@ window.IMIP_DATA = {
     signerTitle: 'Penanggung Jawab,\nKetua UKM LDK IMIP Periode 2026',
     signerName: 'Hafiz Alfariz',
     signerNim: 'NIM. 2490444040',
-    signatureImg: 'assets/brand/ttd-hafiz.png',
-    stampImg: 'assets/brand/stempel-ldk-imip.png'
+    signatureImg: 'assets/brand/ttd-hafiz.webp',
+    stampImg: 'assets/brand/stempel-ldk-imip.webp'
   },
 
   timelineEvents: [
@@ -46,10 +46,10 @@ window.IMIP_DATA = {
       shortNote: 'Dari ruang ini, semua mimpi satu periode kita mulai bersama.',
       caption: 'Semua mimpi besar kita dimulai dari ruangan ini. Masih sedikit canggung, tapi penuh semangat. Kita menyatukan niat, merancang langkah satu tahun, dan berjanji untuk menjalaninya bersama.',
       photos: [
-        'assets/dokum/raker-1.jpg',
-        'assets/dokum/raker-2.jpg',
-        'assets/dokum/raker-3.jpg',
-        'assets/dokum/raker-4.jpg'
+        'assets/dokum/raker-1.webp',
+        'assets/dokum/raker-2.webp',
+        'assets/dokum/raker-3.webp',
+        'assets/dokum/raker-4.webp'
       ]
     },
     {
@@ -63,10 +63,10 @@ window.IMIP_DATA = {
       shortNote: 'Takjil hingga I’tikaf, lelah yang dibagi berubah jadi tenang.',
       caption: 'Dari berbagi takjil di pinggir jalan saat Takram hingga bertahan menjaga qiyamul lail saat I’tikaf. Ramadhan mengajarkan bahwa lelah yang dibagi bersama justru berubah menjadi ketenangan.',
       photos: [
-        'assets/dokum/ramadhan-1.jpg',
-        'assets/dokum/ramadhan-2.jpg',
-        'assets/dokum/ramadhan-3.jpg',
-        'assets/dokum/ramadhan-4.jpg'
+        'assets/dokum/ramadhan-1.webp',
+        'assets/dokum/ramadhan-2.webp',
+        'assets/dokum/ramadhan-3.webp',
+        'assets/dokum/ramadhan-4.webp'
       ]
     },
     {
@@ -80,9 +80,9 @@ window.IMIP_DATA = {
       shortNote: 'Saling memaafkan, lalu kembali menguatkan barisan dakwah.',
       caption: 'Kembali ke kampus setelah libur panjang dengan hati yang lebih lapang dan hangat. Satu jabatan tangan, saling memaafkan, dan menguatkan kembali barisan untuk agenda berikutnya.',
       photos: [
-        'assets/dokum/halal-bihalal-1.jpg',
-        'assets/dokum/halal-bihalal-2.jpg',
-        'assets/dokum/halal-bihalal-3.jpg'
+        'assets/dokum/halal-bihalal-1.webp',
+        'assets/dokum/halal-bihalal-2.webp',
+        'assets/dokum/halal-bihalal-3.webp'
       ]
     },
     {
@@ -96,10 +96,10 @@ window.IMIP_DATA = {
       shortNote: 'Tiga hari melelahkan yang meruntuhkan canggung jadi saudara.',
       caption: 'Tiga hari yang menguras tenaga dari pagi hingga larut, namun diam-diam menyatukan hati kita paling dalam. Di sinilah rasa canggung antar pengurus benar-benar runtuh berganti rasa saudara.',
       photos: [
-        'assets/dokum/dauroh-1.jpg',
-        'assets/dokum/dauroh-2.jpg',
-        'assets/dokum/dauroh-3.jpg',
-        'assets/dokum/dauroh-4.jpg'
+        'assets/dokum/dauroh-1.webp',
+        'assets/dokum/dauroh-2.webp',
+        'assets/dokum/dauroh-3.webp',
+        'assets/dokum/dauroh-4.webp'
       ]
     },
     {
@@ -113,9 +113,9 @@ window.IMIP_DATA = {
       shortNote: 'Di terik Idul Adha, semua turun tangan tanpa sekat jabatan.',
       caption: 'Di bawah terik Idul Adha, semua turun tangan tanpa peduli jabatan atau departemen. Kebersamaan saat menyiapkan amanah kurban menjadi bukti bahwa kita selalu siap bergerak saat dibutuhkan.',
       photos: [
-        'assets/dokum/qurmedia-1.jpg',
-        'assets/dokum/qurmedia-2.jpg',
-        'assets/dokum/qurmedia-3.jpg'
+        'assets/dokum/qurmedia-1.webp',
+        'assets/dokum/qurmedia-2.webp',
+        'assets/dokum/qurmedia-3.webp'
       ]
     },
     {
@@ -129,8 +129,8 @@ window.IMIP_DATA = {
       shortNote: 'Bertukar cerita lintas kampus, membawa pulang semangat baru.',
       caption: 'Duduk bersama rekan seperjuangan dari kampus tetangga, bertukar cerita dan cara bertumbuh. Kita pulang tidak hanya membawa catatan baru, tapi juga keyakinan bahwa dakwah kampus selalu hidup.',
       photos: [
-        'assets/dokum/stuban-unj-1.jpg',
-        'assets/dokum/stuban-unj-2.jpg'
+        'assets/dokum/stuban-unj-1.webp',
+        'assets/dokum/stuban-unj-2.webp'
       ]
     },
     {
@@ -144,10 +144,10 @@ window.IMIP_DATA = {
       shortNote: 'Senyum di booth seharian menyambut calon penerus kebaikan.',
       caption: 'Berdiri di booth seharian penuh dengan senyum terbaik menyambut wajah-wajah baru Polimedia. Setiap sapaan adalah harapan agar cahaya kebaikan di kampus ini terus menemukan penerusnya.',
       photos: [
-        'assets/dokum/ukm-day-1.jpg',
-        'assets/dokum/ukm-day-2.jpg',
-        'assets/dokum/ukm-day-3.jpg',
-        'assets/dokum/ukm-day-4.jpg'
+        'assets/dokum/ukm-day-1.webp',
+        'assets/dokum/ukm-day-2.webp',
+        'assets/dokum/ukm-day-3.webp',
+        'assets/dokum/ukm-day-4.webp'
       ]
     },
     {
@@ -161,8 +161,8 @@ window.IMIP_DATA = {
       shortNote: 'Melepas penat rapat, mengisi ulang energi lewat tawa di lapangan.',
       caption: 'Sekali waktu kita menanggalkan agenda rapat dan keluar berkeringat bersama. Dari tawa lepas di lapangan, energi yang sempat habis perlahan terisi kembali.',
       photos: [
-        'assets/dokum/riyadoh-1.jpg',
-        'assets/dokum/riyadoh-2.jpg'
+        'assets/dokum/riyadoh-1.webp',
+        'assets/dokum/riyadoh-2.webp'
       ]
     },
     {
@@ -176,9 +176,9 @@ window.IMIP_DATA = {
       shortNote: 'Merawat setiap sudut sekretariat, rumah tempat kita berteduh.',
       caption: 'Merapikan kembali setiap sudut sekretariat tempat kita sering berteduh dan berdiskusi. Karena rumah yang nyaman selalu lahir dari tangan-tangan yang mau merawatnya dengan tulus.',
       photos: [
-        'assets/dokum/bebenah-1.jpg',
-        'assets/dokum/bebenah-2.jpg',
-        'assets/dokum/bebenah-3.jpg'
+        'assets/dokum/bebenah-1.webp',
+        'assets/dokum/bebenah-2.webp',
+        'assets/dokum/bebenah-3.webp'
       ]
     },
     {
@@ -192,9 +192,9 @@ window.IMIP_DATA = {
       shortNote: 'Pintu rumah IMIP terbuka lebar menyambut wajah-wajah baru.',
       caption: 'Hari ketika pintu rumah IMIP dibuka selebar-lebarnya untuk keluarga baru. Melihat antusiasme mereka membuat semua lelah persiapan panitia terbayar lunas dalam sekejap.',
       photos: [
-        'assets/dokum/open-house-1.jpg',
-        'assets/dokum/open-house-2.jpg',
-        'assets/dokum/open-house-3.jpg'
+        'assets/dokum/open-house-1.webp',
+        'assets/dokum/open-house-2.webp',
+        'assets/dokum/open-house-3.webp'
       ]
     },
     {
@@ -208,9 +208,9 @@ window.IMIP_DATA = {
       shortNote: 'Syiar syahdu penuh cinta kepada Rasulullah SAW.',
       caption: 'Menggaungkan cinta kepada Rasulullah SAW lewat syiar yang syahdu dan penuh persiapan matang. Setiap detail dekorasi dan acara menjadi saksi kompaknya Kabinet Muharrik.',
       photos: [
-        'assets/dokum/gema-maulid-1.jpg',
-        'assets/dokum/gema-maulid-2.jpg',
-        'assets/dokum/gema-maulid-3.jpg'
+        'assets/dokum/gema-maulid-1.webp',
+        'assets/dokum/gema-maulid-2.webp',
+        'assets/dokum/gema-maulid-3.webp'
       ]
     },
     {
@@ -224,8 +224,8 @@ window.IMIP_DATA = {
       shortNote: 'Silaturahmi hangat, saling menguatkan jaringan dakwah kampus.',
       caption: 'Menyambut sahabat dari LDK IKMI dan berbagi cerita di balik layar kepengurusan masing-masing. Silaturahmi ini mengingatkan kita bahwa langkah dakwah kita adalah bagian dari jaringan kebaikan yang luas.',
       photos: [
-        'assets/dokum/stuban-ikmi-1.jpg',
-        'assets/dokum/stuban-ikmi-2.jpg'
+        'assets/dokum/stuban-ikmi-1.webp',
+        'assets/dokum/stuban-ikmi-2.webp'
       ]
     },
     {
@@ -239,10 +239,10 @@ window.IMIP_DATA = {
       shortNote: 'Berbagi ilmu sederhana, pulang membawa pelajaran tentang syukur.',
       caption: 'Berbagi ilmu sederhana dan tawa hangat bersama adik-adik yang tatapannya penuh rasa ingin tahu. Ternyata bukan hanya mereka yang belajar dari kita, melainkan kitalah yang belajar arti syukur.',
       photos: [
-        'assets/dokum/imip-mengajar-1.jpg',
-        'assets/dokum/imip-mengajar-2.jpg',
-        'assets/dokum/imip-mengajar-3.jpg',
-        'assets/dokum/imip-mengajar-4.jpg'
+        'assets/dokum/imip-mengajar-1.webp',
+        'assets/dokum/imip-mengajar-2.webp',
+        'assets/dokum/imip-mengajar-3.webp',
+        'assets/dokum/imip-mengajar-4.webp'
       ]
     },
     {
@@ -256,10 +256,10 @@ window.IMIP_DATA = {
       shortNote: 'Menepi sejenak dari riuh deadline, menikmati tawa bersama.',
       caption: 'Menepi sejenak dari riuhnya deadline dan tugas kuliah, menikmati perjalanan tanpa beban. Di balik setiap candaan di jalan, ada doa diam-diam agar kebersamaan ini jangan cepat berlalu.',
       photos: [
-        'assets/dokum/rihlah-1.jpg',
-        'assets/dokum/rihlah-2.jpg',
-        'assets/dokum/rihlah-3.jpg',
-        'assets/dokum/rihlah-4.jpg'
+        'assets/dokum/rihlah-1.webp',
+        'assets/dokum/rihlah-2.webp',
+        'assets/dokum/rihlah-3.webp',
+        'assets/dokum/rihlah-4.webp'
       ]
     },
     {
@@ -273,9 +273,9 @@ window.IMIP_DATA = {
       shortNote: 'Malam hening penuh doa yang merangkum seluruh rasa syukur.',
       caption: 'Malam hening penuh doa, refleksi, dan penguatan iman di penghujung perjalanan kabinet. Satu malam yang merangkum seluruh rasa syukur karena pernah dipertemukan dalam barisan ini.',
       photos: [
-        'assets/dokum/mabit-1.jpg',
-        'assets/dokum/mabit-2.jpg',
-        'assets/dokum/mabit-3.jpg'
+        'assets/dokum/mabit-1.webp',
+        'assets/dokum/mabit-2.webp',
+        'assets/dokum/mabit-3.webp'
       ]
     }
   ],
@@ -295,13 +295,13 @@ window.IMIP_DATA = {
       type: 'dept',
       title: 'Ketua Umum',
       subtitle: 'Pimpinan Utama',
-      cover: 'assets/ig/ketum.jpg',
+      cover: 'assets/ig/ketum.webp',
       likes: 126,
       date: '12 Agustus',
       caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Nakhoda yang menjaga arah dan ketenangan Kabinet Muharrik di setiap musim.',
       slides: [
         {
-          img: 'assets/ig/ketum.jpg',
+          img: 'assets/ig/ketum.webp',
           members: [
             {
               name: 'Hafiz Alfariz',
@@ -335,13 +335,13 @@ window.IMIP_DATA = {
       type: 'dept',
       title: 'Koordinator Akhwat',
       subtitle: 'Pimpinan Utama',
-      cover: 'assets/ig/koor-akhwat.jpg',
+      cover: 'assets/ig/koor-akhwat.webp',
       likes: 123,
       date: '12 Agustus',
       caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Penjaga kehangatan, energi positif, dan ruang aman bagi seluruh akhwat Muharrik.',
       slides: [
         {
-          img: 'assets/ig/koor-akhwat.jpg',
+          img: 'assets/ig/koor-akhwat.webp',
           members: [
             {
               name: 'Talitha Ranti Ardiningrum',
@@ -361,13 +361,13 @@ window.IMIP_DATA = {
       type: 'dept',
       title: 'Sekretaris Jenderal',
       subtitle: 'Pimpinan Utama',
-      cover: 'assets/ig/sekjen.jpg',
+      cover: 'assets/ig/sekjen.webp',
       likes: 47,
       date: '12 Agustus',
       caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Penyeimbang ritme internal dan penggerak koordinasi lintas departemen.',
       slides: [
         {
-          img: 'assets/ig/sekjen.jpg',
+          img: 'assets/ig/sekjen.webp',
           members: [
             {
               name: 'Fadly Ahmad Chandi',
@@ -387,13 +387,13 @@ window.IMIP_DATA = {
       type: 'dept',
       title: 'Biro Kesekretariatan',
       subtitle: '3 Pengurus',
-      cover: 'assets/ig/kesekretariatan.jpg',
+      cover: 'assets/ig/kesekretariatan.webp',
       likes: 93,
       date: '12 Agustus',
       caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Garda terdepan arsip, surat-menyurat, notulensi, dan kerapian rumah IMIP.',
       slides: [
         {
-          img: 'assets/ig/kesekretariatan-2.jpg',
+          img: 'assets/ig/kesekretariatan-2.webp',
           members: [
             {
               name: 'Mutiah Nurul Hasanah',
@@ -407,7 +407,7 @@ window.IMIP_DATA = {
           ]
         },
         {
-          img: 'assets/ig/kesekretariatan-3.jpg',
+          img: 'assets/ig/kesekretariatan-3.webp',
           members: [
             {
               name: 'Salsabila Dwi Rahma',
@@ -436,13 +436,13 @@ window.IMIP_DATA = {
       type: 'dept',
       title: 'Biro Bendahara',
       subtitle: '3 Pengurus',
-      cover: 'assets/ig/bendahara.jpg',
+      cover: 'assets/ig/bendahara.webp',
       likes: 40,
       date: '12 Agustus',
       caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Penjaga amanah kas, transparansi anggaran, dan sistem keuangan kabinet.',
       slides: [
         {
-          img: 'assets/ig/bendahara-2.jpg',
+          img: 'assets/ig/bendahara-2.webp',
           members: [
             {
               name: 'Riski Raditiya',
@@ -465,7 +465,7 @@ window.IMIP_DATA = {
           ]
         },
         {
-          img: 'assets/ig/bendahara-3.jpg',
+          img: 'assets/ig/bendahara-3.webp',
           members: [
             {
               name: 'Luthfiah Mufidah',
@@ -485,13 +485,13 @@ window.IMIP_DATA = {
       type: 'dept',
       title: 'Sosial Masyarakat',
       subtitle: '7 Pengurus',
-      cover: 'assets/ig/sosmas.jpg',
+      cover: 'assets/ig/sosmas.webp',
       likes: 48,
       date: '12 Agustus',
       caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Tangan-tangan yang turun langsung menebar kepedulian dan aksi nyata.',
       slides: [
         {
-          img: 'assets/ig/sosmas-2.jpg',
+          img: 'assets/ig/sosmas-2.webp',
           members: [
             {
               name: 'Ahmad Zahir Ashari',
@@ -541,7 +541,7 @@ window.IMIP_DATA = {
           ]
         },
         {
-          img: 'assets/ig/sosmas-3.jpg',
+          img: 'assets/ig/sosmas-3.webp',
           members: [
             {
               name: 'Najwa Azmi',
@@ -571,13 +571,13 @@ window.IMIP_DATA = {
       type: 'dept',
       title: 'Kaderisasi',
       subtitle: '6 Pengurus',
-      cover: 'assets/ig/kaderisasi.jpg',
+      cover: 'assets/ig/kaderisasi.webp',
       likes: 66,
       date: '12 Agustus',
       caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Jantung pembinaan yang merawat ruhiyah, kedekatan, dan lahirnya penerus.',
       slides: [
         {
-          img: 'assets/ig/kaderisasi-2.jpg',
+          img: 'assets/ig/kaderisasi-2.webp',
           members: [
             {
               name: 'Asiah',
@@ -618,7 +618,7 @@ window.IMIP_DATA = {
           ]
         },
         {
-          img: 'assets/ig/kaderisasi-3.jpg',
+          img: 'assets/ig/kaderisasi-3.webp',
           members: [
             {
               name: 'Abdul Malik',
@@ -647,13 +647,13 @@ window.IMIP_DATA = {
       type: 'dept',
       title: 'Humas & Media',
       subtitle: '8 Pengurus',
-      cover: 'assets/ig/humed.jpg',
+      cover: 'assets/ig/humed.webp',
       likes: 66,
       date: '12 Agustus',
       caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Di balik kamera, desain, narasi, dan jembatan silaturahmi lintas kampus.',
       slides: [
         {
-          img: 'assets/ig/humed-2.jpg',
+          img: 'assets/ig/humed-2.webp',
           members: [
             {
               name: 'Fatih Rahmat Ubaidillah',
@@ -712,7 +712,7 @@ window.IMIP_DATA = {
           ]
         },
         {
-          img: 'assets/ig/humed-3.jpg',
+          img: 'assets/ig/humed-3.webp',
           members: [
             {
               name: 'Adilah Qudsi Fathiyya',
@@ -741,13 +741,13 @@ window.IMIP_DATA = {
       type: 'dept',
       title: 'Syiar Islam',
       subtitle: '9 Pengurus',
-      cover: 'assets/ig/syiar.jpg',
+      cover: 'assets/ig/syiar.webp',
       likes: 79,
       date: '12 Agustus',
       caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Menyalakan nilai-nilai Islam lewat kajian, konten, dan momen besar umat.',
       slides: [
         {
-          img: 'assets/ig/syiar-2.jpg',
+          img: 'assets/ig/syiar-2.webp',
           members: [
             {
               name: 'Dimas Alfianoci Sadiyo',
@@ -797,7 +797,7 @@ window.IMIP_DATA = {
           ]
         },
         {
-          img: 'assets/ig/syiar-3.jpg',
+          img: 'assets/ig/syiar-3.webp',
           members: [
             {
               name: 'Rida Dzakiyyah',
@@ -844,13 +844,13 @@ window.IMIP_DATA = {
       type: 'dept',
       title: 'Unit Usaha Syariah',
       subtitle: '5 Pengurus',
-      cover: 'assets/ig/uus.jpg',
+      cover: 'assets/ig/uus.webp',
       likes: 46,
       date: '12 Agustus',
       caption: '[RILIS KEPENGURUSAN KABINET MUHARRIK] Penopang kemandirian finansial lewat danusan kreatif dan produk kebanggaan IMIP.',
       slides: [
         {
-          img: 'assets/ig/uus-2.jpg',
+          img: 'assets/ig/uus-2.webp',
           members: [
             {
               name: 'Muhammad Raihan Rionaldho',
@@ -891,7 +891,7 @@ window.IMIP_DATA = {
           ]
         },
         {
-          img: 'assets/ig/uus-3.jpg',
+          img: 'assets/ig/uus-3.webp',
           members: [
             {
               name: 'Salsabilah Ramadhani',
@@ -935,9 +935,9 @@ window.IMIP_DATA = {
         title: 'Ikhwan Paling Aktif & Ke Mana-Mana',
         name: 'Fayaliq Syabab Muhammad',
         role: 'Departemen Syi’ar Islam',
-        backdropImg: 'assets/ig/syiar-2.jpg',
+        backdropImg: 'assets/ig/syiar-2.webp',
         frameType: 'portrait',
-        frameImg: 'assets/ig/syiar-2.jpg',
+        frameImg: 'assets/ig/syiar-2.webp',
         frameBadge: '#1 IKHWAN',
         frameIcons: ['NO. 01', 'IKHWAN'],
         note: 'Dari rapat pagi, ngisi kajian, sampai bantu angkat galon divisi lain. Kalau dicari pasti ada, entah tidur jam berapa.'
@@ -952,9 +952,9 @@ window.IMIP_DATA = {
         title: 'Akhwat Paling Aktif & Anti-Wacana',
         name: 'Mutiah Nurul Hasanah',
         role: 'Biro Kesekretariatan',
-        backdropImg: 'assets/ig/kesekretariatan-2.jpg',
+        backdropImg: 'assets/ig/kesekretariatan-2.webp',
         frameType: 'portrait',
-        frameImg: 'assets/ig/kesekretariatan-2.jpg',
+        frameImg: 'assets/ig/kesekretariatan-2.webp',
         frameBadge: '#1 AKHWAT',
         frameIcons: ['NO. 02', 'AKHWAT'],
         note: 'Notulensi rapi, surat beres bahkan tengah malam, plus tetap sabar ngingetin yang suka lupa absen rapat.'
@@ -968,9 +968,9 @@ window.IMIP_DATA = {
         buildUp: 'Masuk ke departemen paling sibuk yang jadwalnya nyaris nggak pernah kosong…',
         tag: 'Departemen Paling Ke Mana-Mana (Teraktif)',
         name: 'Departemen Syi’ar Islam',
-        backdropImg: 'assets/ig/syiar.jpg',
+        backdropImg: 'assets/ig/syiar.webp',
         frameType: 'dept',
-        frameImg: 'assets/ig/syiar.jpg',
+        frameImg: 'assets/ig/syiar.webp',
         frameBadge: 'PALING MENYALA',
         frameIcons: ['DEPT 01', 'SYIAR'],
         desc: 'Hampir tiap bulan punya gawe, mulai dari Ramadhan, MABIT, sampai Gema Maulid, energinya kayak nggak pernah kehabisan baterai.',
@@ -985,9 +985,9 @@ window.IMIP_DATA = {
         buildUp: 'Kalau yang satu ini… urusan kekompakan dan saling jaga udah nggak perlu diragukan lagi…',
         tag: 'Departemen Paling Kompak & Solid',
         name: 'Departemen Kaderisasi',
-        backdropImg: 'assets/ig/kaderisasi.jpg',
+        backdropImg: 'assets/ig/kaderisasi.webp',
         frameType: 'dept',
-        frameImg: 'assets/ig/kaderisasi.jpg',
+        frameImg: 'assets/ig/kaderisasi.webp',
         frameBadge: 'SOLID 100%',
         frameIcons: ['DEPT 02', 'SOLID'],
         desc: 'Sekali kumpul langsung rame, satu sakit ikut ngerasain, satu ketawa semuanya ikut ngakak. Beneran penjaga hangatnya rumah IMIP.',
@@ -1002,9 +1002,9 @@ window.IMIP_DATA = {
         buildUp: 'Nah, siapa yang paling sering begadang ngedit biar wajah IMIP tetap estetik?',
         tag: 'Departemen Paling Kreatif & Tukang Lembur',
         name: 'Departemen Humas & Media',
-        backdropImg: 'assets/ig/humed.jpg',
+        backdropImg: 'assets/ig/humed.webp',
         frameType: 'dept',
-        frameImg: 'assets/ig/humed.jpg',
+        frameImg: 'assets/ig/humed.webp',
         frameBadge: 'TIM KREATIF',
         frameIcons: ['DEPT 03', 'MEDIA'],
         desc: 'Rapat udah kelar jam 9, mereka masih ngedit feed sampai subuh, semua demi tampilan Kabinet Muharrik tetap paling kece.',
@@ -1019,9 +1019,9 @@ window.IMIP_DATA = {
         buildUp: 'Dan gelar puncak untuk barisan paling mandiri & terbaik di balik layar…',
         tag: 'Departemen Paling Mandiri & Terbaik',
         name: 'Biro Kesekretariatan',
-        backdropImg: 'assets/ig/kesekretariatan.jpg',
+        backdropImg: 'assets/ig/kesekretariatan.webp',
         frameType: 'dept',
-        frameImg: 'assets/ig/kesekretariatan.jpg',
+        frameImg: 'assets/ig/kesekretariatan.webp',
         frameBadge: 'TERBAIK 2026',
         frameIcons: ['TOP 01', 'TERBAIK'],
         desc: 'Nggak banyak drama, tahu-tahu surat beres, notulensi rapi, administrasi jalan lancar. Tulang punggung sunyi yang bikin semua proker berdiri tegak.',
@@ -1036,10 +1036,10 @@ window.IMIP_DATA = {
         buildUp: 'Sekarang giliran proker! Pertama: acara mana yang paling bikin aula penuh sesak?',
         tag: 'Proker Paling Rame & Heboh',
         name: 'Gema Maulid & Open House 2026',
-        backdropImg: 'assets/dokum/gema-maulid-3.jpg',
+        backdropImg: 'assets/dokum/gema-maulid-3.webp',
         frameType: 'collage',
         collageStyle: 'bento',
-        frameImgs: ['assets/dokum/gema-maulid-3.jpg', 'assets/dokum/open-house-1.jpg', 'assets/dokum/gema-maulid-1.jpg', 'assets/dokum/open-house-2.jpg'],
+        frameImgs: ['assets/dokum/gema-maulid-3.webp', 'assets/dokum/open-house-1.webp', 'assets/dokum/gema-maulid-1.webp', 'assets/dokum/open-house-2.webp'],
         frameBadge: 'PALING RAME',
         frameIcons: ['PROKER 01', 'RAME'],
         desc: 'Sekali buka pintu, aula langsung penuh! Panitia lari ke sana ke mari tapi pulang-pulang senyum lebar lihat hasilnya.',
@@ -1054,10 +1054,10 @@ window.IMIP_DATA = {
         buildUp: 'Kalau yang bikin kita lupa sama tugas kuliah dan ketawa lepas bareng…',
         tag: 'Proker Paling Seru & Lepas Beban',
         name: 'Rihlah & MABIT 2026',
-        backdropImg: 'assets/dokum/rihlah-1.jpg',
+        backdropImg: 'assets/dokum/rihlah-1.webp',
         frameType: 'collage',
         collageStyle: 'scatter',
-        frameImgs: ['assets/dokum/rihlah-1.jpg', 'assets/dokum/mabit-1.jpg', 'assets/dokum/rihlah-3.jpg', 'assets/dokum/mabit-2.jpg'],
+        frameImgs: ['assets/dokum/rihlah-1.webp', 'assets/dokum/mabit-1.webp', 'assets/dokum/rihlah-3.webp', 'assets/dokum/mabit-2.webp'],
         frameBadge: 'PALING SERU',
         frameIcons: ['PROKER 02', 'SERU'],
         desc: 'Nggak ada bahasan revisi proposal, cuma ketawa di jalan, makan bareng, dan ngobrol jujur sampai lupa waktu.',
@@ -1072,10 +1072,10 @@ window.IMIP_DATA = {
         buildUp: 'Dan proker yang diam-diam paling bikin hati kita hangat & terharu…',
         tag: 'Proker Paling Bikin Meleleh (Ter-haru)',
         name: 'IMIP Mengajar 2026',
-        backdropImg: 'assets/dokum/imip-mengajar-1.jpg',
+        backdropImg: 'assets/dokum/imip-mengajar-1.webp',
         frameType: 'collage',
         collageStyle: 'filmstrip',
-        frameImgs: ['assets/dokum/imip-mengajar-1.jpg', 'assets/dokum/imip-mengajar-2.jpg', 'assets/dokum/imip-mengajar-3.jpg', 'assets/dokum/imip-mengajar-4.jpg'],
+        frameImgs: ['assets/dokum/imip-mengajar-1.webp', 'assets/dokum/imip-mengajar-2.webp', 'assets/dokum/imip-mengajar-3.webp', 'assets/dokum/imip-mengajar-4.webp'],
         frameBadge: 'PALING HARU',
         frameIcons: ['PROKER 03', 'HARU'],
         desc: 'Niat awalnya cuma ngajarin adik-adik, eh malah kita sendiri yang pulang bawa pelajaran soal bersyukur dan tulus.',
@@ -1090,10 +1090,10 @@ window.IMIP_DATA = {
         buildUp: 'Dan satu momen yang paling nggak tergantikan sepanjang 2026…',
         tag: 'Proker Paling Berkesan Sepanjang Periode',
         name: 'Dauroh 2026',
-        backdropImg: 'assets/dokum/dauroh-1.jpg',
+        backdropImg: 'assets/dokum/dauroh-1.webp',
         frameType: 'collage',
         collageStyle: 'climax-quad',
-        frameImgs: ['assets/dokum/dauroh-1.jpg', 'assets/dokum/dauroh-2.jpg', 'assets/dokum/dauroh-3.jpg', 'assets/dokum/dauroh-4.jpg'],
+        frameImgs: ['assets/dokum/dauroh-1.webp', 'assets/dokum/dauroh-2.webp', 'assets/dokum/dauroh-3.webp', 'assets/dokum/dauroh-4.webp'],
         frameBadge: 'TAK TERGANTIKAN',
         frameIcons: ['FINALE', '2026'],
         desc: 'Capek tiga harinya udah hilang, tapi momen nangis, ketawa, dan nyatuin 45 kepala jadi satu keluarga di sini bakal kebawa terus.',
@@ -1103,17 +1103,17 @@ window.IMIP_DATA = {
   },
 
   /* Catatan: Untuk menambah video pada galeri penutupan, gunakan format:
-     { type: 'video', src: 'assets/dokum/nama-video.mp4', poster: 'assets/dokum/thumb.jpg', caption: '...' } */
+     { type: 'video', src: 'assets/dokum/nama-video.mp4', poster: 'assets/dokum/thumb.webp', caption: '...' } */
   closingGallery: [
     {
       id: 'lucu',
       label: 'IMIP Lucu',
       subtitle: 'Ekspresi random, ketawa lepas, dan momen absurd di sela rapat.',
       items: [
-        { type: 'image', src: 'assets/dokum/raker-3.jpg', caption: 'Diskusi serius sebentar, sisanya ketawa bareng seisi ruangan.' },
-        { type: 'image', src: 'assets/dokum/stuban-unj-2.jpg', caption: 'Gaya pose dadakan waktu kunjungan studi banding.' },
-        { type: 'image', src: 'assets/dokum/mabit-2.jpg', caption: 'Muka ngantuk tapi tetep semangat ikut rangkaian MABIT.' },
-        { type: 'image', src: 'assets/dokum/imip-mengajar-2.jpg', caption: 'Ikut heboh bareng adik-adik di tengah sesi main.' }
+        { type: 'image', src: 'assets/dokum/raker-3.webp', caption: 'Diskusi serius sebentar, sisanya ketawa bareng seisi ruangan.' },
+        { type: 'image', src: 'assets/dokum/stuban-unj-2.webp', caption: 'Gaya pose dadakan waktu kunjungan studi banding.' },
+        { type: 'image', src: 'assets/dokum/mabit-2.webp', caption: 'Muka ngantuk tapi tetep semangat ikut rangkaian MABIT.' },
+        { type: 'image', src: 'assets/dokum/imip-mengajar-2.webp', caption: 'Ikut heboh bareng adik-adik di tengah sesi main.' }
       ]
     },
     {
@@ -1121,10 +1121,10 @@ window.IMIP_DATA = {
       label: 'IMIP Candid',
       subtitle: 'Jepretan diam-diam yang ternyata paling jujur merekam kehangatan.',
       items: [
-        { type: 'image', src: 'assets/dokum/open-house-2.jpg', caption: 'Suasana kumpul hangat waktu menyambut mahasiswa baru.' },
-        { type: 'image', src: 'assets/dokum/halal-bihalal-2.jpg', caption: 'Jabat tangan dan obrolan tulus setelah lebaran.' },
-        { type: 'image', src: 'assets/dokum/riyadoh-2.jpg', caption: 'Senyum lega selesai gerak bareng di lapangan.' },
-        { type: 'image', src: 'assets/dokum/rihlah-2.jpg', caption: 'Cuma duduk bareng, tapi rasanya cukup bikin betah.' }
+        { type: 'image', src: 'assets/dokum/open-house-2.webp', caption: 'Suasana kumpul hangat waktu menyambut mahasiswa baru.' },
+        { type: 'image', src: 'assets/dokum/halal-bihalal-2.webp', caption: 'Jabat tangan dan obrolan tulus setelah lebaran.' },
+        { type: 'image', src: 'assets/dokum/riyadoh-2.webp', caption: 'Senyum lega selesai gerak bareng di lapangan.' },
+        { type: 'image', src: 'assets/dokum/rihlah-2.webp', caption: 'Cuma duduk bareng, tapi rasanya cukup bikin betah.' }
       ]
     },
     {
@@ -1132,10 +1132,10 @@ window.IMIP_DATA = {
       label: 'IMIP Sibuk',
       subtitle: 'Mode fokus panitia, bebenah, dan koordinasi demi kelancaran proker.',
       items: [
-        { type: 'image', src: 'assets/dokum/ukm-day-3.jpg', caption: 'Jaga booth seharian sampai suara serak demi kenalin IMIP.' },
-        { type: 'image', src: 'assets/dokum/bebenah-2.jpg', caption: 'Gotong royong beresin sekre dari pagi sampai rapi lagi.' },
-        { type: 'image', src: 'assets/dokum/qurmedia-1.jpg', caption: 'Persiapan teknis acara biar semua berjalan mulus.' },
-        { type: 'image', src: 'assets/dokum/dauroh-3.jpg', caption: 'Koordinasi cepat panitia di antara padatnya jadwal.' }
+        { type: 'image', src: 'assets/dokum/ukm-day-3.webp', caption: 'Jaga booth seharian sampai suara serak demi kenalin IMIP.' },
+        { type: 'image', src: 'assets/dokum/bebenah-2.webp', caption: 'Gotong royong beresin sekre dari pagi sampai rapi lagi.' },
+        { type: 'image', src: 'assets/dokum/qurmedia-1.webp', caption: 'Persiapan teknis acara biar semua berjalan mulus.' },
+        { type: 'image', src: 'assets/dokum/dauroh-3.webp', caption: 'Koordinasi cepat panitia di antara padatnya jadwal.' }
       ]
     },
     {
@@ -1143,10 +1143,10 @@ window.IMIP_DATA = {
       label: 'IMIP Hangat',
       subtitle: 'Doa, kebersamaan, dan pengingat kenapa tempat ini selalu layak disebut rumah.',
       items: [
-        { type: 'image', src: 'assets/dokum/ramadhan-3.jpg', caption: 'Momen tenang berbagi takjil dan murojaah bareng di bulan mulia.' },
-        { type: 'image', src: 'assets/dokum/gema-maulid-2.jpg', caption: 'Menjaga syiar tetap hangat di tengah padatnya kuliah.' },
-        { type: 'image', src: 'assets/dokum/stuban-ikmi-2.jpg', caption: 'Duduk menyimak, bertukar cerita, dan bertumbuh bareng.' },
-        { type: 'image', src: 'assets/dokum/dauroh-4.jpg', caption: 'Menutup lelah dengan kebersamaan yang nggak terganti.' }
+        { type: 'image', src: 'assets/dokum/ramadhan-3.webp', caption: 'Momen tenang berbagi takjil dan murojaah bareng di bulan mulia.' },
+        { type: 'image', src: 'assets/dokum/gema-maulid-2.webp', caption: 'Menjaga syiar tetap hangat di tengah padatnya kuliah.' },
+        { type: 'image', src: 'assets/dokum/stuban-ikmi-2.webp', caption: 'Duduk menyimak, bertukar cerita, dan bertumbuh bareng.' },
+        { type: 'image', src: 'assets/dokum/dauroh-4.webp', caption: 'Menutup lelah dengan kebersamaan yang nggak terganti.' }
       ]
     }
   ],

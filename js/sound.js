@@ -14,6 +14,7 @@ class SoundEngine {
     this.fadeToken = 0;
     this.isMuted = false;
     this.hasStarted = false;
+    this.audioPrimed = false;
 
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => this.initTrackOffsets(), { once: true });
@@ -109,6 +110,16 @@ class SoundEngine {
     });
   }
 
+  primeAudio() {
+    const el = this.getTrackEl();
+    if (!el || this.audioPrimed || el.readyState >= 3) return;
+    this.audioPrimed = true;
+    el.preload = 'auto';
+    try {
+      el.load();
+    } catch (_) {}
+  }
+
   primeSecondaryTrack() {}
 
   preloadTrack() {}
@@ -135,6 +146,10 @@ class SoundEngine {
       bgm.volume = 0.24;
     }
     this.hasStarted = true;
+    if (bgm.readyState < 3 && bgm.preload !== 'auto') {
+      bgm.preload = 'auto';
+    }
+    this.audioPrimed = true;
     this.applyStartOffset(bgm, 'calm');
 
     const promise = bgm.play();

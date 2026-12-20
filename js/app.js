@@ -107,13 +107,13 @@
 
   function collectPrimaryAssetUrls() {
     const urls = [
-      'assets/brand/imip-logo.png',
-      'assets/brand/logokabinetjelas.png',
-      'assets/brand/logo-polimedia.png',
-      'assets/brand/stempel-ldk-imip.png',
-      'assets/brand/ttd-hafiz.png',
-      'assets/brand/watermark-muharrik.png',
-      'assets/brand/bungabirublur.png'
+      'assets/brand/imip-logo.webp',
+      'assets/brand/logokabinetjelas.webp',
+      'assets/brand/logo-polimedia.webp',
+      'assets/brand/stempel-ldk-imip.webp',
+      'assets/brand/ttd-hafiz.webp',
+      'assets/brand/watermark-muharrik.webp',
+      'assets/brand/bungabirublur.webp'
     ];
     return urls;
   }
@@ -130,34 +130,34 @@
       urls.push(clean);
     };
 
-    addUrl('assets/brand/sky-dawn.jpg?v=2');
-    addUrl('assets/brand/sky-afternoon.jpg?v=2');
-    addUrl('assets/brand/sky-dusk-journey.jpg');
-    addUrl('assets/brand/sky-midnight.jpg?v=3');
+    addUrl('assets/brand/sky-dawn.webp');
+    addUrl('assets/brand/sky-afternoon.webp');
+    addUrl('assets/brand/sky-dusk-journey.webp');
+    addUrl('assets/brand/sky-midnight.webp');
     addUrl('assets/brand/cloud-wisps-cool.webp');
     addUrl('assets/brand/cloud-wisps-warm.webp');
     addUrl('assets/brand/cloud-wisps-dusk.webp');
-    addUrl('assets/brand/credits-still-divider.jpg');
-    addUrl('assets/brand/element-2.png');
-    addUrl('assets/brand/element-3.png');
+    addUrl('assets/brand/credits-still-divider.webp');
+    addUrl('assets/brand/element-2.webp');
+    addUrl('assets/brand/element-3.webp');
 
     [
-      'assets/dokum/raker-1.jpg',
-      'assets/dokum/ramadhan-1.jpg',
-      'assets/dokum/ramadhan-3.jpg',
-      'assets/dokum/halal-bihalal-1.jpg',
-      'assets/dokum/dauroh-1.jpg',
-      'assets/dokum/dauroh-2.jpg',
-      'assets/dokum/qurmedia-1.jpg',
-      'assets/dokum/stuban-unj-1.jpg',
-      'assets/dokum/open-house-1.jpg',
-      'assets/dokum/ukm-day-1.jpg',
-      'assets/dokum/bebenah-1.jpg',
-      'assets/dokum/gema-maulid-1.jpg',
-      'assets/dokum/rihlah-1.jpg',
-      'assets/dokum/imip-mengajar-1.jpg',
-      'assets/dokum/rihlah-2.jpg',
-      'assets/dokum/mabit-1.jpg'
+      'assets/dokum/raker-1.webp',
+      'assets/dokum/ramadhan-1.webp',
+      'assets/dokum/ramadhan-3.webp',
+      'assets/dokum/halal-bihalal-1.webp',
+      'assets/dokum/dauroh-1.webp',
+      'assets/dokum/dauroh-2.webp',
+      'assets/dokum/qurmedia-1.webp',
+      'assets/dokum/stuban-unj-1.webp',
+      'assets/dokum/open-house-1.webp',
+      'assets/dokum/ukm-day-1.webp',
+      'assets/dokum/bebenah-1.webp',
+      'assets/dokum/gema-maulid-1.webp',
+      'assets/dokum/rihlah-1.webp',
+      'assets/dokum/imip-mengajar-1.webp',
+      'assets/dokum/rihlah-2.webp',
+      'assets/dokum/mabit-1.webp'
     ].forEach(addUrl);
 
     if (DATA && Array.isArray(DATA.timelineEvents)) {
@@ -264,6 +264,7 @@
       if (promptEl) promptEl.classList.remove('is-waiting');
       if (bgPill) bgPill.classList.remove('is-visible');
       if (skipBtn) skipBtn.hidden = true;
+      if (SOUND && typeof SOUND.primeAudio === 'function') SOUND.primeAudio();
       startBackgroundAssetPreload();
     };
 
@@ -1714,68 +1715,68 @@
     [
       { pos: 'pos-tr', kind: 'svg', key: 'watch' },
       { pos: 'pos-bl', kind: 'svg', key: 'compass' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.38 },
-      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.4 }
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.webp', op: 0.38 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.webp', op: 0.4 }
     ],
     [
       { pos: 'pos-tr', kind: 'svg', key: 'watch' },
       { pos: 'pos-bl', kind: 'svg', key: 'bolt' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.36 },
-      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.38 }
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.webp', op: 0.36 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.webp', op: 0.38 }
     ],
     [
       { pos: 'pos-tr', kind: 'svg', key: 'pen' },
       { pos: 'pos-bl', kind: 'svg', key: 'letter' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.38 },
-      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.36 }
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.webp', op: 0.38 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.webp', op: 0.36 }
     ],
     [
       { pos: 'pos-tr', kind: 'svg', key: 'megaphone' },
       { pos: 'pos-bl', kind: 'svg', key: 'bubble' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.36 },
-      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.42 }
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.webp', op: 0.36 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.webp', op: 0.42 }
     ],
     [
       { pos: 'pos-tr', kind: 'svg', key: 'huddle' },
       { pos: 'pos-bl', kind: 'svg', key: 'lantern' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.38 },
-      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.34 }
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.webp', op: 0.38 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bungabirujelas.webp', op: 0.34 }
     ],
     [
       { pos: 'pos-tr', kind: 'svg', key: 'camera' },
       { pos: 'pos-bl', kind: 'svg', key: 'bulb' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.36 },
-      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.4 }
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.webp', op: 0.36 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.webp', op: 0.4 }
     ],
     [
       { pos: 'pos-tr', kind: 'svg', key: 'shield' },
       { pos: 'pos-bl', kind: 'svg', key: 'pen' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/logokabinetblur.png', op: 0.36 },
-      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.36 }
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/logokabinetblur.webp', op: 0.36 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bungaorangejelas.webp', op: 0.36 }
     ],
     [
       { pos: 'pos-tr', kind: 'svg', key: 'bulb' },
       { pos: 'pos-bl', kind: 'svg', key: 'megaphone' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.38 },
-      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.38 }
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.webp', op: 0.38 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.webp', op: 0.38 }
     ],
     [
       { pos: 'pos-tr', kind: 'svg', key: 'cassette' },
       { pos: 'pos-bl', kind: 'svg', key: 'compass' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.36 },
-      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.38 }
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungabirujelas.webp', op: 0.36 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.webp', op: 0.38 }
     ],
     [
       { pos: 'pos-tr', kind: 'svg', key: 'book' },
       { pos: 'pos-bl', kind: 'svg', key: 'heart' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.png', op: 0.38 },
-      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bungabirujelas.png', op: 0.36 }
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/bungaorangejelas.webp', op: 0.38 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bungabirujelas.webp', op: 0.36 }
     ],
     [
       { pos: 'pos-tr', kind: 'svg', key: 'trophy' },
       { pos: 'pos-bl', kind: 'svg', key: 'hourglass' },
-      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/logokabinetblur.png', op: 0.38 },
-      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.png', op: 0.44 }
+      { pos: 'pos-tl', kind: 'img', src: 'assets/brand/logokabinetblur.webp', op: 0.38 },
+      { pos: 'pos-br', kind: 'img', src: 'assets/brand/bintangorange.webp', op: 0.44 }
     ]
   ];
 
@@ -2821,11 +2822,11 @@
     }
 
     const interludes = [
-      { src: 'assets/dokum/raker-1.jpg', cap: 'Berawal dari satu ruangan penuh mimpi.', orn: 'assets/brand/element-2.png', tilt: '-1.8deg' },
-      { src: 'assets/dokum/dauroh-1.jpg', cap: 'Lelah yang akhirnya meluruhkan rasa canggung.', orn: 'assets/brand/element-3.png', tilt: '1.6deg' },
-      { src: 'assets/dokum/open-house-1.jpg', cap: 'Pintu yang selalu terbuka bagi yang ingin pulang.', orn: 'assets/brand/element-2.png', tilt: '-1.4deg' },
-      { src: 'assets/dokum/rihlah-1.jpg', cap: 'Menepi sebentar, tertawa tanpa beban.', orn: 'assets/brand/element-3.png', tilt: '1.8deg' },
-      { src: 'assets/dokum/mabit-1.jpg', cap: 'Malam hening yang merangkum rasa syukur.', orn: 'assets/brand/element-2.png', tilt: '-1.2deg' }
+      { src: 'assets/dokum/raker-1.webp', cap: 'Berawal dari satu ruangan penuh mimpi.', orn: 'assets/brand/element-2.webp', tilt: '-1.8deg' },
+      { src: 'assets/dokum/dauroh-1.webp', cap: 'Lelah yang akhirnya meluruhkan rasa canggung.', orn: 'assets/brand/element-3.webp', tilt: '1.6deg' },
+      { src: 'assets/dokum/open-house-1.webp', cap: 'Pintu yang selalu terbuka bagi yang ingin pulang.', orn: 'assets/brand/element-2.webp', tilt: '-1.4deg' },
+      { src: 'assets/dokum/rihlah-1.webp', cap: 'Menepi sebentar, tertawa tanpa beban.', orn: 'assets/brand/element-3.webp', tilt: '1.8deg' },
+      { src: 'assets/dokum/mabit-1.webp', cap: 'Malam hening yang merangkum rasa syukur.', orn: 'assets/brand/element-2.webp', tilt: '-1.2deg' }
     ];
 
     groups.forEach((group, gIdx) => {
