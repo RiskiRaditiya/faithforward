@@ -35,6 +35,7 @@
     journeyPathLen: 0,
     journeyPathStartY: 0,
     journeyScrollRAF: null,
+    midnightSkyWeight: 0,
     wrappedIdx: 0,
     wrappedTimerRAF: null,
     wrappedElapsed: 0,
@@ -133,6 +134,9 @@
     addUrl('assets/brand/sky-afternoon.jpg?v=2');
     addUrl('assets/brand/sky-dusk-journey.jpg');
     addUrl('assets/brand/sky-midnight.jpg?v=3');
+    addUrl('assets/brand/cloud-wisps-cool.webp');
+    addUrl('assets/brand/cloud-wisps-warm.webp');
+    addUrl('assets/brand/cloud-wisps-dusk.webp');
     addUrl('assets/brand/credits-still-divider.jpg');
     addUrl('assets/brand/element-2.png');
     addUrl('assets/brand/element-3.png');
@@ -1418,17 +1422,212 @@
       sky1.style.opacity = (w1 * peak).toFixed(3);
       sky2.style.opacity = (w2 * peak).toFixed(3);
       sky3.style.opacity = (w3 * peak).toFixed(3);
-      if (fx0) fx0.style.opacity = (w0 * 0.82).toFixed(3);
-      if (fx1) fx1.style.opacity = (w1 * 0.88).toFixed(3);
-      if (fx2) fx2.style.opacity = (w2 * 0.9).toFixed(3);
+      if (fx0) fx0.style.opacity = (w0 * 0.85).toFixed(3);
+      if (fx1) fx1.style.opacity = (w1 * 0.9).toFixed(3);
+      if (fx2) fx2.style.opacity = (w2 * 0.92).toFixed(3);
       if (fx3) fx3.style.opacity = w3.toFixed(3);
+      state.midnightSkyWeight = w3;
+      if (w3 > 0.02) {
+        ensureMidnightStarsRunning();
+      }
     }
+  }
+
+  let ensureMidnightStarsRunning = () => {};
+
+  function initMidnightStarsCanvas() {
+    const canvas = document.getElementById('midnightStarsCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let stars = [];
+    let rafId = null;
+    let nextMeteorAt = performance.now() + 3500;
+    let meteor = null;
+
+    const palette = [
+      [255, 255, 255],
+      [204, 228, 255],
+      [255, 238, 198],
+      [182, 216, 255]
+    ];
+
+    const seedStars = () => {
+      const count = isLiteDevice ? 130 : 210;
+      stars = Array.from({ length: count }, (_, idx) => {
+        const yRatio = Math.random() * 0.96;
+        // Soft natural attenuation above the hill horizon so 0 stars hit the ground
+        const horizonFade = yRatio > 0.72 ? Math.max(0, 1 - (yRatio - 0.72) / 0.28) : 1;
+        const isHero = idx < (isLiteDevice ? 9 : 16) && yRatio < 0.62;
+        return {
+          x: Math.random() * width,
+          y: yRatio * height,
+          baseR: isHero ? 1.35 + Math.random() * 0.55 : 0.55 + Math.random() * 1.1,
+          minA: 0.08 + Math.random() * 0.16,
+          maxA: (0.72 + Math.random() * 0.28) * horizonFade,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.85 + Math.random() * 2.25,
+          vx: 0.008 + Math.random() * 0.025,
+          color: palette[idx % palette.length],
+          isHero
+        };
+      });
+    };
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = Math.round(window.innerHeight * 0.78);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      seedStars();
+    };
+
+    resize();
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resize, 160);
+    });
+
+    const spawnMeteor = (now) => {
+      const startX = width * (0.04 + Math.random() * 0.55);
+      const startY = height * (0.06 + Math.random() * 0.34);
+      const len = 72 + Math.random() * 54;
+      meteor = {
+        x: startX,
+        y: startY,
+        vx: 4.8 + Math.random() * 2.4,
+        vy: 2.3 + Math.random() * 1.2,
+        len,
+        born: now,
+        lifeMs: 780 + Math.random() * 280
+      };
+      nextMeteorAt = now + 7500 + Math.random() * 6000;
+    };
+
+    const renderStatic = () => {
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        const a = (s.minA + s.maxA) * 0.55;
+        if (a < 0.02) continue;
+        ctx.fillStyle = `rgba(${s.color[0]},${s.color[1]},${s.color[2]},${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.baseR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    const tick = (now) => {
+      if (state.currentPhase !== 'phaseClosing' || state.midnightSkyWeight <= 0.02 || document.hidden) {
+        rafId = null;
+        ctx.clearRect(0, 0, width, height);
+        return;
+      }
+
+      const t = now * 0.001;
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        s.x += s.vx;
+        if (s.x > width + 4) s.x = -4;
+
+        // Independent per-star pulse (modulates BOTH alpha AND radius)
+        const wave = 0.5 + 0.5 * Math.sin(t * s.speed + s.phase);
+        const twinkle = wave * wave;
+        const alpha = s.minA * (s.maxA > 0 ? 1 : 0) + (s.maxA - s.minA * (s.maxA > 0 ? 1 : 0)) * twinkle;
+        if (alpha <= 0.02) continue;
+
+        const r = s.baseR * (0.74 + 0.44 * twinkle);
+        const [cr, cg, cb] = s.color;
+
+        if (s.isHero && twinkle > 0.48) {
+          // Soft luminous halo
+          ctx.fillStyle = `rgba(${cr},${cg},${cb},${(alpha * 0.22).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, r * 2.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Delicate 4-point cross sparkle
+          const arm = r * (2.6 + twinkle * 2.4);
+          ctx.strokeStyle = `rgba(${cr},${cg},${cb},${(alpha * 0.58).toFixed(3)})`;
+          ctx.lineWidth = 0.75;
+          ctx.beginPath();
+          ctx.moveTo(s.x - arm, s.y);
+          ctx.lineTo(s.x + arm, s.y);
+          ctx.moveTo(s.x, s.y - arm);
+          ctx.lineTo(s.x, s.y + arm);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Occasional graceful shooting star strictly in upper sky (0% - 48%)
+      if (!isLiteDevice) {
+        if (!meteor && now >= nextMeteorAt) {
+          spawnMeteor(now);
+        }
+        if (meteor) {
+          const age = now - meteor.born;
+          if (age >= meteor.lifeMs) {
+            meteor = null;
+          } else {
+            const p = age / meteor.lifeMs;
+            const fade = p < 0.18 ? p / 0.18 : 1 - (p - 0.18) / 0.82;
+            const hx = meteor.x + meteor.vx * (age * 0.06);
+            const hy = meteor.y + meteor.vy * (age * 0.06);
+            const norm = Math.hypot(meteor.vx, meteor.vy);
+            const tx = hx - (meteor.vx / norm) * meteor.len;
+            const ty = hy - (meteor.vy / norm) * meteor.len;
+            const grad = ctx.createLinearGradient(tx, ty, hx, hy);
+            grad.addColorStop(0, 'rgba(216,238,255,0)');
+            grad.addColorStop(1, `rgba(255,255,255,${(fade * 0.88).toFixed(3)})`);
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(tx, ty);
+            ctx.lineTo(hx, hy);
+            ctx.stroke();
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    ensureMidnightStarsRunning = () => {
+      if (prefersReducedMotion) {
+        renderStatic();
+        return;
+      }
+      if (!rafId && state.currentPhase === 'phaseClosing' && state.midnightSkyWeight > 0.02 && !document.hidden) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && state.currentPhase === 'phaseClosing' && state.midnightSkyWeight > 0.02) {
+        ensureMidnightStarsRunning();
+      }
+    });
   }
 
   let journeyWaypointObserver = null;
 
   function initClosingJourney() {
     buildJourneyWaypoints();
+    initMidnightStarsCanvas();
 
     const wps = document.querySelectorAll('#journeyWaypoints .journey-waypoint');
     const monthLabel = document.getElementById('journeyMonthLabel');

@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=20261220e">
+  <link rel="stylesheet" href="css/style.css?v=20261220f">
 </head>
 <body class="bg-pitch-dark">
 
@@ -267,16 +267,38 @@
       <img src="assets/brand/sky-afternoon.jpg?v=2" alt="" class="sky-layer sky-afternoon" id="skyLayer1" decoding="async">
       <img src="assets/brand/sky-dusk-journey.jpg" alt="" class="sky-layer sky-dusk" id="skyLayer2" decoding="async">
       <img src="assets/brand/sky-midnight.jpg?v=3" alt="" class="sky-layer sky-midnight" id="skyLayer3" decoding="async">
-      <div class="sky-fx-layer sky-fx-dawn" id="skyFx0" aria-hidden="true"></div>
-      <div class="sky-fx-layer sky-fx-afternoon" id="skyFx1" aria-hidden="true"></div>
-      <div class="sky-fx-layer sky-fx-dusk" id="skyFx2" aria-hidden="true"></div>
+      <div class="sky-fx-layer sky-fx-dawn" id="skyFx0" aria-hidden="true">
+        <div class="cloud-band band-dawn">
+          <div class="cloud-track">
+            <img src="assets/brand/cloud-wisps-cool.webp" alt="" class="cloud-panel" decoding="async">
+            <img src="assets/brand/cloud-wisps-cool.webp" alt="" class="cloud-panel" decoding="async">
+          </div>
+        </div>
+      </div>
+      <div class="sky-fx-layer sky-fx-afternoon" id="skyFx1" aria-hidden="true">
+        <div class="cloud-band band-afternoon">
+          <div class="cloud-track">
+            <img src="assets/brand/cloud-wisps-warm.webp" alt="" class="cloud-panel" decoding="async">
+            <img src="assets/brand/cloud-wisps-warm.webp" alt="" class="cloud-panel" decoding="async">
+          </div>
+        </div>
+      </div>
+      <div class="sky-fx-layer sky-fx-dusk" id="skyFx2" aria-hidden="true">
+        <div class="cloud-band band-dusk">
+          <div class="cloud-track">
+            <img src="assets/brand/cloud-wisps-dusk.webp" alt="" class="cloud-panel" decoding="async">
+            <img src="assets/brand/cloud-wisps-dusk.webp" alt="" class="cloud-panel" decoding="async">
+          </div>
+        </div>
+      </div>
       <div class="sky-fx-layer sky-fx-midnight" id="skyFx3" aria-hidden="true">
-        <div class="starfield-drift layer-a"></div>
-        <div class="starfield-drift layer-b"></div>
-        <div class="starfield-drift layer-c"></div>
-        <div class="starfield-drift layer-d"></div>
-        <span class="shooting-star s1"></span>
-        <span class="shooting-star s2"></span>
+        <canvas id="midnightStarsCanvas" class="midnight-stars-canvas" aria-hidden="true"></canvas>
+        <div class="cloud-band band-night">
+          <div class="cloud-track">
+            <img src="assets/brand/cloud-wisps-cool.webp" alt="" class="cloud-panel" decoding="async">
+            <img src="assets/brand/cloud-wisps-cool.webp" alt="" class="cloud-panel" decoding="async">
+          </div>
+        </div>
       </div>
       <div class="journey-sky-scrim"></div>
       <img src="assets/brand/bungabirublur.png" alt="" class="journey-sky-orn orn-a">
@@ -435,8 +457,8 @@
   </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="js/data.js?v=20261220e"></script>
-  <script src="js/sound.js?v=20261220e"></script>
-  <script src="js/app.js?v=20261220e"></script>
+  <script src="js/data.js?v=20261220f"></script>
+  <script src="js/sound.js?v=20261220f"></script>
+  <script src="js/app.js?v=20261220f"></script>
 </body>
 </html>
