@@ -1028,6 +1028,7 @@
       if (season) {
         const interlude = document.createElement('div');
         interlude.className = 'journey-season-interlude';
+        interlude.dataset.beforeIdx = String(idx);
         interlude.innerHTML = `
           <span class="season-kicker">${season.kicker}</span>
           <h4 class="season-title">${season.title}</h4>
@@ -1172,6 +1173,7 @@
     const basePath = document.getElementById('journeyPathBase');
     const auraPath = document.getElementById('journeyPathAura');
     const glowPath = document.getElementById('journeyPathGlow');
+    const sparksLayer = document.getElementById('journeySparksLayer');
     const orb = document.getElementById('journeyTravelerOrb');
     if (!wrap || !svg || !basePath || !glowPath) return;
 
@@ -1183,66 +1185,107 @@
 
     const w = wrapRect.width;
     const h = wrapRect.height;
+    const PAD_Y = 18;
+    const centerX = w * 0.5;
+    const clampX = (x) => Math.max(10, Math.min(w - 10, x));
     svg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
 
-    const clampX = (x) => Math.max(8, Math.min(w - 8, x));
-    let curX = w * 0.5;
-    let curY = 6;
+    // Start strictly BELOW the MUSIM I checkpoint banner (never above/across text!)
+    const firstInterlude = wrap.querySelector('.journey-season-interlude[data-before-idx="0"]');
+    let curX = centerX;
+    let curY = firstInterlude ? firstInterlude.getBoundingClientRect().bottom - wrapRect.top : 6;
     let d = `M ${curX.toFixed(1)} ${curY.toFixed(1)}`;
+    const sparks = [];
 
     waypoints.forEach((wp, i) => {
-      const knot = wp.querySelector('.waypoint-knot');
-      const exitAnchor = wp.querySelector('.waypoint-exit');
-      if (!knot || !exitAnchor) return;
+      const card = wp.querySelector('.waypoint-card');
+      if (!card) return;
 
+      // If a season checkpoint interlude sits right before this waypoint, sweep cleanly to its top-center
+      // and emerge out its bottom-center behind the opaque frosted card.
+      if (i > 0) {
+        const interlude = wrap.querySelector(`.journey-season-interlude[data-before-idx="${i}"]`);
+        if (interlude) {
+          const iRect = interlude.getBoundingClientRect();
+          const interTop = iRect.top - wrapRect.top;
+          const interBot = iRect.bottom - wrapRect.top;
+          if (interTop > curY + 6) {
+            const midY1 = (curY + interTop) * 0.5;
+            d += ` C ${curX.toFixed(1)} ${midY1.toFixed(1)}, ${centerX.toFixed(1)} ${midY1.toFixed(1)}, ${centerX.toFixed(1)} ${interTop.toFixed(1)}`;
+            sparks.push({ x: (curX + centerX) * 0.5, y: midY1 });
+          }
+          d += ` L ${centerX.toFixed(1)} ${interBot.toFixed(1)}`;
+          curX = centerX;
+          curY = interBot;
+        }
+      }
+
+      const cRect = card.getBoundingClientRect();
+      const cardTop = cRect.top - wrapRect.top;
+      const cardBot = cRect.bottom - wrapRect.top;
       const isLeftCard = wp.classList.contains('is-left');
-      const outwardSign = isLeftCard ? 1 : -1;
+      const outSign = isLeftCard ? 1 : -1;
 
-      const kRect = knot.getBoundingClientRect();
-      const eRect = exitAnchor.getBoundingClientRect();
-      const entryX = clampX(kRect.left - wrapRect.left + kRect.width * 0.5);
-      const entryY = kRect.top - wrapRect.top + kRect.height * 0.5;
-      const exitX = clampX(eRect.left - wrapRect.left + eRect.width * 0.5);
-      const exitY = eRect.top - wrapRect.top + eRect.height * 0.5;
+      const corridorMin = isLeftCard ? cRect.right - wrapRect.left + 14 : 10;
+      const corridorMax = isLeftCard ? w - 10 : cRect.left - wrapRect.left - 14;
+      const sideX = isLeftCard
+        ? Math.max(corridorMin, Math.min(corridorMax, cRect.right - wrapRect.left + 22))
+        : Math.max(corridorMin, Math.min(corridorMax, cRect.left - wrapRect.left - 22));
 
-      // 1. Sweep gracefully across the OPEN SKY GAP between cards (varied organic curves)
-      const gapY = entryY - curY;
-      const mode = i % 3;
+      const safeTopY = Math.max(curY + 8, cardTop - PAD_Y);
+      const knotY = cardTop + 28;
+      const exitY = Math.max(knotY + 24, cardBot - 28);
+      const safeBotY = cardBot + PAD_Y;
+
+      // 1. Dynamic varied open-sky sweep (all control points y strictly in [curY, safeTopY])
+      const gap = Math.max(8, safeTopY - curY);
+      const clampY = (y) => Math.max(curY, Math.min(safeTopY, y));
+      const mode = i % 4;
       if (mode === 0) {
-        const c1y = curY + gapY * 0.42;
-        const c2y = curY + gapY * 0.62;
-        d += ` C ${curX.toFixed(1)} ${c1y.toFixed(1)}, ${entryX.toFixed(1)} ${c2y.toFixed(1)}, ${entryX.toFixed(1)} ${entryY.toFixed(1)}`;
+        const c1y = clampY(curY + gap * 0.55);
+        const c2y = clampY(curY + gap * 0.45);
+        d += ` C ${curX.toFixed(1)} ${c1y.toFixed(1)}, ${sideX.toFixed(1)} ${c2y.toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
+        sparks.push({ x: (curX + sideX) * 0.5, y: curY + gap * 0.5 });
       } else if (mode === 1) {
-        const midX = clampX((curX + entryX) * 0.5 + outwardSign * Math.min(34, w * 0.08));
-        const midY = curY + gapY * 0.5;
-        d += ` C ${curX.toFixed(1)} ${(curY + gapY * 0.25).toFixed(1)}, ${midX.toFixed(1)} ${(midY - gapY * 0.1).toFixed(1)}, ${midX.toFixed(1)} ${midY.toFixed(1)}`;
-        d += ` C ${midX.toFixed(1)} ${(midY + gapY * 0.12).toFixed(1)}, ${entryX.toFixed(1)} ${(entryY - gapY * 0.2).toFixed(1)}, ${entryX.toFixed(1)} ${entryY.toFixed(1)}`;
+        const midX = clampX((curX + sideX) * 0.5 + outSign * Math.min(36, w * 0.09));
+        const midY = clampY(curY + gap * 0.5);
+        d += ` C ${curX.toFixed(1)} ${clampY(curY + gap * 0.25).toFixed(1)}, ${midX.toFixed(1)} ${clampY(midY - gap * 0.12).toFixed(1)}, ${midX.toFixed(1)} ${midY.toFixed(1)}`;
+        d += ` C ${midX.toFixed(1)} ${clampY(midY + gap * 0.14).toFixed(1)}, ${sideX.toFixed(1)} ${clampY(safeTopY - gap * 0.2).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
+        sparks.push({ x: midX, y: midY });
+      } else if (mode === 2) {
+        const c1x = clampX(curX + (sideX - curX) * 0.65);
+        const c2x = clampX(sideX - outSign * 4);
+        d += ` C ${c1x.toFixed(1)} ${clampY(curY + gap * 0.22).toFixed(1)}, ${c2x.toFixed(1)} ${clampY(curY + gap * 0.78).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
+        sparks.push({ x: (c1x + c2x) * 0.5, y: curY + gap * 0.5 });
       } else {
-        const c1x = clampX(curX + (entryX - curX) * 0.25);
-        const c2x = clampX(entryX + outwardSign * Math.min(18, w * 0.04));
-        const c1y = curY + gapY * 0.58;
-        const c2y = curY + gapY * 0.36;
-        d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${entryX.toFixed(1)} ${entryY.toFixed(1)}`;
+        const midX = clampX((curX + sideX) * 0.5 - outSign * Math.min(28, w * 0.07));
+        const midY = clampY(curY + gap * 0.52);
+        d += ` C ${curX.toFixed(1)} ${clampY(curY + gap * 0.26).toFixed(1)}, ${midX.toFixed(1)} ${clampY(midY - gap * 0.1).toFixed(1)}, ${midX.toFixed(1)} ${midY.toFixed(1)}`;
+        d += ` C ${midX.toFixed(1)} ${clampY(midY + gap * 0.14).toFixed(1)}, ${sideX.toFixed(1)} ${clampY(safeTopY - gap * 0.22).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
+        sparks.push({ x: midX, y: midY });
       }
 
-      // 2. Glide STRICTLY along the outer sky corridor beside the card (never crosses card/photo!)
-      const bow = outwardSign * (8 + (i % 3) * 4);
-      const railX = clampX(entryX + bow);
-      const cardMidY = (entryY + exitY) * 0.5;
-      const bowY1 = entryY + (exitY - entryY) * 0.32;
-      const bowY2 = entryY + (exitY - entryY) * 0.68;
-      if (i % 2 === 0) {
-        d += ` C ${railX.toFixed(1)} ${bowY1.toFixed(1)}, ${railX.toFixed(1)} ${bowY2.toFixed(1)}, ${exitX.toFixed(1)} ${exitY.toFixed(1)}`;
-      } else {
-        const waveIn = clampX(entryX + outwardSign * 3);
-        d += ` C ${railX.toFixed(1)} ${bowY1.toFixed(1)}, ${waveIn.toFixed(1)} ${cardMidY.toFixed(1)}, ${exitX.toFixed(1)} ${exitY.toFixed(1)}`;
-      }
+      // 2. Smooth vertical ease strictly outside card down into knot
+      const enterMidY = (safeTopY + knotY) * 0.5;
+      d += ` Q ${sideX.toFixed(1)} ${enterMidY.toFixed(1)}, ${sideX.toFixed(1)} ${knotY.toFixed(1)}`;
 
-      curX = exitX;
-      curY = exitY;
+      // 3. Dynamic breathing sine wave strictly inside [corridorMin, corridorMax]
+      const spanY = exitY - knotY;
+      const midCardY = knotY + spanY * 0.5;
+      const waveOut = Math.max(corridorMin, Math.min(corridorMax, sideX + outSign * 11));
+      const waveIn = Math.max(corridorMin, Math.min(corridorMax, sideX - outSign * 5));
+      d += ` C ${waveOut.toFixed(1)} ${(knotY + spanY * 0.16).toFixed(1)}, ${waveOut.toFixed(1)} ${(knotY + spanY * 0.34).toFixed(1)}, ${sideX.toFixed(1)} ${midCardY.toFixed(1)}`;
+      d += ` C ${waveIn.toFixed(1)} ${(midCardY + spanY * 0.14).toFixed(1)}, ${waveOut.toFixed(1)} ${(midCardY + spanY * 0.34).toFixed(1)}, ${sideX.toFixed(1)} ${exitY.toFixed(1)}`;
+      sparks.push({ x: sideX, y: midCardY });
+
+      // 4. Safe vertical departure to 18px BELOW cardBot before next horizontal sweep
+      d += ` L ${sideX.toFixed(1)} ${safeBotY.toFixed(1)}`;
+
+      curX = sideX;
+      curY = safeBotY;
     });
 
-    const endX = w * 0.5;
+    const endX = centerX;
     const endY = h - 6;
     const endMidY = (curY + endY) * 0.5;
     d += ` C ${curX.toFixed(1)} ${endMidY.toFixed(1)}, ${endX.toFixed(1)} ${endMidY.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
@@ -1250,6 +1293,16 @@
     basePath.setAttribute('d', d);
     if (auraPath) auraPath.setAttribute('d', d);
     glowPath.setAttribute('d', d);
+
+    if (sparksLayer) {
+      sparksLayer.innerHTML = sparks
+        .map(
+          (s) =>
+            `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="5.5" class="journey-path-spark-halo"/>` +
+            `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="2" class="journey-path-spark"/>`
+        )
+        .join('');
+    }
 
     const totalLen = glowPath.getTotalLength();
     state.journeyPathLen = totalLen;
