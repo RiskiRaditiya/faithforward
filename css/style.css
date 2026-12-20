@@ -1146,7 +1146,7 @@ body.bg-navy-theme .ambient-ornaments {
   100% { transform: translate3d(8px, -10px, 0); opacity: 0.6; }
 }
 
-/* Malam Berbintang: dense living drifting + twinkling CSS starfield layered over sky-midnight.jpg */
+/* Malam Berbintang: 4 dense coprime-tiled twinkling + drifting CSS starfields */
 .starfield-drift {
   position: absolute;
   inset: -14%;
@@ -1156,58 +1156,139 @@ body.bg-navy-theme .ambient-ornaments {
 }
 
 .starfield-drift.layer-a {
-  background-size: 220px 220px;
+  background-size: 211px 211px;
   background-image:
-    radial-gradient(1.6px 1.6px at 14px 22px, #ffffff 50%, transparent 100%),
-    radial-gradient(1.1px 1.1px at 46px 84px, rgba(210, 232, 255, 0.92) 50%, transparent 100%),
-    radial-gradient(1.9px 1.9px at 88px 36px, #f6f9ff 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 132px 62px, rgba(255, 240, 206, 0.88) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 176px 18px, #eaf4ff 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 204px 104px, rgba(202, 228, 255, 0.86) 50%, transparent 100%),
-    radial-gradient(1.7px 1.7px at 28px 148px, #ffffff 50%, transparent 100%),
-    radial-gradient(1.1px 1.1px at 74px 176px, rgba(220, 236, 255, 0.84) 50%, transparent 100%),
-    radial-gradient(1.8px 1.8px at 118px 140px, #f2f7ff 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 158px 192px, rgba(255, 236, 194, 0.82) 50%, transparent 100%),
-    radial-gradient(1.4px 1.4px at 194px 164px, #ffffff 50%, transparent 100%),
-    radial-gradient(1.0px 1.0px at 62px 118px, rgba(214, 234, 255, 0.78) 50%, transparent 100%),
-    radial-gradient(1.3px 1.3px at 144px 12px, rgba(255, 255, 255, 0.9) 50%, transparent 100%),
-    radial-gradient(1.0px 1.0px at 18px 94px, rgba(206, 228, 255, 0.74) 50%, transparent 100%);
-  animation: starDriftA 28s linear infinite alternate, starTwinkleA 4.2s ease-in-out infinite alternate;
+    radial-gradient(1.5px 1.5px at 14px 22px, #ffffff 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 38px 66px, rgba(212, 232, 255, 0.9) 50%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 64px 18px, #f6faff 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 92px 48px, rgba(255, 240, 206, 0.88) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 124px 16px, #eaf4ff 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 152px 72px, rgba(202, 228, 255, 0.84) 50%, transparent 100%),
+    radial-gradient(1.7px 1.7px at 188px 34px, #ffffff 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 26px 112px, rgba(224, 238, 255, 0.86) 50%, transparent 100%),
+    radial-gradient(1.9px 1.9px at 78px 128px, #ffffff 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 112px 98px, rgba(255, 236, 194, 0.82) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 146px 136px, #f4f8ff 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 178px 110px, rgba(214, 234, 255, 0.82) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 18px 168px, #ffffff 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 56px 186px, rgba(208, 230, 255, 0.78) 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 104px 172px, #f2f7ff 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 138px 194px, rgba(255, 240, 208, 0.85) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 172px 164px, #ffffff 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 198px 188px, rgba(206, 228, 255, 0.76) 50%, transparent 100%);
+  animation: starDriftA 34s linear infinite alternate, starTwinkleA 2.6s ease-in-out infinite alternate;
 }
 
 .starfield-drift.layer-b {
-  background-size: 165px 165px;
+  background-size: 173px 173px;
   background-image:
-    radial-gradient(1.2px 1.2px at 22px 14px, rgba(255, 255, 255, 0.88) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 58px 46px, rgba(196, 224, 255, 0.92) 50%, transparent 100%),
-    radial-gradient(1.0px 1.0px at 96px 26px, rgba(255, 240, 200, 0.82) 50%, transparent 100%),
-    radial-gradient(1.3px 1.3px at 134px 74px, #ffffff 50%, transparent 100%),
-    radial-gradient(1.1px 1.1px at 38px 108px, rgba(224, 240, 255, 0.82) 50%, transparent 100%),
-    radial-gradient(1.8px 1.8px at 84px 122px, #ffffff 50%, transparent 100%),
-    radial-gradient(1.0px 1.0px at 148px 136px, rgba(210, 232, 255, 0.84) 50%, transparent 100%),
-    radial-gradient(1.4px 1.4px at 12px 146px, rgba(255, 244, 220, 0.8) 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 112px 92px, #eaf4ff 50%, transparent 100%);
-  animation: starDriftB 38s linear infinite alternate, starTwinkleB 5.6s ease-in-out infinite alternate;
+    radial-gradient(1.2px 1.2px at 16px 12px, rgba(255, 255, 255, 0.9) 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 46px 38px, rgba(196, 224, 255, 0.94) 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 84px 20px, rgba(255, 240, 200, 0.82) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 122px 46px, #ffffff 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 156px 18px, rgba(224, 240, 255, 0.84) 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 28px 82px, rgba(210, 232, 255, 0.84) 50%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 72px 74px, #ffffff 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 108px 92px, #eaf4ff 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 148px 84px, rgba(255, 244, 220, 0.82) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 20px 134px, rgba(214, 234, 255, 0.9) 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 64px 128px, #ffffff 50%, transparent 100%),
+    radial-gradient(1.7px 1.7px at 98px 146px, rgba(255, 238, 204, 0.88) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 136px 132px, rgba(202, 228, 255, 0.82) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 164px 158px, #f6faff 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 50px 160px, rgba(224, 240, 255, 0.78) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 124px 164px, #ffffff 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 8px 54px, rgba(216, 236, 255, 0.76) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 142px 58px, rgba(255, 248, 232, 0.8) 50%, transparent 100%);
+  animation: starDriftB 44s linear infinite alternate, starTwinkleB 3.9s ease-in-out -1.4s infinite alternate;
+}
+
+.starfield-drift.layer-c {
+  background-size: 257px 257px;
+  background-image:
+    radial-gradient(2.0px 2.0px at 24px 36px, #ffffff 42%, rgba(164, 210, 255, 0.25) 75%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 78px 18px, rgba(220, 238, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 138px 52px, rgba(255, 242, 210, 0.9) 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 196px 28px, #ffffff 50%, transparent 100%),
+    radial-gradient(1.7px 1.7px at 234px 74px, rgba(212, 234, 255, 0.92) 45%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 42px 104px, rgba(255, 248, 230, 0.84) 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 112px 118px, #eaf4ff 50%, transparent 100%),
+    radial-gradient(2.2px 2.2px at 168px 108px, #fffdf8 40%, rgba(180, 218, 255, 0.22) 76%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 222px 138px, rgba(210, 232, 255, 0.8) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 30px 176px, rgba(255, 238, 200, 0.86) 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 88px 192px, #ffffff 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 154px 178px, rgba(206, 230, 255, 0.9) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 208px 202px, #f6faff 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 56px 232px, rgba(218, 238, 255, 0.78) 50%, transparent 100%),
+    radial-gradient(1.9px 1.9px at 126px 228px, #ffffff 44%, rgba(164, 210, 255, 0.2) 78%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 184px 242px, rgba(255, 240, 204, 0.84) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 244px 218px, #eaf4ff 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 12px 142px, rgba(224, 240, 255, 0.76) 50%, transparent 100%);
+  animation: starDriftC 52s linear infinite alternate, starTwinkleC 5.1s ease-in-out -2.8s infinite alternate;
+}
+
+.starfield-drift.layer-d {
+  background-size: 293px 293px;
+  background-image:
+    radial-gradient(1.3px 1.3px at 28px 16px, rgba(255, 255, 255, 0.92) 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 96px 42px, rgba(204, 228, 255, 0.86) 50%, transparent 100%),
+    radial-gradient(2.1px 2.1px at 162px 24px, #ffffff 42%, rgba(250, 222, 162, 0.24) 76%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 228px 54px, rgba(224, 240, 255, 0.84) 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 272px 18px, #fff8e6 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 52px 96px, rgba(255, 240, 204, 0.88) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 128px 108px, #f2f7ff 50%, transparent 100%),
+    radial-gradient(1.7px 1.7px at 198px 92px, #ffffff 46%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 254px 124px, rgba(208, 230, 255, 0.82) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 18px 168px, rgba(220, 238, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(1.9px 1.9px at 84px 182px, #ffffff 44%, rgba(164, 210, 255, 0.22) 78%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 152px 166px, rgba(255, 242, 210, 0.8) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 218px 184px, #eaf4ff 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 278px 172px, rgba(212, 234, 255, 0.82) 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 42px 246px, #ffffff 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 114px 258px, rgba(202, 228, 255, 0.9) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 178px 236px, rgba(255, 236, 194, 0.86) 50%, transparent 100%),
+    radial-gradient(2.0px 2.0px at 246px 262px, #ffffff 42%, rgba(164, 210, 255, 0.2) 76%, transparent 100%);
+  animation: starDriftD 48s linear infinite alternate, starTwinkleD 3.3s ease-in-out -0.7s infinite alternate;
 }
 
 @keyframes starDriftA {
-  0% { transform: translate3d(-12px, -10px, 0); }
-  100% { transform: translate3d(18px, 16px, 0); }
+  0% { transform: translate3d(-10px, -8px, 0); }
+  100% { transform: translate3d(14px, 12px, 0); }
 }
 
 @keyframes starDriftB {
-  0% { transform: translate3d(14px, -12px, 0); }
-  100% { transform: translate3d(-16px, 14px, 0); }
+  0% { transform: translate3d(12px, -10px, 0); }
+  100% { transform: translate3d(-14px, 12px, 0); }
+}
+
+@keyframes starDriftC {
+  0% { transform: translate3d(-8px, 10px, 0); }
+  100% { transform: translate3d(12px, -12px, 0); }
+}
+
+@keyframes starDriftD {
+  0% { transform: translate3d(10px, 8px, 0); }
+  100% { transform: translate3d(-10px, -10px, 0); }
 }
 
 @keyframes starTwinkleA {
-  0% { opacity: 0.48; }
-  100% { opacity: 0.96; }
+  0% { opacity: 0.16; }
+  100% { opacity: 0.98; }
 }
 
 @keyframes starTwinkleB {
-  0% { opacity: 0.9; }
-  100% { opacity: 0.42; }
+  0% { opacity: 1; }
+  100% { opacity: 0.18; }
+}
+
+@keyframes starTwinkleC {
+  0% { opacity: 0.2; }
+  100% { opacity: 0.96; }
+}
+
+@keyframes starTwinkleD {
+  0% { opacity: 0.94; }
+  100% { opacity: 0.16; }
 }
 
 .shooting-star {
@@ -1384,13 +1465,6 @@ body:has(#phaseClosing.phase-active .journey-compass-hud.is-visible) .sound-togg
   pointer-events: none;
   overflow: visible;
   z-index: 2;
-}
-
-.journey-path-echo {
-  stroke: rgba(210, 232, 255, 0.22);
-  stroke-width: 1.25;
-  stroke-dasharray: 2 7;
-  stroke-linecap: round;
 }
 
 .journey-path-base {
@@ -1840,7 +1914,19 @@ body:has(#phaseClosing.phase-active .journey-compass-hud.is-visible) .sound-togg
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 2px;
+  background: linear-gradient(110deg, #0d1d36 30%, #172e54 50%, #0d1d36 70%);
+  background-size: 200% 100%;
+  animation: photoShimmer 1.8s linear infinite;
+}
+
+.wp-photo-frame.is-loaded {
+  animation: none;
   background: #0d1d36;
+}
+
+@keyframes photoShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 
 .wp-photo-frame img,
@@ -2011,7 +2097,15 @@ body.is-lite-device .shooting-star {
 
 body.is-lite-device .starfield-drift.layer-a,
 body.is-lite-device .starfield-drift.layer-b {
-  animation-duration: 50s, 7s;
+  animation-duration: 50s, 3.2s;
+}
+
+body.is-lite-device .starfield-drift.layer-c {
+  animation: starTwinkleC 5.1s ease-in-out -2.8s infinite alternate;
+}
+
+body.is-lite-device .starfield-drift.layer-d {
+  animation: starTwinkleD 3.3s ease-in-out -0.7s infinite alternate;
 }
 
 /* =========================================================

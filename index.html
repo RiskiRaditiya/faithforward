@@ -12,12 +12,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=20261220d">
+  <link rel="stylesheet" href="css/style.css?v=20261220e">
 </head>
 <body class="bg-pitch-dark">
 
   <!-- Audio BGM (Full Monokrom Instrumental) -->
-  <audio id="bgmAudio" src="music/bgm-monokrom.mp3" preload="auto" loop></audio>
+  <audio id="bgmAudio" src="music/bgm-monokrom.mp3" preload="auto"></audio>
 
   <!-- Organic Venom / Liquid Navy Ink Spread Canvas -->
   <canvas id="venomCanvas" aria-hidden="true"></canvas>
@@ -266,13 +266,15 @@
       <img src="assets/brand/sky-dawn.jpg?v=2" alt="" class="sky-layer sky-dawn" id="skyLayer0" decoding="async">
       <img src="assets/brand/sky-afternoon.jpg?v=2" alt="" class="sky-layer sky-afternoon" id="skyLayer1" decoding="async">
       <img src="assets/brand/sky-dusk-journey.jpg" alt="" class="sky-layer sky-dusk" id="skyLayer2" decoding="async">
-      <img src="assets/brand/sky-midnight.jpg" alt="" class="sky-layer sky-midnight" id="skyLayer3" decoding="async">
+      <img src="assets/brand/sky-midnight.jpg?v=3" alt="" class="sky-layer sky-midnight" id="skyLayer3" decoding="async">
       <div class="sky-fx-layer sky-fx-dawn" id="skyFx0" aria-hidden="true"></div>
       <div class="sky-fx-layer sky-fx-afternoon" id="skyFx1" aria-hidden="true"></div>
       <div class="sky-fx-layer sky-fx-dusk" id="skyFx2" aria-hidden="true"></div>
       <div class="sky-fx-layer sky-fx-midnight" id="skyFx3" aria-hidden="true">
         <div class="starfield-drift layer-a"></div>
         <div class="starfield-drift layer-b"></div>
+        <div class="starfield-drift layer-c"></div>
+        <div class="starfield-drift layer-d"></div>
         <span class="shooting-star s1"></span>
         <span class="shooting-star s2"></span>
       </div>
@@ -322,7 +324,6 @@
                 <stop offset="100%" stop-color="#8cc8ff"/>
               </linearGradient>
             </defs>
-            <path id="journeyPathEcho" class="journey-path-echo" fill="none"/>
             <path id="journeyPathBase" class="journey-path-base" fill="none"/>
             <path id="journeyPathAura" class="journey-path-aura" fill="none" stroke="url(#journeyPathGrad)"/>
             <path id="journeyPathGlow" class="journey-path-glow" fill="none" stroke="url(#journeyPathGrad)"/>
@@ -434,8 +435,8 @@
   </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="js/data.js?v=20261220d"></script>
-  <script src="js/sound.js?v=20261220d"></script>
-  <script src="js/app.js?v=20261220d"></script>
+  <script src="js/data.js?v=20261220e"></script>
+  <script src="js/sound.js?v=20261220e"></script>
+  <script src="js/app.js?v=20261220e"></script>
 </body>
 </html>

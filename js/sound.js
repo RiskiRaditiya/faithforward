@@ -71,16 +71,41 @@ class SoundEngine {
   initTrackOffsets() {
     const el = this.getTrackEl();
     const offset = this.trackStartOffsets.calm || 0;
-    if (!el || offset <= 0 || el.dataset.offsetGuarded) return;
+    if (!el || el.dataset.offsetGuarded) return;
 
     el.dataset.offsetGuarded = '1';
-    this.applyStartOffset(el, 'calm');
-    el.addEventListener('timeupdate', () => {
-      if (!el.paused && el.currentTime < offset - 0.15) {
-        try {
-          el.currentTime = offset;
-        } catch (_) {}
-      }
+    el.loop = false;
+    if (offset > 0) {
+      this.applyStartOffset(el, 'calm');
+    }
+    el.addEventListener('ended', () => {
+      if (this.isMuted) return;
+      try {
+        el.currentTime = offset;
+      } catch (_) {}
+      const p = el.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    });
+  }
+
+  waitForAudioBuffer(maxWaitMs = 3500) {
+    const el = this.getTrackEl();
+    if (!el || el.readyState >= 3) return Promise.resolve();
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        el.removeEventListener('canplay', finish);
+        el.removeEventListener('canplaythrough', finish);
+        el.removeEventListener('error', finish);
+        resolve();
+      };
+      const timer = setTimeout(finish, maxWaitMs);
+      el.addEventListener('canplay', finish, { once: true });
+      el.addEventListener('canplaythrough', finish, { once: true });
+      el.addEventListener('error', finish, { once: true });
     });
   }
 

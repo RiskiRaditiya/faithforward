@@ -112,10 +112,7 @@
       'assets/brand/stempel-ldk-imip.png',
       'assets/brand/ttd-hafiz.png',
       'assets/brand/watermark-muharrik.png',
-      'assets/brand/bungabirublur.png',
-      'assets/brand/scrapbook-night-bg.jpg',
-      'assets/brand/journey-header-still.jpg',
-      'assets/brand/credits-still-divider.jpg'
+      'assets/brand/bungabirublur.png'
     ];
     return urls;
   }
@@ -135,7 +132,8 @@
     addUrl('assets/brand/sky-dawn.jpg?v=2');
     addUrl('assets/brand/sky-afternoon.jpg?v=2');
     addUrl('assets/brand/sky-dusk-journey.jpg');
-    addUrl('assets/brand/sky-midnight.jpg');
+    addUrl('assets/brand/sky-midnight.jpg?v=3');
+    addUrl('assets/brand/credits-still-divider.jpg');
     addUrl('assets/brand/element-2.png');
     addUrl('assets/brand/element-3.png');
 
@@ -218,15 +216,15 @@
     const bgUrls = collectBackgroundAssetUrls();
     if (bgUrls.length === 0) return;
 
-    let cursor = 0;
-    const concurrency = Math.min(3, bgUrls.length);
-    const worker = async () => {
-      while (cursor < bgUrls.length) {
-        const idx = cursor++;
-        await preloadSingleImage(bgUrls[idx], 12000);
-      }
-    };
-    await Promise.all(Array.from({ length: concurrency }, worker));
+    // Give BGM audio first priority on mobile cellular networks before fetching images
+    if (SOUND && typeof SOUND.waitForAudioBuffer === 'function') {
+      await SOUND.waitForAudioBuffer(3500);
+    }
+
+    for (let i = 0; i < bgUrls.length; i++) {
+      await preloadSingleImage(bgUrls[i], 12000);
+      await delay(180);
+    }
   }
 
   async function startGlobalAssetPreload() {
@@ -452,11 +450,17 @@
 
     if (prefersReducedMotion) return;
 
+    let ambientCleared = false;
     function tick() {
-      if (state.currentPhase === 'phaseFilm' && bursts.length === 0) {
+      if ((state.currentPhase === 'phaseClosing' || state.currentPhase === 'phaseWrapped') && bursts.length === 0) {
+        if (!ambientCleared) {
+          ctx.clearRect(0, 0, width, height);
+          ambientCleared = true;
+        }
         requestAnimationFrame(tick);
         return;
       }
+      ambientCleared = false;
       ctx.clearRect(0, 0, width, height);
 
       for (const p of particles) {
@@ -1116,12 +1120,21 @@
           vid.loop = true;
           vid.playsInline = true;
           vid.preload = 'metadata';
+          frame.classList.add('is-loaded');
           frame.appendChild(vid);
         } else {
           const img = document.createElement('img');
           img.src = item.src;
           img.alt = ev.title;
+          img.loading = 'lazy';
           img.decoding = 'async';
+          const markLoaded = () => frame.classList.add('is-loaded');
+          if (img.complete && img.naturalWidth > 0) {
+            markLoaded();
+          } else {
+            img.addEventListener('load', markLoaded, { once: true });
+            img.addEventListener('error', markLoaded, { once: true });
+          }
           frame.appendChild(img);
         }
 
@@ -1175,7 +1188,6 @@
   function buildJourneySvgPath(skipScrollSync = false) {
     const wrap = document.getElementById('journeyPathWrap');
     const svg = document.getElementById('journeySvg');
-    const echoPath = document.getElementById('journeyPathEcho');
     const basePath = document.getElementById('journeyPathBase');
     const auraPath = document.getElementById('journeyPathAura');
     const glowPath = document.getElementById('journeyPathGlow');
@@ -1191,9 +1203,8 @@
 
     const w = wrapRect.width;
     const h = wrapRect.height;
-    const PAD_Y = 18;
+    const PAD_Y = 20;
     const centerX = w * 0.5;
-    const clampX = (x) => Math.max(10, Math.min(w - 10, x));
     svg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
 
     // Start strictly BELOW the MUSIM I checkpoint banner (never above/across text!)
@@ -1202,15 +1213,21 @@
     let curY = firstInterlude ? firstInterlude.getBoundingClientRect().bottom - wrapRect.top : 6;
     state.journeyPathStartY = curY;
     let d = `M ${curX.toFixed(1)} ${curY.toFixed(1)}`;
-    let dEcho = `M ${(curX + 4).toFixed(1)} ${curY.toFixed(1)}`;
     const sparks = [];
+
+    // 4 subtle C1-continuous silk rhythm presets (strict vertical tangent at start & end = zero kinks!)
+    const sweepRhythms = [
+      [0.52, 0.52],
+      [0.34, 0.72],
+      [0.72, 0.34],
+      [0.62, 0.62]
+    ];
 
     waypoints.forEach((wp, i) => {
       const card = wp.querySelector('.waypoint-card');
       if (!card) return;
 
-      // If a season checkpoint interlude sits right before this waypoint, sweep cleanly to its top-center
-      // and emerge out its bottom-center behind the opaque frosted card.
+      // Season checkpoint interlude: enter top-center & exit bottom-center smoothly
       if (i > 0) {
         const interlude = wrap.querySelector(`.journey-season-interlude[data-before-idx="${i}"]`);
         if (interlude) {
@@ -1218,13 +1235,11 @@
           const interTop = iRect.top - wrapRect.top;
           const interBot = iRect.bottom - wrapRect.top;
           if (interTop > curY + 6) {
-            const midY1 = (curY + interTop) * 0.5;
-            d += ` C ${curX.toFixed(1)} ${midY1.toFixed(1)}, ${centerX.toFixed(1)} ${midY1.toFixed(1)}, ${centerX.toFixed(1)} ${interTop.toFixed(1)}`;
-            dEcho += ` C ${clampX(curX + 6).toFixed(1)} ${midY1.toFixed(1)}, ${clampX(centerX - 6).toFixed(1)} ${midY1.toFixed(1)}, ${centerX.toFixed(1)} ${interTop.toFixed(1)}`;
-            sparks.push({ x: (curX + centerX) * 0.5, y: midY1, kind: 'diamond' });
+            const gapI = interTop - curY;
+            d += ` C ${curX.toFixed(1)} ${(curY + gapI * 0.54).toFixed(1)}, ${centerX.toFixed(1)} ${(interTop - gapI * 0.54).toFixed(1)}, ${centerX.toFixed(1)} ${interTop.toFixed(1)}`;
+            sparks.push({ x: (curX + centerX) * 0.5, y: curY + gapI * 0.5, kind: 'diamond' });
           }
           d += ` L ${centerX.toFixed(1)} ${interBot.toFixed(1)}`;
-          dEcho += ` L ${centerX.toFixed(1)} ${interBot.toFixed(1)}`;
           curX = centerX;
           curY = interBot;
         }
@@ -1234,111 +1249,41 @@
       const cardTop = cRect.top - wrapRect.top;
       const cardBot = cRect.bottom - wrapRect.top;
       const isLeftCard = wp.classList.contains('is-left');
-      const outSign = isLeftCard ? 1 : -1;
 
-      const corridorMin = isLeftCard ? cRect.right - wrapRect.left + 14 : 10;
-      const corridorMax = isLeftCard ? w - 10 : cRect.left - wrapRect.left - 14;
+      const corridorMin = isLeftCard ? cRect.right - wrapRect.left + 16 : 12;
+      const corridorMax = isLeftCard ? w - 12 : cRect.left - wrapRect.left - 16;
       const sideX = isLeftCard
         ? Math.max(corridorMin, Math.min(corridorMax, cRect.right - wrapRect.left + 22))
         : Math.max(corridorMin, Math.min(corridorMax, cRect.left - wrapRect.left - 22));
+      const safeOuter = isLeftCard ? corridorMax - 2 : corridorMin + 2;
 
       const safeTopY = Math.max(curY + 8, cardTop - PAD_Y);
       const knotY = cardTop + 28;
-      const exitY = Math.max(knotY + 24, cardBot - 28);
       const safeBotY = cardBot + PAD_Y;
 
-      // 1. 5 varied open-sky sweeps (all control points y strictly in [curY, safeTopY])
+      // 1. Silky C1-continuous open-sky S-sweep (vertical tangent at both ends = zero elbows!)
       const gap = Math.max(8, safeTopY - curY);
-      const clampY = (y) => Math.max(curY, Math.min(safeTopY, y));
-      const mode = i % 5;
-      if (mode === 0) {
-        const c1y = clampY(curY + gap * 0.56);
-        const c2y = clampY(curY + gap * 0.44);
-        d += ` C ${curX.toFixed(1)} ${c1y.toFixed(1)}, ${sideX.toFixed(1)} ${c2y.toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
-        dEcho += ` C ${clampX(curX + outSign * 8).toFixed(1)} ${clampY(curY + gap * 0.62).toFixed(1)}, ${clampX(sideX - outSign * 8).toFixed(1)} ${clampY(curY + gap * 0.36).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
-        sparks.push({ x: (curX + sideX) * 0.5, y: curY + gap * 0.5, kind: 'dot' });
-      } else if (mode === 1) {
-        const midX = clampX((curX + sideX) * 0.5 + outSign * Math.min(40, w * 0.1));
-        const midY = clampY(curY + gap * 0.5);
-        d += ` C ${curX.toFixed(1)} ${clampY(curY + gap * 0.24).toFixed(1)}, ${midX.toFixed(1)} ${clampY(midY - gap * 0.12).toFixed(1)}, ${midX.toFixed(1)} ${midY.toFixed(1)}`;
-        d += ` C ${midX.toFixed(1)} ${clampY(midY + gap * 0.14).toFixed(1)}, ${sideX.toFixed(1)} ${clampY(safeTopY - gap * 0.2).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
-        const eMidX = clampX(midX - outSign * 14);
-        dEcho += ` C ${curX.toFixed(1)} ${clampY(curY + gap * 0.28).toFixed(1)}, ${eMidX.toFixed(1)} ${midY.toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
-        sparks.push({ x: midX, y: midY, kind: 'diamond' });
-      } else if (mode === 2) {
-        const c1x = clampX(curX + (sideX - curX) * 0.7);
-        const c2x = clampX(sideX - outSign * 6);
-        d += ` C ${c1x.toFixed(1)} ${clampY(curY + gap * 0.2).toFixed(1)}, ${c2x.toFixed(1)} ${clampY(curY + gap * 0.8).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
-        dEcho += ` C ${clampX(c1x - outSign * 10).toFixed(1)} ${clampY(curY + gap * 0.3).toFixed(1)}, ${clampX(c2x + outSign * 8).toFixed(1)} ${clampY(curY + gap * 0.7).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
-        sparks.push({ x: (c1x + c2x) * 0.5, y: curY + gap * 0.5, kind: 'dot' });
-      } else if (mode === 3) {
-        const midX = clampX((curX + sideX) * 0.5 - outSign * Math.min(34, w * 0.08));
-        const midY = clampY(curY + gap * 0.52);
-        d += ` C ${curX.toFixed(1)} ${clampY(curY + gap * 0.26).toFixed(1)}, ${midX.toFixed(1)} ${clampY(midY - gap * 0.1).toFixed(1)}, ${midX.toFixed(1)} ${midY.toFixed(1)}`;
-        d += ` C ${midX.toFixed(1)} ${clampY(midY + gap * 0.14).toFixed(1)}, ${sideX.toFixed(1)} ${clampY(safeTopY - gap * 0.22).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
-        dEcho += ` C ${clampX(curX + outSign * 10).toFixed(1)} ${clampY(curY + gap * 0.4).toFixed(1)}, ${clampX(midX + outSign * 16).toFixed(1)} ${clampY(midY + gap * 0.18).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
-        sparks.push({ x: midX, y: midY, kind: 'diamond' });
-      } else {
-        const pA = clampX(curX + (sideX - curX) * 0.25 - outSign * 14);
-        const pB = clampX(sideX - (sideX - curX) * 0.22 + outSign * 10);
-        const yA = clampY(curY + gap * 0.34);
-        const yB = clampY(curY + gap * 0.68);
-        d += ` C ${pA.toFixed(1)} ${yA.toFixed(1)}, ${pB.toFixed(1)} ${yB.toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
-        dEcho += ` C ${clampX(pA + outSign * 12).toFixed(1)} ${yA.toFixed(1)}, ${clampX(pB - outSign * 12).toFixed(1)} ${yB.toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
-        sparks.push({ x: (pA + pB) * 0.5, y: curY + gap * 0.51, kind: 'dot' });
-      }
+      const [t1, t2] = sweepRhythms[i % sweepRhythms.length];
+      d += ` C ${curX.toFixed(1)} ${(curY + gap * t1).toFixed(1)}, ${sideX.toFixed(1)} ${(safeTopY - gap * t2).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
+      sparks.push({ x: (curX + sideX) * 0.5, y: curY + gap * 0.5, kind: i % 2 === 0 ? 'dot' : 'diamond' });
 
-      // 2. Smooth vertical ease strictly outside card down into knot
-      const enterMidY = (safeTopY + knotY) * 0.5;
-      d += ` Q ${sideX.toFixed(1)} ${enterMidY.toFixed(1)}, ${sideX.toFixed(1)} ${knotY.toFixed(1)}`;
-      dEcho += ` Q ${sideX.toFixed(1)} ${enterMidY.toFixed(1)}, ${sideX.toFixed(1)} ${knotY.toFixed(1)}`;
+      // 2. Smooth vertical continuation strictly down to the knot
+      const entryGap = Math.max(4, knotY - safeTopY);
+      d += ` C ${sideX.toFixed(1)} ${(safeTopY + entryGap * 0.5).toFixed(1)}, ${sideX.toFixed(1)} ${(knotY - entryGap * 0.5).toFixed(1)}, ${sideX.toFixed(1)} ${knotY.toFixed(1)}`;
 
-      // 3. 4 distinct exterior corridor wave personalities strictly inside [corridorMin, corridorMax]
-      const spanY = exitY - knotY;
-      const safeInner = isLeftCard ? corridorMin + 2 : corridorMax - 2;
-      const safeOuter = isLeftCard ? corridorMax - 2 : corridorMin + 2;
-      const corridorClamp = (x) => Math.max(corridorMin, Math.min(corridorMax, x));
-      const cMode = i % 4;
-
-      if (cMode === 0) {
-        // 3-crest rhythmic river ripple
-        const segY = spanY / 3;
-        let prevWy = knotY;
-        for (let wIdx = 0; wIdx < 3; wIdx++) {
-          const segEndY = wIdx === 2 ? exitY : knotY + segY * (wIdx + 1);
-          const segEndX = wIdx === 2 ? sideX : (wIdx % 2 === 0 ? safeOuter : safeInner);
-          const ctrlX = wIdx % 2 === 0 ? safeOuter : safeInner;
-          const eCtrlX = corridorClamp(ctrlX + (wIdx % 2 === 0 ? -outSign * 6 : outSign * 6));
-          d += ` C ${ctrlX.toFixed(1)} ${(prevWy + (segEndY - prevWy) * 0.35).toFixed(1)}, ${ctrlX.toFixed(1)} ${(prevWy + (segEndY - prevWy) * 0.65).toFixed(1)}, ${segEndX.toFixed(1)} ${segEndY.toFixed(1)}`;
-          dEcho += ` C ${eCtrlX.toFixed(1)} ${(prevWy + (segEndY - prevWy) * 0.35).toFixed(1)}, ${eCtrlX.toFixed(1)} ${(prevWy + (segEndY - prevWy) * 0.65).toFixed(1)}, ${segEndX.toFixed(1)} ${segEndY.toFixed(1)}`;
-          if (wIdx < 2) sparks.push({ x: segEndX, y: segEndY, kind: wIdx === 0 ? 'dot' : 'diamond' });
-          prevWy = segEndY;
-        }
-      } else if (cMode === 1) {
-        // 1 grand wide outward bow + gentle return
-        const midY = knotY + spanY * 0.5;
-        d += ` C ${safeOuter.toFixed(1)} ${(knotY + spanY * 0.2).toFixed(1)}, ${safeOuter.toFixed(1)} ${(knotY + spanY * 0.8).toFixed(1)}, ${sideX.toFixed(1)} ${exitY.toFixed(1)}`;
-        dEcho += ` C ${safeInner.toFixed(1)} ${(knotY + spanY * 0.28).toFixed(1)}, ${safeOuter.toFixed(1)} ${(knotY + spanY * 0.72).toFixed(1)}, ${sideX.toFixed(1)} ${exitY.toFixed(1)}`;
-        sparks.push({ x: (sideX + safeOuter) * 0.5, y: midY, kind: 'diamond' });
-      } else if (cMode === 2) {
-        // Asymmetric double S-crest (tight upper ripple + sweeping lower arc)
-        const splitY = knotY + spanY * 0.38;
-        d += ` C ${safeOuter.toFixed(1)} ${(knotY + spanY * 0.12).toFixed(1)}, ${safeInner.toFixed(1)} ${(knotY + spanY * 0.28).toFixed(1)}, ${sideX.toFixed(1)} ${splitY.toFixed(1)}`;
-        d += ` C ${safeOuter.toFixed(1)} ${(splitY + spanY * 0.2).toFixed(1)}, ${safeOuter.toFixed(1)} ${(exitY - spanY * 0.16).toFixed(1)}, ${sideX.toFixed(1)} ${exitY.toFixed(1)}`;
-        dEcho += ` C ${safeInner.toFixed(1)} ${(knotY + spanY * 0.16).toFixed(1)}, ${safeOuter.toFixed(1)} ${(splitY + spanY * 0.12).toFixed(1)}, ${sideX.toFixed(1)} ${exitY.toFixed(1)}`;
-        sparks.push({ x: sideX, y: splitY, kind: 'dot' });
-      } else {
-        // 2 crisp harmonic waves with diamond crest
-        const midY = knotY + spanY * 0.5;
-        d += ` C ${safeOuter.toFixed(1)} ${(knotY + spanY * 0.16).toFixed(1)}, ${safeOuter.toFixed(1)} ${(knotY + spanY * 0.34).toFixed(1)}, ${sideX.toFixed(1)} ${midY.toFixed(1)}`;
-        d += ` C ${safeInner.toFixed(1)} ${(midY + spanY * 0.16).toFixed(1)}, ${safeInner.toFixed(1)} ${(midY + spanY * 0.34).toFixed(1)}, ${sideX.toFixed(1)} ${exitY.toFixed(1)}`;
-        dEcho += ` C ${safeInner.toFixed(1)} ${(knotY + spanY * 0.22).toFixed(1)}, ${safeOuter.toFixed(1)} ${(midY + spanY * 0.22).toFixed(1)}, ${sideX.toFixed(1)} ${exitY.toFixed(1)}`;
-        sparks.push({ x: sideX, y: midY, kind: 'diamond' });
-      }
-
-      // 4. Safe vertical departure to 18px BELOW cardBot before next horizontal sweep
-      d += ` L ${sideX.toFixed(1)} ${safeBotY.toFixed(1)}`;
-      dEcho += ` L ${sideX.toFixed(1)} ${safeBotY.toFixed(1)}`;
+      // 3. Single graceful outward silk bow along the card's exterior corridor (no kinks, never pierces!)
+      const bowSpan = Math.max(24, safeBotY - knotY);
+      const bowPeakMode = i % 3;
+      const c1Frac = bowPeakMode === 0 ? 0.24 : bowPeakMode === 1 ? 0.34 : 0.44;
+      const c2Frac = bowPeakMode === 0 ? 0.56 : bowPeakMode === 1 ? 0.66 : 0.78;
+      const pull = 0.62 + (i % 2) * 0.28;
+      const bowX = sideX + (safeOuter - sideX) * pull;
+      d += ` C ${bowX.toFixed(1)} ${(knotY + bowSpan * c1Frac).toFixed(1)}, ${bowX.toFixed(1)} ${(knotY + bowSpan * c2Frac).toFixed(1)}, ${sideX.toFixed(1)} ${safeBotY.toFixed(1)}`;
+      sparks.push({
+        x: sideX + (bowX - sideX) * 0.75,
+        y: knotY + bowSpan * ((c1Frac + c2Frac) * 0.5),
+        kind: i % 2 === 0 ? 'diamond' : 'dot'
+      });
 
       curX = sideX;
       curY = safeBotY;
@@ -1346,11 +1291,9 @@
 
     const endX = centerX;
     const endY = h - 6;
-    const endMidY = (curY + endY) * 0.5;
-    d += ` C ${curX.toFixed(1)} ${endMidY.toFixed(1)}, ${endX.toFixed(1)} ${endMidY.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
-    dEcho += ` C ${curX.toFixed(1)} ${(endMidY + 8).toFixed(1)}, ${endX.toFixed(1)} ${(endMidY - 8).toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+    const endGap = Math.max(8, endY - curY);
+    d += ` C ${curX.toFixed(1)} ${(curY + endGap * 0.52).toFixed(1)}, ${endX.toFixed(1)} ${(endY - endGap * 0.52).toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
 
-    if (echoPath) echoPath.setAttribute('d', dEcho);
     basePath.setAttribute('d', d);
     if (auraPath) auraPath.setAttribute('d', d);
     glowPath.setAttribute('d', d);
@@ -2733,7 +2676,7 @@
         interlude.innerHTML = `
           <img src="${interludeData.orn}" alt="" class="cinema-interlude-orn" aria-hidden="true">
           <div class="cinema-interlude-frame" style="--tilt: ${interludeData.tilt}">
-            <img src="${interludeData.src}" alt="${interludeData.cap}" decoding="async">
+            <img src="${interludeData.src}" alt="${interludeData.cap}" loading="lazy" decoding="async">
           </div>
           <figcaption class="cinema-interlude-cap">${interludeData.cap}</figcaption>
         `;
@@ -2844,6 +2787,7 @@
             const img = document.createElement('img');
             img.src = item.poster;
             img.alt = item.caption || cat.label;
+            img.loading = 'lazy';
             img.decoding = 'async';
             mediaWrap.appendChild(img);
           } else {
@@ -2862,6 +2806,7 @@
           const img = document.createElement('img');
           img.src = item.src;
           img.alt = item.caption || cat.label;
+          img.loading = 'lazy';
           img.decoding = 'async';
           mediaWrap.appendChild(img);
         }
