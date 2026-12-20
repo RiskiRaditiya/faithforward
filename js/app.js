@@ -33,6 +33,7 @@
     envAngle: 0,
     journeyBuilt: false,
     journeyPathLen: 0,
+    journeyPathStartY: 0,
     journeyScrollRAF: null,
     wrappedIdx: 0,
     wrappedTimerRAF: null,
@@ -1194,6 +1195,7 @@
     const firstInterlude = wrap.querySelector('.journey-season-interlude[data-before-idx="0"]');
     let curX = centerX;
     let curY = firstInterlude ? firstInterlude.getBoundingClientRect().bottom - wrapRect.top : 6;
+    state.journeyPathStartY = curY;
     let d = `M ${curX.toFixed(1)} ${curY.toFixed(1)}`;
     const sparks = [];
 
@@ -1269,14 +1271,27 @@
       const enterMidY = (safeTopY + knotY) * 0.5;
       d += ` Q ${sideX.toFixed(1)} ${enterMidY.toFixed(1)}, ${sideX.toFixed(1)} ${knotY.toFixed(1)}`;
 
-      // 3. Dynamic breathing sine wave strictly inside [corridorMin, corridorMax]
+      // 3. Amplified breathing river wave strictly inside [corridorMin, corridorMax]
       const spanY = exitY - knotY;
-      const midCardY = knotY + spanY * 0.5;
-      const waveOut = Math.max(corridorMin, Math.min(corridorMax, sideX + outSign * 11));
-      const waveIn = Math.max(corridorMin, Math.min(corridorMax, sideX - outSign * 5));
-      d += ` C ${waveOut.toFixed(1)} ${(knotY + spanY * 0.16).toFixed(1)}, ${waveOut.toFixed(1)} ${(knotY + spanY * 0.34).toFixed(1)}, ${sideX.toFixed(1)} ${midCardY.toFixed(1)}`;
-      d += ` C ${waveIn.toFixed(1)} ${(midCardY + spanY * 0.14).toFixed(1)}, ${waveOut.toFixed(1)} ${(midCardY + spanY * 0.34).toFixed(1)}, ${sideX.toFixed(1)} ${exitY.toFixed(1)}`;
-      sparks.push({ x: sideX, y: midCardY });
+      const safeInner = isLeftCard ? corridorMin + 2 : corridorMax - 2;
+      const safeOuter = isLeftCard ? corridorMax - 2 : corridorMin + 2;
+      const waveAmpCount = spanY > 340 ? 3 : 2;
+      const segY = spanY / waveAmpCount;
+      let prevWx = sideX;
+      let prevWy = knotY;
+      for (let wIdx = 0; wIdx < waveAmpCount; wIdx++) {
+        const segEndY = wIdx === waveAmpCount - 1 ? exitY : knotY + segY * (wIdx + 1);
+        const segEndX = wIdx === waveAmpCount - 1 ? sideX : (wIdx % 2 === 0 ? safeOuter : safeInner);
+        const ctrlX = wIdx % 2 === 0 ? safeOuter : safeInner;
+        const c1y = prevWy + (segEndY - prevWy) * 0.35;
+        const c2y = prevWy + (segEndY - prevWy) * 0.65;
+        d += ` C ${ctrlX.toFixed(1)} ${c1y.toFixed(1)}, ${ctrlX.toFixed(1)} ${c2y.toFixed(1)}, ${segEndX.toFixed(1)} ${segEndY.toFixed(1)}`;
+        if (wIdx < waveAmpCount - 1) {
+          sparks.push({ x: segEndX, y: segEndY });
+        }
+        prevWx = segEndX;
+        prevWy = segEndY;
+      }
 
       // 4. Safe vertical departure to 18px BELOW cardBot before next horizontal sweep
       d += ` L ${sideX.toFixed(1)} ${safeBotY.toFixed(1)}`;
@@ -1295,13 +1310,24 @@
     glowPath.setAttribute('d', d);
 
     if (sparksLayer) {
-      sparksLayer.innerHTML = sparks
-        .map(
-          (s) =>
-            `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="5.5" class="journey-path-spark-halo"/>` +
-            `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="2" class="journey-path-spark"/>`
-        )
-        .join('');
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      sparksLayer.textContent = '';
+      sparks.forEach((s) => {
+        const halo = document.createElementNS(SVG_NS, 'circle');
+        halo.setAttribute('cx', s.x.toFixed(1));
+        halo.setAttribute('cy', s.y.toFixed(1));
+        halo.setAttribute('r', '5.5');
+        halo.setAttribute('class', 'journey-path-spark-halo');
+
+        const core = document.createElementNS(SVG_NS, 'circle');
+        core.setAttribute('cx', s.x.toFixed(1));
+        core.setAttribute('cy', s.y.toFixed(1));
+        core.setAttribute('r', '2');
+        core.setAttribute('class', 'journey-path-spark');
+
+        sparksLayer.appendChild(halo);
+        sparksLayer.appendChild(core);
+      });
     }
 
     const totalLen = glowPath.getTotalLength();
@@ -1342,7 +1368,9 @@
 
     const rect = wrap.getBoundingClientRect();
     const anchorY = window.innerHeight * 0.52;
-    const progress = Math.max(0, Math.min(1, (anchorY - rect.top) / Math.max(1, rect.height)));
+    const startTop = rect.top + (state.journeyPathStartY || 0);
+    const activeHeight = Math.max(1, rect.height - (state.journeyPathStartY || 0));
+    const progress = Math.max(0, Math.min(1, (anchorY - startTop) / activeHeight));
 
     if (bar) {
       bar.style.transform = `scaleX(${progress.toFixed(4)})`;

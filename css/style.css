@@ -1338,13 +1338,13 @@ body:has(#phaseClosing.phase-active .journey-compass-hud.is-visible) .sound-togg
 
 .journey-waypoint.is-left .waypoint-card {
   align-self: flex-start;
-  width: min(82%, 420px);
+  width: min(80%, 415px);
   margin-left: 0;
 }
 
 .journey-waypoint.is-right .waypoint-card {
   align-self: flex-end;
-  width: min(82%, 420px);
+  width: min(80%, 415px);
   margin-right: 0;
 }
 
