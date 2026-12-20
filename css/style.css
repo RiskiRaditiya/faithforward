@@ -1064,6 +1064,184 @@ body.bg-navy-theme .ambient-ornaments {
   opacity: 0.92;
 }
 
+/* Living Seasonal CSS Atmospheric Layers (GPU transform & opacity only) */
+.sky-fx-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  will-change: opacity;
+}
+
+.sky-fx-dawn {
+  opacity: 0.78;
+}
+
+.sky-fx-dawn::before,
+.sky-fx-afternoon::before,
+.sky-fx-dusk::before {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Fajar (Ramadhan): pale-blue mist motes & faint warm sahur lanterns drifting upward */
+.sky-fx-dawn::before {
+  background-image:
+    radial-gradient(2px 2px at 14% 28%, rgba(226, 240, 255, 0.78) 50%, transparent 100%),
+    radial-gradient(3px 3px at 32% 64%, rgba(246, 212, 146, 0.45) 50%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 56% 18%, rgba(214, 236, 255, 0.72) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 78% 42%, rgba(246, 212, 146, 0.42) 50%, transparent 100%),
+    radial-gradient(2px 2px at 88% 76%, rgba(210, 232, 255, 0.65) 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 22% 82%, rgba(235, 245, 255, 0.6) 50%, transparent 100%),
+    radial-gradient(2.2px 2.2px at 64% 58%, rgba(246, 212, 146, 0.36) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 46% 36%, rgba(224, 240, 255, 0.68) 50%, transparent 100%);
+  animation: skyMoteDrift 20s ease-in-out infinite alternate;
+}
+
+@keyframes skyMoteDrift {
+  0% { transform: translate3d(0, 14px, 0); opacity: 0.55; }
+  50% { opacity: 0.92; }
+  100% { transform: translate3d(10px, -22px, 0); opacity: 0.6; }
+}
+
+/* Sore (Kurban / Alam): warm diagonal golden sun-dust floating softly */
+.sky-fx-afternoon::before {
+  background-image:
+    radial-gradient(120% 45% at 72% 18%, rgba(248, 206, 126, 0.14) 0%, transparent 70%),
+    radial-gradient(2.2px 2.2px at 18% 34%, rgba(252, 222, 162, 0.65) 50%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 42% 22%, rgba(255, 236, 190, 0.56) 50%, transparent 100%),
+    radial-gradient(2.6px 2.6px at 74% 52%, rgba(248, 206, 126, 0.52) 50%, transparent 100%),
+    radial-gradient(1.7px 1.7px at 60% 78%, rgba(255, 234, 186, 0.48) 50%, transparent 100%),
+    radial-gradient(2px 2px at 28% 68%, rgba(250, 214, 148, 0.58) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 86% 30%, rgba(255, 238, 204, 0.62) 50%, transparent 100%);
+  animation: sunDustFloat 22s ease-in-out infinite alternate;
+}
+
+@keyframes sunDustFloat {
+  0% { transform: translate3d(-12px, -8px, 0); opacity: 0.55; }
+  50% { opacity: 0.9; }
+  100% { transform: translate3d(14px, 12px, 0); opacity: 0.62; }
+}
+
+/* Senja (Blue Hour): soft evening fireflies & early starlight breathing */
+.sky-fx-dusk::before {
+  background-image:
+    radial-gradient(1.6px 1.6px at 16% 12%, rgba(232, 242, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 52% 9%, rgba(226, 238, 255, 0.78) 50%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 82% 16%, rgba(242, 246, 255, 0.82) 50%, transparent 100%),
+    radial-gradient(2.8px 2.8px at 26% 62%, rgba(250, 208, 126, 0.62) 45%, transparent 100%),
+    radial-gradient(2.4px 2.4px at 72% 70%, rgba(250, 208, 126, 0.56) 45%, transparent 100%),
+    radial-gradient(2.2px 2.2px at 44% 52%, rgba(164, 210, 255, 0.52) 45%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 88% 58%, rgba(250, 208, 126, 0.5) 45%, transparent 100%);
+  animation: duskFirefly 15s ease-in-out infinite alternate;
+}
+
+@keyframes duskFirefly {
+  0% { transform: translate3d(-8px, 6px, 0); opacity: 0.5; }
+  50% { opacity: 0.95; }
+  100% { transform: translate3d(8px, -10px, 0); opacity: 0.6; }
+}
+
+/* Malam Berbintang: dense living drifting + twinkling CSS starfield layered over sky-midnight.jpg */
+.starfield-drift {
+  position: absolute;
+  inset: -14%;
+  pointer-events: none;
+  will-change: transform, opacity;
+  background-repeat: repeat;
+}
+
+.starfield-drift.layer-a {
+  background-size: 220px 220px;
+  background-image:
+    radial-gradient(1.6px 1.6px at 14px 22px, #ffffff 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 46px 84px, rgba(210, 232, 255, 0.92) 50%, transparent 100%),
+    radial-gradient(1.9px 1.9px at 88px 36px, #f6f9ff 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 132px 62px, rgba(255, 240, 206, 0.88) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 176px 18px, #eaf4ff 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 204px 104px, rgba(202, 228, 255, 0.86) 50%, transparent 100%),
+    radial-gradient(1.7px 1.7px at 28px 148px, #ffffff 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 74px 176px, rgba(220, 236, 255, 0.84) 50%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 118px 140px, #f2f7ff 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 158px 192px, rgba(255, 236, 194, 0.82) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 194px 164px, #ffffff 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 62px 118px, rgba(214, 234, 255, 0.78) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 144px 12px, rgba(255, 255, 255, 0.9) 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 18px 94px, rgba(206, 228, 255, 0.74) 50%, transparent 100%);
+  animation: starDriftA 28s linear infinite alternate, starTwinkleA 4.2s ease-in-out infinite alternate;
+}
+
+.starfield-drift.layer-b {
+  background-size: 165px 165px;
+  background-image:
+    radial-gradient(1.2px 1.2px at 22px 14px, rgba(255, 255, 255, 0.88) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 58px 46px, rgba(196, 224, 255, 0.92) 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 96px 26px, rgba(255, 240, 200, 0.82) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 134px 74px, #ffffff 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 38px 108px, rgba(224, 240, 255, 0.82) 50%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 84px 122px, #ffffff 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 148px 136px, rgba(210, 232, 255, 0.84) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 12px 146px, rgba(255, 244, 220, 0.8) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 112px 92px, #eaf4ff 50%, transparent 100%);
+  animation: starDriftB 38s linear infinite alternate, starTwinkleB 5.6s ease-in-out infinite alternate;
+}
+
+@keyframes starDriftA {
+  0% { transform: translate3d(-12px, -10px, 0); }
+  100% { transform: translate3d(18px, 16px, 0); }
+}
+
+@keyframes starDriftB {
+  0% { transform: translate3d(14px, -12px, 0); }
+  100% { transform: translate3d(-16px, 14px, 0); }
+}
+
+@keyframes starTwinkleA {
+  0% { opacity: 0.48; }
+  100% { opacity: 0.96; }
+}
+
+@keyframes starTwinkleB {
+  0% { opacity: 0.9; }
+  100% { opacity: 0.42; }
+}
+
+.shooting-star {
+  position: absolute;
+  width: 96px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(216, 238, 255, 0.72) 68%, #ffffff 100%);
+  box-shadow: 0 0 8px rgba(178, 218, 255, 0.65);
+  opacity: 0;
+  transform: rotate(28deg);
+  pointer-events: none;
+}
+
+.shooting-star.s1 {
+  top: 16%;
+  left: -20%;
+  animation: shootingStarGlide 10s ease-in infinite;
+}
+
+.shooting-star.s2 {
+  top: 34%;
+  left: -15%;
+  width: 74px;
+  animation: shootingStarGlide 15s ease-in 5.5s infinite;
+}
+
+@keyframes shootingStarGlide {
+  0% { transform: translate3d(0, 0, 0) rotate(28deg); opacity: 0; }
+  3% { opacity: 0.92; }
+  12% { transform: translate3d(135vw, 72vh, 0) rotate(28deg); opacity: 0; }
+  100% { transform: translate3d(135vw, 72vh, 0) rotate(28deg); opacity: 0; }
+}
+
 .journey-sky-scrim {
   position: absolute;
   inset: 0;
@@ -1208,6 +1386,13 @@ body:has(#phaseClosing.phase-active .journey-compass-hud.is-visible) .sound-togg
   z-index: 2;
 }
 
+.journey-path-echo {
+  stroke: rgba(210, 232, 255, 0.22);
+  stroke-width: 1.25;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+
 .journey-path-base {
   stroke: rgba(176, 218, 255, 0.3);
   stroke-width: 2.2;
@@ -1228,12 +1413,29 @@ body:has(#phaseClosing.phase-active .journey-compass-hud.is-visible) .sound-togg
 
 .journey-path-spark {
   fill: #eaf4ff;
-  opacity: 0.72;
+  opacity: 0.8;
+  animation: sparkTwinkle 3.4s ease-in-out infinite alternate;
+}
+
+.journey-path-diamond {
+  fill: #fff4da;
+  opacity: 0.86;
+  animation: sparkTwinkle 2.8s ease-in-out infinite alternate;
+}
+
+.journey-path-spark.spark-alt,
+.journey-path-diamond.spark-alt {
+  animation-delay: -1.7s;
 }
 
 .journey-path-spark-halo {
   fill: #8cc8ff;
   opacity: 0.22;
+}
+
+@keyframes sparkTwinkle {
+  0% { opacity: 0.34; }
+  100% { opacity: 0.98; }
 }
 
 .journey-traveler-orb {
@@ -1516,6 +1718,57 @@ body:has(#phaseClosing.phase-active .journey-compass-hud.is-visible) .sound-togg
   height: 100%;
 }
 
+.wp-collage.layout-4-filmstrip {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.wp-collage.layout-4-filmstrip .wp-photo-btn:first-child {
+  grid-column: 1 / -1;
+}
+
+.wp-collage.layout-4-filmstrip .wp-photo-btn:first-child .wp-photo-frame {
+  aspect-ratio: 16 / 9;
+}
+
+.wp-collage.layout-4-filmstrip .wp-photo-btn:last-child {
+  grid-column: 1 / -1;
+}
+
+.wp-collage.layout-4-filmstrip .wp-photo-btn:last-child .wp-photo-frame {
+  aspect-ratio: 16 / 8;
+}
+
+.wp-collage.layout-3-diagonal {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.wp-collage.layout-3-diagonal .wp-photo-btn:nth-child(1) {
+  width: 86%;
+  align-self: flex-start;
+}
+
+.wp-collage.layout-3-diagonal .wp-photo-btn:nth-child(2) {
+  width: 84%;
+  align-self: flex-end;
+  margin-top: -4px;
+}
+
+.wp-collage.layout-3-diagonal .wp-photo-btn:nth-child(3) {
+  width: 90%;
+  align-self: center;
+}
+
+.wp-collage.layout-3-diagonal .wp-photo-frame {
+  aspect-ratio: 16 / 10;
+}
+
+.wp-collage.layout-3-diagonal .wp-photo-btn:nth-child(3) .wp-photo-frame {
+  aspect-ratio: 16 / 9;
+}
+
 .wp-collage.layout-3-fan {
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
@@ -1613,6 +1866,74 @@ body:has(#phaseClosing.phase-active .journey-compass-hud.is-visible) .sound-togg
   color: rgba(228, 238, 252, 0.82);
 }
 
+/* 4 Distinct Inner Reveal Choreographies (never shifts .waypoint-card or .waypoint-knot!) */
+.journey-waypoint .waypoint-head,
+.journey-waypoint .wp-photo-btn,
+.journey-waypoint .waypoint-quote,
+.journey-waypoint .waypoint-caption {
+  transition: opacity 0.68s ease, transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--pi, 0) * 80ms);
+}
+
+.journey-waypoint:not(.is-revealed) .waypoint-head,
+.journey-waypoint:not(.is-revealed) .wp-photo-btn,
+.journey-waypoint:not(.is-revealed) .waypoint-quote,
+.journey-waypoint:not(.is-revealed) .waypoint-caption {
+  opacity: 0;
+}
+
+.journey-waypoint.reveal-drift.is-left:not(.is-revealed) .waypoint-head,
+.journey-waypoint.reveal-drift.is-left:not(.is-revealed) .wp-photo-btn,
+.journey-waypoint.reveal-drift.is-left:not(.is-revealed) .waypoint-quote,
+.journey-waypoint.reveal-drift.is-left:not(.is-revealed) .waypoint-caption {
+  transform: translate3d(-16px, 0, 0) rotate(0deg);
+}
+
+.journey-waypoint.reveal-drift.is-right:not(.is-revealed) .waypoint-head,
+.journey-waypoint.reveal-drift.is-right:not(.is-revealed) .wp-photo-btn,
+.journey-waypoint.reveal-drift.is-right:not(.is-revealed) .waypoint-quote,
+.journey-waypoint.reveal-drift.is-right:not(.is-revealed) .waypoint-caption {
+  transform: translate3d(16px, 0, 0) rotate(0deg);
+}
+
+.journey-waypoint.reveal-bloom:not(.is-revealed) .wp-photo-btn {
+  transform: scale(0.9) rotate(0deg);
+}
+
+.journey-waypoint.reveal-bloom:not(.is-revealed) .waypoint-head,
+.journey-waypoint.reveal-bloom:not(.is-revealed) .waypoint-quote,
+.journey-waypoint.reveal-bloom:not(.is-revealed) .waypoint-caption {
+  transform: scale(0.96);
+}
+
+.journey-waypoint.reveal-drop:not(.is-revealed) .wp-photo-btn {
+  transform: translate3d(0, -14px, 0) rotate(0deg);
+}
+
+.journey-waypoint.reveal-drop:not(.is-revealed) .waypoint-head,
+.journey-waypoint.reveal-drop:not(.is-revealed) .waypoint-quote,
+.journey-waypoint.reveal-drop:not(.is-revealed) .waypoint-caption {
+  transform: translate3d(0, -10px, 0);
+}
+
+.journey-waypoint.reveal-rise:not(.is-revealed) .wp-photo-btn {
+  transform: translate3d(0, 18px, 0) rotate(0deg);
+}
+
+.journey-waypoint.reveal-rise:not(.is-revealed) .waypoint-head,
+.journey-waypoint.reveal-rise:not(.is-revealed) .waypoint-quote,
+.journey-waypoint.reveal-rise:not(.is-revealed) .waypoint-caption {
+  transform: translate3d(0, 14px, 0);
+}
+
+.journey-waypoint.is-revealed .waypoint-quote {
+  transition-delay: 240ms;
+}
+
+.journey-waypoint.is-revealed .waypoint-caption {
+  transition-delay: 300ms;
+}
+
 /* Shared Native Dialog Base (Used by Member Note & Media Lightbox) */
 dialog.muharrik-dialog {
   margin: auto;
@@ -1682,6 +2003,15 @@ body.is-lite-device .journey-path-glow {
 body.is-lite-device .wp-photo-btn,
 body.is-lite-device .waypoint-card {
   box-shadow: none !important;
+}
+
+body.is-lite-device .shooting-star {
+  display: none !important;
+}
+
+body.is-lite-device .starfield-drift.layer-a,
+body.is-lite-device .starfield-drift.layer-b {
+  animation-duration: 50s, 7s;
 }
 
 /* =========================================================

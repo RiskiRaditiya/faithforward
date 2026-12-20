@@ -132,8 +132,9 @@
       urls.push(clean);
     };
 
-    addUrl('assets/brand/sky-dawn.jpg');
-    addUrl('assets/brand/sky-afternoon.jpg');
+    addUrl('assets/brand/sky-dawn.jpg?v=2');
+    addUrl('assets/brand/sky-afternoon.jpg?v=2');
+    addUrl('assets/brand/sky-dusk-journey.jpg');
     addUrl('assets/brand/sky-midnight.jpg');
     addUrl('assets/brand/element-2.png');
     addUrl('assets/brand/element-3.png');
@@ -1017,9 +1018,10 @@
     container.innerHTML = '';
 
     const tilts = [-1.6, 1.4, -1.1, 1.2];
-    const layouts4 = ['layout-4-hero3', 'layout-4-masonry', 'layout-4-scatter'];
-    const layouts3 = ['layout-3-feature', 'layout-3-side', 'layout-3-fan'];
+    const layouts4 = ['layout-4-hero3', 'layout-4-masonry', 'layout-4-filmstrip', 'layout-4-scatter'];
+    const layouts3 = ['layout-3-feature', 'layout-3-side', 'layout-3-diagonal', 'layout-3-fan'];
     const layouts2 = ['layout-2-split', 'layout-2-stack'];
+    const revealModes = ['reveal-drift', 'reveal-bloom', 'reveal-drop', 'reveal-rise'];
     let count4Idx = 0;
     let count3Idx = 0;
     let count2Idx = 0;
@@ -1050,10 +1052,11 @@
         styleClass = layouts2[count2Idx++ % layouts2.length];
       }
 
+      const revealClass = revealModes[idx % revealModes.length];
       const wp = document.createElement('article');
       wp.className = idx === 0
-        ? `journey-waypoint ${sideClass} ${seasonClass} is-revealed`
-        : `journey-waypoint ${sideClass} ${seasonClass}`;
+        ? `journey-waypoint ${sideClass} ${seasonClass} ${revealClass} is-revealed`
+        : `journey-waypoint ${sideClass} ${seasonClass} ${revealClass}`;
       wp.dataset.idx = String(idx);
       wp.dataset.date = ev.dateLabel || '';
 
@@ -1099,6 +1102,7 @@
         btn.type = 'button';
         btn.className = 'wp-photo-btn';
         btn.style.setProperty('--tilt', `${tilts[(pi + idx) % tilts.length]}deg`);
+        btn.style.setProperty('--pi', String(pi));
         btn.setAttribute('aria-label', `Perbesar foto ${ev.title} (${pi + 1}/${lightboxItems.length})`);
 
         const frame = document.createElement('div');
@@ -1171,6 +1175,7 @@
   function buildJourneySvgPath(skipScrollSync = false) {
     const wrap = document.getElementById('journeyPathWrap');
     const svg = document.getElementById('journeySvg');
+    const echoPath = document.getElementById('journeyPathEcho');
     const basePath = document.getElementById('journeyPathBase');
     const auraPath = document.getElementById('journeyPathAura');
     const glowPath = document.getElementById('journeyPathGlow');
@@ -1197,6 +1202,7 @@
     let curY = firstInterlude ? firstInterlude.getBoundingClientRect().bottom - wrapRect.top : 6;
     state.journeyPathStartY = curY;
     let d = `M ${curX.toFixed(1)} ${curY.toFixed(1)}`;
+    let dEcho = `M ${(curX + 4).toFixed(1)} ${curY.toFixed(1)}`;
     const sparks = [];
 
     waypoints.forEach((wp, i) => {
@@ -1214,9 +1220,11 @@
           if (interTop > curY + 6) {
             const midY1 = (curY + interTop) * 0.5;
             d += ` C ${curX.toFixed(1)} ${midY1.toFixed(1)}, ${centerX.toFixed(1)} ${midY1.toFixed(1)}, ${centerX.toFixed(1)} ${interTop.toFixed(1)}`;
-            sparks.push({ x: (curX + centerX) * 0.5, y: midY1 });
+            dEcho += ` C ${clampX(curX + 6).toFixed(1)} ${midY1.toFixed(1)}, ${clampX(centerX - 6).toFixed(1)} ${midY1.toFixed(1)}, ${centerX.toFixed(1)} ${interTop.toFixed(1)}`;
+            sparks.push({ x: (curX + centerX) * 0.5, y: midY1, kind: 'diamond' });
           }
           d += ` L ${centerX.toFixed(1)} ${interBot.toFixed(1)}`;
+          dEcho += ` L ${centerX.toFixed(1)} ${interBot.toFixed(1)}`;
           curX = centerX;
           curY = interBot;
         }
@@ -1239,62 +1247,98 @@
       const exitY = Math.max(knotY + 24, cardBot - 28);
       const safeBotY = cardBot + PAD_Y;
 
-      // 1. Dynamic varied open-sky sweep (all control points y strictly in [curY, safeTopY])
+      // 1. 5 varied open-sky sweeps (all control points y strictly in [curY, safeTopY])
       const gap = Math.max(8, safeTopY - curY);
       const clampY = (y) => Math.max(curY, Math.min(safeTopY, y));
-      const mode = i % 4;
+      const mode = i % 5;
       if (mode === 0) {
-        const c1y = clampY(curY + gap * 0.55);
-        const c2y = clampY(curY + gap * 0.45);
+        const c1y = clampY(curY + gap * 0.56);
+        const c2y = clampY(curY + gap * 0.44);
         d += ` C ${curX.toFixed(1)} ${c1y.toFixed(1)}, ${sideX.toFixed(1)} ${c2y.toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
-        sparks.push({ x: (curX + sideX) * 0.5, y: curY + gap * 0.5 });
+        dEcho += ` C ${clampX(curX + outSign * 8).toFixed(1)} ${clampY(curY + gap * 0.62).toFixed(1)}, ${clampX(sideX - outSign * 8).toFixed(1)} ${clampY(curY + gap * 0.36).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
+        sparks.push({ x: (curX + sideX) * 0.5, y: curY + gap * 0.5, kind: 'dot' });
       } else if (mode === 1) {
-        const midX = clampX((curX + sideX) * 0.5 + outSign * Math.min(36, w * 0.09));
+        const midX = clampX((curX + sideX) * 0.5 + outSign * Math.min(40, w * 0.1));
         const midY = clampY(curY + gap * 0.5);
-        d += ` C ${curX.toFixed(1)} ${clampY(curY + gap * 0.25).toFixed(1)}, ${midX.toFixed(1)} ${clampY(midY - gap * 0.12).toFixed(1)}, ${midX.toFixed(1)} ${midY.toFixed(1)}`;
+        d += ` C ${curX.toFixed(1)} ${clampY(curY + gap * 0.24).toFixed(1)}, ${midX.toFixed(1)} ${clampY(midY - gap * 0.12).toFixed(1)}, ${midX.toFixed(1)} ${midY.toFixed(1)}`;
         d += ` C ${midX.toFixed(1)} ${clampY(midY + gap * 0.14).toFixed(1)}, ${sideX.toFixed(1)} ${clampY(safeTopY - gap * 0.2).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
-        sparks.push({ x: midX, y: midY });
+        const eMidX = clampX(midX - outSign * 14);
+        dEcho += ` C ${curX.toFixed(1)} ${clampY(curY + gap * 0.28).toFixed(1)}, ${eMidX.toFixed(1)} ${midY.toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
+        sparks.push({ x: midX, y: midY, kind: 'diamond' });
       } else if (mode === 2) {
-        const c1x = clampX(curX + (sideX - curX) * 0.65);
-        const c2x = clampX(sideX - outSign * 4);
-        d += ` C ${c1x.toFixed(1)} ${clampY(curY + gap * 0.22).toFixed(1)}, ${c2x.toFixed(1)} ${clampY(curY + gap * 0.78).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
-        sparks.push({ x: (c1x + c2x) * 0.5, y: curY + gap * 0.5 });
-      } else {
-        const midX = clampX((curX + sideX) * 0.5 - outSign * Math.min(28, w * 0.07));
+        const c1x = clampX(curX + (sideX - curX) * 0.7);
+        const c2x = clampX(sideX - outSign * 6);
+        d += ` C ${c1x.toFixed(1)} ${clampY(curY + gap * 0.2).toFixed(1)}, ${c2x.toFixed(1)} ${clampY(curY + gap * 0.8).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
+        dEcho += ` C ${clampX(c1x - outSign * 10).toFixed(1)} ${clampY(curY + gap * 0.3).toFixed(1)}, ${clampX(c2x + outSign * 8).toFixed(1)} ${clampY(curY + gap * 0.7).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
+        sparks.push({ x: (c1x + c2x) * 0.5, y: curY + gap * 0.5, kind: 'dot' });
+      } else if (mode === 3) {
+        const midX = clampX((curX + sideX) * 0.5 - outSign * Math.min(34, w * 0.08));
         const midY = clampY(curY + gap * 0.52);
         d += ` C ${curX.toFixed(1)} ${clampY(curY + gap * 0.26).toFixed(1)}, ${midX.toFixed(1)} ${clampY(midY - gap * 0.1).toFixed(1)}, ${midX.toFixed(1)} ${midY.toFixed(1)}`;
         d += ` C ${midX.toFixed(1)} ${clampY(midY + gap * 0.14).toFixed(1)}, ${sideX.toFixed(1)} ${clampY(safeTopY - gap * 0.22).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
-        sparks.push({ x: midX, y: midY });
+        dEcho += ` C ${clampX(curX + outSign * 10).toFixed(1)} ${clampY(curY + gap * 0.4).toFixed(1)}, ${clampX(midX + outSign * 16).toFixed(1)} ${clampY(midY + gap * 0.18).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
+        sparks.push({ x: midX, y: midY, kind: 'diamond' });
+      } else {
+        const pA = clampX(curX + (sideX - curX) * 0.25 - outSign * 14);
+        const pB = clampX(sideX - (sideX - curX) * 0.22 + outSign * 10);
+        const yA = clampY(curY + gap * 0.34);
+        const yB = clampY(curY + gap * 0.68);
+        d += ` C ${pA.toFixed(1)} ${yA.toFixed(1)}, ${pB.toFixed(1)} ${yB.toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
+        dEcho += ` C ${clampX(pA + outSign * 12).toFixed(1)} ${yA.toFixed(1)}, ${clampX(pB - outSign * 12).toFixed(1)} ${yB.toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
+        sparks.push({ x: (pA + pB) * 0.5, y: curY + gap * 0.51, kind: 'dot' });
       }
 
       // 2. Smooth vertical ease strictly outside card down into knot
       const enterMidY = (safeTopY + knotY) * 0.5;
       d += ` Q ${sideX.toFixed(1)} ${enterMidY.toFixed(1)}, ${sideX.toFixed(1)} ${knotY.toFixed(1)}`;
+      dEcho += ` Q ${sideX.toFixed(1)} ${enterMidY.toFixed(1)}, ${sideX.toFixed(1)} ${knotY.toFixed(1)}`;
 
-      // 3. Amplified breathing river wave strictly inside [corridorMin, corridorMax]
+      // 3. 4 distinct exterior corridor wave personalities strictly inside [corridorMin, corridorMax]
       const spanY = exitY - knotY;
       const safeInner = isLeftCard ? corridorMin + 2 : corridorMax - 2;
       const safeOuter = isLeftCard ? corridorMax - 2 : corridorMin + 2;
-      const waveAmpCount = spanY > 340 ? 3 : 2;
-      const segY = spanY / waveAmpCount;
-      let prevWx = sideX;
-      let prevWy = knotY;
-      for (let wIdx = 0; wIdx < waveAmpCount; wIdx++) {
-        const segEndY = wIdx === waveAmpCount - 1 ? exitY : knotY + segY * (wIdx + 1);
-        const segEndX = wIdx === waveAmpCount - 1 ? sideX : (wIdx % 2 === 0 ? safeOuter : safeInner);
-        const ctrlX = wIdx % 2 === 0 ? safeOuter : safeInner;
-        const c1y = prevWy + (segEndY - prevWy) * 0.35;
-        const c2y = prevWy + (segEndY - prevWy) * 0.65;
-        d += ` C ${ctrlX.toFixed(1)} ${c1y.toFixed(1)}, ${ctrlX.toFixed(1)} ${c2y.toFixed(1)}, ${segEndX.toFixed(1)} ${segEndY.toFixed(1)}`;
-        if (wIdx < waveAmpCount - 1) {
-          sparks.push({ x: segEndX, y: segEndY });
+      const corridorClamp = (x) => Math.max(corridorMin, Math.min(corridorMax, x));
+      const cMode = i % 4;
+
+      if (cMode === 0) {
+        // 3-crest rhythmic river ripple
+        const segY = spanY / 3;
+        let prevWy = knotY;
+        for (let wIdx = 0; wIdx < 3; wIdx++) {
+          const segEndY = wIdx === 2 ? exitY : knotY + segY * (wIdx + 1);
+          const segEndX = wIdx === 2 ? sideX : (wIdx % 2 === 0 ? safeOuter : safeInner);
+          const ctrlX = wIdx % 2 === 0 ? safeOuter : safeInner;
+          const eCtrlX = corridorClamp(ctrlX + (wIdx % 2 === 0 ? -outSign * 6 : outSign * 6));
+          d += ` C ${ctrlX.toFixed(1)} ${(prevWy + (segEndY - prevWy) * 0.35).toFixed(1)}, ${ctrlX.toFixed(1)} ${(prevWy + (segEndY - prevWy) * 0.65).toFixed(1)}, ${segEndX.toFixed(1)} ${segEndY.toFixed(1)}`;
+          dEcho += ` C ${eCtrlX.toFixed(1)} ${(prevWy + (segEndY - prevWy) * 0.35).toFixed(1)}, ${eCtrlX.toFixed(1)} ${(prevWy + (segEndY - prevWy) * 0.65).toFixed(1)}, ${segEndX.toFixed(1)} ${segEndY.toFixed(1)}`;
+          if (wIdx < 2) sparks.push({ x: segEndX, y: segEndY, kind: wIdx === 0 ? 'dot' : 'diamond' });
+          prevWy = segEndY;
         }
-        prevWx = segEndX;
-        prevWy = segEndY;
+      } else if (cMode === 1) {
+        // 1 grand wide outward bow + gentle return
+        const midY = knotY + spanY * 0.5;
+        d += ` C ${safeOuter.toFixed(1)} ${(knotY + spanY * 0.2).toFixed(1)}, ${safeOuter.toFixed(1)} ${(knotY + spanY * 0.8).toFixed(1)}, ${sideX.toFixed(1)} ${exitY.toFixed(1)}`;
+        dEcho += ` C ${safeInner.toFixed(1)} ${(knotY + spanY * 0.28).toFixed(1)}, ${safeOuter.toFixed(1)} ${(knotY + spanY * 0.72).toFixed(1)}, ${sideX.toFixed(1)} ${exitY.toFixed(1)}`;
+        sparks.push({ x: (sideX + safeOuter) * 0.5, y: midY, kind: 'diamond' });
+      } else if (cMode === 2) {
+        // Asymmetric double S-crest (tight upper ripple + sweeping lower arc)
+        const splitY = knotY + spanY * 0.38;
+        d += ` C ${safeOuter.toFixed(1)} ${(knotY + spanY * 0.12).toFixed(1)}, ${safeInner.toFixed(1)} ${(knotY + spanY * 0.28).toFixed(1)}, ${sideX.toFixed(1)} ${splitY.toFixed(1)}`;
+        d += ` C ${safeOuter.toFixed(1)} ${(splitY + spanY * 0.2).toFixed(1)}, ${safeOuter.toFixed(1)} ${(exitY - spanY * 0.16).toFixed(1)}, ${sideX.toFixed(1)} ${exitY.toFixed(1)}`;
+        dEcho += ` C ${safeInner.toFixed(1)} ${(knotY + spanY * 0.16).toFixed(1)}, ${safeOuter.toFixed(1)} ${(splitY + spanY * 0.12).toFixed(1)}, ${sideX.toFixed(1)} ${exitY.toFixed(1)}`;
+        sparks.push({ x: sideX, y: splitY, kind: 'dot' });
+      } else {
+        // 2 crisp harmonic waves with diamond crest
+        const midY = knotY + spanY * 0.5;
+        d += ` C ${safeOuter.toFixed(1)} ${(knotY + spanY * 0.16).toFixed(1)}, ${safeOuter.toFixed(1)} ${(knotY + spanY * 0.34).toFixed(1)}, ${sideX.toFixed(1)} ${midY.toFixed(1)}`;
+        d += ` C ${safeInner.toFixed(1)} ${(midY + spanY * 0.16).toFixed(1)}, ${safeInner.toFixed(1)} ${(midY + spanY * 0.34).toFixed(1)}, ${sideX.toFixed(1)} ${exitY.toFixed(1)}`;
+        dEcho += ` C ${safeInner.toFixed(1)} ${(knotY + spanY * 0.22).toFixed(1)}, ${safeOuter.toFixed(1)} ${(midY + spanY * 0.22).toFixed(1)}, ${sideX.toFixed(1)} ${exitY.toFixed(1)}`;
+        sparks.push({ x: sideX, y: midY, kind: 'diamond' });
       }
 
       // 4. Safe vertical departure to 18px BELOW cardBot before next horizontal sweep
       d += ` L ${sideX.toFixed(1)} ${safeBotY.toFixed(1)}`;
+      dEcho += ` L ${sideX.toFixed(1)} ${safeBotY.toFixed(1)}`;
 
       curX = sideX;
       curY = safeBotY;
@@ -1304,7 +1348,9 @@
     const endY = h - 6;
     const endMidY = (curY + endY) * 0.5;
     d += ` C ${curX.toFixed(1)} ${endMidY.toFixed(1)}, ${endX.toFixed(1)} ${endMidY.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+    dEcho += ` C ${curX.toFixed(1)} ${(endMidY + 8).toFixed(1)}, ${endX.toFixed(1)} ${(endMidY - 8).toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
 
+    if (echoPath) echoPath.setAttribute('d', dEcho);
     basePath.setAttribute('d', d);
     if (auraPath) auraPath.setAttribute('d', d);
     glowPath.setAttribute('d', d);
@@ -1312,21 +1358,35 @@
     if (sparksLayer) {
       const SVG_NS = 'http://www.w3.org/2000/svg';
       sparksLayer.textContent = '';
-      sparks.forEach((s) => {
+      sparks.forEach((s, si) => {
+        const altCls = si % 2 === 1 ? ' spark-alt' : '';
         const halo = document.createElementNS(SVG_NS, 'circle');
         halo.setAttribute('cx', s.x.toFixed(1));
         halo.setAttribute('cy', s.y.toFixed(1));
-        halo.setAttribute('r', '5.5');
+        halo.setAttribute('r', s.kind === 'diamond' ? '6.5' : '5.2');
         halo.setAttribute('class', 'journey-path-spark-halo');
-
-        const core = document.createElementNS(SVG_NS, 'circle');
-        core.setAttribute('cx', s.x.toFixed(1));
-        core.setAttribute('cy', s.y.toFixed(1));
-        core.setAttribute('r', '2');
-        core.setAttribute('class', 'journey-path-spark');
-
         sparksLayer.appendChild(halo);
-        sparksLayer.appendChild(core);
+
+        if (s.kind === 'diamond') {
+          const dStar = document.createElementNS(SVG_NS, 'path');
+          const r = 4.5;
+          const ri = 1.4;
+          const cx = s.x;
+          const cy = s.y;
+          dStar.setAttribute(
+            'd',
+            `M ${cx.toFixed(1)} ${(cy - r).toFixed(1)} L ${(cx + ri).toFixed(1)} ${(cy - ri).toFixed(1)} L ${(cx + r).toFixed(1)} ${cy.toFixed(1)} L ${(cx + ri).toFixed(1)} ${(cy + ri).toFixed(1)} L ${cx.toFixed(1)} ${(cy + r).toFixed(1)} L ${(cx - ri).toFixed(1)} ${(cy + ri).toFixed(1)} L ${(cx - r).toFixed(1)} ${cy.toFixed(1)} L ${(cx - ri).toFixed(1)} ${(cy - ri).toFixed(1)} Z`
+          );
+          dStar.setAttribute('class', `journey-path-diamond${altCls}`);
+          sparksLayer.appendChild(dStar);
+        } else {
+          const core = document.createElementNS(SVG_NS, 'circle');
+          core.setAttribute('cx', s.x.toFixed(1));
+          core.setAttribute('cy', s.y.toFixed(1));
+          core.setAttribute('r', '2.1');
+          core.setAttribute('class', `journey-path-spark${altCls}`);
+          sparksLayer.appendChild(core);
+        }
       });
     }
 
@@ -1394,11 +1454,15 @@
       hud.setAttribute('aria-hidden', inJourney ? 'false' : 'true');
     }
 
-    // Smooth vivid 4-season sky crossfade (holds Starry Midnight through Credits & Guestbook)
+    // Smooth vivid 4-season sky + living CSS particle FX crossfade
     const sky0 = document.getElementById('skyLayer0');
     const sky1 = document.getElementById('skyLayer1');
     const sky2 = document.getElementById('skyLayer2');
     const sky3 = document.getElementById('skyLayer3');
+    const fx0 = document.getElementById('skyFx0');
+    const fx1 = document.getElementById('skyFx1');
+    const fx2 = document.getElementById('skyFx2');
+    const fx3 = document.getElementById('skyFx3');
     const peak = 0.92;
     const lerpOp = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
 
@@ -1411,6 +1475,10 @@
       sky1.style.opacity = (w1 * peak).toFixed(3);
       sky2.style.opacity = (w2 * peak).toFixed(3);
       sky3.style.opacity = (w3 * peak).toFixed(3);
+      if (fx0) fx0.style.opacity = (w0 * 0.82).toFixed(3);
+      if (fx1) fx1.style.opacity = (w1 * 0.88).toFixed(3);
+      if (fx2) fx2.style.opacity = (w2 * 0.9).toFixed(3);
+      if (fx3) fx3.style.opacity = w3.toFixed(3);
     }
   }
 
