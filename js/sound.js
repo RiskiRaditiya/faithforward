@@ -16,6 +16,10 @@ class SoundEngine {
     this.hasStarted = false;
     this.audioPrimed = false;
     this.gestureRetryBound = false;
+    this.sourceAttached = false;
+    this.retryCount = 0;
+    this.maxRetries = 3;
+    this.retryTimer = null;
 
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => this.initTrackOffsets(), { once: true });
@@ -70,6 +74,20 @@ class SoundEngine {
     }
   }
 
+  attachSource(el, cacheBust = '') {
+    if (!el) return;
+    const base = el.dataset.src || el.getAttribute('src') || '';
+    if (!base) return;
+    el.src = base + cacheBust;
+    el.preload = 'auto';
+    this.sourceAttached = true;
+  }
+
+  syncIcon(playing) {
+    const icon = document.getElementById('soundIcon');
+    if (icon) icon.textContent = playing ? '🔊' : '🔇';
+  }
+
   initTrackOffsets() {
     const el = this.getTrackEl();
     if (!el || el.dataset.offsetGuarded) return;
@@ -77,13 +95,45 @@ class SoundEngine {
     el.dataset.offsetGuarded = '1';
     el.loop = true;
 
+    el.addEventListener('playing', () => {
+      this.retryCount = 0;
+      this.syncIcon(true);
+      this.fadeInBGM();
+    });
+
     el.addEventListener('canplay', () => {
       if (this.hasStarted && !this.isMuted && el.paused) {
         const p = el.play();
-        if (p && typeof p.then === 'function') {
-          p.then(() => this.fadeInBGM()).catch(() => {});
-        }
+        if (p && typeof p.catch === 'function') p.catch(() => {});
       }
+    });
+
+    el.addEventListener('error', () => {
+      if (!this.hasStarted || this.isMuted || !this.sourceAttached) return;
+      if (this.retryCount >= this.maxRetries) {
+        this.syncIcon(false);
+        return;
+      }
+      const resumeTime = el.currentTime || 0;
+      this.retryCount += 1;
+      clearTimeout(this.retryTimer);
+      this.retryTimer = setTimeout(() => {
+        if (this.isMuted || !this.hasStarted) return;
+        this.attachSource(el, `&r=${this.retryCount}`);
+        if (resumeTime > 0.5) {
+          const seekOnce = () => {
+            try {
+              el.currentTime = resumeTime;
+            } catch (_) {}
+          };
+          el.addEventListener('loadedmetadata', seekOnce, { once: true });
+        }
+        el.load();
+        const p = el.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => this.bindGestureRetry());
+        }
+      }, 900);
     });
   }
 
@@ -107,10 +157,8 @@ class SoundEngine {
   }
 
   primeAudio() {
-    const el = this.getTrackEl();
-    if (!el || this.audioPrimed) return;
-    this.audioPrimed = true;
-    el.preload = 'auto';
+    // Intentionally deferred until first user gesture so initial cold load
+    // never stalls HTML/CSS/JS behind a media download on slow 4G.
   }
 
   primeSecondaryTrack() {}
@@ -158,6 +206,9 @@ class SoundEngine {
       bgm.volume = 0.24;
     }
     this.hasStarted = true;
+    if (!this.sourceAttached) {
+      this.attachSource(bgm);
+    }
     bgm.preload = 'auto';
     this.audioPrimed = true;
 
@@ -165,6 +216,7 @@ class SoundEngine {
     if (promise !== undefined) {
       promise
         .then(() => {
+          this.syncIcon(true);
           this.fadeInBGM();
         })
         .catch(() => {

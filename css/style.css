@@ -2,30 +2,6 @@
    IMIP WRAPPED 2026 | KABINET MUHARRIK (V11)
    ========================================================= */
 
-@font-face {
-  font-family: 'FSAlbertPro';
-  src: url('../assets/fonts/FSAlbertPro.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'FSAlbertPro';
-  src: url('../assets/fonts/FSAlbertPro-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'FSAlbertPro';
-  src: url('../assets/fonts/FSAlbertPro-ExtraBold.woff2') format('woff2');
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   --bg-pitch: #04070d;
   --bg-navy: #0b1a33;

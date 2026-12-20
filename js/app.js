@@ -198,8 +198,6 @@
       if (promptEl) promptEl.classList.remove('is-waiting');
       if (bgPill) bgPill.classList.remove('is-visible');
       if (skipBtn) skipBtn.hidden = true;
-      if (SOUND && typeof SOUND.primeAudio === 'function') SOUND.primeAudio();
-      startBackgroundAssetPreload();
     };
 
     if (urls.length === 0) {
@@ -2549,6 +2547,7 @@
       await delay(1050);
 
       // Continuous upward follow-up pan: activate Closing synchronously so SVG measures correctly
+      ensurePhaseClosingInit();
       switchPhase('phaseClosing', { skipTransition: true });
       requestAnimationFrame(() => {
         buildJourneySvgPath();
@@ -2575,6 +2574,7 @@
         buildJourneySvgPath();
       });
     } else {
+      ensurePhaseClosingInit();
       switchPhase('phaseClosing', { skipTransition: true });
       requestAnimationFrame(() => {
         buildJourneySvgPath();
@@ -3090,6 +3090,18 @@
   /* ---------------------------------------------------------
      Bootstrap
      --------------------------------------------------------- */
+  let phaseClosingInitialized = false;
+  let backgroundPreloadStarted = false;
+  function ensurePhaseClosingInit() {
+    if (phaseClosingInitialized) return;
+    phaseClosingInitialized = true;
+    initPhaseClosing();
+    if (!backgroundPreloadStarted) {
+      backgroundPreloadStarted = true;
+      startBackgroundAssetPreload();
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initAmbientCanvas();
     initSoundToggle();
@@ -3098,6 +3110,5 @@
     initPhaseLetter();
     initSharedLightbox();
     initPhaseWrapped();
-    initPhaseClosing();
   });
 })();
