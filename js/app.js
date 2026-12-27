@@ -3179,10 +3179,95 @@
     renderGalleryGrid(0);
   }
 
+  let remoteComments = null;
+  let lastCommentsSig = '';
+  let commentsPollTimer = null;
+  let commentsVisBound = false;
+
+  async function postCommentPayload(payload) {
+    if (!DATA || !DATA.commentsApiUrl) return;
+    try {
+      await fetch(DATA.commentsApiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+    } catch (_) {
+      // Fallback silently to local UI state
+    }
+  }
+
+  async function syncRemoteComments(forceRender = false) {
+    if (!DATA || !DATA.commentsApiUrl) return;
+    try {
+      const sep = DATA.commentsApiUrl.includes('?') ? '&' : '?';
+      const res = await fetch(`${DATA.commentsApiUrl}${sep}t=${Date.now()}`, { cache: 'no-store' });
+      const rawText = await res.text();
+      if (!rawText || rawText.trim().startsWith('<')) return;
+      const json = JSON.parse(rawText);
+      const arr = Array.isArray(json) ? json : (json && Array.isArray(json.comments) ? json.comments : null);
+      if (!arr) return;
+
+      const normalized = arr
+        .map((c) => ({
+          id: String(c.id || ''),
+          name: String(c.name || 'Anonim').trim() || 'Anonim',
+          text: String(c.text || '').trim(),
+          likes: typeof c.likes === 'number' && Number.isFinite(c.likes) ? c.likes : Number(c.likes) || 0
+        }))
+        .filter((c) => c.text.length > 0);
+
+      const seen = new Set(normalized.map((c) => `${c.name}::${c.text}`));
+      const seeds = Array.isArray(DATA.initialComments) ? DATA.initialComments : [];
+      const merged = normalized.slice();
+      seeds.forEach((s) => {
+        const key = `${s.name || 'Anonim'}::${s.text}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          merged.push({
+            id: '',
+            name: s.name || 'Anonim',
+            text: s.text,
+            likes: typeof s.likes === 'number' ? s.likes : 1
+          });
+        }
+      });
+
+      const sig = JSON.stringify(merged);
+      if (forceRender || sig !== lastCommentsSig) {
+        lastCommentsSig = sig;
+        remoteComments = merged;
+        renderComments();
+      }
+    } catch (_) {
+      // Keep existing local/remote comments cleanly
+    }
+  }
+
+  function startCommentsPolling() {
+    if (!DATA || !DATA.commentsApiUrl) return;
+    syncRemoteComments(true);
+    if (!commentsPollTimer) {
+      commentsPollTimer = setInterval(() => {
+        if (!document.hidden && state.currentPhase === 'phaseClosing') {
+          syncRemoteComments(false);
+        }
+      }, 15000);
+    }
+    if (!commentsVisBound) {
+      commentsVisBound = true;
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && state.currentPhase === 'phaseClosing') {
+          syncRemoteComments(false);
+        }
+      });
+    }
+  }
+
   function renderComments() {
     const listEl = document.getElementById('commentsList');
     if (!listEl) return;
-    const comments = loadComments();
+    const comments = Array.isArray(remoteComments) ? remoteComments : loadComments();
     listEl.innerHTML = '';
 
     comments.forEach((c, idx) => {
@@ -3227,6 +3312,13 @@
         } else {
           SOUND.playSoftClick();
         }
+        postCommentPayload({
+          action: 'like',
+          id: c.id || '',
+          name: c.name || 'Anonim',
+          text: c.text || '',
+          delta: nextLiked ? 1 : -1
+        });
       });
 
       const body = document.createElement('p');
@@ -3298,6 +3390,7 @@
     renderClosingCredits();
     initClosingGallery();
     renderComments();
+    startCommentsPolling();
   }
 
   function initPhaseClosing() {
@@ -3328,9 +3421,15 @@
         if (!text) return;
 
         SOUND.playSparkle();
+        const id = `c-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const newEntry = { id, name, text, likes: 1 };
         const comments = loadComments();
-        comments.unshift({ name, text, likes: 1 });
+        comments.unshift(newEntry);
         saveComments(comments);
+        if (Array.isArray(remoteComments)) {
+          remoteComments.unshift(newEntry);
+          lastCommentsSig = JSON.stringify(remoteComments);
+        }
         renderComments();
         form.reset();
         form.hidden = true;
@@ -3338,6 +3437,8 @@
           toggleBtn.setAttribute('aria-expanded', 'false');
           toggleBtn.textContent = '+ Tulis Pesanmu';
         }
+        postCommentPayload({ action: 'add', id, name, text });
+        setTimeout(() => syncRemoteComments(false), 1200);
       });
     }
   }

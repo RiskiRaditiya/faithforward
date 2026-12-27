@@ -1184,6 +1184,8 @@ window.IMIP_DATA = {
     }
   ],
 
+  commentsApiUrl: 'https://script.google.com/macros/s/AKfycbw_6ibE92ZmmN-XjgRNYfN5miCOLhBaBqJx_dV80oBOQBDeZS1YZ7CjUeh6OpJCmH5EJg/exec',
+
   initialComments: [
     {
       name: 'Talitha Ranti',
