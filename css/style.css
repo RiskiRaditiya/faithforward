@@ -1490,6 +1490,11 @@ body:has(#phaseClosing.phase-active.is-passage-locked) .sound-toggle {
   align-items: center;
   gap: 10px;
   pointer-events: none;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.constellation-bottom-dock.is-elevated {
+  transform: translate3d(0, calc(-1 * clamp(24px, 6.2dvh, 62px)), 0);
 }
 
 .constellation-hint {
@@ -1499,7 +1504,16 @@ body:has(#phaseClosing.phase-active.is-passage-locked) .sound-toggle {
   color: rgba(238, 224, 198, 0.86);
   text-align: center;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
-  transition: opacity 0.6s ease;
+  transition: opacity 0.6s ease, background-color 0.45s ease, border-color 0.45s ease, padding 0.45s ease;
+}
+
+.constellation-bottom-dock.is-elevated .constellation-hint {
+  background: rgba(20, 18, 22, 0.86);
+  border: 1px solid rgba(235, 198, 132, 0.32);
+  padding: 7px 14px;
+  border-radius: 999px;
+  color: #f6e7c8;
+  animation: closingBtnFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes closingBtnFadeUp {

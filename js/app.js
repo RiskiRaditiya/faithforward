@@ -1343,6 +1343,7 @@
     const storyOverlay = document.getElementById('constellationStoryOverlay');
     const storyQuote = document.getElementById('constellationStoryQuote');
     const divBadge = document.getElementById('constellationDivBadge');
+    const bottomDock = stage.querySelector('.constellation-bottom-dock');
     const hintEl = document.getElementById('constellationHint');
     const toClosingBtn = document.getElementById('constellationToClosingBtn');
     const noteDlg = document.getElementById('memberNoteDialog');
@@ -1749,6 +1750,7 @@
 
       act = 3;
       if (storyOverlay) storyOverlay.classList.add('is-hidden');
+      if (bottomDock) bottomDock.classList.add('is-elevated');
       if (divBadge) divBadge.textContent = `0 / ${constellationMembers.length} BERWARNA`;
       if (hintEl) hintEl.textContent = 'Ketuk foto mana saja untuk melihat warna & pesannya';
     };
@@ -1794,6 +1796,7 @@
         hintEl.textContent = '';
       }
       if (storyOverlay) storyOverlay.classList.add('is-hidden');
+      if (bottomDock) bottomDock.classList.remove('is-elevated');
       if (preludeEl) preludeEl.classList.remove('is-hidden');
       if (divBadge) divBadge.textContent = '44 LEMBAR MONOKROM';
 
@@ -3287,7 +3290,7 @@
         if (!document.hidden && state.currentPhase === 'phaseClosing') {
           syncRemoteComments(false);
         }
-      }, 15000);
+      }, 30000);
     }
     if (!commentsVisBound) {
       commentsVisBound = true;
