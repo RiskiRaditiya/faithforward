@@ -1175,7 +1175,7 @@ window.IMIP_DATA = {
       subtitle: 'Frame besar yang menyimpan wajah-wajah perjuangan 2026.',
       items: [
         { type: 'image', src: 'assets/dokum/imip-mengajar-1.webp', caption: 'Ramainya ruang kelas pas IMIP Mengajar bareng adik-adik.' },
-        { type: 'image', src: 'assets/dokum/raker-2.webp', caption: 'Awal langkah kita menyatukan niat bareng di Raker IMIP.' },
+        { type: 'image', src: 'assets/dokum/raker-gabungan.webp', caption: 'Awal langkah kita menyatukan niat bareng di Raker IMIP.' },
         { type: 'image', src: 'assets/dokum/dauroh-1.webp', caption: 'Dauroh 2026: tiga hari yang bikin canggung berubah jadi saudara.' },
         { type: 'image', src: 'assets/dokum/mabit-2.webp', caption: 'Makan bareng lesehan yang bikin suasana MABIT makin hangat.' },
         { type: 'image', src: 'assets/dokum/gema-maulid-1.webp', caption: 'Foto bareng satu barisan habis suksesnya Gema Maulid 2026.' },

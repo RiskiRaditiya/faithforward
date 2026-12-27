@@ -3029,7 +3029,7 @@
     }
 
     const interludes = [
-      { src: 'assets/dokum/raker-2.webp', cap: 'Berawal dari satu ruangan penuh mimpi.', orn: 'assets/brand/element-2.webp', tilt: '-1.8deg' },
+      { src: 'assets/dokum/raker-gabungan.webp', cap: 'Berawal dari satu ruangan penuh mimpi.', orn: 'assets/brand/element-2.webp', tilt: '-1.8deg' },
       { src: 'assets/dokum/dauroh-1.webp', cap: 'Lelah yang akhirnya meluruhkan rasa canggung.', orn: 'assets/brand/element-3.webp', tilt: '1.6deg' },
       { src: 'assets/dokum/open-house-1.webp', cap: 'Pintu yang selalu terbuka bagi yang ingin pulang.', orn: 'assets/brand/element-2.webp', tilt: '-1.4deg' },
       { src: 'assets/dokum/rihlah-1.webp', cap: 'Menepi sebentar, tertawa tanpa beban.', orn: 'assets/brand/element-3.webp', tilt: '1.8deg' },
