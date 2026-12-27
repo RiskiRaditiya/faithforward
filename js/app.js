@@ -1279,7 +1279,6 @@
   let activeMemberIdx = 0;
   let onMemberChangeCallback = () => {};
 
-  const RISKI_PREFIX = '[Untuk Riski] ';
   let visibleCommentsCount = 5;
 
   function openMemberNoteByIndex(idx) {
@@ -1294,8 +1293,6 @@
     const roleEl = document.getElementById('memberNoteRole');
     const bodyEl = document.getElementById('memberNoteBody');
     const photoEl = document.getElementById('memberNotePhoto');
-    const riskiBox = document.getElementById('riskiCommentBox');
-    const riskiStatus = document.getElementById('riskiCommentStatus');
 
     if (starIdxEl) starIdxEl.textContent = `PENGGERAK ${String(safeIdx + 1).padStart(2, '0')} / ${constellationMembers.length}`;
     if (divEl) divEl.textContent = m.divLabel;
@@ -1307,15 +1304,6 @@
       photoEl.alt = m.name;
       photoEl.style.objectPosition = '50% 25%';
       photoEl.style.transform = '';
-    }
-    if (riskiBox) {
-      const isRiski = /riski\s+raditiya/i.test(String(m.name || ''));
-      riskiBox.hidden = !isRiski;
-      if (isRiski) {
-        if (riskiStatus) riskiStatus.textContent = '';
-        renderRiskiComments();
-        if (typeof syncRemoteComments === 'function') syncRemoteComments(false);
-      }
     }
     onMemberChangeCallback(safeIdx);
     SOUND.playSparkle();
@@ -1842,7 +1830,7 @@
         }, prefersReducedMotion ? 0 : idx * 65);
       });
 
-      await typeQuote('Awalnya, kita hanyalah 45 lembar cerita yang berjalan sendiri-sendiri.', token, 68);
+      await typeQuote('Awalnya, kita hanyalah 44 lembar cerita yang berjalan sendiri-sendiri.', token, 68);
       if (token !== runToken) return;
       await delay(prefersReducedMotion ? 100 : 1300);
       if (token !== runToken) return;
@@ -3285,8 +3273,6 @@
         lastCommentsSig = sig;
         remoteComments = normalized;
         renderComments();
-        const riskiBox = document.getElementById('riskiCommentBox');
-        if (riskiBox && !riskiBox.hidden) renderRiskiComments();
       }
     } catch (_) {
       // Keep existing local/remote comments cleanly
@@ -3313,49 +3299,12 @@
     }
   }
 
-  function renderRiskiComments() {
-    const listEl = document.getElementById('riskiCommentList');
-    if (!listEl) return;
-    const all = Array.isArray(remoteComments) ? remoteComments : loadComments();
-    const riskiItems = all
-      .filter((c) => typeof c.text === 'string' && c.text.startsWith(RISKI_PREFIX))
-      .map((c) => ({
-        name: c.name || 'Anonim',
-        text: c.text.slice(RISKI_PREFIX.length).trim()
-      }))
-      .filter((c) => c.text.length > 0);
-
-    listEl.innerHTML = '';
-    if (riskiItems.length === 0) {
-      const emptyEl = document.createElement('p');
-      emptyEl.className = 'riski-comment-empty';
-      emptyEl.textContent = 'Belum ada pesan buat Riski.';
-      listEl.appendChild(emptyEl);
-      return;
-    }
-
-    riskiItems.forEach((c) => {
-      const item = document.createElement('div');
-      item.className = 'riski-comment-item';
-      const author = document.createElement('span');
-      author.className = 'riski-comment-author';
-      author.textContent = c.name;
-      const body = document.createElement('p');
-      body.className = 'riski-comment-text';
-      body.textContent = c.text;
-      item.appendChild(author);
-      item.appendChild(body);
-      listEl.appendChild(item);
-    });
-  }
-
   function renderComments() {
     const listEl = document.getElementById('commentsList');
     const moreWrap = document.getElementById('commentsMoreWrap');
     const moreBtn = document.getElementById('commentsMoreBtn');
     if (!listEl) return;
-    const allComments = Array.isArray(remoteComments) ? remoteComments : loadComments();
-    const comments = allComments.filter((c) => !(typeof c.text === 'string' && c.text.startsWith(RISKI_PREFIX)));
+    const comments = Array.isArray(remoteComments) ? remoteComments : loadComments();
     listEl.innerHTML = '';
 
     if (comments.length === 0) {
@@ -3590,41 +3539,10 @@
     if (moreBtn) {
       moreBtn.addEventListener('click', () => {
         SOUND.playSoftClick();
-        const allComments = Array.isArray(remoteComments) ? remoteComments : loadComments();
-        const totalMain = allComments.filter((c) => !(typeof c.text === 'string' && c.text.startsWith(RISKI_PREFIX))).length;
+        const totalMain = (Array.isArray(remoteComments) ? remoteComments : loadComments()).length;
         if (visibleCommentsCount < totalMain) visibleCommentsCount += 5;
         else visibleCommentsCount = 5;
         renderComments();
-      });
-    }
-
-    const riskiForm = document.getElementById('riskiCommentForm');
-    if (riskiForm) {
-      riskiForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const nameEl = document.getElementById('riskiCommentName');
-        const msgEl = document.getElementById('riskiCommentMsg');
-        const statusEl = document.getElementById('riskiCommentStatus');
-        const name = (nameEl && nameEl.value.trim()) || 'Anonim';
-        const rawMsg = (msgEl && msgEl.value.trim()) || '';
-        if (!rawMsg) return;
-
-        SOUND.playSparkle();
-        const id = `c-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-        const storedText = `${RISKI_PREFIX}${rawMsg}`;
-        const entry = { id, name, text: storedText, likes: 0, reactions: { heart: 0, cry: 0, fire: 0 } };
-        const comments = loadComments();
-        comments.unshift(entry);
-        saveComments(comments);
-        if (Array.isArray(remoteComments)) {
-          remoteComments.unshift(entry);
-          lastCommentsSig = JSON.stringify(remoteComments);
-        }
-        renderRiskiComments();
-        riskiForm.reset();
-        if (statusEl) statusEl.textContent = 'Terkirim!';
-        postCommentPayload({ action: 'add', id, name, text: storedText });
-        setTimeout(() => syncRemoteComments(false), 1200);
       });
     }
   }
