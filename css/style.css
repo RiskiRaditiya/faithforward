@@ -4578,7 +4578,7 @@ dialog.muharrik-dialog::backdrop {
 
 .closing-hero {
   min-height: 100dvh;
-  padding: 64px 20px 44px;
+  padding: 44px 20px 64px;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -4590,8 +4590,7 @@ dialog.muharrik-dialog::backdrop {
 .closing-hero.is-staged .closing-brand-title,
 .closing-hero.is-staged .closing-headline,
 .closing-hero.is-staged .closing-sub,
-.closing-hero.is-staged .scroll-cue-clean,
-.closing-hero.is-staged .replay-passage-btn {
+.closing-hero.is-staged .scroll-cue-clean {
   opacity: 0;
   transform: translate3d(0, 14px, 0);
   transition: opacity 1.05s ease, transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
@@ -4682,6 +4681,7 @@ dialog.muharrik-dialog::backdrop {
   font-weight: 800;
   color: #f8f3e8;
   line-height: 1.2;
+  text-wrap: balance;
 }
 
 .closing-section-sub {

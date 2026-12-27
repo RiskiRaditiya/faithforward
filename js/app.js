@@ -1343,7 +1343,6 @@
     const divBadge = document.getElementById('constellationDivBadge');
     const hintEl = document.getElementById('constellationHint');
     const toClosingBtn = document.getElementById('constellationToClosingBtn');
-    const replayBtn = document.getElementById('replayPassageBtn');
     const noteDlg = document.getElementById('memberNoteDialog');
     const noteClose = document.getElementById('memberNoteClose');
 
@@ -1937,16 +1936,16 @@
       stage.hidden = false;
       stage.classList.remove('is-exiting');
       phaseEl.classList.add('is-passage-locked');
+      const heroEl = document.querySelector('#closingScrollContainer .closing-hero');
+      if (heroEl) {
+        heroEl.classList.add('is-staged');
+        heroEl.querySelectorAll('.closing-brand-title, .closing-headline, .closing-sub, .scroll-cue-clean').forEach((el) => {
+          el.classList.remove('is-revealed');
+        });
+      }
       window.scrollTo({ top: 0, behavior: 'instant' });
       runSequence();
     };
-
-    if (replayBtn) {
-      replayBtn.addEventListener('click', () => {
-        SOUND.playSoftClick();
-        resetPassageToStart();
-      });
-    }
 
     resetPassageToStart();
   }
@@ -3243,7 +3242,6 @@
     const headlineEl = heroEl.querySelector('.closing-headline');
     const subEl = heroEl.querySelector('.closing-sub');
     const cueEl = heroEl.querySelector('.scroll-cue-clean');
-    const replayEl = heroEl.querySelector('.replay-passage-btn');
 
     const fullTitle = titleEl ? (titleEl.dataset.fullText || titleEl.textContent.trim()) : '';
     if (titleEl && !titleEl.dataset.fullText) titleEl.dataset.fullText = fullTitle;
@@ -3251,12 +3249,12 @@
     if (prefersReducedMotion) {
       heroEl.classList.remove('is-staged');
       if (titleEl) titleEl.textContent = fullTitle;
-      [titleEl, headlineEl, subEl, cueEl, replayEl].forEach((el) => el && el.classList.add('is-revealed'));
+      [titleEl, headlineEl, subEl, cueEl].forEach((el) => el && el.classList.add('is-revealed'));
       return;
     }
 
     heroEl.classList.add('is-staged');
-    [titleEl, headlineEl, subEl, cueEl, replayEl].forEach((el) => el && el.classList.remove('is-revealed'));
+    [titleEl, headlineEl, subEl, cueEl].forEach((el) => el && el.classList.remove('is-revealed'));
     if (titleEl) titleEl.textContent = '';
 
     await delay(200);
@@ -3282,7 +3280,6 @@
     await delay(650);
     if (token !== heroAnimToken) return;
     if (cueEl) cueEl.classList.add('is-revealed');
-    if (replayEl) replayEl.classList.add('is-revealed');
   }
 
   let closingScrollBuilt = false;
