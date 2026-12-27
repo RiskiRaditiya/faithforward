@@ -1223,29 +1223,77 @@
   }
 
   let montagePrewarmed = false;
+  const montageBlobCache = new Map();
+  const montageDecodedSet = new Set();
+
+  function prewarmSingleMontageImg(url, timeoutMs = 6000) {
+    if (!url || montageDecodedSet.has(url)) return Promise.resolve();
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        montageDecodedSet.add(url);
+        resolve();
+      };
+      const timer = setTimeout(done, timeoutMs);
+      const img = new Image();
+      img.onload = () => {
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {}).finally(done);
+        } else {
+          done();
+        }
+      };
+      img.onerror = done;
+      img.src = url;
+    });
+  }
+
   function prewarmMontageAssets() {
     if (montagePrewarmed || !DATA || !Array.isArray(DATA.montageMoments)) return;
     montagePrewarmed = true;
     prewarmClosingSkies();
-    const urls = [];
-    const seen = new Set();
+
+    const imgUrls = [];
+    const seenImg = new Set();
+    const vidUrls = [];
+    const seenVid = new Set();
+
     DATA.montageMoments.forEach((m) => {
       if (!m) return;
-      if (m.kind === 'split' && Array.isArray(m.srcs)) {
-        m.srcs.forEach((u) => { if (u && !seen.has(u)) { seen.add(u); urls.push(u); } });
-      } else if (m.kind !== 'video' && m.src && !seen.has(m.src)) {
-        seen.add(m.src);
-        urls.push(m.src);
+      if (m.kind === 'video' && m.src && !seenVid.has(m.src)) {
+        seenVid.add(m.src);
+        vidUrls.push(m.src);
+      } else if (m.kind === 'split' && Array.isArray(m.srcs)) {
+        m.srcs.forEach((u) => { if (u && !seenImg.has(u)) { seenImg.add(u); imgUrls.push(u); } });
+      } else if (m.src && !seenImg.has(m.src)) {
+        seenImg.add(m.src);
+        imgUrls.push(m.src);
       }
     });
+
+    // Fetch all 3 tiny muted video clips into Blob URLs immediately (232 KB total -> 0ms playback stall)
+    vidUrls.forEach((src) => {
+      if (montageBlobCache.has(src)) return;
+      fetch(src)
+        .then((res) => (res.ok ? res.blob() : null))
+        .then((blob) => {
+          if (blob) montageBlobCache.set(src, URL.createObjectURL(blob));
+        })
+        .catch(() => {});
+    });
+
     let cursor = 0;
     const worker = async () => {
-      while (cursor < urls.length) {
-        const u = urls[cursor++];
-        await preloadSingleImage(u, 8000);
-        await delay(60);
+      while (cursor < imgUrls.length) {
+        const u = imgUrls[cursor++];
+        await prewarmSingleMontageImg(u, 6000);
+        await delay(40);
       }
     };
+    worker();
     worker();
     worker();
   }
@@ -1254,6 +1302,7 @@
     const phaseEl = document.getElementById('phaseClosing');
     const stage = document.getElementById('passageStage');
     const introOverlay = document.getElementById('montageIntroOverlay');
+    const preludeText = document.getElementById('montagePreludeText');
     const introYear = document.getElementById('montageIntroYear');
     const introSub = document.getElementById('montageIntroSub');
     const bgEcho = document.getElementById('montageBgEcho');
@@ -1286,18 +1335,15 @@
     let activeVideoMode = false;
 
     const getMomentDurationMs = (idx, item) => {
-      if (item && item.kind === 'video') return 1350;
-      if (idx === total - 1) return 1900;
-      // Wave 1 (0..9): breathing start
-      if (idx < 10) return Math.round(560 - idx * 22);
-      // Wave 2 (10..47): rapid energetic flashes (175ms - 250ms)
+      if (item && item.kind === 'video') return 1450;
+      if (idx === total - 1) return 1950;
+      if (idx < 10) return Math.round(580 - idx * 24);
       if (idx < 48) {
         const wave = Math.sin(((idx - 10) / 38) * Math.PI);
-        return Math.round(245 - wave * 70);
+        return Math.round(255 - wave * 65);
       }
-      // Wave 3 (48..total-2): emotional deceleration
       const decelIdx = idx - 48;
-      return Math.round(240 + decelIdx * 48);
+      return Math.round(250 + decelIdx * 50);
     };
 
     const waitPausable = (ms, token) => new Promise((resolve) => {
@@ -1320,6 +1366,24 @@
       requestAnimationFrame(tick);
     });
 
+    const waitVideoReady = (vid, maxMs = 550) => new Promise((resolve) => {
+      if (!vid || vid.readyState >= 2) { resolve(); return; }
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(t);
+        vid.removeEventListener('loadeddata', finish);
+        vid.removeEventListener('canplay', finish);
+        vid.removeEventListener('error', finish);
+        resolve();
+      };
+      const t = setTimeout(finish, maxMs);
+      vid.addEventListener('loadeddata', finish, { once: true });
+      vid.addEventListener('canplay', finish, { once: true });
+      vid.addEventListener('error', finish, { once: true });
+    });
+
     const resetHostClasses = () => {
       if (host) host.className = 'montage-frame-host';
       if (bgEcho) bgEcho.classList.remove('is-visible');
@@ -1329,8 +1393,17 @@
       activeVideoMode = false;
     };
 
-    const renderMoment = (idx, item) => {
+    const renderMoment = async (idx, item, token) => {
       if (!host || !item) return;
+
+      // Ensure images are ready before swapping (brief cap so it never freezes)
+      if (item.kind === 'split' && Array.isArray(item.srcs)) {
+        await Promise.all(item.srcs.map((u) => (montageDecodedSet.has(u) ? Promise.resolve() : prewarmSingleMontageImg(u, 850))));
+      } else if (item.kind !== 'video' && item.src && !montageDecodedSet.has(item.src)) {
+        await prewarmSingleMontageImg(item.src, 850);
+      }
+      if (token !== runToken || state.currentPhase !== 'phaseClosing') return;
+
       resetHostClasses();
       const frac = total > 0 ? (idx + 1) / total : 1;
       if (fillEl) fillEl.style.transform = `scaleX(${frac.toFixed(4)})`;
@@ -1339,10 +1412,15 @@
       if (item.kind === 'video' && videoEl) {
         host.classList.add('is-video');
         activeVideoMode = true;
-        if (videoEl.getAttribute('src') !== item.src) {
-          videoEl.src = item.src;
+        const resolvedSrc = montageBlobCache.get(item.src) || item.src;
+        videoEl.muted = true;
+        videoEl.playsInline = true;
+        if (videoEl.getAttribute('src') !== resolvedSrc) {
+          videoEl.src = resolvedSrc;
         }
-        videoEl.currentTime = 0;
+        try { videoEl.currentTime = 0; } catch (_) {}
+        await waitVideoReady(videoEl, 550);
+        if (token !== runToken || state.currentPhase !== 'phaseClosing') return;
         if (!paused) {
           const p = videoEl.play();
           if (p && typeof p.catch === 'function') p.catch(() => {});
@@ -1383,6 +1461,7 @@
         stage.classList.remove('is-exiting');
         if (whiteFlash) whiteFlash.classList.remove('is-on');
         if (introOverlay) introOverlay.classList.remove('is-hidden');
+        if (preludeText) preludeText.classList.remove('is-visible');
         phaseEl.classList.remove('is-passage-locked');
         applySkyForProgress(1);
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1423,12 +1502,34 @@
       if (counterEl) counterEl.textContent = `00 / ${String(total).padStart(2, '0')}`;
       if (hintEl) hintEl.style.opacity = '0';
 
-      // Intro typing: 2 -> 20 -> 202 -> 2026 -> IN 60 MOMENTS
       if (introOverlay) introOverlay.classList.remove('is-hidden');
+      if (preludeText) {
+        preludeText.textContent = '';
+        preludeText.classList.remove('is-visible');
+      }
       if (introYear) introYear.textContent = '';
       if (introSub) introSub.classList.remove('is-visible');
       resetHostClasses();
 
+      // Step A: Calm breathing text prelude (gives 5+ seconds for photos & 3 video blobs to buffer cleanly)
+      const preludeLines = [
+        'Satu tahun berlalu lebih cepat dari yang kita kira.',
+        'Ini semua momen yang pernah kita jalani bersama.'
+      ];
+      if (preludeText) {
+        for (let i = 0; i < preludeLines.length; i++) {
+          if (token !== runToken) return;
+          preludeText.textContent = preludeLines[i];
+          preludeText.classList.add('is-visible');
+          const okHold = await waitPausable(prefersReducedMotion ? 500 : 2200, token);
+          if (!okHold) return;
+          preludeText.classList.remove('is-visible');
+          const okFade = await waitPausable(prefersReducedMotion ? 120 : 580, token);
+          if (!okFade) return;
+        }
+      }
+
+      // Step B: Typing intro 2 -> 20 -> 202 -> 2026 -> IN 60 MOMENTS
       const digits = ['2', '20', '202', '2026'];
       const dTimes = [320, 300, 300, 440];
       for (let i = 0; i < digits.length; i++) {
@@ -1447,10 +1548,12 @@
       if (introOverlay) introOverlay.classList.add('is-hidden');
       if (hintEl) hintEl.style.opacity = '1';
 
+      // Step C: Synced 3-wave montage
       for (let i = 0; i < total; i++) {
         if (token !== runToken) return;
         const item = moments[i];
-        renderMoment(i, item);
+        await renderMoment(i, item, token);
+        if (token !== runToken) return;
         const dur = prefersReducedMotion ? Math.min(360, getMomentDurationMs(i, item)) : getMomentDurationMs(i, item);
         const ok = await waitPausable(dur, token);
         if (!ok) return;
@@ -2413,48 +2516,9 @@
 
   async function transitionToClosing() {
     stopWrappedTimer();
-    const overlay = document.getElementById('closingTransitionOverlay');
-    const camStage = overlay ? overlay.querySelector('.closing-cam-stage') : null;
-    const camIcon = document.getElementById('closingCamIcon');
-    const flash = document.getElementById('closingShutterFlash');
-    const caption = document.getElementById('closingTransCaption');
-
-    if (overlay && hasGSAP && !prefersReducedMotion) {
-      overlay.classList.add('is-visible');
-      overlay.setAttribute('aria-hidden', 'false');
-      gsap.set([overlay, camStage, camIcon, caption, flash], { clearProps: 'all' });
-      gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.42, ease: 'power2.out' });
-      gsap.fromTo(camIcon, { scale: 0.75, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.48, ease: 'back.out(1.6)' });
-      await delay(520);
-
-      // Camera shutter click & warm flash
-      SOUND.playSparkle();
-      gsap.to(camIcon, { scale: 0.88, duration: 0.1, yoyo: true, repeat: 1 });
-      gsap.fromTo(flash, { opacity: 0 }, { opacity: 0.88, duration: 0.14, yoyo: true, repeat: 1, ease: 'power2.out' });
-      gsap.fromTo(caption, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.58, delay: 0.12, ease: 'power2.out' });
-      await delay(1050);
-
-      ensurePhaseClosingInit();
-      switchPhase('phaseClosing', { skipTransition: true });
-      resetPassageToStart();
-      const passageStage = document.getElementById('passageStage');
-      if (passageStage) gsap.set(passageStage, { opacity: 0, y: 24 });
-
-      await new Promise((resolve) => {
-        const tl = gsap.timeline({ onComplete: resolve });
-        if (camStage) tl.to(camStage, { y: -60, opacity: 0, duration: 0.5, ease: 'power2.in' }, 0);
-        tl.to(overlay, { yPercent: -100, duration: 0.92, ease: 'power3.inOut' }, 0.08);
-        if (passageStage) tl.to(passageStage, { opacity: 1, y: 0, duration: 0.85, ease: 'power3.out' }, 0.22);
-      });
-
-      overlay.classList.remove('is-visible');
-      overlay.setAttribute('aria-hidden', 'true');
-      gsap.set([overlay, camStage, camIcon, caption, flash, passageStage], { clearProps: 'all' });
-    } else {
-      ensurePhaseClosingInit();
-      switchPhase('phaseClosing', { skipTransition: true });
-      resetPassageToStart();
-    }
+    ensurePhaseClosingInit();
+    switchPhase('phaseClosing', { skipTransition: true });
+    resetPassageToStart();
   }
 
   function setWrappedPaused(paused) {
