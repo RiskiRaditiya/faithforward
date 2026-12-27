@@ -1393,6 +1393,7 @@
     let focusedIdx = -1;
     let rafId = 0;
     let runToken = 0;
+    let quoteToken = 0;
     let dialogOpenTimer = null;
     let lastTs = 0;
 
@@ -1406,7 +1407,8 @@
       warmGlow.style.opacity = warmStrength.toFixed(2);
     };
 
-    const typeQuote = (txt, token, speedMs = 42) => new Promise((resolve) => {
+    const typeQuote = (txt, token, speedMs = 64) => new Promise((resolve) => {
+      const myQuoteToken = ++quoteToken;
       if (!storyQuote) { resolve(true); return; }
       if (storyOverlay) storyOverlay.classList.remove('is-hidden');
       storyQuote.textContent = '';
@@ -1417,7 +1419,7 @@
       }
       let i = 0;
       const step = () => {
-        if (token !== runToken || state.currentPhase !== 'phaseClosing') { resolve(false); return; }
+        if (token !== runToken || myQuoteToken !== quoteToken || state.currentPhase !== 'phaseClosing') { resolve(false); return; }
         if (i < txt.length) {
           storyQuote.textContent += txt[i++];
           if (i % 5 === 0) SOUND.playTypeTick();
@@ -1716,9 +1718,9 @@
       act = 2;
       if (hintEl) hintEl.textContent = 'Menyatukan 44 lembar ke satu bingkai...';
       SOUND.playSparkle();
-      typeQuote('Hingga satu niat mempertemukan kita di bingkai yang sama.', token, 70);
+      typeQuote('Hingga satu niat mempertemukan kita di bingkai yang sama.', token, 72);
 
-      await delay(prefersReducedMotion ? 60 : 650);
+      await delay(prefersReducedMotion ? 60 : 1100);
       if (token !== runToken) return;
 
       cardLayouts.forEach((item, idx) => {
@@ -1738,7 +1740,7 @@
       });
       if (monoTitle) monoTitle.classList.add('is-visible');
 
-      await delay(prefersReducedMotion ? 100 : 850);
+      await delay(prefersReducedMotion ? 100 : 1600);
       if (token !== runToken) return;
 
       act = 3;
@@ -1749,6 +1751,7 @@
 
     const runSequence = async () => {
       const token = ++runToken;
+      quoteToken++;
       if (dialogOpenTimer) {
         clearTimeout(dialogOpenTimer);
         dialogOpenTimer = null;
@@ -1801,12 +1804,12 @@
           if (token !== runToken) return;
           preludeText.textContent = preludeLines[i];
           preludeText.classList.add('is-visible');
-          await delay(prefersReducedMotion ? 300 : 2600);
+          await delay(prefersReducedMotion ? 300 : 3400);
           if (token !== runToken) return;
           preludeText.classList.remove('is-visible');
-          await delay(prefersReducedMotion ? 100 : 900);
+          await delay(prefersReducedMotion ? 100 : 1000);
           if (i < preludeLines.length - 1) {
-            await delay(prefersReducedMotion ? 80 : 600);
+            await delay(prefersReducedMotion ? 80 : 800);
           }
         }
       }
@@ -1822,9 +1825,9 @@
         }, prefersReducedMotion ? 0 : idx * 65);
       });
 
-      await typeQuote('Awalnya, kita hanyalah 45 lembar cerita yang berjalan sendiri-sendiri.', token, 64);
+      await typeQuote('Awalnya, kita hanyalah 45 lembar cerita yang berjalan sendiri-sendiri.', token, 68);
       if (token !== runToken) return;
-      await delay(prefersReducedMotion ? 100 : 800);
+      await delay(prefersReducedMotion ? 100 : 1300);
       if (token !== runToken) return;
       if (act === 1 && hintEl) {
         hintEl.textContent = 'Ketuk layar untuk menyatukan cerita';
@@ -1835,6 +1838,7 @@
       if (isExiting) return;
       isExiting = true;
       runToken += 1;
+      quoteToken++;
       if (dialogOpenTimer) {
         clearTimeout(dialogOpenTimer);
         dialogOpenTimer = null;

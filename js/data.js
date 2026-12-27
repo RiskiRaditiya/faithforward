@@ -21,12 +21,11 @@ window.IMIP_DATA = {
     recipientPlace: 'Politeknik Negeri Media Kreatif Jakarta',
     salutation: 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيْم\nAssalamu’alaikum Warahmatullahi Wabarakatuh.',
     paragraphs: [
-      'Segala puji bagi Allah SWT yang telah mempertemukan kita di jalan dakwah LDK IMIP. Rasanya baru kemarin kita memulai perjalanan ini dengan semangat dan harapan yang sama, hingga tak terasa satu tahun telah kita lalui bersama dengan tawa, lelah, perbedaan, dan perjuangan yang saling menguatkan.',
-      'Sebagai Ketua Umum, saya menyadari masih banyak kekurangan selama satu periode ini. Dari hati yang paling dalam, saya memohon maaf atas perkataan, sikap, keputusan, maupun amanah yang belum sepenuhnya memenuhi harapan. Terima kasih karena sudah bertahan sejauh ini dan memberi waktu, tenaga, serta pengorbanan yang mungkin tak selalu terlihat.',
-      'LDK IMIP bukan tentang siapa yang menjabat atau siapa yang paling banyak berkontribusi, melainkan tentang bagaimana dakwah ini terus hidup meski orang-orang di dalamnya silih berganti. Untuk teman-teman yang melanjutkan estafet kepengurusan, jagalah apa yang telah dibangun, perbaikilah yang kurang, dan jangan takut bertumbuh dengan cara terbaik di zamannya.',
-      'Jabatan boleh berganti dan masa kepengurusan boleh berakhir, namun semoga ukhuwah dan kecintaan kita pada dakwah tidak ikut selesai. Jika kelak tak lagi berada di satu kepengurusan, semoga kita tetap saling mendoakan. Satu hal yang ingin saya tinggalkan bukanlah nama atau jabatan, melainkan harapan agar LDK IMIP terus hidup dan memberi kebermanfaatan.'
+      'Segala puji bagi Allah SWT yang mempertemukan kita di jalan dakwah LDK IMIP. Tak terasa satu tahun telah kita lalui bersama dalam tawa, lelah, dan perjuangan yang saling menguatkan.',
+      'Sebagai Ketua Umum, saya memohon maaf sebesar-besarnya atas segala kekurangan selama satu periode ini. Terima kasih sudah bertahan sejauh ini, memberi waktu, tenaga, dan pengorbanan yang tak selalu terlihat.',
+      'LDK IMIP bukan tentang siapa yang menjabat, melainkan tentang dakwah dan ukhuwah yang terus hidup. Untuk kepengurusan berikutnya, jagalah yang baik dan teruslah bertumbuh. Meski nanti tak lagi di satu kepengurusan, semoga kita tetap saling mendoakan.'
     ],
-    closingLine: 'Sampai bertemu di perjalanan dakwah selanjutnya. Barakallahu fiikum, semoga Allah senantiasa menjaga langkah kita.\nWassalamu’alaikum Warahmatullahi Wabarakatuh.',
+    closingLine: 'Sampai bertemu di perjalanan dakwah selanjutnya. Barakallahu fiikum.\nWassalamu’alaikum Warahmatullahi Wabarakatuh.',
     signerTitle: 'Penanggung Jawab,\nKetua UKM LDK IMIP Periode 2026',
     signerName: 'Hafiz Alfariz',
     signerNim: 'NIM. 2490444040',
