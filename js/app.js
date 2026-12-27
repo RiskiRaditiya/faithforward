@@ -1301,7 +1301,7 @@
     if (divEl) divEl.textContent = m.divLabel;
     if (nameEl) nameEl.textContent = m.name;
     if (roleEl) roleEl.textContent = m.role;
-    if (bodyEl) bodyEl.textContent = `“${m.message}”`;
+    if (bodyEl) bodyEl.textContent = m.message && m.message.includes('\n') ? m.message : `“${m.message}”`;
     if (photoEl && (m.portrait || m.photo)) {
       photoEl.src = m.portrait || m.photo;
       photoEl.alt = m.name;
@@ -3193,6 +3193,51 @@
     renderGalleryGrid(0);
   }
 
+  const REACTIONS_KEY = 'imip_muharrik_reactions_v1';
+
+  function loadReactionsMap() {
+    try {
+      const raw = localStorage.getItem(REACTIONS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  function saveReactionsMap(map) {
+    try {
+      localStorage.setItem(REACTIONS_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+
+  function parseReactions(rawLikes, rawReactions) {
+    if (rawReactions && typeof rawReactions === 'object') {
+      return {
+        heart: Math.max(0, Number(rawReactions.heart) || 0),
+        cry: Math.max(0, Number(rawReactions.cry) || 0),
+        fire: Math.max(0, Number(rawReactions.fire) || 0)
+      };
+    }
+    if (typeof rawLikes === 'string' && rawLikes.trim().startsWith('{')) {
+      try {
+        const obj = JSON.parse(rawLikes);
+        return {
+          heart: Math.max(0, Number(obj.heart) || 0),
+          cry: Math.max(0, Number(obj.cry) || 0),
+          fire: Math.max(0, Number(obj.fire) || 0)
+        };
+      } catch (_) {}
+    }
+    const n = Number(rawLikes);
+    return {
+      heart: Number.isFinite(n) && n > 0 ? n : 0,
+      cry: 0,
+      fire: 0
+    };
+  }
+
   let remoteComments = null;
   let lastCommentsSig = '';
   let commentsPollTimer = null;
@@ -3223,12 +3268,16 @@
       if (!arr) return;
 
       const normalized = arr
-        .map((c) => ({
-          id: String(c.id || ''),
-          name: String(c.name || 'Anonim').trim() || 'Anonim',
-          text: String(c.text || '').trim(),
-          likes: typeof c.likes === 'number' && Number.isFinite(c.likes) ? c.likes : Number(c.likes) || 0
-        }))
+        .map((c) => {
+          const reactions = parseReactions(c.likes, c.reactions);
+          return {
+            id: String(c.id || ''),
+            name: String(c.name || 'Anonim').trim() || 'Anonim',
+            text: String(c.text || '').trim(),
+            likes: reactions.heart,
+            reactions
+          };
+        })
         .filter((c) => c.text.length > 0);
 
       const sig = JSON.stringify(normalized);
@@ -3318,12 +3367,18 @@
       return;
     }
 
+    const reactionsMap = loadReactionsMap();
+    const REACTION_DEFS = [
+      { key: 'heart', on: '❤️', off: '🤍', label: 'Suka' },
+      { key: 'cry', on: '😭', off: '😭', label: 'Terharu' },
+      { key: 'fire', on: '🔥', off: '🔥', label: 'Menyala' }
+    ];
+
     const shown = comments.slice(0, visibleCommentsCount);
     shown.forEach((c, idx) => {
       const bubbleKey = `${c.name || 'Anonim'}::${c.text}`;
-      const isLiked = Boolean(state.bubbleLikes[bubbleKey]);
-      const baseLikes = typeof c.likes === 'number' ? c.likes : 3;
-      const displayLikes = baseLikes + (isLiked ? 1 : 0);
+      if (!c.reactions) c.reactions = parseReactions(c.likes, c.reactions);
+      const chosen = reactionsMap[bubbleKey] || '';
 
       const card = document.createElement('article');
       const toneCls = idx % 3 === 1 ? ' is-warm' : '';
@@ -3337,45 +3392,73 @@
       strong.className = 'bubble-author';
       strong.textContent = c.name || 'Anonim';
 
-      const heartBtn = document.createElement('button');
-      heartBtn.type = 'button';
-      heartBtn.className = `bubble-heart-btn${isLiked ? ' is-liked' : ''}`;
-      heartBtn.setAttribute('aria-pressed', isLiked ? 'true' : 'false');
-      heartBtn.setAttribute('aria-label', 'Kirim reaksi hati');
-      heartBtn.textContent = `${isLiked ? '❤️' : '🤍'} ${displayLikes}`;
+      const reactWrap = document.createElement('div');
+      reactWrap.className = 'bubble-reactions';
 
-      heartBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const nextLiked = !Boolean(state.bubbleLikes[bubbleKey]);
-        state.bubbleLikes[bubbleKey] = nextLiked;
-        saveBubbleLikes(state.bubbleLikes);
-
-        const nextCount = baseLikes + (nextLiked ? 1 : 0);
-        heartBtn.classList.toggle('is-liked', nextLiked);
-        heartBtn.setAttribute('aria-pressed', nextLiked ? 'true' : 'false');
-        heartBtn.textContent = `${nextLiked ? '❤️' : '🤍'} ${nextCount}`;
-
-        if (nextLiked) {
-          SOUND.playSparkle();
-          spawnSparkleBurst(e.clientX, e.clientY, 10);
-        } else {
-          SOUND.playSoftClick();
-        }
-        postCommentPayload({
-          action: 'like',
-          id: c.id || '',
-          name: c.name || 'Anonim',
-          text: c.text || '',
-          delta: nextLiked ? 1 : -1
+      const btnRefs = {};
+      const syncReactionButtons = (activeKey) => {
+        REACTION_DEFS.forEach((def) => {
+          const btn = btnRefs[def.key];
+          if (!btn) return;
+          const isActive = activeKey === def.key;
+          const count = Math.max(0, Number(c.reactions[def.key]) || 0);
+          btn.className = `bubble-heart-btn${isActive ? ` is-liked is-${def.key}` : ''}`;
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          btn.textContent = `${isActive ? def.on : def.off} ${count}`;
         });
+      };
+
+      REACTION_DEFS.forEach((def) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', def.label);
+        btnRefs[def.key] = btn;
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const prevKey = reactionsMap[bubbleKey] || '';
+          const nextKey = prevKey === def.key ? '' : def.key;
+
+          if (prevKey && c.reactions[prevKey] > 0) c.reactions[prevKey] -= 1;
+          if (nextKey) c.reactions[nextKey] = (c.reactions[nextKey] || 0) + 1;
+          c.likes = c.reactions.heart;
+
+          reactionsMap[bubbleKey] = nextKey;
+          saveReactionsMap(reactionsMap);
+          syncReactionButtons(nextKey);
+
+          if (Array.isArray(remoteComments)) {
+            lastCommentsSig = JSON.stringify(remoteComments);
+          }
+
+          if (nextKey) {
+            SOUND.playSparkle();
+            spawnSparkleBurst(e.clientX, e.clientY, 8);
+          } else {
+            SOUND.playSoftClick();
+          }
+
+          postCommentPayload({
+            action: 'react',
+            id: c.id || '',
+            name: c.name || 'Anonim',
+            text: c.text || '',
+            add: nextKey,
+            remove: prevKey
+          });
+        });
+
+        reactWrap.appendChild(btn);
       });
+
+      syncReactionButtons(chosen);
 
       const body = document.createElement('p');
       body.className = 'bubble-text';
       body.textContent = c.text;
 
       head.appendChild(strong);
-      head.appendChild(heartBtn);
+      head.appendChild(reactWrap);
       card.appendChild(head);
       card.appendChild(body);
       listEl.appendChild(card);
@@ -3483,7 +3566,7 @@
 
         SOUND.playSparkle();
         const id = `c-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-        const newEntry = { id, name, text, likes: 1 };
+        const newEntry = { id, name, text, likes: 0, reactions: { heart: 0, cry: 0, fire: 0 } };
         const comments = loadComments();
         comments.unshift(newEntry);
         saveComments(comments);
@@ -3529,7 +3612,7 @@
         SOUND.playSparkle();
         const id = `c-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
         const storedText = `${RISKI_PREFIX}${rawMsg}`;
-        const entry = { id, name, text: storedText, likes: 1 };
+        const entry = { id, name, text: storedText, likes: 0, reactions: { heart: 0, cry: 0, fire: 0 } };
         const comments = loadComments();
         comments.unshift(entry);
         saveComments(comments);

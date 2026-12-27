@@ -5107,9 +5107,10 @@ dialog.muharrik-dialog::backdrop {
 .member-note-body {
   position: relative;
   z-index: 1;
-  font-size: 0.93rem;
-  line-height: 1.68;
+  font-size: 0.9rem;
+  line-height: 1.66;
   color: rgba(235, 242, 255, 0.92);
+  white-space: pre-line;
 }
 
 .member-note-nav {
@@ -5487,8 +5488,16 @@ dialog.muharrik-dialog::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 5px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.bubble-reactions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
 }
 
 .bubble-author {
@@ -5501,7 +5510,7 @@ dialog.muharrik-dialog::backdrop {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 9px;
+  padding: 3px 8px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.06);
@@ -5521,6 +5530,18 @@ dialog.muharrik-dialog::backdrop {
   background: rgba(244, 92, 118, 0.2);
   border-color: rgba(244, 92, 118, 0.55);
   color: #ffb8c6;
+}
+
+.bubble-heart-btn.is-liked.is-cry {
+  background: rgba(114, 178, 245, 0.22);
+  border-color: rgba(114, 178, 245, 0.58);
+  color: #cfe6ff;
+}
+
+.bubble-heart-btn.is-liked.is-fire {
+  background: rgba(244, 159, 42, 0.22);
+  border-color: rgba(244, 159, 42, 0.62);
+  color: #ffdba0;
 }
 
 .bubble-text {

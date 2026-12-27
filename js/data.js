@@ -449,7 +449,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 40,
               h: 66,
-              message: 'Bingung mau ngetik apa ya... mending kalian aja yang tinggalin pesan buat gw di bawah ini.'
+              message: 'Akhirnya kita di ujung acara juga. Rasanya baru kemarin kita kenalan di belakang masjid sambil megang banner dan kumpul divisi. Makasih banyak buat semua BPH, angkatan 25, volunteer, dan siapa pun yang udah berjuang bareng selama setahun ini (plus turut berduka buat yang lanjut 3 periode, semangat ya!).\n\nMaaf banget kalau di awal periode aku sempat kurang aktif dan jarang merangkul karena sibuk belajar bikin web dan ikut kegiatan eksternal seperti PKKMB. Aku tahu itu nggak membenarkan aku menghilang, jadi maaf banget ya.\n\nSatu hal yang pengen aku titip: kalian nggak harus sempurna buat jalanin kabinet ini, karena yang menilai cuma Allah dan niat kalian. Jangan takut dan jangan insecure. Buatlah kabinet kalian senyaman dan sesuka kalian, berani mencoba, berani salah, dan berani bersuara kalau itu benar. Kalau nanti merasa capek atau kecewa, jangan langsung menganggap diri gagal, kalian cuma sedang berada di satu bagian dari perjalanan panjang.\n\nNanti tepat jam 23.59, aku bukan Kepala Biro Bendahara lagi dan nggak bakal ngingetin kas atau ngurusin reimburse kalian lagi. Sekarang saatnya kalian jadi penggerak dan bikin cerita sendiri bareng angkatan 26. Kalau suatu hari butuh tempat cerita, tanya-tanya, atau sekadar kangen masa ini, kabarin aja di grup atau chat pribadi, aku tetap ada buat kalian.\n\nSelamat datang di perjalanan kalian yang sebenarnya, Kabinet IMIP Muda. Sampai jumpa, dan kalau mau nitip pesan buat aku, tulis aja di bawah ya.'
             },
             {
               name: 'Rifki Tabah Maulana',
