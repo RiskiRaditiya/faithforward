@@ -172,13 +172,12 @@ window.IMIP_DATA = {
       bx: 355,
       by: 680,
       sceneStyle: 'gallery',
-      layout: 'trio',
+      layout: 'duo',
       shortNote: 'Merawat setiap sudut sekretariat, rumah tempat kita berteduh.',
       caption: 'Merapikan kembali setiap sudut sekretariat tempat kita sering berteduh dan berdiskusi. Karena rumah yang nyaman selalu lahir dari tangan-tangan yang mau merawatnya dengan tulus.',
       photos: [
         'assets/dokum/bebenah-1.webp',
-        'assets/dokum/bebenah-2.webp',
-        'assets/dokum/bebenah-3.webp'
+        'assets/dokum/bebenah-2.webp'
       ]
     },
     {
@@ -1108,23 +1107,12 @@ window.IMIP_DATA = {
     {
       id: 'lucu',
       label: 'IMIP Lucu',
-      subtitle: 'Ekspresi random, ketawa lepas, dan momen absurd di sela rapat.',
+      subtitle: 'Ekspresi random, ketawa lepas, dan momen absurd di sela kegiatan.',
       items: [
         { type: 'video', src: 'assets/dokum/vid-lucu.mp4', poster: 'assets/dokum/vid-lucu-poster.webp', caption: 'Hebohnya booth UKM Day sampai bawa papan semangat dadakan.' },
-        { type: 'image', src: 'assets/dokum/mabit-3.webp', caption: 'Apresiasi paling kocak malam MABIT dengan kalung kuaci.' },
-        { type: 'image', src: 'assets/dokum/gal-random-1.webp', caption: 'Selfie random paling berani di tengah keramaian Gema Maulid.' },
-        { type: 'image', src: 'assets/dokum/dauroh-4.webp', caption: 'Pose bebas paling kompak habis sesi panjang Dauroh.' }
-      ]
-    },
-    {
-      id: 'candid',
-      label: 'IMIP Candid',
-      subtitle: 'Jepretan diam-diam yang ternyata paling jujur merekam kehangatan.',
-      items: [
         { type: 'video', src: 'assets/dokum/vid-candid.mp4', poster: 'assets/dokum/vid-candid-poster.webp', caption: 'Tawa lepas tanpa beban waktu Riyadoh bareng di lapangan.' },
-        { type: 'image', src: 'assets/dokum/gal-random-3.webp', caption: 'Obrolan santai dan tawa tulus di sela agenda Ramadhan.' },
-        { type: 'image', src: 'assets/dokum/halal-bihalal-2.webp', caption: 'Pelukan hangat dan maaf yang tulus setelah lebaran.' },
-        { type: 'image', src: 'assets/dokum/gal-random-2.webp', caption: 'Gaya santai bareng rekan seperjuangan saat Stuban UNJ.' }
+        { type: 'image', src: 'assets/dokum/mabit-3.webp', caption: 'Apresiasi paling kocak malam MABIT dengan kalung kuaci.' },
+        { type: 'image', src: 'assets/dokum/gal-random-1.webp', caption: 'Selfie random paling berani di tengah keramaian Gema Maulid.' }
       ]
     },
     {
@@ -1133,20 +1121,9 @@ window.IMIP_DATA = {
       subtitle: 'Mode fokus panitia, bebenah, dan koordinasi demi kelancaran proker.',
       items: [
         { type: 'video', src: 'assets/dokum/vid-sibuk.mp4', poster: 'assets/dokum/vid-sibuk-poster.webp', caption: 'Detik-detik booth UKM Day diserbu ratusan mahasiswa baru.' },
-        { type: 'image', src: 'assets/dokum/bebenah-2.webp', caption: 'Gotong royong beresin sekre dari pagi sampai rapi lagi.' },
-        { type: 'image', src: 'assets/dokum/qurmedia-2.webp', caption: 'Satukan energi sebelum turun langsung di lapangan Qurmedia.' },
-        { type: 'image', src: 'assets/dokum/imip-mengajar-1.webp', caption: 'Fokus mendampingi adik-adik belajar di kelas IMIP Mengajar.' }
-      ]
-    },
-    {
-      id: 'hangat',
-      label: 'IMIP Hangat',
-      subtitle: 'Doa, kebersamaan, dan pengingat kenapa tempat ini selalu layak disebut rumah.',
-      items: [
         { type: 'video', src: 'assets/dokum/vid-hangat.mp4', poster: 'assets/dokum/vid-hangat-poster.webp', caption: 'Ramainya ruang kelas yang penuh semangat saat IMIP Mengajar.' },
-        { type: 'image', src: 'assets/dokum/gal-random-4.webp', caption: 'Foto bareng malam Halal Bi Halal yang penuh kehangatan.' },
-        { type: 'image', src: 'assets/dokum/ramadhan-3.webp', caption: 'Momen tenang tadarus dan menjaga malam di bulan mulia.' },
-        { type: 'image', src: 'assets/dokum/dauroh-1.webp', caption: 'Menutup lelah tiga hari dengan satu keluarga besar yang utuh.' }
+        { type: 'image', src: 'assets/dokum/bebenah-2.webp', caption: 'Gotong royong beresin sekre dari pagi sampai rapi lagi.' },
+        { type: 'image', src: 'assets/dokum/qurmedia-2.webp', caption: 'Satukan energi sebelum turun langsung di lapangan Qurmedia.' }
       ]
     }
   ],

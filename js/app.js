@@ -1152,12 +1152,12 @@
     let d = `M ${curX.toFixed(1)} ${curY.toFixed(1)}`;
     const sparks = [];
 
-    // 4 subtle C1-continuous silk rhythm presets (strict vertical tangent at start & end = zero kinks!)
+    // 4 subtle asymmetric C1-continuous silk rhythm presets for a more natural flow (zero kinks!)
     const sweepRhythms = [
-      [0.52, 0.52],
-      [0.34, 0.72],
-      [0.72, 0.34],
-      [0.62, 0.62]
+      [0.46, 0.58],
+      [0.32, 0.68],
+      [0.64, 0.38],
+      [0.54, 0.48]
     ];
 
     waypoints.forEach((wp, i) => {
@@ -1211,9 +1211,9 @@
       // 3. Single graceful outward silk bow along the card's exterior corridor (no kinks, never pierces!)
       const bowSpan = Math.max(24, safeBotY - knotY);
       const bowPeakMode = i % 3;
-      const c1Frac = bowPeakMode === 0 ? 0.24 : bowPeakMode === 1 ? 0.34 : 0.44;
-      const c2Frac = bowPeakMode === 0 ? 0.56 : bowPeakMode === 1 ? 0.66 : 0.78;
-      const pull = 0.62 + (i % 2) * 0.28;
+      const c1Frac = bowPeakMode === 0 ? 0.28 : bowPeakMode === 1 ? 0.36 : 0.42;
+      const c2Frac = bowPeakMode === 0 ? 0.62 : bowPeakMode === 1 ? 0.68 : 0.74;
+      const pull = 0.52 + (i % 3) * 0.16;
       const bowX = sideX + (safeOuter - sideX) * pull;
       d += ` C ${bowX.toFixed(1)} ${(knotY + bowSpan * c1Frac).toFixed(1)}, ${bowX.toFixed(1)} ${(knotY + bowSpan * c2Frac).toFixed(1)}, ${sideX.toFixed(1)} ${safeBotY.toFixed(1)}`;
       sparks.push({
@@ -3040,9 +3040,103 @@
     });
   }
 
+  function initFloatingAutoScroll() {
+    const floatBtn = document.getElementById('floatingAutoScrollBtn');
+    const heroBtn = document.getElementById('heroStartScrollBtn');
+    if (!floatBtn) return;
+
+    const iconEl = floatBtn.querySelector('.fas-icon');
+    const labelEl = floatBtn.querySelector('.fas-label');
+    let scrolling = false;
+    let rafId = 0;
+    let lastTs = 0;
+    let carryPx = 0;
+
+    const syncUI = (active) => {
+      floatBtn.classList.toggle('is-active', active);
+      floatBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (iconEl) iconEl.textContent = active ? '❚❚' : '▶';
+      if (labelEl) labelEl.textContent = active ? 'Jeda Gulir' : 'Gulir Otomatis';
+    };
+
+    const stopAuto = () => {
+      if (!scrolling) return;
+      scrolling = false;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      carryPx = 0;
+      syncUI(false);
+    };
+
+    const step = (ts) => {
+      if (!scrolling || state.currentPhase !== 'phaseClosing') {
+        stopAuto();
+        return;
+      }
+      if (document.querySelector('dialog[open]')) {
+        stopAuto();
+        return;
+      }
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      carryPx += 54 * dt;
+      if (carryPx >= 1) {
+        const whole = Math.floor(carryPx);
+        carryPx -= whole;
+        window.scrollBy(0, whole);
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        stopAuto();
+        return;
+      }
+      rafId = requestAnimationFrame(step);
+    };
+
+    const startAuto = () => {
+      if (state.creditsRolling && typeof stopCreditsAutoRoll === 'function') {
+        stopCreditsAutoRoll();
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      scrolling = true;
+      carryPx = 0;
+      lastTs = performance.now();
+      syncUI(true);
+      rafId = requestAnimationFrame(step);
+    };
+
+    const pauseOnManual = (e) => {
+      if (e && e.target && e.target.closest && (e.target.closest('#floatingAutoScrollBtn') || e.target.closest('#heroStartScrollBtn'))) {
+        return;
+      }
+      if (scrolling) stopAuto();
+    };
+
+    window.addEventListener('wheel', pauseOnManual, { passive: true });
+    window.addEventListener('touchstart', pauseOnManual, { passive: true });
+
+    floatBtn.addEventListener('click', () => {
+      SOUND.playSoftClick();
+      if (scrolling) stopAuto();
+      else startAuto();
+    });
+
+    if (heroBtn) {
+      heroBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        SOUND.playSoftClick();
+        startAuto();
+      });
+    }
+  }
+
   function initPhaseClosing() {
     state.bubbleLikes = loadBubbleLikes();
     initClosingJourney();
+    initFloatingAutoScroll();
     renderClosingCredits();
     initCreditsAutoRoll();
     initClosingGallery();
