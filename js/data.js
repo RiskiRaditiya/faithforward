@@ -308,7 +308,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 58,
               h: 72,
-              message: 'Buat ketua yang sabarnya juara banget khas orang Sunda: makasih udah tekun dan tahan banting mimpin kabinet ini sampai akhir. Berasa banget perkembangan kamu dari yang dulu ngomongnya masih suka muter sampai sekarang makin tegas, tertata, dan seperlunya. Salut banget, Fiz!'
+              message: 'Halo Hafiz, selamat ya akhirnya kamu berhasil membawa Kabinet Muharrik sampai di garis akhir periode ini.\n\nSatu tahun memimpin bukan hal yang ringan, apalagi dengan segala dinamika, lelah, dan keputusan yang nggak selalu mudah. Dari awal periode sampai sekarang, perubahanmu beneran kerasa: makin tegas, makin tertata, dan makin tenang dalam mengambil sikap. Terima kasih udah banyak bersabar dan terus bertahan buat kabinet ini.\n\nKalau selama satu periode ini aku dan teman-teman masih sering merepotkan atau belum maksimal mendampingi, maafin ya. Aku bersyukur pernah berproses satu barisan di bawah kepemimpinanmu.\n\nSemoga setiap langkahmu setelah ini selalu dimudahkan dan berkah, Fiz. Sampai jumpa di cerita berikutnya.'
             }
           ]
         }
@@ -348,7 +348,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 58,
               h: 72,
-              message: 'Kalau nggak ada kamu yang rajin nge-backup hampir semua acara dan ngingetin divisi-divisi yang lagi leha-leha, mungkin banyak agenda bakal keteteran. Makasih udah berjuang sekeras mungkin sebagai Koor Akhwat. Semoga semua lelahmu dibalas kebaikan terbaik.'
+              message: 'Hai Talitha, selamat ya sudah menuntaskan satu tahun penuh perjuangan bersama Kabinet Muharrik.\n\nJujur nggak kebayang gimana jadinya berbagai acara tahun ini kalau kamu nggak turun tangan nge-backup dan ngingetin divisi-divisi saat ritme mulai melambat. Di balik semua agenda yang akhirnya berjalan lancar, ada banyak tenaga dan waktu yang kamu korbankan sebagai Koordinator Keakhwatan.\n\nTerima kasih udah berjuang sekeras mungkin sampai titik akhir. Kalau selama setahun ini ada ucapan atau kerja sama yang kurang berkenan, aku minta maaf ya.\n\nSemoga semua lelahmu selama di sini diganti Allah dengan kebaikan yang jauh lebih besar. Semangat terus melangkah, Talitha.'
             }
           ]
         }
@@ -374,7 +374,7 @@ window.IMIP_DATA = {
               y: 46,
               w: 60,
               h: 72,
-              message: 'Sekjen serba bisa yang selalu sigap ngatur persuratan, nge-backup Ketua dan Koor Akhwat, sekaligus jadi perekat bonding di kabinet. Makasih udah jadi pengimbang yang tenang sepanjang satu periode ini.'
+              message: 'Halo Fadly, selamat ya udah berhasil melewati satu tahun amanah besar sebagai Sekretaris Jenderal di Kabinet Muharrik.\n\nNgatur alur persuratan, mendampingi Ketua dan Koor Akhwat, sekaligus menjaga suasana kabinet biar tetap hangat jelas butuh energi yang nggak kecil. Terima kasih udah ikut menjaga keseimbangan dan jadi salah satu perekat selama satu periode ini berjalan.\n\nSenang rasanya pernah satu kepengurusan dan berbagi cerita di tahun ini. Kalau selama kita bareng ada salah atau kurangnya, maafin ya.\n\nSemoga langkahmu setelah ini makin lancar dan penuh keberkahan, Fad. See you!'
             }
           ]
         }
@@ -400,7 +400,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 62,
               h: 72,
-              message: 'Kami dari semua divisi beneran berterima kasih sama Kepala Biro Kesekretariatan yang sabarnya setinggi langit ini. Sudah bertahan sampai tiga periode, tetap fast respon revisi surat satu per satu, dan masih kuat ngadepin broadcast yang hektik. Keren banget, Mut!'
+              message: 'Halo Mutiah, selamat ya akhirnya satu periode lagi berhasil kamu tuntaskan dengan luar biasa.\n\nBertahan sampai tiga periode di LDK IMIP bukan perkara gampang, apalagi memegang Biro Kesekretariatan yang urusan revisi surat dan broadcast-nya nggak pernah benar-benar sepi. Kami dari semua divisi berterima kasih banget atas kesabaran dan respon cepatmu tiap kali surat harus bolak-balik diperbaiki.\n\nAku bangga bisa melihat dedikasi sebesar itu dari dekat. Kalau selama satu tahun ini banyak berkas yang mepet atau bikin pusing, maafin ya.\n\nSemoga Allah balas setiap peluhmu dengan kemudahan di kuliah dan masa depanmu, Mut. Sampai ketemu di perjalanan berikutnya.'
             }
           ]
         },
@@ -414,7 +414,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 38,
               h: 66,
-              message: 'Nggak semua orang kuat dan sabar ngurus persuratan yang rumit dan harus naik berkali-kali. Makasih banget udah bertahan bantu kabinet ini dari balik layar. Semoga ke depannya makin lancar bantu teman-teman dan terus jadi bagian dari jalan dakwah ini.'
+              message: 'Halo Salsabila, selamat ya kamu udah berhasil menuntaskan satu tahun perjalanan bersama Kabinet Muharrik.\n\nAku tahu ngurus surat-menyurat di organisasi itu nggak sederhana, sering kali harus direvisi dan dinaikkan berkali-kali sampai butuh kesabaran ekstra. Nggak semua orang kuat bertahan di peran itu, dan aku berterima kasih banget kamu tetap mau melangkah sampai akhir buat membantu kabinet ini.\n\nKalau selama satu periode ini ada hal yang kurang nyaman atau interaksi kita belum banyak, aku minta maaf ya.\n\nSemoga semua proses di sini jadi bekal berharga buat langkahmu ke depan, baik di kepengurusan selanjutnya maupun di jalan dakwah yang kamu pilih. Semangat terus, Salsabila.'
             },
             {
               name: 'Azizah Putri Firjatullah',
@@ -423,7 +423,7 @@ window.IMIP_DATA = {
               y: 58,
               w: 40,
               h: 62,
-              message: 'Urusan surat-menyurat itu butuh ketelitian dan kesabaran ekstra, dan kamu ikut jagain ritme itu sepanjang periode. Makasih udah selalu siap bantu Kesekretariatan supaya agenda kabinet tetap berjalan mulus.'
+              message: 'Hai Azizah, selamat ya udah menyelesaikan satu periode penuh bareng Kabinet Muharrik.\n\nDi balik setiap kegiatan yang akhirnya terlaksana, selalu ada urusan administrasi dan persuratan yang panjang di belakang layar. Terima kasih udah sabar ikut menjaga ritme Biro Kesekretariatan dan memastikan setiap surat bisa jalan sebagaimana mestinya.\n\nAku senang bisa melihat kamu ikut berproses sampai di penghujung periode ini. Kalau selama setahun ini masih banyak kurangnya dari kami, maafin ya.\n\nSemoga pengalaman di sini membawa banyak kebaikan untuk langkahmu selanjutnya, Zizah. Sampai jumpa di cerita berikutnya.'
             }
           ]
         }
@@ -458,7 +458,7 @@ window.IMIP_DATA = {
               y: 56,
               w: 40,
               h: 62,
-              message: 'Kalau bukan karena Tabah yang sabar ngingetin para ikhwan bayar kas, mungkin setengahnya nggak bakal bayar. Makasih banyak dedikasinya setahun ini di Bendahara. Semoga ke depannya kamu makin bersinar dan jadi orang hebat di dunia periklanan!'
+              message: 'Hei Tabah, rekan seperjuangan di Biro Bendahara! Selamat ya akhirnya satu tahun amanah ini resmi selesai juga.\n\nJujur, kalau bukan kamu yang telaten ngingetin para ikhwan soal kas, mungkin setengahnya nggak bakal beres sampai akhir periode. Terima kasih banyak udah menemani dan berbagi beban di Bendahara selama setahun penuh ini.\n\nAku bangga pernah satu tim sama kamu. Maaf ya kalau selama bareng di Bendahara aku banyak kurangnya atau sering merepotkan.\n\nSemoga langkahmu di dunia periklanan dan apa pun yang lagi kamu kejar setelah ini berjalan mulus dan membawa hasil hebat. Semangat terus, Bah. See you!'
             }
           ]
         },
@@ -472,7 +472,7 @@ window.IMIP_DATA = {
               y: 50,
               w: 58,
               h: 72,
-              message: 'Meski kelihatannya kalem dan nggak banyak bicara, kontribusimu kerasa banget. Makasih udah rajin ngingetin para akhwat soal kas dan selalu siap nge-backup teman-teman waktu ada kesulitan.'
+              message: 'Halo Luthfiah, selamat ya akhirnya kita sampai juga di penghujung satu periode Kabinet Muharrik.\n\nTerima kasih banyak udah menemani perjalanan Biro Bendahara tahun ini, mulai dari bantu ngingetin para akhwat soal kas sampai diam-diam hadir nge-backup teman-teman waktu ada kesulitan. Peran yang nggak selalu ramai kelihatan seperti itu justru yang paling bikin tenang.\n\nMaaf ya kalau selama di Bendahara aku belum maksimal merangkul atau masih banyak kurangnya.\n\nSemoga semua proses yang kamu lewati di sini jadi bekal baik buat hari-harimu ke depan. Terus bertumbuh dengan caramu sendiri ya, Luthfiah. See you!'
             }
           ]
         }
@@ -498,7 +498,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 18,
               h: 58,
-              message: 'Kalau nggak dibantu kamu pas IMIP Mengajar, mungkin banyak hal yang bakal kelewat. Makasih juga udah ikut bantu urusan persuratan LDK IMIP, plus pembawaan kamu yang enak banget diajak kerja bareng.'
+              message: 'Halo Zahir, selamat ya udah menuntaskan satu tahun penuh perjuangan di Kabinet Muharrik.\n\nTerima kasih banyak terutama atas bantuanmu di rangkaian IMIP Mengajar, rasanya kalau nggak ada andil kamu di sana bakal banyak hal yang terlewat. Makasih juga udah ikut meringankan urusan persuratan LDK IMIP di sela kesibukanmu di Sosmas.\n\nSenang banget bisa kerja bareng dan melihat kamu ikut berproses sampai selesai. Kalau selama setahun ini ada salah atau kurangnya, maafin ya.\n\nSemoga semua kebaikan yang kamu tanam di sini berbalik jadi keberkahan di langkahmu berikutnya, Hir. Sampai jumpa lagi.'
             },
             {
               name: 'Rasya Abhirama',
@@ -507,7 +507,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 18,
               h: 58,
-              message: 'Meski jarak rumah lumayan jauh, kamu tetap nyempetin hadir dan aktif bareng Sosmas. Salut sama usaha dan komitmenmu buat tetap ikut meramaikan perjalanan kabinet ini.'
+              message: 'Hai Rasya, selamat ya kamu udah berhasil melewati satu periode perjalanan bersama Kabinet Muharrik.\n\nAku tahu perjuangan bolak-balik dengan jarak rumah yang jauh itu nggak gampang dan pasti cukup menguras tenaga. Karena itu, aku benar-benar menghargai setiap waktu yang tetap kamu sisihkan buat hadir dan terlibat bersama Sosmas.\n\nMeskipun kita belum banyak ngobrol panjang, aku senang bisa satu kepengurusan sama kamu. Maaf ya kalau selama satu tahun ini masih banyak kurangnya.\n\nSemangat terus untuk kuliah dan langkahmu setelah ini, Rasya. See you!'
             },
             {
               name: 'Rifa’i Rasyidin',
@@ -516,7 +516,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 16,
               h: 60,
-              message: 'Kadep Sosmas paling santai dan simpel, tapi justru paling on time. Gaya mimpin kamu yang tenang bikin Sosmas tetap jalan rapi tanpa banyak drama. Keren banget, Fai!'
+              message: 'Halo Rifa’i, selamat ya udah menuntaskan satu tahun amanah sebagai Kepala Departemen Sosial Masyarakat.\n\nDi tengah padatnya agenda dan berbagai dinamika selama setahun ini, cara kamu membawa Sosmas tetap terasa tenang, nggak ribet, dan selalu tepat waktu. Terima kasih udah menjaga departemen ini berjalan rapi sampai garis akhir.\n\nAku bersyukur pernah berproses satu barisan sama kamu di Kabinet Muharrik. Kalau selama setahun ada ucapan atau sikap yang kurang pas, maafin ya.\n\nSemoga langkahmu ke depan makin luas dan selalu dimudahkan, Fai. Sampai ketemu di babak berikutnya.'
             },
             {
               name: 'Abid Dziaulhaai Faisholi',
@@ -525,7 +525,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 16,
               h: 60,
-              message: 'Orangnya sabar, rajin ikut proker dan agenda, dan paling bisa diandalkan buat nge-backup teman-temannya, apalagi pas acara Takram. Makasih udah selalu siap turun tangan, Bid.'
+              message: 'Hai Abid, selamat ya udah menyelesaikan satu periode penuh bersama Kabinet Muharrik.\n\nSatu tahun ini nggak sedikit agenda yang butuh tenaga ekstra, dan terima kasih banget kamu sering hadir buat ikut menyukseskannya, apalagi kontribusimu saat acara Takram dan kesediaanmu nge-backup teman-teman di lapangan.\n\nAku bangga bisa melihat prosesmu bertahan sampai akhir periode. Kalau selama kita satu kabinet ada hal yang kurang berkenan, aku minta maaf ya.\n\nSemoga semua kebaikan yang kamu jalani di sini jadi bekal berarti buat perjalananmu selanjutnya, Bid. Semangat terus!'
             },
             {
               name: 'Agung Fachreza',
@@ -534,7 +534,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 24,
               h: 64,
-              message: 'Makasih banget udah mau megang amanah jadi Ketua Pelaksana IMIP Mengajar. Sabar, gercep, dan rajin follow-up sampai acaranya jalan dengan lancar. Salut sama tanggung jawabmu!'
+              message: 'Halo Agung, selamat ya akhirnya satu tahun perjalanan bersama Kabinet Muharrik tuntas juga.\n\nTerima kasih banyak udah berani mengambil tanggung jawab besar sebagai Ketua Pelaksana IMIP Mengajar. Memastikan koordinasi tetap jalan, rajin follow-up, dan sabar menghadapi dinamika acara sampai selesai itu bukan hal kecil, dan kamu berhasil melewatinya dengan baik.\n\nAku bangga sama proses yang udah kamu jalani setahun ini. Maaf ya kalau selama periode ini kami masih punya banyak kekurangan.\n\nSemoga amanah besar yang pernah kamu pegang di sini jadi pijakan buat langkah-langkah hebatmu ke depan, Gung. See you!'
             }
           ]
         },
@@ -548,7 +548,7 @@ window.IMIP_DATA = {
               y: 50,
               w: 42,
               h: 68,
-              message: 'Salah satu anggota Sosmas yang paling enak diajak komunikasi, cepat tangkap, penuh inisiatif, dan paling bisa diandalkan. Walau belum bisa lanjut karena diminta fokus kuliah sama orang tua, semangat terus buat kuliah dan langkah-langkah hebatmu ke depan ya!'
+              message: 'Hai Najwa, selamat ya sudah menuntaskan satu periode penuh cerita bersama Kabinet Muharrik.\n\nTerima kasih udah terlibat sepenuh hati di berbagai agenda Sosmas. Kerja sama dengan kamu selalu terasa ringan karena komunikasinya enak dan kamu cepat menangkap apa yang perlu segera dilakukan.\n\nWalau di periode berikutnya kamu memilih fokus kuliah sesuai arahan orang tua, nggak apa-apa banget, itu pilihan yang patut dihargai. Aku bangga kamu pernah jadi bagian penting dari tahun ini. Kalau selama kita bareng ada salah atau kurangnya, maafin ya.\n\nSemoga kuliahmu lancar dan semua cita-citamu dimudahkan, Najwa. Sampai ketemu lagi!'
             },
             {
               name: 'Sarah Muthmainnah Prayogo',
@@ -557,7 +557,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 40,
               h: 66,
-              message: 'Banyak banget bantu di berbagai acara termasuk Qurmedia dan pernah megang amanah ketua pelaksana juga. Makasih udah ikut bikin suasana LDK IMIP terasa hangat dan selalu nyaman buat tempat pulang.'
+              message: 'Halo Sarah, selamat ya akhirnya kamu berhasil menyelesaikan satu tahun perjalanan di Kabinet Muharrik.\n\nTerima kasih banyak buat setiap kontribusimu di berbagai kegiatan, mulai dari ikut menyukseskan Qurmedia sampai mengambil amanah sebagai ketua pelaksana. Kehadiranmu juga ikut membuat suasana LDK IMIP terasa lebih hangat untuk dijalani bersama.\n\nAku senang bisa melihat kamu bertumbuh sepanjang periode ini. Kalau selama satu tahun ini ada hal yang kurang berkenan, aku minta maaf ya.\n\nSemoga segala lelah dan niat baikmu di sini dibalas dengan keberkahan terbaik, Sarah. Semangat terus melangkah!'
             }
           ]
         }
@@ -584,7 +584,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 22,
               h: 64,
-              message: 'Aktif, berani, gampang bergaul, dan punya jiwa pemimpin yang kuat. Selamat mengemban amanah besar sebagai Ketua BEM Polimedia! Semoga lancar dan berdampak luas, dan jangan sampai lupa sama LDK IMIP ya.'
+              message: 'Halo Asiah, selamat ya sudah menuntaskan satu tahun perjuangan di Kabinet Muharrik, dan selamat juga atas amanah barumu sebagai Ketua BEM Polimedia!\n\nMelihat kamu melangkah mengambil tanggung jawab sebesar itu bikin ikut bangga. Terima kasih udah ikut berkontribusi di Kaderisasi dan menjadi bagian dari cerita tahun ini meski kesibukanmu di luar juga padat.\n\nKalau selama satu periode ini ada kurangnya dari kami, maafin ya. Semoga Allah kuatkan pundakmu dalam memimpin, langkahmu berdampak luas, dan semoga LDK IMIP tetap punya tempat di ingatanmu.\n\nSemangat mengemban amanah baru, Asiah. See you!'
             },
             {
               name: 'Nazala Aulia Sulton Firdausy',
@@ -593,7 +593,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 22,
               h: 62,
-              message: 'Anak Seni Kuliner yang beneran top markotop! Anggota Kaderisasi paling energik, aktif, jago nyairin suasana, dan rajin banget bantu kakak-kakak Kaderisasi. Kehadiranmu bikin acara jadi jauh lebih hidup.'
+              message: 'Hai Nazala, selamat ya udah berhasil menyelesaikan satu tahun perjalanan bareng Kabinet Muharrik!\n\nTerima kasih banyak udah banyak membantu kakak-kakak di Kaderisasi dan selalu membawa suasana yang lebih cair di sela-sela kegiatan yang kadang bikin capek. Rasanya kehadiranmu bikin ritme kebersamaan di proker jadi jauh lebih hidup.\n\nAku bangga kamu udah bertahan dan ikut berproses sampai garis akhir. Maaf ya kalau selama satu periode ini masih banyak hal yang belum sempurna dari kami.\n\nSemoga semua pengalaman di sini jadi bekal manis buat kuliahmu di Seni Kuliner dan langkahmu ke depan, Zala. Semangat terus!'
             },
             {
               name: 'Nurul Kamilah',
@@ -602,7 +602,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 22,
               h: 62,
-              message: 'Di tengah sibuk-sibuknya tugas akhir, masih sempat-sempatnya mimpin dan ngejaga Kaderisasi sampai sekeren ini. Salut banget sama komitmen dan ketulusanmu, Kak Nurul.'
+              message: 'Assalamu’alaikum Kak Nurul, selamat ya akhirnya satu tahun amanah besar sebagai Kepala Departemen Kaderisasi berhasil dituntaskan dengan sangat baik.\n\nMenjaga regenerasi dan ritme departemen di tengah padatnya pengerjaan tugas akhir jelas bukan hal yang mudah. Terima kasih banyak udah tetap meluangkan waktu, pikiran, dan hati buat Kaderisasi sampai akhir periode.\n\nAku benar-benar menghargai dedikasi yang kamu tunjukkan setahun ini. Kalau selama kita satu kabinet ada kesalahan atau kekurangan, aku minta maaf ya.\n\nSemoga tugas akhir dan seluruh rencana masa depanmu dimudahkan Allah, Kak Nurul. Sampai jumpa di cerita berikutnya.'
             },
             {
               name: 'Faridah Rihadatul ‘Aisy',
@@ -611,7 +611,7 @@ window.IMIP_DATA = {
               y: 50,
               w: 22,
               h: 62,
-              message: 'Paling bisa diandalkan buat nge-backup Kak Nurul di tengah kesibukan TA. Orangnya ceria, positif banget, jujur, dan cara bicaranya selalu jelas dan terstruktur. Makasih udah bawa energi sehangat itu di Kaderisasi!'
+              message: 'Halo ‘Aisy, selamat ya udah berhasil menuntaskan satu periode penuh perjuangan di Kabinet Muharrik.\n\nTerima kasih banyak udah selalu hadir mendampingi dan nge-backup Kak Nurul di Kaderisasi, padahal kamu sendiri juga sedang berjibaku dengan kesibukan tugas akhir. Setiap kali kamu menyampaikan sesuatu di forum, alurnya selalu jernih dan menenangkan suasana.\n\nAku bersyukur banget kabinet ini punya kamu di barisan Kaderisasi. Maaf ya kalau selama satu tahun ini masih banyak kurangnya dari kami.\n\nSemoga tugas akhirmu lancar sampai tuntas dan semua langkahmu ke depan selalu berkah, ‘Aisy. See you!'
             }
           ]
         },
@@ -625,7 +625,7 @@ window.IMIP_DATA = {
               y: 50,
               w: 44,
               h: 68,
-              message: 'Orangnya super friendly dan hobi banget eksplor organisasi eksternal sampai aktif di MPM juga. Di tengah jadwal yang padat, kamu tetap nyempetin bantu nyuksesin agenda-agenda Kaderisasi. Semangat terus eksplornya, Lik!'
+              message: 'Halo Malik, selamat ya kamu udah berhasil melewati satu periode perjalanan bersama Kabinet Muharrik.\n\nDi tengah padatnya agenda dan aktivitasmu di luar kampus sampai di MPM, terima kasih udah tetap meluangkan waktu buat ikut menyukseskan agenda-agenda Kaderisasi tahun ini. Nggak gampang membagi energi di banyak tempat sekaligus, tapi kamu tetap berusaha hadir.\n\nSenang bisa melihat kamu ikut berproses di sini. Kalau selama setahun ini ada ucapan atau sikap yang kurang berkenan, maafin ya.\n\nSemoga setiap ruang belajar yang kamu jelajahi setelah ini membawa banyak manfaat dan pengalaman hebat, Lik. Semangat terus!'
             },
             {
               name: 'Umar',
@@ -634,7 +634,7 @@ window.IMIP_DATA = {
               y: 56,
               w: 38,
               h: 62,
-              message: 'Di awal periode beneran gercep, tegas, asyik, dan super bisa diandalkan di Kaderisasi. Makasih banyak buat energi dan kontribusi keren yang pernah kamu kasih buat kabinet ini.'
+              message: 'Halo Umar, selamat ya kita akhirnya sampai juga di akhir masa kepengurusan Kabinet Muharrik 2026.\n\nAku masih ingat betul gimana besarnya peran dan kesigapan kamu di awal-awal periode saat membantu Kaderisasi berjalan. Terima kasih udah pernah memberi tenaga, ide, dan warna yang nggak kecil untuk langkah awal kabinet ini.\n\nWalau di pertengahan jalan kesibukan masing-masing membuat kita jarang bertemu, aku tetap bersyukur kamu pernah jadi bagian dari cerita ini. Maaf ya kalau selama satu periode ini ada kurangnya dari kami.\n\nSemoga jalan yang sedang kamu tempuh sekarang selalu dimudahkan dan sukses terus ya, Mar. See you!'
             }
           ]
         }
@@ -660,7 +660,7 @@ window.IMIP_DATA = {
               y: 46,
               w: 14,
               h: 54,
-              message: 'Makasih udah ikut bantu jalanin agenda HuMed dan LDK IMIP tahun ini. Semoga ke depannya makin berani melangkah, makin percaya diri, dan makin bebas mengeksplor kreativitasmu.'
+              message: 'Hai Fatih, selamat ya udah berhasil melewati satu tahun perjalanan bersama Kabinet Muharrik.\n\nTerima kasih udah ikut ambil bagian di Departemen HuMed dan membantu berbagai kebutuhan selama satu periode ini. Semoga pengalaman bareng teman-teman di sini bisa jadi ruang belajar yang berkesan buat kamu.\n\nKe depannya, semoga kamu makin berani melangkah, nggak ragu mencoba hal-hal baru, dan terus mengembangkan kreativitas yang kamu punya. Maaf ya kalau selama satu tahun ini kami masih punya banyak kekurangan.\n\nSemangat terus menjalani perjalanan berikutnya, Fatih. See you!'
             },
             {
               name: 'Fajar Saputra',
@@ -669,7 +669,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 14,
               h: 54,
-              message: 'Makasih udah ikut jadi bagian dari perjalanan HuMed dan bantu-bantu Iqbal di berbagai kebutuhan departemen selama satu periode ini. Sukses terus di langkah selanjutnya!'
+              message: 'Halo Fajar, selamat ya akhirnya satu periode bersama Kabinet Muharrik resmi tuntas juga.\n\nWalaupun kita nggak terlalu sering ngobrol panjang selama setahun ini, aku tetap menghargai kontribusimu di HuMed dan bantuanmu buat Iqbal dalam mengawal kebutuhan departemen.\n\nTerima kasih udah mau menjadi bagian dari cerita tahun 2026 ini. Kalau selama satu periode ada salah atau kurangnya, aku minta maaf ya.\n\nSemoga apa pun yang sedang kamu kerjakan dan tuju setelah ini selalu dilancarkan, Jar. Sampai jumpa lagi!'
             },
             {
               name: 'Muhammad Iqbal Addin',
@@ -678,7 +678,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 18,
               h: 58,
-              message: 'Kalau bukan karena Iqbal dan kamera andalannya, mungkin separuh kenangan LDK IMIP tahun ini nggak akan pernah terekam sebagus ini. Makasih banyak udah jadi penjaga dokumentasi satu periode, Bal!'
+              message: 'Halo Iqbal, selamat ya udah berhasil menuntaskan satu tahun penuh amanah sebagai Kepala Departemen HuMed!\n\nJujur, kalau nggak ada kamu dan kameramu yang selalu siap siaga, mungkin separuh kenangan LDK IMIP tahun ini nggak akan pernah punya arsip seindah sekarang. Terima kasih banyak udah menjaga dokumentasi dan merawat ingatan satu periode penuh ini.\n\nAku bangga pernah satu kepengurusan sama kamu. Maaf ya kalau selama setahun ini sering merepotkan atau masih banyak kurangnya.\n\nSemoga karya dan langkahmu ke depan makin bersinar, Bal. Sampai jumpa di perjalanan berikutnya!'
             },
             {
               name: 'Bintang Chikal Raya',
@@ -687,7 +687,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 18,
               h: 56,
-              message: 'Di sela jadwal yang lumayan sibuk, tetap gercep kalau soal dokumentasi dan selalu berhasil nangkap momen-momen berharga di kegiatan LDK IMIP. Keren banget hasilnya!'
+              message: 'Hai Bintang, selamat ya udah menyelesaikan satu periode perjalanan bersama Kabinet Muharrik.\n\nDi tengah jadwalmu yang lumayan padat, terima kasih banget tetap menyempatkan diri turun tangan buat urusan dokumentasi. Banyak momen berharga sepanjang tahun ini yang bisa tetap dikenang berkat hasil jepretan dan kesigapanmu di lapangan.\n\nAku senang bisa melihat kamu ikut berproses sampai akhir. Kalau selama setahun ini ada yang kurang berkenan, maafin ya.\n\nTerus berkarya dan semangat menjalani agenda-agendamu ke depan, Tang. See you!'
             },
             {
               name: 'Muhammad Haris',
@@ -696,7 +696,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 14,
               h: 54,
-              message: 'Di balik wajah Instagram LDK IMIP, logo Kabinet Muharrik, poster, sampai feeds keren satu periode ini, ada tangan kreatif kamu yang selalu siap nge-backup urusan desain. Makasih banyak, Ris!'
+              message: 'Halo Haris, selamat ya akhirnya satu periode penuh karya bersama Kabinet Muharrik selesai juga!\n\nMungkin nggak semua orang sadar betapa besarnya peranmu di balik wajah Instagram LDK IMIP tahun ini, mulai dari logo Kabinet Muharrik, poster, sampai feeds yang selalu rapi. Terima kasih banyak udah siap nge-backup urusan desain berkali-kali di tengah kesibukanmu.\n\nAku benar-benar mengapresiasi semua karya yang udah kamu tinggalkan buat kabinet ini. Maaf ya kalau selama setahun sering mepet atau bikin pusing soal revisi.\n\nTerus berkembang dan berkarya makin keren lagi ya, Ris. See you!'
             },
             {
               name: 'Ilham Maulana',
@@ -705,7 +705,7 @@ window.IMIP_DATA = {
               y: 42,
               w: 14,
               h: 54,
-              message: 'Sering hadir di acara-acara dan rajin bantu nge-backup Kepala Departemen HuMed di lapangan. Makasih udah selalu siap turun tangan bareng tim.'
+              message: 'Halo Ilham, selamat ya udah menuntaskan satu tahun perjalanan bersama Kabinet Muharrik.\n\nTerima kasih udah sering hadir di berbagai kegiatan dan ikut membantu nge-backup Kepala Departemen HuMed setiap kali dibutuhkan di lapangan. Kehadiranmu di banyak momen bikin beban tim terasa jauh lebih ringan.\n\nSenang rasanya pernah satu barisan di tahun 2026 ini. Kalau selama satu periode ada salah kata atau kurangnya, aku minta maaf ya.\n\nSemoga semua langkahmu setelah ini makin lancar dan penuh kebaikan, Ham. Semangat terus!'
             }
           ]
         },
@@ -719,7 +719,7 @@ window.IMIP_DATA = {
               y: 50,
               w: 44,
               h: 68,
-              message: 'Akhwat HuMed yang paling aktif dan konsisten, dengan sentuhan kreatif yang punya ciri khas sendiri. Makasih udah konsisten hadir dan bikin warna HuMed makin hidup sepanjang periode ini.'
+              message: 'Hai Adilah, selamat ya udah berhasil menuntaskan satu periode penuh perjalanan bersama Kabinet Muharrik.\n\nJujur kita memang belum terlalu sering ngobrol langsung, tapi konsistensimu di HuMed sepanjang tahun ini beneran kerasa. Terima kasih udah terus hadir memberi warna dan ide segar yang bikin departemen ini makin hidup.\n\nAku bangga melihat kamu menyelesaikan proses ini sampai akhir. Kalau selama satu tahun ini masih banyak kekurangan dari kami, maafin ya.\n\nSemoga ke depannya kamu makin bebas mengeksplor kreativitas dan terus berdampak baik di mana pun kamu berada, Dilah. See you!'
             },
             {
               name: 'Nadisa Zahra',
@@ -728,7 +728,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 40,
               h: 66,
-              message: 'Ceria, aktif, percaya diri, dan hobi nge-vlog! Kehadiranmu di HuMed bikin suasana dokumentasi dan konten jadi jauh lebih santai, seru, dan berwarna.'
+              message: 'Halo Nadisa, selamat ya udah berhasil melewati satu periode penuh cerita bersama Kabinet Muharrik!\n\nTerima kasih udah ikut mewarnai perjalanan HuMed sepanjang tahun ini. Cara kamu membawa suasana di balik dokumentasi dan vlog bikin banyak momen kegiatan terasa lebih santai dan menyenangkan untuk dikenang.\n\nSenang banget bisa melihat kamu ikut berproses sampai penghujung periode. Maaf ya kalau selama setahun ini ada hal yang kurang berkenan dari kami.\n\nTerus jaga semangat berkarya dan semoga langkahmu ke depan selalu membawa banyak cerita seru, Disa. See you!'
             }
           ]
         }
@@ -754,7 +754,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 18,
               h: 62,
-              message: 'Soundman andalan LDK IMIP! Berkat kamu, urusan sound system acara selalu aman terkendali. Orangnya juga gercep dan paling bisa diandalkan tiap butuh bantuan. Semoga suatu hari beneran jadi soundman kelas dunia!'
+              message: 'Hei Dimas, selamat ya udah menuntaskan satu tahun penuh perjuangan bersama Kabinet Muharrik!\n\nBerkat kamu yang selalu sigap megang urusan sound system, hampir setiap acara LDK IMIP bisa jalan aman tanpa drama teknis. Makasih banget juga udah jadi salah satu orang yang paling gampang dimintain tolong dan selalu bisa diandalkan di lapangan.\n\nAku bersyukur banget satu kepengurusan sama kamu. Maaf ya kalau selama setahun sering banget ngerepotin ke sana kemari.\n\nSemoga suatu hari nanti beneran bisa jadi soundman hebat yang kamu impikan, Dim. Semangat terus, see you!'
             },
             {
               name: 'Rosyid Raihan Syah',
@@ -763,7 +763,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 18,
               h: 60,
-              message: 'Staff Syiar yang tenang, sabar, dan selalu hadir jaga ritme di setiap agenda. Kehadiranmu yang konsisten bikin banyak acara Syiar berjalan lebih adem.'
+              message: 'Assalamu’alaikum Rosyid, selamat ya akhirnya satu periode amanah bersama Kabinet Muharrik selesai juga.\n\nTerima kasih udah konsisten hadir dan ikut menjaga kelancaran agenda-agenda Departemen Syiar sepanjang tahun ini. Kehadiran yang tenang dan sabar di setiap kegiatan itu sering kali jadi penguat yang nggak banyak disadari orang.\n\nAku menghargai banget dedikasimu sampai akhir periode. Kalau selama satu tahun ini ada salah atau kurangnya, aku minta maaf ya.\n\nSemoga setiap kebaikan yang kamu ikhtiarkan di sini jadi bekal berkah buat perjalananmu ke depan, Syid. Sampai jumpa lagi.'
             },
             {
               name: 'Fayaliq Syabab Muhammad',
@@ -772,7 +772,7 @@ window.IMIP_DATA = {
               y: 46,
               w: 18,
               h: 62,
-              message: 'Kepala Departemen Syiar yang gercep, sabar, dan totalitas banget, apalagi sampai sukses ngadain Gema Maulid yang semeriah itu! Salut banget sama kepemimpinan dan usahamu sepanjang periode ini.'
+              message: 'Halo Syabab, selamat ya udah berhasil membawa Departemen Syiar sampai di penghujung periode Kabinet Muharrik!\n\nSalah satu pencapaian paling berkesan tahun ini tentu suksesnya Gema Maulid yang semeriah itu, dan semua nggak lepas dari kerja keras, kesabaran, dan kesigapanmu mengawal tim dari awal sampai selesai. Terima kasih banyak udah memberi usaha terbaikmu setahun penuh ini.\n\nAku bangga pernah satu barisan sama kamu. Maaf ya kalau selama periode ini ada komunikasi atau kerja sama yang kurang maksimal.\n\nSemoga langkah dan kepemimpinanmu ke depan makin berdampak besar lagi, Bab. See you!'
             },
             {
               name: 'Arsya Khairu Biaggi',
@@ -781,7 +781,7 @@ window.IMIP_DATA = {
               y: 50,
               w: 16,
               h: 60,
-              message: 'Orangnya asyik dan santai, plus ikut ngebantu urusan foto dan dokumentasi di beberapa momen Syiar dan LDK IMIP. Makasih udah ikut meramaikan cerita kabinet ini!'
+              message: 'Halo Arsya, selamat ya udah melewati satu periode perjalanan bersama Kabinet Muharrik.\n\nTerima kasih udah ikut meramaikan cerita Departemen Syiar dan menyempatkan waktu buat bantu dokumentasi di beberapa momen LDK IMIP. Meskipun nggak di setiap agenda bisa bertemu, kehadiranmu tetap jadi bagian dari kenangan tahun ini.\n\nMaaf ya kalau selama satu tahun ini kami masih punya banyak kekurangan.\n\nSemoga ke depannya makin lancar kuliahnya dan terus berkembang di bidang yang kamu tekuni, Sya. See you!'
             },
             {
               name: 'Muhammad Naufal Aziz Mustaqhfir',
@@ -790,7 +790,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 20,
               h: 62,
-              message: 'Salah satu yang paling gampang diajak di LDK IMIP, aktif di dokumentasi, dan sering ikut turun tangan mimpin di lapangan. Makasih buat energi positif yang selalu kamu bawa, Fal!'
+              message: 'Hei Naufal, selamat ya akhirnya satu tahun penuh perjuangan bersama Kabinet Muharrik tuntas juga!\n\nTerima kasih banget udah jadi salah satu orang yang paling gampang diajak bergerak di LDK IMIP, mulai dari bantu urusan dokumentasi sampai turun tangan memimpin di lapangan. Semangatmu buat terus terlibat bikin banyak agenda terasa lebih ringan.\n\nAku bangga bisa melewati satu periode ini bareng kamu. Kalau selama setahun ada salah atau kurangnya, maafin ya.\n\nTerus jaga semangat itu di langkah-langkahmu berikutnya ya, Fal. Sampai jumpa di cerita selanjutnya!'
             }
           ]
         },
@@ -804,7 +804,7 @@ window.IMIP_DATA = {
               y: 44,
               w: 22,
               h: 66,
-              message: 'Punya semangat tinggi buat eksplor hal baru di luar kampus, termasuk ngejar beasiswa dan prestasi. Semoga makin banyak pencapaian keren yang kamu raih dan makin luas dampaknya buat banyak orang.'
+              message: 'Halo Rida, selamat ya sudah menuntaskan satu tahun perjalanan bersama Kabinet Muharrik.\n\nTerima kasih udah ikut berkontribusi di Departemen Syiar sepanjang periode ini. Aku juga salut melihat semangatmu buat terus belajar dan mengejar berbagai peluang di luar sana, mulai dari beasiswa sampai prestasi lainnya.\n\nKalau selama satu periode ini masih ada kekurangan dari kami, aku minta maaf ya.\n\nSemoga makin banyak pencapaian keren yang berhasil kamu raih dan langkahmu selalu membawa manfaat luas buat banyak orang, Rida. Semangat terus!'
             },
             {
               name: 'Wilda Sulistia Ariani',
@@ -813,7 +813,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 22,
               h: 64,
-              message: 'Staff Syiar yang rajin banget, nggak cuma banyak bantu Syabab di Syiar tapi juga sering ikut bantu Kak Talitha di urusan kemuslimahan. Makasih udah jadi penggerak yang tulus di balik layar.'
+              message: 'Hai Wilda, selamat ya udah berhasil menyelesaikan satu tahun penuh perjuangan bersama Kabinet Muharrik.\n\nTerima kasih banyak atas dedikasimu selama ini, bukan cuma membantu Syabab menjalankan agenda-agenda di Departemen Syiar, tapi juga sering ikut turun tangan membantu Kak Talitha di urusan kemuslimahan. Peranmu di balik layar benar-benar berarti buat kelancaran periode ini.\n\nKalau selama satu tahun ini ada ucapan atau hal yang kurang nyaman, aku minta maaf ya.\n\nSemoga semua kebaikan dan ketulusanmu dibalas dengan kemudahan di setiap urusanmu ke depan, Wilda. See you!'
             },
             {
               name: 'Almalia Azzahra Wally',
@@ -822,7 +822,7 @@ window.IMIP_DATA = {
               y: 56,
               w: 20,
               h: 62,
-              message: 'Paling aktif dan totalitas pas Gema Maulid! Sentuhan artistik kamu luar biasa banget, dari dekorasi sampai photobooth onta dan pohon kurma yang bikin acara berasa hidup. Keren parah!'
+              message: 'Halo Almalia, selamat ya udah berhasil menuntaskan satu periode luar biasa bersama Kabinet Muharrik!\n\nSalah satu hal yang paling bikin takjub tahun ini jelas sentuhan artistikmu di Gema Maulid, sampai bisa menghadirkan dekorasi photobooth onta dan pohon kurma yang bikin acaranya terasa hidup banget. Terima kasih udah kasih totalitas sebagus itu buat Departemen Syiar dan LDK IMIP.\n\nAku bangga bisa melihat karya dan usahamu dari dekat. Maaf ya kalau selama setahun ini masih banyak kurangnya dari kami.\n\nTerus berkarya dan jangan berhenti bikin hal-hal keren lagi ke depannya, Lia. See you!'
             },
             {
               name: 'Ardelia Benita Irma',
@@ -831,7 +831,7 @@ window.IMIP_DATA = {
               y: 46,
               w: 22,
               h: 66,
-              message: 'Aktif dan selalu siap turun tangan bantu kelancaran berbagai agenda Syiar maupun LDK IMIP. Makasih buat setiap waktu dan kontribusi yang udah kamu kasih selama satu periode ini.'
+              message: 'Hai Ardelia, selamat ya kamu udah berhasil melewati satu tahun perjalanan bersama Kabinet Muharrik.\n\nTerima kasih udah meluangkan waktu dan tenaga buat ikut menjaga kelancaran berbagai kegiatan di Departemen Syiar maupun agenda LDK IMIP lainnya. Setiap peran yang kamu jalani selama setahun ini tetap punya arti penting buat perjalanan kita bersama.\n\nKalau selama satu periode ini masih banyak hal yang kurang maksimal dari kami, aku minta maaf ya.\n\nSemoga pengalaman di sini membawa banyak kebaikan untuk langkahmu ke depan, Delia. Semangat terus, see you!'
             }
           ]
         }
@@ -857,7 +857,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 22,
               h: 66,
-              message: 'Meski banyak anggota sering berhalangan, kamu tetap gigih berinovasi di UUS, dari jualan stiker sampai mochi paling enak di penutup periode! Salut sama daya juangnya.'
+              message: 'Halo Raihan, selamat ya akhirnya satu tahun amanah sebagai Kepala Divisi UUS berhasil kamu lewati sampai akhir!\n\nJujur salut banget sama kegigihanmu: meski sering kali banyak anggota yang berhalangan, kamu tetap berusaha mencari cara biar UUS terus jalan, dari jualan stiker sampai penutup manis dengan mochi yang enak banget itu. Terima kasih udah nggak menyerah menjaga divisi ini.\n\nAku bersyukur pernah berjuang bareng kamu di Kabinet Muharrik. Kalau selama setahun ada salah atau kurangnya, maafin ya.\n\nSemoga langkah dan usahamu setelah ini makin lancar dan berkah, Han. See you!'
             },
             {
               name: 'Muhammad Fitra Robbani',
@@ -866,7 +866,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 18,
               h: 60,
-              message: 'Aktif di berbagai organisasi dari BEM sampai sekarang dipercaya jadi Wakil Ketua Himpunan FTV. Selamat atas amanahnya, dan makasih udah pernah ikut bantu UUS di LDK IMIP!'
+              message: 'Halo Fitra, selamat ya sudah menyelesaikan satu periode perjalanan di Kabinet Muharrik, dan selamat juga atas amanah barumu sebagai Wakil Ketua Himpunan FTV!\n\nTerima kasih udah pernah ikut membantu Divisi UUS di tengah kesibukanmu berproses di berbagai organisasi mulai dari BEM sampai sekarang di Himpunan.\n\nKalau selama satu periode ini interaksi kita belum banyak atau ada kurangnya dari kami, aku minta maaf ya.\n\nSemoga amanah barumu di FTV berjalan lancar, membawa banyak kebaikan, dan terus bikin kamu bertumbuh, Fit. Sampai jumpa lagi!'
             },
             {
               name: 'Edriyan Valevi',
@@ -875,7 +875,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 18,
               h: 60,
-              message: 'Logistik terbaik! Gercep, rapi, dan rajin follow-up, terutama kontribusimu pas IMIP Mengajar. Punya kamu di tim bikin urusan lapangan jadi jauh lebih tenang.'
+              message: 'Hei Edriyan, selamat ya udah menuntaskan satu tahun penuh perjuangan bersama Kabinet Muharrik!\n\nTerima kasih banyak udah sering ikut terlibat di berbagai kegiatan, terutama peranmu di bagian logistik saat IMIP Mengajar yang rapi dan cepat di-follow-up. Punya rekan yang sigap di lapangan kayak kamu bikin urusan acara jadi jauh lebih tenang.\n\nAku senang bisa melewati periode ini bareng kamu. Kalau selama setahun ada hal yang kurang berkenan, maafin ya.\n\nSemangat terus buat langkah dan targetmu selanjutnya, Yan. See you!'
             },
             {
               name: 'Muhammad Doddy Bakar Nur Junior',
@@ -884,7 +884,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 24,
               h: 64,
-              message: 'Dulu salah satu yang paling aktif di UUS dan hampir nggak pernah absen di kegiatan sebelum pindah kampus. Makasih banyak buat jejak semangat yang pernah kamu tinggalin di sini, sukses selalu di tempat barumu!'
+              message: 'Halo Doddy, selamat ya atas perjalanan barumu di kampus yang baru.\n\nMeskipun kita nggak sempat menuntaskan satu periode penuh sampai akhir bersama, aku masih ingat banget gimana besarnya semangatmu di Divisi UUS saat awal-awal periode. Hampir setiap kegiatan selalu kamu ikuti dengan penuh antusias, dan jejak itu tetap jadi bagian penting dari cerita Kabinet Muharrik.\n\nKalau selama kita sempat bareng ada salah atau kurangnya, aku minta maaf ya.\n\nSemoga di tempat barumu sekarang kamu makin berkembang, nyaman, dan sukses terus, Dod. Sampai jumpa di lain waktu!'
             }
           ]
         },
@@ -898,7 +898,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 58,
               h: 70,
-              message: 'Makasih udah ikut menjadi bagian dari perjalanan UUS dan Kabinet Muharrik tahun ini. Semoga setiap kebaikan dan langkah kecil yang pernah kamu beri dibalas berlipat ganda.'
+              message: 'Hai Salsabilah, selamat ya sudah melewati satu periode perjalanan bersama Kabinet Muharrik.\n\nAku memang belum sempat banyak ngobrol langsung sama kamu selama setahun ini, tapi aku tetap senang kamu pernah menjadi bagian dari Divisi UUS dan ikut menulis cerita tahun 2026 di LDK IMIP.\n\nKalau selama satu periode ini masih banyak kurangnya dari kami, aku minta maaf ya.\n\nSemoga semua langkah, kuliah, dan hal-hal baik yang sedang kamu kejar ke depan selalu dimudahkan. Semangat terus, Salsabilah. See you!'
             }
           ]
         }
