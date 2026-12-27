@@ -491,11 +491,11 @@
 
     const quoteEl = document.getElementById('quoteLine');
     for (let i = 0; i < DATA.openingQuotes.length; i++) {
-      await typeText(quoteEl, DATA.openingQuotes[i], 66);
-      await delay(i === DATA.openingQuotes.length - 1 ? 2300 : 2000);
+      await typeText(quoteEl, DATA.openingQuotes[i], 74);
+      await delay(i === DATA.openingQuotes.length - 1 ? 3100 : 2700);
       if (i < DATA.openingQuotes.length - 1) {
         quoteEl.style.opacity = '0';
-        await delay(600);
+        await delay(850);
       }
     }
 
@@ -719,13 +719,11 @@
       const paperEl = document.getElementById('letterPaper');
       const ctaEl = document.getElementById('letterCtaWrap');
       if (hasGSAP && !prefersReducedMotion) {
-        if (ctaEl) gsap.to(ctaEl, { opacity: 0, y: 12, duration: 0.35, ease: 'power2.in' });
-        if (paperEl) gsap.to(paperEl, { opacity: 0, y: -20, scale: 1.02, duration: 0.55, ease: 'power2.inOut' });
-        triggerLightFlash(380, 860);
-        await delay(540);
+        if (ctaEl) gsap.to(ctaEl, { opacity: 0, y: 10, duration: 0.55, ease: 'power2.inOut' });
+        if (paperEl) gsap.to(paperEl, { opacity: 0, y: -14, scale: 0.99, duration: 0.95, ease: 'power2.inOut' });
+        await delay(950);
       } else {
-        triggerLightFlash(220, 560);
-        await delay(220);
+        await delay(350);
       }
       await transitionToClosing();
       if (hasGSAP) {
@@ -1304,6 +1302,9 @@
     const phaseEl = document.getElementById('phaseClosing');
     const stage = document.getElementById('passageStage');
     const canvas = document.getElementById('constellationCanvas');
+    const monoWorld = document.getElementById('monochromeWorld');
+    const cardsLayer = document.getElementById('monochromeCardsLayer');
+    const monoTitle = document.getElementById('monochromeTitle');
     const preludeEl = document.getElementById('constellationPrelude');
     const preludeText = document.getElementById('constellationPreludeText');
     const storyOverlay = document.getElementById('constellationStoryOverlay');
@@ -1319,45 +1320,44 @@
 
     prewarmClosingSkies();
     initMidnightStarsCanvas();
-    if (!phaseEl || !stage || !canvas) return;
+    if (!phaseEl || !stage || !monoWorld || !cardsLayer) return;
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas ? canvas.getContext('2d') : null;
     constellationMembers = getAllCabinetStars();
 
-    // Load official transparent RGBA Muharrik floral & emblem assets (sharp + soft bokeh)
-    const flowerOrange = new Image();
-    const flowerBlue = new Image();
-    const flowerOrangeBlur = new Image();
-    const flowerBlueBlur = new Image();
-    const muharrikEmblem = new Image();
-    flowerOrange.src = 'assets/brand/bungaorangejelas.webp';
-    flowerBlue.src = 'assets/brand/bungabirujelas.webp';
-    flowerOrangeBlur.src = 'assets/brand/bungaoraneblur.webp';
-    flowerBlueBlur.src = 'assets/brand/bungabirublur.webp';
-    muharrikEmblem.src = 'assets/brand/logokabinetjelas.webp';
+    // Build 44 monochrome photo cards once
+    cardsLayer.innerHTML = '';
+    const cardEls = constellationMembers.map((m, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mono-card';
+      btn.dataset.idx = String(idx);
+      btn.setAttribute('aria-label', `Buka foto dan pesan ${m.name}`);
+      const img = document.createElement('img');
+      img.src = m.photo;
+      img.alt = m.name;
+      img.loading = 'eager';
+      img.decoding = 'async';
+      img.style.objectPosition = `${m.focusX}% ${m.focusY}%`;
+      btn.appendChild(img);
+      cardsLayer.appendChild(btn);
+      return btn;
+    });
 
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let nodes = [];
-    let ripples = [];
-    let curtainFlowers = [];
-    let emblemCenter = { x: 0, y: 0, radius: 140 };
-    let act = 0; // 0: prelude, 1: scattered, 2: fly-in to 4-petal mandala, 3: explore
-    let flyProgress = 0;
-    let emblemAlpha = 0;
-    let skyBloom = 0; // 0 = #050a14 dark, 1 = full Muharrik navy radial glow
-    let curtainAlpha = 0;
-    let curtainPart = 0; // 0 = framing top & bottom carpet, 1 = parted off-screen
-    let activeDivKey = 'all';
+    let cardLayouts = [];
+    let dust = [];
+    let act = 0; // 0: prelude, 1: scattered monochrome, 2: slow gather, 3: explore & color
     let visitedSet = new Set();
+    let focusedIdx = -1;
     let rafId = 0;
     let runToken = 0;
-    let camera = { x: 0, y: 0, scale: 1 };
-    let targetCam = { x: 0, y: 0, scale: 1 };
+    let dialogOpenTimer = null;
     let lastTs = 0;
 
-    const typeQuote = (txt, token, speedMs = 34) => new Promise((resolve) => {
+    const typeQuote = (txt, token, speedMs = 42) => new Promise((resolve) => {
       if (!storyQuote) { resolve(true); return; }
       if (storyOverlay) storyOverlay.classList.remove('is-hidden');
       storyQuote.textContent = '';
@@ -1371,7 +1371,7 @@
         if (token !== runToken || state.currentPhase !== 'phaseClosing') { resolve(false); return; }
         if (i < txt.length) {
           storyQuote.textContent += txt[i++];
-          if (i % 4 === 0) SOUND.playTypeTick();
+          if (i % 5 === 0) SOUND.playTypeTick();
           setTimeout(step, speedMs);
         } else {
           resolve(true);
@@ -1380,260 +1380,203 @@
       step();
     });
 
-    // Deterministic "hamparan bunga Muharrik" opening curtain (top & bottom clusters + drifting mid petals)
-    const buildCurtainFlowers = () => {
-      const items = [];
-      const topCount = 13;
-      const botCount = 13;
-      const maxEdge = Math.max(width, height);
-      const baseSz = Math.min(185, Math.max(115, width * 0.34));
-
-      for (let i = 0; i < topCount; i++) {
-        const frac = topCount <= 1 ? 0.5 : i / (topCount - 1);
-        const layer = i % 3; // 0 back blur, 1 mid sharp, 2 front sharp
-        const x = (frac * 1.16 - 0.08) * width + Math.sin(i * 2.1) * 14;
-        const y = (layer === 0 ? 0.06 : layer === 1 ? 0.01 : -0.02) * height + Math.cos(i * 1.7) * 28;
-        const sz = baseSz * (layer === 0 ? 1.18 : layer === 1 ? 0.94 : 0.78);
-        items.push({
-          zone: 'top',
-          x,
-          y,
-          size: sz,
-          isOrange: i % 2 === 0,
-          isBlur: layer === 0,
-          rot: (i * 0.75) % (Math.PI * 2),
-          spin: (i % 2 === 0 ? 1 : -1) * 0.08,
-          driftY: 1.0 + layer * 0.14
-        });
-      }
-
-      for (let i = 0; i < botCount; i++) {
-        const frac = botCount <= 1 ? 0.5 : i / (botCount - 1);
-        const layer = i % 3;
-        const x = (frac * 1.16 - 0.08) * width + Math.cos(i * 2.3) * 14;
-        const y = height - (layer === 0 ? 0.06 : layer === 1 ? 0.01 : -0.02) * height - Math.sin(i * 1.9) * 28;
-        const sz = baseSz * (layer === 0 ? 1.2 : layer === 1 ? 0.96 : 0.8);
-        items.push({
-          zone: 'bottom',
-          x,
-          y,
-          size: sz,
-          isOrange: i % 2 === 1,
-          isBlur: layer === 0,
-          rot: (i * 0.9 + 1.1) % (Math.PI * 2),
-          spin: (i % 2 === 0 ? -1 : 1) * 0.075,
-          driftY: 1.0 + layer * 0.14
-        });
-      }
-
-      // 8 drifting mid-screen Muharrik petals for depth during the reveal
-      for (let i = 0; i < 8; i++) {
-        const x = (0.1 + ((i * 37) % 82) / 100) * width;
-        const y = (0.28 + ((i * 23) % 46) / 100) * height;
-        items.push({
-          zone: i % 2 === 0 ? 'mid-up' : 'mid-down',
-          x,
-          y,
-          size: Math.min(54, Math.max(28, maxEdge * 0.048)),
-          isOrange: i % 3 === 0,
-          isBlur: i % 2 === 1,
-          rot: i * 1.3,
-          spin: (i % 2 === 0 ? 1 : -1) * 0.42,
-          driftY: 0.72 + (i % 3) * 0.16
-        });
-      }
-
-      curtainFlowers = items;
+    const buildDust = () => {
+      const count = isLiteDevice ? 14 : 22;
+      dust = Array.from({ length: count }, (_, i) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 0.7 + (i % 3) * 0.45,
+        vx: (Math.random() - 0.5) * 0.14,
+        vy: -(0.12 + Math.random() * 0.2),
+        alpha: 0.08 + Math.random() * 0.16,
+        warm: i % 2 === 0
+      }));
     };
 
-    // Symmetrical 4-petal teardrop mandala matching the Muharrik emblem silhouette
-    const petalPoint = (cx, cy, baseR, lobeAngle, u) => {
-      // u in (0, 1): parametric teardrop petal extending from inner ring outward and curving back
-      const theta = u * Math.PI;
-      const radial = baseR * (0.48 + 0.56 * Math.pow(Math.sin(theta), 0.78));
-      const spread = 0.46 * Math.sin(theta * 2) * (0.52 + 0.48 * Math.sin(theta));
-      const ang = lobeAngle + spread;
-      return {
-        x: cx + Math.cos(ang) * radial,
-        y: cy + Math.sin(ang) * radial
-      };
+    const getRowCounts = (total) => {
+      if (total === 44) return [6, 6, 7, 6, 7, 6, 6];
+      const rows = 7;
+      const base = Math.floor(total / rows);
+      const rem = total % rows;
+      return Array.from({ length: rows }, (_, i) => base + (i < rem ? 1 : 0));
     };
 
-    const layoutNodes = () => {
+    const layoutCards = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
       height = window.innerHeight;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (canvas && ctx) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
 
-      const safeTop = 96;
-      const safeBot = 136;
-      const availH = Math.max(280, height - safeTop - safeBot);
-      const availW = Math.min(width - 28, 460);
-      const cx = width * 0.5;
-      const cy = safeTop + availH * 0.48;
-      const baseR = Math.min(availW, availH) * 0.43;
-      emblemCenter = { x: cx, y: cy, radius: baseR };
+      const rowCounts = getRowCounts(constellationMembers.length);
+      const maxCols = Math.max(...rowCounts);
+      const rowNum = rowCounts.length;
 
-      const pimpinanMembers = constellationMembers.filter((m) => m.wing === 'core');
-      const outerMembers = constellationMembers.filter((m) => m.wing !== 'core');
-      // 4 symmetrical lobes: NW (-135 deg), NE (-45 deg), SE (45 deg), SW (135 deg) -> 10, 10, 10, 11
-      const lobeAngles = [-Math.PI * 0.75, -Math.PI * 0.25, Math.PI * 0.25, Math.PI * 0.75];
-      const lobeCounts = [10, 10, 10, Math.max(1, outerMembers.length - 30)];
+      const safeTop = 86;
+      const safeBot = 132;
+      const availW = Math.max(260, Math.min(width - 28, 520));
+      const availH = Math.max(260, height - safeTop - safeBot - 44);
+      const gap = Math.max(6, Math.min(10, Math.round(width * 0.018)));
 
-      const outerTargets = [];
-      let cursor = 0;
-      lobeAngles.forEach((lAng, lIdx) => {
-        const count = lobeCounts[lIdx];
-        for (let k = 0; k < count; k++) {
-          if (cursor >= outerMembers.length) break;
-          const u = (k + 0.55) / (count + 0.1);
-          outerTargets.push(petalPoint(cx, cy, baseR, lAng, u));
-          cursor++;
+      const cardWByWidth = Math.floor((availW - gap * (maxCols - 1)) / maxCols);
+      const cardWByHeight = Math.floor(((availH - gap * (rowNum - 1)) / rowNum) / 1.24);
+      const cardW = Math.max(42, Math.min(64, Math.min(cardWByWidth, cardWByHeight)));
+      const cardH = Math.round(cardW * 1.24);
+
+      const totalGridH = rowNum * cardH + (rowNum - 1) * gap;
+      const startTop = safeTop + Math.max(0, (availH - totalGridH) * 0.48);
+
+      const targets = [];
+      rowCounts.forEach((count, rIdx) => {
+        const rowW = count * cardW + (count - 1) * gap;
+        const rowLeft = (width - rowW) * 0.5;
+        const rowTop = startTop + rIdx * (cardH + gap);
+        for (let cIdx = 0; cIdx < count; cIdx++) {
+          const i = targets.length;
+          const seed = (i * 37 + 13) % 100;
+          const tilt = ((seed / 100) - 0.5) * 6.4; // -3.2 to +3.2 deg natural photo tilt
+          targets.push({
+            x: rowLeft + cIdx * (cardW + gap),
+            y: rowTop + (((i * 19) % 7) - 3) * 0.9,
+            rot: tilt
+          });
         }
       });
 
-      let pIdx = 0;
-      let oIdx = 0;
-      nodes = constellationMembers.map((m, idx) => {
-        let target = { x: cx, y: cy };
-        if (m.wing === 'core') {
-          const ang = -Math.PI * 0.5 + (pIdx / Math.max(1, pimpinanMembers.length)) * Math.PI * 2;
-          target = {
-            x: cx + Math.cos(ang) * (baseR * 0.44),
-            y: cy + Math.sin(ang) * (baseR * 0.44)
-          };
-          pIdx++;
-        } else {
-          target = outerTargets[oIdx] || { x: cx, y: cy };
-          oIdx++;
-        }
+      if (monoTitle) {
+        monoTitle.style.top = `${Math.round(startTop + totalGridH + 14)}px`;
+      }
 
-        const scatterAng = idx * 2.39996;
-        const scatterDist = 0.24 + ((idx * 19) % 100) / 280;
-        const startX = cx + Math.cos(scatterAng) * width * scatterDist * 0.95;
-        const startY = cy + Math.sin(scatterAng) * availH * scatterDist * 0.95;
+      const cx = width * 0.5;
+      const cy = safeTop + availH * 0.5;
+
+      cardLayouts = constellationMembers.map((m, idx) => {
+        const el = cardEls[idx];
+        el.style.width = `${cardW}px`;
+        el.style.height = `${cardH}px`;
+
+        const target = targets[idx] || { x: cx - cardW * 0.5, y: cy - cardH * 0.5, rot: 0 };
+        const goldenAng = idx * 2.39996;
+        const radiusFrac = 0.16 + ((idx * 29) % 100) / 285;
+        const spreadX = Math.max(110, width * 0.46);
+        const spreadY = Math.max(140, availH * 0.48);
+        const rawSX = cx + Math.cos(goldenAng) * spreadX * radiusFrac * 2.1 - cardW * 0.5;
+        const rawSY = cy + Math.sin(goldenAng) * spreadY * radiusFrac * 2.1 - cardH * 0.5;
+        const startX = Math.max(12, Math.min(width - cardW - 12, rawSX));
+        const startY = Math.max(safeTop - 8, Math.min(height - safeBot - cardH + 20, rawSY));
+        const depth = (idx % 4) / 3; // 0..1
+        const startScale = 0.84 + depth * 0.28;
+        const startRot = ((((idx * 53 + 7) % 100) / 100) - 0.5) * 22;
 
         return {
           idx,
-          ...m,
+          el,
+          cardW,
+          cardH,
           startX,
           startY,
+          startRot,
+          startScale,
+          startOpacity: 0.78 + depth * 0.17,
+          driftAmp: 5 + (idx % 5),
+          driftSpeed: 0.28 + (idx % 5) * 0.045,
+          driftPhase: idx * 0.83,
           targetX: target.x,
           targetY: target.y,
-          x: startX,
-          y: startY,
-          fadeAlpha: 0,
-          spinOffset: Math.random() * Math.PI * 2,
-          spinSpeed: (idx % 2 === 0 ? 1 : -1) * (0.22 + (idx % 5) * 0.06),
-          pulsePhase: Math.random() * Math.PI * 2
+          targetRot: target.rot
         };
       });
 
-      buildCurtainFlowers();
+      buildDust();
     };
 
-    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-
-    const resetCameraOverview = () => {
-      activeDivKey = 'all';
-      targetCam = { x: 0, y: 0, scale: 1 };
-      if (divBadge) divBadge.textContent = `${nodes.length} PENGGERAK | 8 DIVISI`;
+    const setCardTransform = (item, x, y, rot, scale) => {
+      item.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
     };
 
-    const zoomToNode = (node) => {
-      if (!node) return;
-      const scale = 2.05;
-      targetCam = {
-        x: width * 0.5 - node.targetX * scale,
-        y: height * 0.42 - node.targetY * scale,
-        scale
-      };
+    const applyWorldTransform = (x, y, scale) => {
+      monoWorld.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
     };
 
-    onMemberChangeCallback = (idx) => {
+    const resetWorldOverview = () => {
+      focusedIdx = -1;
+      monoWorld.classList.remove('has-focus');
+      cardEls.forEach((el) => el.classList.remove('is-focused'));
+      applyWorldTransform(0, 0, 1);
+      if (divBadge) {
+        divBadge.textContent = `${visitedSet.size} / ${constellationMembers.length} BERWARNA`;
+      }
+    };
+
+    const focusCard = (idx) => {
+      const item = cardLayouts[idx];
+      const member = constellationMembers[idx];
+      if (!item || !member) return;
+
+      focusedIdx = idx;
       visitedSet.add(idx);
-      const node = nodes[idx];
-      if (node) {
-        activeDivKey = node.divKey;
-        if (divBadge) divBadge.textContent = node.divLabel.toUpperCase();
-        ripples.push({ x: node.x, y: node.y, r: 6, alpha: 0.85, gold: node.isGold });
-        zoomToNode(node);
+      monoWorld.classList.add('has-focus');
+      cardEls.forEach((el, i) => {
+        el.classList.toggle('is-focused', i === idx);
+      });
+      item.el.classList.add('is-colored');
+
+      const centerX = item.targetX + item.cardW * 0.5;
+      const centerY = item.targetY + item.cardH * 0.5;
+      const scale = 2.05;
+      applyWorldTransform(width * 0.5 - centerX * scale, height * 0.43 - centerY * scale, scale);
+
+      if (divBadge) {
+        divBadge.textContent = member.divLabel.toUpperCase();
       }
       if (act >= 3) {
         if (visitedSet.size === 1) {
-          if (hintEl) hintEl.textContent = 'Ketuk 1 kelopak lagi untuk membuka penutupan';
+          if (hintEl) hintEl.textContent = 'Ketuk 1 lembar lagi untuk membuka penutupan';
         } else if (visitedSet.size >= 2) {
           if (toClosingBtn) toClosingBtn.hidden = false;
-          if (hintEl) hintEl.textContent = 'Ketuk kelopak lain, atau lanjut ke penutupan';
+          if (hintEl) hintEl.textContent = 'Ketuk foto lain, atau lanjut ke penutupan';
         }
       }
     };
 
-    const drawFloralNode = (n, t, alpha, size) => {
-      if (alpha <= 0.02) return;
-      const isWarm = n.isGold || visitedSet.has(n.idx);
-      const img = isWarm ? flowerOrange : flowerBlue;
-
-      const haloR = size * 0.92;
-      const g = ctx.createRadialGradient(n.x, n.y, 1, n.x, n.y, haloR);
-      if (isWarm) {
-        g.addColorStop(0, `rgba(255, 198, 92, ${(alpha * 0.36).toFixed(3)})`);
-        g.addColorStop(1, 'rgba(244, 159, 42, 0)');
-      } else {
-        g.addColorStop(0, `rgba(138, 200, 255, ${(alpha * 0.30).toFixed(3)})`);
-        g.addColorStop(1, 'rgba(106, 169, 233, 0)');
+    onMemberChangeCallback = (idx) => {
+      if (act >= 3) {
+        focusCard(idx);
       }
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, haloR, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.save();
-      ctx.translate(n.x, n.y);
-      ctx.rotate(n.spinOffset + t * n.spinSpeed);
-      ctx.globalAlpha = alpha;
-      if (img && img.complete && img.naturalWidth > 0) {
-        ctx.drawImage(img, -size * 0.5, -size * 0.5, size, size);
-      } else {
-        ctx.fillStyle = isWarm ? '#f49f2a' : '#6aa9e9';
-        ctx.beginPath();
-        ctx.arc(0, 0, size * 0.32, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
     };
 
-    const drawCurtain = (t) => {
-      if (curtainAlpha <= 0.01) return;
-      const partDist = height * 0.44 * easeOutCubic(curtainPart);
-      const fade = curtainAlpha * (1 - curtainPart * 0.92);
-      if (fade <= 0.01) return;
+    const focusAndOpenMember = (idx) => {
+      if (act !== 3) return;
+      if (dialogOpenTimer) {
+        clearTimeout(dialogOpenTimer);
+        dialogOpenTimer = null;
+      }
+      focusCard(idx);
+      SOUND.playSoftClick();
+      const openDelay = (noteDlg && noteDlg.open) ? 0 : 280;
+      dialogOpenTimer = setTimeout(() => {
+        dialogOpenTimer = null;
+        if (state.currentPhase !== 'phaseClosing') return;
+        openMemberNoteByIndex(idx);
+      }, openDelay);
+    };
 
-      curtainFlowers.forEach((f) => {
-        const img = f.isBlur
-          ? (f.isOrange ? flowerOrangeBlur : flowerBlueBlur)
-          : (f.isOrange ? flowerOrange : flowerBlue);
-        const fallback = f.isOrange ? flowerOrange : flowerBlue;
-        const src = (img && img.complete && img.naturalWidth > 0) ? img : fallback;
-        if (!src || !src.complete || src.naturalWidth === 0) return;
-
-        let dy = 0;
-        if (f.zone === 'top' || f.zone === 'mid-up') dy = -partDist * f.driftY;
-        else dy = partDist * f.driftY;
-
-        ctx.save();
-        ctx.translate(f.x, f.y + dy);
-        ctx.rotate(f.rot + t * f.spin);
-        ctx.globalAlpha = fade * (f.isBlur ? 0.72 : 0.95);
-        ctx.drawImage(src, -f.size * 0.5, -f.size * 0.5, f.size, f.size);
-        ctx.restore();
+    cardEls.forEach((btn, idx) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (act === 1) {
+          startAct2(runToken);
+          return;
+        }
+        if (act !== 3) return;
+        focusAndOpenMember(idx);
       });
-    };
+    });
 
-    const renderFrame = (now) => {
+    const renderLoop = (now) => {
       if (state.currentPhase !== 'phaseClosing' || !phaseEl.classList.contains('is-passage-locked')) {
         rafId = 0;
         return;
@@ -1642,143 +1585,43 @@
       lastTs = now;
       const t = now * 0.001;
 
-      camera.x += (targetCam.x - camera.x) * Math.min(1, dt * 6.5);
-      camera.y += (targetCam.y - camera.y) * Math.min(1, dt * 6.5);
-      camera.scale += (targetCam.scale - camera.scale) * Math.min(1, dt * 6.5);
-
-      ctx.clearRect(0, 0, width, height);
-
-      // Smooth canvas sky bloom: #050a14 midnight -> full Muharrik navy radial glow
-      ctx.fillStyle = '#050a14';
-      ctx.fillRect(0, 0, width, height);
-      if (skyBloom > 0.005) {
-        const bgGrad = ctx.createRadialGradient(
-          width * 0.5,
-          height * 0.46,
-          0,
-          width * 0.5,
-          height * 0.46,
-          Math.max(width, height) * 0.78
-        );
-        bgGrad.addColorStop(0, `rgba(19, 44, 86, ${(skyBloom * 0.96).toFixed(3)})`);
-        bgGrad.addColorStop(0.54, `rgba(9, 23, 49, ${(skyBloom * 0.92).toFixed(3)})`);
-        bgGrad.addColorStop(1, `rgba(5, 10, 20, ${skyBloom.toFixed(3)})`);
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, width, height);
-      }
-
-      ctx.save();
-      ctx.translate(camera.x, camera.y);
-      ctx.scale(camera.scale, camera.scale);
-
-      nodes.forEach((n) => {
-        if (act === 1) {
-          n.x = n.startX + Math.sin(t * 0.5 + n.pulsePhase) * 6;
-          n.y = n.startY + Math.cos(t * 0.42 + n.pulsePhase) * 6;
-        } else if (act >= 2) {
-          const delayFrac = (n.idx / Math.max(1, nodes.length)) * 0.3;
-          const localP = Math.max(0, Math.min(1, (flyProgress - delayFrac) / (1 - delayFrac)));
-          const eased = easeInOutCubic(localP);
-          const swirl = Math.sin(eased * Math.PI) * 18 * (n.idx % 2 === 0 ? 1 : -1);
-          n.x = n.startX + (n.targetX - n.startX) * eased + swirl * Math.cos(t);
-          n.y = n.startY + (n.targetY - n.startY) * eased + swirl * Math.sin(t);
-        }
-      });
-
-      // Draw iconic 4-petal Muharrik guide silhouette, crisp central emblem & title
-      if (emblemAlpha > 0.01) {
-        const { x: cx, y: cy, radius: r } = emblemCenter;
-        const dimFactor = activeDivKey === 'all' ? 1 : 0.48;
-
-        // Soft warm golden glow behind center emblem
-        const glowR = r * 0.72;
-        const eg = ctx.createRadialGradient(cx, cy, r * 0.06, cx, cy, glowR);
-        eg.addColorStop(0, `rgba(255, 208, 120, ${(emblemAlpha * 0.24 * dimFactor).toFixed(3)})`);
-        eg.addColorStop(0.5, `rgba(106, 169, 233, ${(emblemAlpha * 0.09 * dimFactor).toFixed(3)})`);
-        eg.addColorStop(1, 'rgba(10, 22, 46, 0)');
-        ctx.fillStyle = eg;
-        ctx.beginPath();
-        ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 4 delicate translucent curved petal guide arcs outlining the 4-petal silhouette
-        const lobeAngles = [-Math.PI * 0.75, -Math.PI * 0.25, Math.PI * 0.25, Math.PI * 0.75];
-        ctx.lineWidth = 1.1 / Math.max(1, camera.scale * 0.7);
-        lobeAngles.forEach((lAng, lIdx) => {
-          ctx.strokeStyle = lIdx % 2 === 0
-            ? `rgba(255, 214, 134, ${(emblemAlpha * 0.18 * dimFactor).toFixed(3)})`
-            : `rgba(154, 206, 255, ${(emblemAlpha * 0.18 * dimFactor).toFixed(3)})`;
+      // Ultra-subtle warm film dust on dark monochrome backdrop
+      if (ctx) {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < dust.length; i++) {
+          const d = dust[i];
+          d.x += d.vx * (dt * 60);
+          d.y += d.vy * (dt * 60);
+          if (d.y < -8) { d.y = height + 8; d.x = Math.random() * width; }
+          if (d.x < -8) d.x = width + 8;
+          if (d.x > width + 8) d.x = -8;
           ctx.beginPath();
-          for (let s = 0; s <= 28; s++) {
-            const pt = petalPoint(cx, cy, r, lAng, s / 28);
-            if (s === 0) ctx.moveTo(pt.x, pt.y);
-            else ctx.lineTo(pt.x, pt.y);
-          }
-          ctx.stroke();
-        });
-
-        // Crisp central Muharrik emblem with gentle breathing
-        if (muharrikEmblem.complete && muharrikEmblem.naturalWidth > 0) {
-          const embSize = r * 0.56 * (1 + 0.018 * Math.sin(t * 1.1));
-          ctx.save();
-          ctx.globalAlpha = emblemAlpha * 0.92 * dimFactor;
-          ctx.drawImage(muharrikEmblem, cx - embSize * 0.5, cy - embSize * 0.5, embSize, embSize);
-          ctx.restore();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = d.warm
+            ? `rgba(235, 206, 152, ${d.alpha.toFixed(3)})`
+            : `rgba(232, 228, 220, ${(d.alpha * 0.85).toFixed(3)})`;
+          ctx.fill();
         }
-
-        // Crisp emblem title beneath the 4-petal wreath
-        ctx.save();
-        ctx.textAlign = 'center';
-        ctx.font = `700 ${Math.round(11 / Math.pow(camera.scale, 0.22))}px "Plus Jakarta Sans", sans-serif`;
-        ctx.fillStyle = `rgba(255, 212, 128, ${(emblemAlpha * 0.94 * dimFactor).toFixed(3)})`;
-        ctx.fillText('K A B I N E T   M U H A R R I K', cx, cy + r * 1.16);
-        ctx.font = `600 ${Math.round(9 / Math.pow(camera.scale, 0.22))}px "Plus Jakarta Sans", sans-serif`;
-        ctx.fillStyle = `rgba(202, 226, 255, ${(emblemAlpha * 0.78 * dimFactor).toFixed(3)})`;
-        ctx.fillText('L D K   I M I P   2 0 2 6', cx, cy + r * 1.16 + 15);
-        ctx.restore();
       }
 
-      // Draw tap ripples
-      for (let i = ripples.length - 1; i >= 0; i--) {
-        const rp = ripples[i];
-        rp.r += dt * 78;
-        rp.alpha -= dt * 1.15;
-        if (rp.alpha <= 0) {
-          ripples.splice(i, 1);
-          continue;
+      // Gentle breathing drift only during Act 1 (scattered monochrome)
+      if (act === 1 && !prefersReducedMotion) {
+        for (let i = 0; i < cardLayouts.length; i++) {
+          const item = cardLayouts[i];
+          const dx = Math.sin(t * item.driftSpeed + item.driftPhase) * item.driftAmp;
+          const dy = Math.cos(t * item.driftSpeed * 0.82 + item.driftPhase) * item.driftAmp * 0.85;
+          const dr = Math.sin(t * item.driftSpeed * 0.55 + item.driftPhase) * 1.4;
+          setCardTransform(item, item.startX + dx, item.startY + dy, item.startRot + dr, item.startScale);
         }
-        ctx.strokeStyle = rp.gold
-          ? `rgba(255, 214, 134, ${rp.alpha.toFixed(3)})`
-          : `rgba(164, 212, 255, ${rp.alpha.toFixed(3)})`;
-        ctx.lineWidth = 1.5 / Math.max(1, camera.scale * 0.7);
-        ctx.beginPath();
-        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-        ctx.stroke();
       }
 
-      // Draw all 44 rotating official Muharrik floral nodes
-      nodes.forEach((n) => {
-        if (n.fadeAlpha <= 0.01) return;
-        const focused = activeDivKey === 'all' || activeDivKey === n.divKey;
-        const breath = 0.9 + 0.1 * Math.sin(t * 1.8 + n.pulsePhase);
-        const baseSz = n.isGold ? 28 : 22;
-        const sz = baseSz * (focused ? 1.05 : 0.76) * breath;
-        const alpha = n.fadeAlpha * (focused ? 0.96 : 0.24);
-        drawFloralNode(n, t, alpha, sz);
-      });
-
-      ctx.restore();
-
-      // Opening "hamparan bunga Muharrik" carpet drawn in screen space (zero cost once parted)
-      drawCurtain(t);
-
-      rafId = requestAnimationFrame(renderFrame);
+      rafId = requestAnimationFrame(renderLoop);
     };
 
     const startLoop = () => {
       if (rafId) return;
       lastTs = performance.now();
-      rafId = requestAnimationFrame(renderFrame);
+      rafId = requestAnimationFrame(renderLoop);
     };
 
     const stopLoop = () => {
@@ -1789,135 +1632,114 @@
     };
 
     const startAct2 = async (token) => {
+      if (act !== 1) return;
       act = 2;
-      if (hintEl) hintEl.textContent = 'Menyatukan 44 penggerak menjadi satu barisan...';
+      if (hintEl) hintEl.textContent = 'Menyatukan 44 lembar ke satu bingkai...';
       SOUND.playSparkle();
-      typeQuote('Lalu satu niat menggerakkan kita menjadi satu barisan.', token, 32);
+      typeQuote('Hingga satu niat mempertemukan kita di bingkai yang sama.', token, 40);
 
-      const flyStart = performance.now();
-      const flyDur = prefersReducedMotion ? 100 : 1950;
-      await new Promise((resolve) => {
-        const step = (now) => {
-          if (token !== runToken) { resolve(); return; }
-          flyProgress = Math.min(1, (now - flyStart) / flyDur);
-          if (flyProgress < 1) requestAnimationFrame(step);
-          else resolve();
-        };
-        requestAnimationFrame(step);
+      cardLayouts.forEach((item) => {
+        item.el.classList.add('is-gathering');
+        item.el.style.opacity = '0.94';
+        setCardTransform(item, item.targetX, item.targetY, item.targetRot, 1);
       });
+
+      await delay(prefersReducedMotion ? 120 : 2950);
       if (token !== runToken) return;
 
-      const embStart = performance.now();
-      const embDur = prefersReducedMotion ? 100 : 1000;
-      await new Promise((resolve) => {
-        const step = (now) => {
-          if (token !== runToken) { resolve(); return; }
-          emblemAlpha = Math.min(1, (now - embStart) / embDur);
-          if (emblemAlpha < 1) requestAnimationFrame(step);
-          else resolve();
-        };
-        requestAnimationFrame(step);
+      cardLayouts.forEach((item) => {
+        item.el.classList.remove('is-gathering');
+        item.el.classList.add('is-ready');
       });
+      if (monoTitle) monoTitle.classList.add('is-visible');
+
+      await delay(prefersReducedMotion ? 100 : 700);
       if (token !== runToken) return;
 
       act = 3;
       if (storyOverlay) storyOverlay.classList.add('is-hidden');
-      if (hintEl) hintEl.textContent = 'Ketuk kelopak bunga untuk membaca pesan & foto';
+      if (divBadge) divBadge.textContent = `0 / ${constellationMembers.length} BERWARNA`;
+      if (hintEl) hintEl.textContent = 'Ketuk foto mana saja untuk melihat warna & pesannya';
     };
-
-    const animateValue = (durationMs, token, onUpdate) => new Promise((resolve) => {
-      if (prefersReducedMotion || durationMs <= 0) {
-        onUpdate(1);
-        resolve();
-        return;
-      }
-      const start = performance.now();
-      const step = (now) => {
-        if (token !== runToken) { resolve(); return; }
-        const p = Math.min(1, (now - start) / durationMs);
-        onUpdate(p);
-        if (p < 1) requestAnimationFrame(step);
-        else resolve();
-      };
-      requestAnimationFrame(step);
-    });
 
     const runSequence = async () => {
       const token = ++runToken;
+      if (dialogOpenTimer) {
+        clearTimeout(dialogOpenTimer);
+        dialogOpenTimer = null;
+      }
       act = 0;
-      flyProgress = 0;
-      emblemAlpha = 0;
-      skyBloom = 0;
-      curtainAlpha = 0;
-      curtainPart = 0;
       visitedSet.clear();
-      ripples = [];
-      activeDivKey = 'all';
-      camera = { x: 0, y: 0, scale: 1 };
-      targetCam = { x: 0, y: 0, scale: 1 };
-      layoutNodes();
+      focusedIdx = -1;
+      monoWorld.classList.remove('has-focus');
+      applyWorldTransform(0, 0, 1);
+      if (monoTitle) monoTitle.classList.remove('is-visible');
+      cardEls.forEach((el) => {
+        el.classList.remove('is-colored', 'is-focused', 'is-ready', 'is-gathering');
+        el.style.opacity = '0';
+      });
+
+      layoutCards();
+      cardLayouts.forEach((item) => {
+        setCardTransform(item, item.startX, item.startY, item.startRot, item.startScale);
+      });
       startLoop();
 
       if (toClosingBtn) toClosingBtn.hidden = true;
       if (storyOverlay) storyOverlay.classList.add('is-hidden');
       if (preludeEl) preludeEl.classList.remove('is-hidden');
+      if (divBadge) divBadge.textContent = '44 LEMBAR MONOKROM';
       if (hintEl) hintEl.textContent = '';
+
+      await delay(prefersReducedMotion ? 100 : 700);
+      if (token !== runToken) return;
 
       const preludeLines = [
         'Satu tahun berlalu lebih cepat dari yang kita kira.',
-        'Dan ini semua penggerak di balik setiap langkahnya.'
+        'Dan inilah wajah-wajah yang memberi warna di setiap langkahnya.'
       ];
       if (preludeText) {
         for (let i = 0; i < preludeLines.length; i++) {
           if (token !== runToken) return;
           preludeText.textContent = preludeLines[i];
           preludeText.classList.add('is-visible');
-          await delay(prefersReducedMotion ? 400 : 1950);
+          await delay(prefersReducedMotion ? 300 : 2600);
           if (token !== runToken) return;
           preludeText.classList.remove('is-visible');
-          await delay(prefersReducedMotion ? 100 : 480);
+          await delay(prefersReducedMotion ? 100 : 900);
+          if (i < preludeLines.length - 1) {
+            await delay(prefersReducedMotion ? 80 : 600);
+          }
         }
       }
       if (preludeEl) preludeEl.classList.add('is-hidden');
-
-      // Phase A: "Hamparan bunga Muharrik" blooms in while deep navy sky wakes up
-      await animateValue(650, token, (p) => {
-        curtainAlpha = easeOutCubic(p);
-        skyBloom = 0.55 * easeInOutCubic(p);
-      });
+      await delay(prefersReducedMotion ? 100 : 650);
       if (token !== runToken) return;
 
-      // Start scattering Act 1 nodes behind the parting floral carpet
       act = 1;
-      nodes.forEach((n, idx) => {
+      cardLayouts.forEach((item, idx) => {
         setTimeout(() => {
           if (token !== runToken) return;
-          const fadeStart = performance.now();
-          const fade = (now) => {
-            if (token !== runToken) return;
-            n.fadeAlpha = Math.min(1, (now - fadeStart) / 620);
-            if (n.fadeAlpha < 1) requestAnimationFrame(fade);
-          };
-          requestAnimationFrame(fade);
-        }, prefersReducedMotion ? 0 : idx * 32);
+          item.el.style.opacity = item.startOpacity.toFixed(2);
+        }, prefersReducedMotion ? 0 : idx * 65);
       });
 
-      // Phase B: Top & bottom floral carpet glides apart, revealing the 44 Muharrik petals
-      await animateValue(1150, token, (p) => {
-        curtainPart = p;
-        skyBloom = 0.55 + 0.45 * easeOutCubic(p);
-      });
+      await typeQuote('Awalnya, kita hanyalah 45 lembar cerita yang berjalan sendiri-sendiri.', token, 42);
       if (token !== runToken) return;
-      curtainAlpha = 0;
-      skyBloom = 1;
-
-      if (hintEl) hintEl.textContent = 'Ketuk layar untuk menyatukan langkah';
-      typeQuote('Awalnya, kita hanyalah 45 langkah yang berjalan sendiri-sendiri.', token, 34);
+      await delay(prefersReducedMotion ? 100 : 800);
+      if (token !== runToken) return;
+      if (act === 1 && hintEl) {
+        hintEl.textContent = 'Ketuk layar untuk menyatukan cerita';
+      }
     };
 
     const goToClosingScroll = () => {
       runToken += 1;
       stopLoop();
+      if (dialogOpenTimer) {
+        clearTimeout(dialogOpenTimer);
+        dialogOpenTimer = null;
+      }
       state.passageCompleted = true;
       stage.classList.add('is-exiting');
       SOUND.playSoftClick();
@@ -1928,35 +1750,12 @@
         applySkyForProgress(1);
         window.scrollTo({ top: 0, behavior: 'instant' });
         ensureClosingScrollBuilt();
-      }, prefersReducedMotion ? 0 : 420);
+      }, prefersReducedMotion ? 0 : 850);
     };
 
-    canvas.addEventListener('click', (e) => {
-      if (act === 1) {
+    stage.addEventListener('click', (e) => {
+      if (act === 1 && !e.target.closest('button')) {
         startAct2(runToken);
-        return;
-      }
-      if (act !== 3) return;
-      const rect = canvas.getBoundingClientRect();
-      const sx = e.clientX - rect.left;
-      const sy = e.clientY - rect.top;
-      const wx = (sx - camera.x) / camera.scale;
-      const wy = (sy - camera.y) / camera.scale;
-
-      let best = null;
-      let bestDist = 28 / Math.max(1, camera.scale * 0.55);
-      nodes.forEach((n) => {
-        const d = Math.hypot(n.x - wx, n.y - wy);
-        if (d < bestDist) {
-          bestDist = d;
-          best = n;
-        }
-      });
-
-      if (best) {
-        openMemberNoteByIndex(best.idx);
-      } else {
-        ripples.push({ x: wx, y: wy, r: 4, alpha: 0.4, gold: false });
       }
     });
 
@@ -1965,7 +1764,7 @@
       notePrev && notePrev.setAttribute('aria-label', 'Penggerak sebelumnya');
       noteNext && noteNext.setAttribute('aria-label', 'Penggerak selanjutnya');
       noteDlg.addEventListener('close', () => {
-        resetCameraOverview();
+        resetWorldOverview();
       });
     }
     if (notePrev) {
@@ -1982,14 +1781,17 @@
       if (!phaseEl.classList.contains('is-passage-locked')) return;
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
-        const prevAct = act;
-        const prevFly = flyProgress;
-        const prevEmb = emblemAlpha;
-        layoutNodes();
-        act = prevAct;
-        flyProgress = prevFly;
-        emblemAlpha = prevEmb;
-        if (prevAct >= 1) nodes.forEach((n) => { n.fadeAlpha = 1; });
+        layoutCards();
+        cardLayouts.forEach((item) => {
+          if (act >= 2) {
+            setCardTransform(item, item.targetX, item.targetY, item.targetRot, 1);
+          } else {
+            setCardTransform(item, item.startX, item.startY, item.startRot, item.startScale);
+          }
+        });
+        if (focusedIdx >= 0 && noteDlg && noteDlg.open) {
+          focusCard(focusedIdx);
+        }
       }, 160);
     });
 
