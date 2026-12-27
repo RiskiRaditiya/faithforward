@@ -1186,26 +1186,5 @@ window.IMIP_DATA = {
 
   commentsApiUrl: 'https://script.google.com/macros/s/AKfycbw_6ibE92ZmmN-XjgRNYfN5miCOLhBaBqJx_dV80oBOQBDeZS1YZ7CjUeh6OpJCmH5EJg/exec',
 
-  initialComments: [
-    {
-      name: 'Talitha Ranti',
-      text: 'Makasih banyak yaa semua pengurus Muharrik 2026. Kalian bukan cuma tim kerja, tapi rumah yang selalu bikin kangen.',
-      likes: 8
-    },
-    {
-      name: 'Hafiz Alfariz',
-      text: 'Jazakumullahu khairan katsiran untuk seluruh pengorbanan waktu, pikiran, dan hati selama satu periode ini. Semoga Allah balas dengan keberkahan terbaik.',
-      likes: 11
-    },
-    {
-      name: 'Anonim',
-      text: 'Ribuan foto di folder dokum jadi saksi kalau kita pernah sekompak dan sehangat ini. Tetap jaga ukhuwah ini ya teman-teman!',
-      likes: 6
-    },
-    {
-      name: 'Nurul Kamilah',
-      text: 'Terharu banget liat kilas balik dari Raker sampai Mabit. Sukses terus di langkah selanjutnya keluarga Muharrik!',
-      likes: 7
-    }
-  ]
+  initialComments: []
 };

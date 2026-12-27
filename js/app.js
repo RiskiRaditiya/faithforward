@@ -20,7 +20,7 @@
     document.body.classList.add('is-lite-device');
   }
 
-  const STORAGE_KEY = 'imip_muharrik_comments_v2';
+  const STORAGE_KEY = 'imip_muharrik_comments_v3';
   const BUBBLE_LIKES_KEY = 'imip_muharrik_bubble_likes_v1';
   const STORY_DURATION_MS = 15000;
 
@@ -3027,7 +3027,7 @@
     }
 
     const interludes = [
-      { src: 'assets/dokum/raker-1.webp', cap: 'Berawal dari satu ruangan penuh mimpi.', orn: 'assets/brand/element-2.webp', tilt: '-1.8deg' },
+      { src: 'assets/dokum/raker-2.webp', cap: 'Berawal dari satu ruangan penuh mimpi.', orn: 'assets/brand/element-2.webp', tilt: '-1.8deg' },
       { src: 'assets/dokum/dauroh-1.webp', cap: 'Lelah yang akhirnya meluruhkan rasa canggung.', orn: 'assets/brand/element-3.webp', tilt: '1.6deg' },
       { src: 'assets/dokum/open-house-1.webp', cap: 'Pintu yang selalu terbuka bagi yang ingin pulang.', orn: 'assets/brand/element-2.webp', tilt: '-1.4deg' },
       { src: 'assets/dokum/rihlah-1.webp', cap: 'Menepi sebentar, tertawa tanpa beban.', orn: 'assets/brand/element-3.webp', tilt: '1.8deg' },
@@ -3217,26 +3217,10 @@
         }))
         .filter((c) => c.text.length > 0);
 
-      const seen = new Set(normalized.map((c) => `${c.name}::${c.text}`));
-      const seeds = Array.isArray(DATA.initialComments) ? DATA.initialComments : [];
-      const merged = normalized.slice();
-      seeds.forEach((s) => {
-        const key = `${s.name || 'Anonim'}::${s.text}`;
-        if (!seen.has(key)) {
-          seen.add(key);
-          merged.push({
-            id: '',
-            name: s.name || 'Anonim',
-            text: s.text,
-            likes: typeof s.likes === 'number' ? s.likes : 1
-          });
-        }
-      });
-
-      const sig = JSON.stringify(merged);
+      const sig = JSON.stringify(normalized);
       if (forceRender || sig !== lastCommentsSig) {
         lastCommentsSig = sig;
-        remoteComments = merged;
+        remoteComments = normalized;
         renderComments();
       }
     } catch (_) {
@@ -3269,6 +3253,14 @@
     if (!listEl) return;
     const comments = Array.isArray(remoteComments) ? remoteComments : loadComments();
     listEl.innerHTML = '';
+
+    if (comments.length === 0) {
+      const emptyEl = document.createElement('p');
+      emptyEl.className = 'bubble-empty';
+      emptyEl.textContent = 'Belum ada pesan tertulis. Jadilah yang pertama meninggalkan jejak.';
+      listEl.appendChild(emptyEl);
+      return;
+    }
 
     comments.forEach((c, idx) => {
       const bubbleKey = `${c.name || 'Anonim'}::${c.text}`;

@@ -5321,6 +5321,13 @@ dialog.muharrik-dialog::backdrop {
   gap: 14px;
 }
 
+.bubble-empty {
+  text-align: center;
+  font-size: 0.84rem;
+  color: rgba(220, 212, 200, 0.65);
+  padding: 18px 12px;
+}
+
 .bubble-item {
   position: relative;
   max-width: 88%;
