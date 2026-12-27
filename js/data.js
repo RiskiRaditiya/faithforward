@@ -7,7 +7,7 @@ window.IMIP_DATA = {
   openingQuotes: [
     'Satu tahun tidak pernah terasa panjang...',
     'saat langkahnya diisi oleh orang-orang yang tulus bertahan.',
-    'Ini bukan sekadar rekap proker, ini cerita kita bersama.'
+    'Ini bukan sekadar catatan satu tahun, ini cerita tentang kita.'
   ],
 
   letter: {

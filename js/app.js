@@ -1222,408 +1222,705 @@
     });
   }
 
-  let montagePrewarmed = false;
-  const montageBlobCache = new Map();
-  const montageDecodedSet = new Set();
+  const CONSTELLATION_DIVISIONS = [
+    { key: 'pimpinan', label: 'Pimpinan', ids: ['ketum', 'koor-akhwat', 'sekjen'], cx: 0.50, cy: 0.30, isGold: true },
+    { key: 'kesekretariatan', label: 'Sekretariat', ids: ['kesekretariatan'], cx: 0.22, cy: 0.24, isGold: false },
+    { key: 'bendahara', label: 'Bendahara', ids: ['bendahara'], cx: 0.78, cy: 0.24, isGold: false },
+    { key: 'kaderisasi', label: 'Kaderisasi', ids: ['kaderisasi'], cx: 0.23, cy: 0.48, isGold: false },
+    { key: 'syiar', label: 'Syiar', ids: ['syiar'], cx: 0.77, cy: 0.48, isGold: false },
+    { key: 'humed', label: 'Humed', ids: ['humed'], cx: 0.50, cy: 0.54, isGold: false },
+    { key: 'sosmas', label: 'Sosmas', ids: ['sosmas'], cx: 0.26, cy: 0.71, isGold: false },
+    { key: 'uus', label: 'UUS', ids: ['uus'], cx: 0.74, cy: 0.71, isGold: false }
+  ];
 
-  function prewarmSingleMontageImg(url, timeoutMs = 6000) {
-    if (!url || montageDecodedSet.has(url)) return Promise.resolve();
-    return new Promise((resolve) => {
-      let settled = false;
-      const done = () => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        montageDecodedSet.add(url);
-        resolve();
-      };
-      const timer = setTimeout(done, timeoutMs);
-      const img = new Image();
-      img.onload = () => {
-        if (typeof img.decode === 'function') {
-          img.decode().catch(() => {}).finally(done);
-        } else {
-          done();
-        }
-      };
-      img.onerror = done;
-      img.src = url;
+  function getAllCabinetStars() {
+    if (!DATA || !Array.isArray(DATA.cabinetPosts)) return [];
+    const stars = [];
+    const posts = DATA.cabinetPosts.filter((p) => p && p.type !== 'info');
+    CONSTELLATION_DIVISIONS.forEach((div) => {
+      const members = [];
+      posts.forEach((post) => {
+        if (!div.ids.includes(post.id)) return;
+        (post.slides || []).forEach((sl) => {
+          (sl.members || []).forEach((m) => {
+            members.push({
+              name: m.name || '',
+              role: m.role || post.title,
+              message: m.message || 'Terima kasih telah berjuang bersama Kabinet Muharrik 2026.',
+              divKey: div.key,
+              divLabel: div.key === 'pimpinan' ? 'Pimpinan Utama' : post.title,
+              photo: sl.img || post.cover || '',
+              focusX: typeof m.x === 'number' ? m.x : 50,
+              focusY: typeof m.y === 'number' ? m.y : 30,
+              isGold: div.isGold || /ketua|koordinator|kepala/i.test(String(m.role || ''))
+            });
+          });
+        });
+      });
+      members.forEach((m, localIdx) => {
+        stars.push({ ...m, localIdx, divTotal: members.length, divCx: div.cx, divCy: div.cy });
+      });
     });
+    return stars;
+  }
+
+  let constellationMembers = [];
+  let activeMemberIdx = 0;
+  let onMemberChangeCallback = () => {};
+
+  function openMemberNoteByIndex(idx) {
+    const dlg = document.getElementById('memberNoteDialog');
+    if (!dlg || constellationMembers.length === 0) return;
+    const safeIdx = ((idx % constellationMembers.length) + constellationMembers.length) % constellationMembers.length;
+    activeMemberIdx = safeIdx;
+    const m = constellationMembers[safeIdx];
+    const starIdxEl = document.getElementById('memberNoteStarIdx');
+    const divEl = document.getElementById('memberNoteDiv');
+    const nameEl = document.getElementById('memberNoteName');
+    const roleEl = document.getElementById('memberNoteRole');
+    const bodyEl = document.getElementById('memberNoteBody');
+    const photoEl = document.getElementById('memberNotePhoto');
+
+    if (starIdxEl) starIdxEl.textContent = `BINTANG ${String(safeIdx + 1).padStart(2, '0')} / ${constellationMembers.length}`;
+    if (divEl) divEl.textContent = m.divLabel;
+    if (nameEl) nameEl.textContent = m.name;
+    if (roleEl) roleEl.textContent = m.role;
+    if (bodyEl) bodyEl.textContent = `“${m.message}”`;
+    if (photoEl && m.photo) {
+      photoEl.src = m.photo;
+      photoEl.alt = m.name;
+      photoEl.style.objectPosition = `${m.focusX}% ${m.focusY}%`;
+    }
+    onMemberChangeCallback(safeIdx);
+    SOUND.playSparkle();
+    if (!dlg.open) dlg.showModal();
   }
 
   function prewarmMontageAssets() {
-    if (montagePrewarmed || !DATA || !Array.isArray(DATA.montageMoments)) return;
-    montagePrewarmed = true;
     prewarmClosingSkies();
-
-    const imgUrls = [];
-    const seenImg = new Set();
-    const vidUrls = [];
-    const seenVid = new Set();
-
-    DATA.montageMoments.forEach((m) => {
-      if (!m) return;
-      if (m.kind === 'video' && m.src && !seenVid.has(m.src)) {
-        seenVid.add(m.src);
-        vidUrls.push(m.src);
-      } else if (m.kind === 'split' && Array.isArray(m.srcs)) {
-        m.srcs.forEach((u) => { if (u && !seenImg.has(u)) { seenImg.add(u); imgUrls.push(u); } });
-      } else if (m.src && !seenImg.has(m.src)) {
-        seenImg.add(m.src);
-        imgUrls.push(m.src);
-      }
-    });
-
-    // Fetch all 3 tiny muted video clips into Blob URLs immediately (232 KB total -> 0ms playback stall)
-    vidUrls.forEach((src) => {
-      if (montageBlobCache.has(src)) return;
-      fetch(src)
-        .then((res) => (res.ok ? res.blob() : null))
-        .then((blob) => {
-          if (blob) montageBlobCache.set(src, URL.createObjectURL(blob));
-        })
-        .catch(() => {});
-    });
-
-    let cursor = 0;
-    const worker = async () => {
-      while (cursor < imgUrls.length) {
-        const u = imgUrls[cursor++];
-        await prewarmSingleMontageImg(u, 6000);
-        await delay(40);
-      }
-    };
-    worker();
-    worker();
-    worker();
+    const skyBg = document.getElementById('constellationSkyBg');
+    if (skyBg) {
+      skyBg.removeAttribute('loading');
+      if (typeof skyBg.decode === 'function') skyBg.decode().catch(() => {});
+    }
   }
 
   function initTimePassage() {
     const phaseEl = document.getElementById('phaseClosing');
     const stage = document.getElementById('passageStage');
-    const introOverlay = document.getElementById('montageIntroOverlay');
-    const preludeText = document.getElementById('montagePreludeText');
-    const introYear = document.getElementById('montageIntroYear');
-    const introSub = document.getElementById('montageIntroSub');
-    const layerA = document.getElementById('montageLayerA');
-    const layerB = document.getElementById('montageLayerB');
-    const fillEl = document.getElementById('montageProgressFill');
-    const counterEl = document.getElementById('montageCounter');
-    const pausePill = document.getElementById('montagePausePill');
-    const captionTag = document.getElementById('montageCaptionTag');
+    const canvas = document.getElementById('constellationCanvas');
+    const preludeEl = document.getElementById('constellationPrelude');
+    const preludeText = document.getElementById('constellationPreludeText');
+    const storyOverlay = document.getElementById('constellationStoryOverlay');
+    const storyQuote = document.getElementById('constellationStoryQuote');
+    const divBadge = document.getElementById('constellationDivBadge');
+    const hintEl = document.getElementById('constellationHint');
+    const divBar = document.getElementById('constellationDivBar');
+    const toClosingBtn = document.getElementById('constellationToClosingBtn');
     const skipBtn = document.getElementById('passageSkipBtn');
+    const searchBtn = document.getElementById('constellationSearchBtn');
+    const searchDlg = document.getElementById('constellationSearchDialog');
+    const searchClose = document.getElementById('constellationSearchClose');
+    const searchInput = document.getElementById('constellationSearchInput');
+    const searchList = document.getElementById('constellationSearchList');
     const replayBtn = document.getElementById('replayPassageBtn');
-    const hintEl = document.getElementById('montageHint');
-    const whiteFlash = document.getElementById('montageWhiteFlash');
+    const noteDlg = document.getElementById('memberNoteDialog');
+    const noteClose = document.getElementById('memberNoteClose');
+    const notePrev = document.getElementById('memberNotePrev');
+    const noteNext = document.getElementById('memberNoteNext');
 
     prewarmClosingSkies();
     prewarmMontageAssets();
     initMidnightStarsCanvas();
-    if (!phaseEl || !stage) return;
+    if (!phaseEl || !stage || !canvas) return;
 
-    const moments = (DATA && Array.isArray(DATA.montageMoments) && DATA.montageMoments.length > 0)
-      ? DATA.montageMoments
-      : [];
-    const total = moments.length;
-    const layers = [layerA, layerB].filter(Boolean);
+    const ctx = canvas.getContext('2d');
+    constellationMembers = getAllCabinetStars();
 
+    // Load generated optical star flare sprites (composite additively via 'lighter')
+    const flareGold = new Image();
+    const flareBlue = new Image();
+    flareGold.src = 'assets/brand/star-flare-gold.webp';
+    flareBlue.src = 'assets/brand/star-flare-blue.webp';
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let nodes = [];
+    let edges = [];
+    let bridges = [];
+    let ripples = [];
+    let act = 0; // 0: prelude, 1: scattered, 2: fly-in & connect, 3: explore
+    let flyProgress = 0;
+    let lineProgress = 0;
+    let activeDivKey = 'all';
+    let visitedSet = new Set();
+    let rafId = 0;
     let runToken = 0;
-    let paused = false;
-    let completing = false;
-    let activeLayerIdx = 0;
-    let activeVideoEl = null;
+    let camera = { x: 0, y: 0, scale: 1 };
+    let targetCam = { x: 0, y: 0, scale: 1 };
+    let lastTs = 0;
 
-    const getMomentDurationMs = (idx, item) => {
-      if (idx === total - 1) return 2400;
-      if (item && item.kind === 'video') return 1850;
-      if (item && item.kind === 'split') return 1050;
-      return 920;
-    };
-
-    const waitPausable = (ms, token) => new Promise((resolve) => {
-      let elapsed = 0;
-      let last = performance.now();
-      const tick = (now) => {
-        if (token !== runToken || state.currentPhase !== 'phaseClosing') {
-          resolve(false);
-          return;
-        }
-        const dt = now - last;
-        last = now;
-        if (!paused) elapsed += dt;
-        if (elapsed >= ms) {
+    const typeQuote = (txt, token, speedMs = 34) => new Promise((resolve) => {
+      if (!storyQuote) { resolve(true); return; }
+      if (storyOverlay) storyOverlay.classList.remove('is-hidden');
+      storyQuote.textContent = '';
+      if (prefersReducedMotion) {
+        storyQuote.textContent = txt;
+        resolve(true);
+        return;
+      }
+      let i = 0;
+      const step = () => {
+        if (token !== runToken || state.currentPhase !== 'phaseClosing') { resolve(false); return; }
+        if (i < txt.length) {
+          storyQuote.textContent += txt[i++];
+          if (i % 4 === 0) SOUND.playTypeTick();
+          setTimeout(step, speedMs);
+        } else {
           resolve(true);
-          return;
         }
-        requestAnimationFrame(tick);
       };
-      requestAnimationFrame(tick);
+      step();
     });
 
-    const waitVideoReady = (vid, maxMs = 600) => new Promise((resolve) => {
-      if (!vid || vid.readyState >= 2) { resolve(); return; }
-      let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        clearTimeout(t);
-        vid.removeEventListener('loadeddata', finish);
-        vid.removeEventListener('canplay', finish);
-        vid.removeEventListener('error', finish);
-        resolve();
-      };
-      const t = setTimeout(finish, maxMs);
-      vid.addEventListener('loadeddata', finish, { once: true });
-      vid.addEventListener('canplay', finish, { once: true });
-      vid.addEventListener('error', finish, { once: true });
-    });
+    const layoutNodes = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const clearLayer = (layer) => {
-      if (!layer) return;
-      layer.className = 'montage-layer';
-      const vid = layer.querySelector('.ml-video');
-      if (vid && !vid.paused) {
-        try { vid.pause(); } catch (_) {}
-      }
-    };
+      const safeTop = 104;
+      const safeBot = 148;
+      const availH = Math.max(260, height - safeTop - safeBot);
+      const availW = Math.min(width - 40, 480);
+      const ox = (width - availW) * 0.5;
+      const oy = safeTop;
 
-    const showMomentOnNextLayer = async (idx, item, token) => {
-      if (!item || layers.length < 2) return;
-
-      // Ensure images ready on off-screen buffer before crossfade swap
-      if (item.kind === 'split' && Array.isArray(item.srcs)) {
-        await Promise.all(item.srcs.map((u) => (montageDecodedSet.has(u) ? Promise.resolve() : prewarmSingleMontageImg(u, 900))));
-      } else if (item.kind !== 'video' && item.src && !montageDecodedSet.has(item.src)) {
-        await prewarmSingleMontageImg(item.src, 900);
-      }
-      if (token !== runToken || state.currentPhase !== 'phaseClosing') return;
-
-      const nextIdx = 1 - activeLayerIdx;
-      const prevLayer = layers[activeLayerIdx];
-      const nextLayer = layers[nextIdx];
-      const bgEcho = nextLayer.querySelector('.ml-bg-echo');
-      const imgSingle = nextLayer.querySelector('.ml-single');
-      const splitImgs = nextLayer.querySelectorAll('.ml-split-img');
-      const videoEl = nextLayer.querySelector('.ml-video');
-
-      nextLayer.className = 'montage-layer';
-      const kbShift = ((idx % 2 === 0 ? 1 : -1) * (3 + (idx % 4))).toFixed(0);
-      nextLayer.style.setProperty('--kb-x', `${kbShift}px`);
-
-      if (item.kind === 'video' && videoEl) {
-        nextLayer.classList.add('is-video');
-        const resolvedSrc = montageBlobCache.get(item.src) || item.src;
-        videoEl.muted = true;
-        videoEl.playsInline = true;
-        if (videoEl.getAttribute('src') !== resolvedSrc) {
-          videoEl.src = resolvedSrc;
+      nodes = constellationMembers.map((m, idx) => {
+        const cx = ox + m.divCx * availW;
+        const cy = oy + m.divCy * availH;
+        const n = m.divTotal;
+        let dx = 0;
+        let dy = 0;
+        if (n === 1) {
+          dx = 0; dy = 0;
+        } else if (n === 3) {
+          const ang = -Math.PI * 0.5 + (m.localIdx / 3) * Math.PI * 2;
+          const rad = m.divKey === 'pimpinan' ? 30 : 25;
+          dx = Math.cos(ang) * rad;
+          dy = Math.sin(ang) * (rad * 0.85);
+        } else {
+          const ringR = n >= 8 ? 44 : n >= 6 ? 38 : 30;
+          const ang = -Math.PI * 0.65 + (m.localIdx / n) * Math.PI * 2;
+          const wobble = m.localIdx % 2 === 0 ? 1 : 0.72;
+          dx = Math.cos(ang) * ringR * wobble;
+          dy = Math.sin(ang) * ringR * 0.74 * wobble;
         }
-        try { videoEl.currentTime = 0; } catch (_) {}
-        await waitVideoReady(videoEl, 600);
-        if (token !== runToken || state.currentPhase !== 'phaseClosing') return;
-        activeVideoEl = videoEl;
-        if (!paused) {
-          const p = videoEl.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-        }
-      } else if (item.kind === 'split' && splitImgs.length >= 2 && Array.isArray(item.srcs)) {
-        nextLayer.classList.add('is-split');
-        if (bgEcho) bgEcho.style.backgroundImage = `url('${item.srcs[0]}')`;
-        splitImgs[0].src = item.srcs[0];
-        splitImgs[1].src = item.srcs[1] || item.srcs[0];
-        activeVideoEl = null;
-      } else if (imgSingle && item.src) {
-        const isPortrait = item.kind === 'portrait';
-        nextLayer.classList.add(isPortrait ? 'is-portrait' : 'is-landscape');
-        if (idx === total - 1) nextLayer.classList.add('is-final');
-        if (!isPortrait && bgEcho) bgEcho.style.backgroundImage = `url('${item.src}')`;
-        imgSingle.src = item.src;
-        activeVideoEl = null;
-      }
 
-      // Crossfade swap (reflow restart for smooth Ken Burns)
-      void nextLayer.offsetWidth;
-      nextLayer.classList.add('is-active');
-      if (prevLayer) {
-        prevLayer.classList.remove('is-active');
-        const prevVid = prevLayer.querySelector('.ml-video');
-        if (prevVid && prevVid !== activeVideoEl && !prevVid.paused) {
-          setTimeout(() => { try { prevVid.pause(); } catch (_) {} }, 560);
-        }
-      }
-      activeLayerIdx = nextIdx;
+        const scatterAng = idx * 2.39996;
+        const scatterDist = 0.16 + ((idx * 17) % 100) / 310;
+        const startX = width * 0.5 + Math.cos(scatterAng) * width * scatterDist * 0.95;
+        const startY = safeTop + availH * 0.5 + Math.sin(scatterAng) * availH * scatterDist * 0.9;
 
-      const frac = total > 0 ? (idx + 1) / total : 1;
-      if (fillEl) fillEl.style.transform = `scaleX(${frac.toFixed(4)})`;
-      if (counterEl) counterEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
-      if (captionTag) {
-        captionTag.textContent = item.label || '';
-        captionTag.classList.toggle('is-visible', Boolean(item.label));
-      }
-    };
-
-    const finishMontage = (skipped = false) => {
-      if (completing || state.passageCompleted) return;
-      completing = true;
-      runToken += 1;
-      paused = false;
-      stage.classList.remove('is-paused');
-      state.passageCompleted = true;
-      if (pausePill) pausePill.hidden = true;
-      if (captionTag) captionTag.classList.remove('is-visible');
-      layers.forEach((l) => {
-        const v = l.querySelector('.ml-video');
-        if (v) { try { v.pause(); } catch (_) {} }
+        return {
+          idx,
+          ...m,
+          startX,
+          startY,
+          targetX: cx + dx,
+          targetY: cy + dy,
+          x: startX,
+          y: startY,
+          fadeAlpha: 0,
+          pulsePhase: Math.random() * Math.PI * 2,
+          pulseSpeed: 1.1 + Math.random() * 1.4
+        };
       });
-      activeVideoEl = null;
 
-      const revealClosing = () => {
-        stage.hidden = true;
-        stage.classList.remove('is-exiting');
-        if (whiteFlash) whiteFlash.classList.remove('is-on');
-        if (introOverlay) introOverlay.classList.remove('is-hidden');
-        if (preludeText) preludeText.classList.remove('is-visible');
-        phaseEl.classList.remove('is-passage-locked');
-        applySkyForProgress(1);
-        window.scrollTo({ top: 0, behavior: 'instant' });
-        ensureClosingScrollBuilt();
-        if (hasGSAP && !prefersReducedMotion) {
-          const heroEls = document.querySelectorAll('#phaseClosing .closing-hero > *');
-          if (heroEls.length) {
-            gsap.fromTo(
-              heroEls,
-              { opacity: 0, y: 20 },
-              { opacity: 1, y: 0, duration: 0.72, stagger: 0.1, ease: 'power3.out', clearProps: 'transform,opacity' }
-            );
-          }
+      // Build intra-division constellation edges
+      edges = [];
+      CONSTELLATION_DIVISIONS.forEach((div) => {
+        const group = nodes.filter((n) => n.divKey === div.key);
+        for (let i = 0; i < group.length - 1; i++) {
+          edges.push({ a: group[i], b: group[i + 1], divKey: div.key });
         }
-        completing = false;
-      };
+        if (group.length >= 3) {
+          edges.push({ a: group[group.length - 1], b: group[0], divKey: div.key });
+        }
+      });
 
-      if (prefersReducedMotion || skipped) {
-        stage.classList.add('is-exiting');
-        setTimeout(revealClosing, prefersReducedMotion ? 0 : 240);
-      } else {
-        SOUND.playSparkle();
-        if (whiteFlash) whiteFlash.classList.add('is-on');
-        setTimeout(revealClosing, 540);
+      // Connect each division hub gently to Pimpinan core
+      const pimpinanHub = nodes.find((n) => n.divKey === 'pimpinan');
+      bridges = [];
+      if (pimpinanHub) {
+        CONSTELLATION_DIVISIONS.forEach((div) => {
+          if (div.key === 'pimpinan') return;
+          const first = nodes.find((n) => n.divKey === div.key);
+          if (first) bridges.push({ a: pimpinanHub, b: first });
+        });
       }
     };
 
-    const playSequence = async () => {
+    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    const setCameraForDivision = (divKey) => {
+      activeDivKey = divKey;
+      document.querySelectorAll('#constellationDivBar .constellation-div-chip').forEach((ch) => {
+        ch.classList.toggle('is-active', ch.dataset.div === divKey);
+      });
+      if (divKey === 'all') {
+        targetCam = { x: 0, y: 0, scale: 1 };
+        if (divBadge) divBadge.textContent = `${nodes.length} BINTANG | 8 RASI`;
+        return;
+      }
+      const group = nodes.filter((n) => n.divKey === divKey);
+      if (!group.length) return;
+      let sx = 0, sy = 0;
+      group.forEach((n) => { sx += n.targetX; sy += n.targetY; });
+      const gx = sx / group.length;
+      const gy = sy / group.length;
+      const scale = 1.65;
+      targetCam = {
+        x: width * 0.5 - gx * scale,
+        y: height * 0.48 - gy * scale,
+        scale
+      };
+      if (divBadge) {
+        const meta = CONSTELLATION_DIVISIONS.find((d) => d.key === divKey);
+        divBadge.textContent = `${meta ? meta.label.toUpperCase() : divKey.toUpperCase()} | ${group.length} BINTANG`;
+      }
+    };
+
+    const zoomToStar = (node) => {
+      if (!node) return;
+      const scale = 2.05;
+      targetCam = {
+        x: width * 0.5 - node.targetX * scale,
+        y: height * 0.42 - node.targetY * scale,
+        scale
+      };
+    };
+
+    onMemberChangeCallback = (idx) => {
+      visitedSet.add(idx);
+      const node = nodes[idx];
+      if (node) {
+        ripples.push({ x: node.x, y: node.y, r: 4, maxR: 54, alpha: 0.9, gold: node.isGold });
+        zoomToStar(node);
+      }
+    };
+
+    const drawFlare = (img, x, y, size, alpha, fallbackGold) => {
+      if (alpha <= 0.02) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.globalCompositeOperation = 'lighter';
+      if (img && img.complete && img.naturalWidth > 0) {
+        ctx.drawImage(img, x - size * 0.5, y - size * 0.5, size, size);
+      } else {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, size * 0.35);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.35, fallbackGold ? '#ffd27c' : '#9ed0ff');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, size * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    const renderFrame = (now) => {
+      if (state.currentPhase !== 'phaseClosing' || !phaseEl.classList.contains('is-passage-locked')) {
+        rafId = 0;
+        return;
+      }
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
+      const t = now * 0.001;
+
+      // Smooth camera interpolation
+      camera.x += (targetCam.x - camera.x) * Math.min(1, dt * 6.5);
+      camera.y += (targetCam.y - camera.y) * Math.min(1, dt * 6.5);
+      camera.scale += (targetCam.scale - camera.scale) * Math.min(1, dt * 6.5);
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.save();
+      ctx.translate(camera.x, camera.y);
+      ctx.scale(camera.scale, camera.scale);
+
+      // Update star positions
+      nodes.forEach((n) => {
+        if (act === 1) {
+          n.x = n.startX + Math.sin(t * 0.5 + n.pulsePhase) * 4;
+          n.y = n.startY + Math.cos(t * 0.4 + n.pulsePhase) * 4;
+        } else if (act >= 2) {
+          const delayFrac = (n.idx / Math.max(1, nodes.length)) * 0.28;
+          const localP = Math.max(0, Math.min(1, (flyProgress - delayFrac) / (1 - delayFrac)));
+          const eased = easeInOutCubic(localP);
+          n.x = n.startX + (n.targetX - n.startX) * eased;
+          n.y = n.startY + (n.targetY - n.startY) * eased;
+        }
+      });
+
+      // Draw delicate bridge lines connecting 8 constellations to Pimpinan
+      if (lineProgress > 0.01) {
+        const bAlpha = Math.min(1, lineProgress) * (activeDivKey === 'all' ? 0.16 : 0.06);
+        ctx.strokeStyle = `rgba(176, 212, 255, ${bAlpha.toFixed(3)})`;
+        ctx.lineWidth = 0.85 / Math.max(1, camera.scale * 0.7);
+        ctx.setLineDash([3, 6]);
+        bridges.forEach((br) => {
+          const ex = br.a.x + (br.b.x - br.a.x) * Math.min(1, lineProgress * 1.1);
+          const ey = br.a.y + (br.b.y - br.a.y) * Math.min(1, lineProgress * 1.1);
+          ctx.beginPath();
+          ctx.moveTo(br.a.x, br.a.y);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        // Draw intra-division constellation lines
+        edges.forEach((ed) => {
+          const focused = activeDivKey === 'all' || activeDivKey === ed.divKey;
+          const eAlpha = Math.min(1, lineProgress) * (focused ? 0.48 : 0.12);
+          ctx.strokeStyle = ed.divKey === 'pimpinan'
+            ? `rgba(255, 216, 138, ${eAlpha.toFixed(3)})`
+            : `rgba(154, 208, 255, ${eAlpha.toFixed(3)})`;
+          ctx.lineWidth = (focused ? 1.2 : 0.7) / Math.max(1, camera.scale * 0.65);
+          const ex = ed.a.x + (ed.b.x - ed.a.x) * lineProgress;
+          const ey = ed.a.y + (ed.b.y - ed.a.y) * lineProgress;
+          ctx.beginPath();
+          ctx.moveTo(ed.a.x, ed.a.y);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+        });
+      }
+
+      // Draw division cluster labels once lines appear
+      if (lineProgress > 0.7) {
+        const lAlpha = (lineProgress - 0.7) / 0.3;
+        ctx.font = `700 ${Math.round(9.5 / Math.pow(camera.scale, 0.3))}px "Plus Jakarta Sans", sans-serif`;
+        ctx.textAlign = 'center';
+        CONSTELLATION_DIVISIONS.forEach((div) => {
+          const group = nodes.filter((n) => n.divKey === div.key);
+          if (!group.length) return;
+          let sx = 0, maxY = -9999;
+          group.forEach((n) => { sx += n.targetX; if (n.targetY > maxY) maxY = n.targetY; });
+          const focused = activeDivKey === 'all' || activeDivKey === div.key;
+          ctx.fillStyle = div.isGold
+            ? `rgba(255, 218, 146, ${(lAlpha * (focused ? 0.88 : 0.25)).toFixed(3)})`
+            : `rgba(202, 226, 255, ${(lAlpha * (focused ? 0.76 : 0.2)).toFixed(3)})`;
+          ctx.fillText(div.label.toUpperCase(), sx / group.length, maxY + 18);
+        });
+      }
+
+      // Draw tap ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += dt * 76;
+        rp.alpha -= dt * 1.15;
+        if (rp.alpha <= 0) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = rp.gold
+          ? `rgba(255, 214, 134, ${rp.alpha.toFixed(3)})`
+          : `rgba(164, 212, 255, ${rp.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.4 / Math.max(1, camera.scale * 0.7);
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Draw all 44 optical flare star sprites
+      nodes.forEach((n) => {
+        if (n.fadeAlpha <= 0.01) return;
+        const focused = activeDivKey === 'all' || activeDivKey === n.divKey;
+        const twinkle = 0.8 + 0.2 * Math.sin(t * n.pulseSpeed + n.pulsePhase);
+        const isVisited = visitedSet.has(n.idx);
+        const sprite = (n.isGold || isVisited) ? flareGold : flareBlue;
+        const baseSz = n.isGold ? 46 : 36;
+        const sz = baseSz * (focused ? 1 : 0.68) * twinkle;
+        const alpha = n.fadeAlpha * (focused ? 1 : 0.28);
+        drawFlare(sprite, n.x, n.y, sz, alpha, n.isGold || isVisited);
+      });
+
+      ctx.restore();
+      rafId = requestAnimationFrame(renderFrame);
+    };
+
+    const startLoop = () => {
+      if (rafId) return;
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(renderFrame);
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const startAct2 = async (token) => {
+      act = 2;
+      if (hintEl) hintEl.textContent = 'Menyatukan 8 rasi Kabinet Muharrik...';
+      SOUND.playSparkle();
+      typeQuote('Lalu satu niat mempertemukan kita di barisan yang sama.', token, 32);
+
+      // Fly stars into formation (~1.9s)
+      const flyStart = performance.now();
+      const flyDur = prefersReducedMotion ? 100 : 1900;
+      await new Promise((resolve) => {
+        const step = (now) => {
+          if (token !== runToken) { resolve(); return; }
+          flyProgress = Math.min(1, (now - flyStart) / flyDur);
+          if (flyProgress < 1) requestAnimationFrame(step);
+          else resolve();
+        };
+        requestAnimationFrame(step);
+      });
+      if (token !== runToken) return;
+
+      // Draw constellation lines progressively (~1.2s)
+      const lineStart = performance.now();
+      const lineDur = prefersReducedMotion ? 100 : 1200;
+      await new Promise((resolve) => {
+        const step = (now) => {
+          if (token !== runToken) { resolve(); return; }
+          lineProgress = Math.min(1, (now - lineStart) / lineDur);
+          if (lineProgress < 1) requestAnimationFrame(step);
+          else resolve();
+        };
+        requestAnimationFrame(step);
+      });
+      if (token !== runToken) return;
+
+      act = 3;
+      if (storyOverlay) storyOverlay.classList.add('is-hidden');
+      if (hintEl) hintEl.textContent = 'Ketuk bintang mana saja untuk membaca pesan & foto';
+      if (divBar) divBar.hidden = false;
+      if (toClosingBtn) toClosingBtn.hidden = false;
+    };
+
+    const runSequence = async () => {
       const token = ++runToken;
-      paused = false;
-      completing = false;
-      activeVideoEl = null;
-      stage.classList.remove('is-paused');
-      state.passageCompleted = false;
-      if (pausePill) pausePill.hidden = true;
-      if (whiteFlash) whiteFlash.classList.remove('is-on');
-      if (fillEl) fillEl.style.transform = 'scaleX(0)';
-      if (counterEl) counterEl.textContent = `00 / ${String(total).padStart(2, '0')}`;
-      if (captionTag) {
-        captionTag.textContent = '';
-        captionTag.classList.remove('is-visible');
-      }
-      if (hintEl) hintEl.style.opacity = '0';
+      act = 0;
+      flyProgress = 0;
+      lineProgress = 0;
+      visitedSet.clear();
+      ripples = [];
+      activeDivKey = 'all';
+      camera = { x: 0, y: 0, scale: 1 };
+      targetCam = { x: 0, y: 0, scale: 1 };
+      layoutNodes();
+      startLoop();
 
-      layers.forEach(clearLayer);
-      if (introOverlay) introOverlay.classList.remove('is-hidden');
-      if (preludeText) {
-        preludeText.textContent = '';
-        preludeText.classList.remove('is-visible');
-      }
-      if (introYear) introYear.textContent = '';
-      if (introSub) introSub.classList.remove('is-visible');
+      if (divBar) divBar.hidden = true;
+      if (toClosingBtn) toClosingBtn.hidden = true;
+      if (storyOverlay) storyOverlay.classList.add('is-hidden');
+      if (preludeEl) preludeEl.classList.remove('is-hidden');
+      if (hintEl) hintEl.textContent = '';
 
-      // Calm breathing text prelude
+      // Calm breathing 2-line prelude
       const preludeLines = [
         'Satu tahun berlalu lebih cepat dari yang kita kira.',
-        'Ini semua momen yang pernah kita jalani bersama.'
+        'Dan ini semua orang di balik setiap langkahnya.'
       ];
       if (preludeText) {
         for (let i = 0; i < preludeLines.length; i++) {
           if (token !== runToken) return;
           preludeText.textContent = preludeLines[i];
           preludeText.classList.add('is-visible');
-          const okHold = await waitPausable(prefersReducedMotion ? 450 : 2100, token);
-          if (!okHold) return;
+          await delay(prefersReducedMotion ? 400 : 1950);
+          if (token !== runToken) return;
           preludeText.classList.remove('is-visible');
-          const okFade = await waitPausable(prefersReducedMotion ? 120 : 540, token);
-          if (!okFade) return;
+          await delay(prefersReducedMotion ? 100 : 480);
         }
       }
+      if (preludeEl) preludeEl.classList.add('is-hidden');
 
-      // Clean typing intro: 2 -> 20 -> 202 -> 2026 -> IN 24 MOMENTS
-      const digits = ['2', '20', '202', '2026'];
-      const dTimes = [340, 310, 310, 480];
-      for (let i = 0; i < digits.length; i++) {
-        if (token !== runToken) return;
-        if (introYear) introYear.textContent = digits[i];
-        SOUND.playTypeTick();
-        const ok = await waitPausable(prefersReducedMotion ? 90 : dTimes[i], token);
-        if (!ok) return;
-      }
-
-      if (introSub) introSub.classList.add('is-visible');
-      SOUND.playSparkle();
-      const okSub = await waitPausable(prefersReducedMotion ? 320 : 1250, token);
-      if (!okSub) return;
-
-      if (introOverlay) introOverlay.classList.add('is-hidden');
-      if (hintEl) hintEl.style.opacity = '1';
-
-      // Smooth Monokrom-paced crossfade moments
-      for (let i = 0; i < total; i++) {
-        if (token !== runToken) return;
-        const item = moments[i];
-        await showMomentOnNextLayer(i, item, token);
-        if (token !== runToken) return;
-        const dur = prefersReducedMotion ? Math.min(480, getMomentDurationMs(i, item)) : getMomentDurationMs(i, item);
-        const ok = await waitPausable(dur, token);
-        if (!ok) return;
-      }
-
-      finishMontage(false);
+      // Act 1: Stars fade in scattered + typewriter quote
+      act = 1;
+      if (hintEl) hintEl.textContent = 'Ketuk layar untuk menyatukan 8 rasi';
+      typeQuote('Awalnya, kita hanyalah 45 langkah yang berjalan sendiri-sendiri.', token, 34);
+      nodes.forEach((n, idx) => {
+        setTimeout(() => {
+          if (token !== runToken) return;
+          const fadeStart = performance.now();
+          const fade = (now) => {
+            if (token !== runToken) return;
+            n.fadeAlpha = Math.min(1, (now - fadeStart) / 620);
+            if (n.fadeAlpha < 1) requestAnimationFrame(fade);
+          };
+          requestAnimationFrame(fade);
+        }, prefersReducedMotion ? 0 : idx * 42);
+      });
     };
 
-    const setHoldPause = (nextPaused) => {
-      if (state.passageCompleted || completing) return;
-      paused = nextPaused;
-      stage.classList.toggle('is-paused', paused);
-      if (pausePill) pausePill.hidden = !paused;
-      if (activeVideoEl) {
-        if (paused) {
-          try { activeVideoEl.pause(); } catch (_) {}
-        } else {
-          const p = activeVideoEl.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-        }
-      }
+    const goToClosingScroll = () => {
+      runToken += 1;
+      stopLoop();
+      state.passageCompleted = true;
+      stage.classList.add('is-exiting');
+      SOUND.playSoftClick();
+      setTimeout(() => {
+        stage.hidden = true;
+        stage.classList.remove('is-exiting');
+        phaseEl.classList.remove('is-passage-locked');
+        applySkyForProgress(1);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        ensureClosingScrollBuilt();
+      }, prefersReducedMotion ? 0 : 420);
     };
 
-    stage.addEventListener('pointerdown', (e) => {
-      if (e && e.target && e.target.closest && e.target.closest('#passageSkipBtn')) return;
-      setHoldPause(true);
-    });
-    window.addEventListener('pointerup', () => { if (paused) setHoldPause(false); });
-    window.addEventListener('pointercancel', () => { if (paused) setHoldPause(false); });
-    stage.addEventListener('contextmenu', (e) => e.preventDefault());
-
-    if (skipBtn) {
-      skipBtn.addEventListener('click', (e) => {
+    // Build 8-division quick-focus bar
+    if (divBar) {
+      divBar.innerHTML = '';
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'constellation-div-chip is-active';
+      allBtn.dataset.div = 'all';
+      allBtn.textContent = 'Semua';
+      allBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         SOUND.playSoftClick();
-        finishMontage(true);
+        setCameraForDivision('all');
+      });
+      divBar.appendChild(allBtn);
+      CONSTELLATION_DIVISIONS.forEach((div) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'constellation-div-chip';
+        b.dataset.div = div.key;
+        b.textContent = div.label;
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          SOUND.playSoftClick();
+          setCameraForDivision(div.key);
+        });
+        divBar.appendChild(b);
       });
     }
 
+    // Canvas hit-test (world coords)
+    canvas.addEventListener('click', (e) => {
+      if (act === 1) {
+        startAct2(runToken);
+        return;
+      }
+      if (act !== 3) return;
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      const wx = (sx - camera.x) / camera.scale;
+      const wy = (sy - camera.y) / camera.scale;
+
+      let best = null;
+      let bestDist = 30 / Math.max(1, camera.scale * 0.55);
+      nodes.forEach((n) => {
+        const d = Math.hypot(n.x - wx, n.y - wy);
+        if (d < bestDist) {
+          bestDist = d;
+          best = n;
+        }
+      });
+
+      if (best) {
+        openMemberNoteByIndex(best.idx);
+      } else {
+        ripples.push({ x: wx, y: wy, r: 4, maxR: 36, alpha: 0.45, gold: false });
+      }
+    });
+
+    // Member dialog close zooms camera smoothly back out
+    setupDialogDismiss(noteDlg, noteClose);
+    if (noteDlg) {
+      noteDlg.addEventListener('close', () => {
+        setCameraForDivision(activeDivKey);
+      });
+    }
+    if (notePrev) {
+      notePrev.addEventListener('click', () => openMemberNoteByIndex(activeMemberIdx - 1));
+    }
+    if (noteNext) {
+      noteNext.addEventListener('click', () => openMemberNoteByIndex(activeMemberIdx + 1));
+    }
+
+    // Search dialog
+    const renderSearchResults = (query = '') => {
+      if (!searchList) return;
+      const q = query.trim().toLowerCase();
+      searchList.innerHTML = '';
+      const filtered = constellationMembers
+        .map((m, idx) => ({ m, idx }))
+        .filter(({ m }) => !q || m.name.toLowerCase().includes(q) || m.divLabel.toLowerCase().includes(q) || m.role.toLowerCase().includes(q));
+      filtered.forEach(({ m, idx }) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'csearch-item';
+        b.innerHTML = `<strong>${m.name}</strong><span>${m.divLabel} | ${m.role}</span>`;
+        b.addEventListener('click', () => {
+          if (searchDlg && searchDlg.open) searchDlg.close();
+          if (act < 3) {
+            act = 3;
+            flyProgress = 1;
+            lineProgress = 1;
+            nodes.forEach((n) => { n.fadeAlpha = 1; });
+            if (preludeEl) preludeEl.classList.add('is-hidden');
+            if (storyOverlay) storyOverlay.classList.add('is-hidden');
+            if (divBar) divBar.hidden = false;
+            if (toClosingBtn) toClosingBtn.hidden = false;
+          }
+          openMemberNoteByIndex(idx);
+        });
+        searchList.appendChild(b);
+      });
+    };
+
+    setupDialogDismiss(searchDlg, searchClose);
+    if (searchBtn && searchDlg) {
+      searchBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        SOUND.playSoftClick();
+        if (searchInput) searchInput.value = '';
+        renderSearchResults('');
+        if (!searchDlg.open) searchDlg.showModal();
+        setTimeout(() => { if (searchInput) searchInput.focus(); }, 60);
+      });
+    }
+    if (searchInput) {
+      searchInput.addEventListener('input', () => renderSearchResults(searchInput.value));
+    }
+
+    if (skipBtn) skipBtn.addEventListener('click', (e) => { e.stopPropagation(); goToClosingScroll(); });
+    if (toClosingBtn) toClosingBtn.addEventListener('click', (e) => { e.stopPropagation(); goToClosingScroll(); });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (!phaseEl.classList.contains('is-passage-locked')) return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const prevAct = act;
+        const prevFly = flyProgress;
+        const prevLine = lineProgress;
+        layoutNodes();
+        act = prevAct;
+        flyProgress = prevFly;
+        lineProgress = prevLine;
+        if (prevAct >= 1) nodes.forEach((n) => { n.fadeAlpha = 1; });
+      }, 160);
+    });
+
     resetPassageToStart = () => {
       stage.hidden = false;
-      stage.classList.remove('is-exiting', 'is-paused');
+      stage.classList.remove('is-exiting');
       phaseEl.classList.add('is-passage-locked');
       window.scrollTo({ top: 0, behavior: 'instant' });
-      playSequence();
+      runSequence();
     };
 
     if (replayBtn) {
@@ -2739,10 +3036,8 @@
       listEl.className = 'cinema-member-list';
 
       group.members.forEach((m) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'cinema-member-btn';
-        btn.setAttribute('aria-label', `Baca pesan terima kasih untuk ${m.name}`);
+        const row = document.createElement('div');
+        row.className = 'cinema-member-row';
 
         const nameEl = document.createElement('span');
         nameEl.className = 'cinema-member-name';
@@ -2752,15 +3047,9 @@
         roleEl.className = 'cinema-member-role';
         roleEl.textContent = m.role || m.divLabel || group.title;
 
-        const hintEl = document.createElement('span');
-        hintEl.className = 'cinema-member-hint';
-        hintEl.textContent = 'Ketuk untuk baca pesan';
-
-        btn.appendChild(nameEl);
-        btn.appendChild(roleEl);
-        btn.appendChild(hintEl);
-        btn.addEventListener('click', () => openMemberNoteDialog(m.divLabel || group.title, m));
-        listEl.appendChild(btn);
+        row.appendChild(nameEl);
+        row.appendChild(roleEl);
+        listEl.appendChild(row);
       });
 
       block.appendChild(titleEl);
