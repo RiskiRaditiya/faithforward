@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=20261227d">
+  <link rel="stylesheet" href="css/style.css?v=20261227e">
 </head>
 <body class="bg-pitch-dark">
 
@@ -215,7 +215,7 @@
 
       <div id="letterCtaWrap" class="letter-cta-wrap" aria-hidden="true">
         <button type="button" id="btnStartFilm" class="btn-primary btn-glow">
-          <span>Buka IMIP Wrapped 2026</span>
+          <span>Putar 2026 in 60 Moments</span>
         </button>
       </div>
     </div>
@@ -306,57 +306,43 @@
       <img src="assets/brand/element-2.webp" alt="" class="journey-sky-orn orn-b" loading="lazy" decoding="async">
     </div>
 
-    <!-- Stage A: Full-Screen Interactive Time-Lapse Horizon (Zero Photo Clutter, Zero Long Scroll) -->
-    <div id="passageStage" class="passage-stage" role="region" aria-label="Perjalanan waktu Februari hingga Desember 2026">
-      <canvas id="passageMotesCanvas" class="passage-motes-canvas" aria-hidden="true"></canvas>
+    <!-- Stage A: 24-Second 3-Wave Flash-Montage ("2026 IN 60 MOMENTS") -->
+    <div id="passageStage" class="passage-stage montage-stage" role="region" aria-label="Montase 2026 dalam 60 momen">
+      <div id="montageBgEcho" class="montage-bg-echo" aria-hidden="true"></div>
+      <div class="montage-vignette" aria-hidden="true"></div>
 
-      <header class="passage-topbar">
-        <div id="passageMonthRail" class="passage-month-rail" aria-hidden="true">
-          <span>FEB</span><span>MAR</span><span>APR</span><span>MEI</span><span>JUN</span><span>JUL</span><span>AGU</span><span>SEP</span><span>OKT</span><span>NOV</span><span>DES</span>
+      <div id="montageIntroOverlay" class="montage-intro-overlay" aria-live="polite">
+        <span id="montageIntroYear" class="montage-intro-year"></span>
+        <span id="montageIntroSub" class="montage-intro-sub">IN 60 MOMENTS</span>
+      </div>
+
+      <div id="montageFrameHost" class="montage-frame-host" aria-hidden="true">
+        <img id="montageImgSingle" class="montage-img-single" src="" alt="" decoding="async">
+        <div id="montageSplitWrap" class="montage-split-wrap">
+          <img id="montageSplitTop" class="montage-split-img top" src="" alt="" decoding="async">
+          <img id="montageSplitBot" class="montage-split-img bot" src="" alt="" decoding="async">
         </div>
-        <div class="passage-topbar-row">
-          <span id="passageSeasonBadge" class="passage-season-badge">FAJAR | AWAL PERJALANAN</span>
+        <video id="montageVideo" class="montage-video" muted playsinline preload="auto"></video>
+      </div>
+
+      <header class="montage-topbar">
+        <div class="montage-progress-track" aria-hidden="true">
+          <div id="montageProgressFill" class="montage-progress-fill"></div>
+        </div>
+        <div class="montage-topbar-row">
+          <div class="montage-meta">
+            <span id="montageCounter" class="montage-counter">00 / 60</span>
+            <span id="montagePausePill" class="montage-pause-pill" hidden>Dijeda</span>
+          </div>
           <button type="button" id="passageSkipBtn" class="passage-skip-btn">Lewati</button>
         </div>
       </header>
 
-      <div class="passage-center">
-        <div id="passageWhisperLayer" class="passage-whisper-layer" aria-hidden="true"></div>
-
-        <div id="passageCalendarWrap" class="passage-cal-wrap">
-          <div class="passage-cal-card" id="passageCalendarCard">
-            <div class="cal-binder">
-              <span class="cal-ring"></span>
-              <span class="cal-year">KABINET 2026</span>
-              <span class="cal-ring"></span>
-            </div>
-            <div class="cal-body">
-              <span id="passageCalDay" class="cal-day">01</span>
-              <span id="passageCalMonth" class="cal-month">FEBRUARI</span>
-            </div>
-          </div>
-          <div id="passageCalFlyLayer" class="passage-cal-fly-layer" aria-hidden="true"></div>
-        </div>
-
-        <div id="passageNarrativeBox" class="passage-narrative-box">
-          <p id="passageMonologue" class="passage-monologue">Berawal dari satu ruangan yang masih penuh canggung.</p>
-        </div>
-      </div>
-
-      <footer class="passage-hold-zone">
-        <button type="button" id="passageHoldBtn" class="passage-hold-btn" aria-label="Tahan untuk memutar waktu dari Februari hingga Desember">
-          <span class="passage-hold-ff" aria-hidden="true">
-            <svg viewBox="0 0 28 28" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 7 14 14 6 21"></polyline>
-              <polyline points="15 7 23 14 15 21"></polyline>
-            </svg>
-          </span>
-          <span class="passage-hold-copy">
-            <strong id="passageHoldLabel">Tahan layar untuk memutar waktu</strong>
-            <small id="passageHoldSub">310 hari perjalanan | Lepas kapan saja untuk jeda</small>
-          </span>
-        </button>
+      <footer class="montage-hint-bar" aria-hidden="true">
+        <span id="montageHint">Tahan layar untuk jeda sebentar</span>
       </footer>
+
+      <div id="montageWhiteFlash" class="montage-white-flash" aria-hidden="true"></div>
     </div>
 
     <button type="button" id="floatingAutoScrollBtn" class="floating-autoscroll-btn" aria-label="Gulir otomatis perlahan">
@@ -367,11 +353,11 @@
     <!-- Stage B: One Clean Closing Scroll (Terima Kasih -> Kredit 45 Nama -> Dokumentasi -> Pesan) -->
     <div class="closing-container" id="closingScrollContainer">
       <div class="closing-hero">
-        <button type="button" id="replayPassageBtn" class="replay-passage-btn">↺ Ulangi Jejak Waktu</button>
+        <button type="button" id="replayPassageBtn" class="replay-passage-btn">↺ Ulangi 2026 in 60 Moments</button>
         <h1 class="closing-brand-title">Kabinet Muharrik 2026</h1>
-        <h2 class="closing-headline">Terima kasih telah menjadi rumah,<br>bukan sekadar organisasi.</h2>
+        <h2 class="closing-headline">Terima kasih pernah jadi bagian dari cerita 2026 ini.</h2>
         <p class="closing-sub">
-          Semoga jejak langkah dan tulusnya perjuangan di Kabinet Muharrik selalu hangat tersimpan di hati kita.
+          Dari rapat pertama sampai hari terakhir, semua langkah ini nggak akan sama tanpa kalian.
         </p>
         <a href="#closingCreditsSection" id="heroStartScrollBtn" class="scroll-cue-clean" aria-label="Gulir perlahan menuju kredit akhir">
           <span class="scroll-cue-line" aria-hidden="true"></span>
@@ -387,7 +373,7 @@
         </div>
         <header class="closing-section-head">
           <span class="closing-section-kicker">KREDIT AKHIR PERIODE</span>
-          <h3 id="closingCreditsTitle" class="closing-section-title">45 Nama yang Pernah Menjadikan Tempat Ini Rumah</h3>
+          <h3 id="closingCreditsTitle" class="closing-section-title">45 Nama di Balik Kabinet Muharrik 2026</h3>
           <p class="credits-epigraph">&ldquo;Satukan Langkah, Nyalakan Cahaya Dakwah.&rdquo;</p>
           <p class="closing-section-sub">Ketuk nama siapa saja untuk membaca pesan terima kasih personalnya.</p>
           <button type="button" id="toggleCreditsRollBtn" class="credits-roll-btn">Putar Gulungan Kredit</button>
@@ -480,8 +466,8 @@
   </dialog>
 
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script defer src="js/data.js?v=20261227d"></script>
-  <script defer src="js/sound.js?v=20261227d"></script>
-  <script defer src="js/app.js?v=20261227d"></script>
+  <script defer src="js/data.js?v=20261227e"></script>
+  <script defer src="js/sound.js?v=20261227e"></script>
+  <script defer src="js/app.js?v=20261227e"></script>
 </body>
 </html>

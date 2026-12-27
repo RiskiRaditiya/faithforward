@@ -637,6 +637,7 @@
         paper.setAttribute('aria-hidden', 'false');
         if (letterCtaWrap) {
           letterCtaWrap.classList.add('is-visible');
+      prewarmMontageAssets();
           letterCtaWrap.setAttribute('aria-hidden', 'false');
         }
         gsap.fromTo(
@@ -726,7 +727,7 @@
         triggerLightFlash(220, 560);
         await delay(220);
       }
-      startWrappedTransition();
+      await transitionToClosing();
       if (hasGSAP) {
         if (paperEl) gsap.set(paperEl, { clearProps: 'opacity,y,scale' });
         if (ctaEl) gsap.set(ctaEl, { clearProps: 'opacity,y' });
@@ -1221,291 +1222,167 @@
     });
   }
 
+  let montagePrewarmed = false;
+  function prewarmMontageAssets() {
+    if (montagePrewarmed || !DATA || !Array.isArray(DATA.montageMoments)) return;
+    montagePrewarmed = true;
+    prewarmClosingSkies();
+    const urls = [];
+    const seen = new Set();
+    DATA.montageMoments.forEach((m) => {
+      if (!m) return;
+      if (m.kind === 'split' && Array.isArray(m.srcs)) {
+        m.srcs.forEach((u) => { if (u && !seen.has(u)) { seen.add(u); urls.push(u); } });
+      } else if (m.kind !== 'video' && m.src && !seen.has(m.src)) {
+        seen.add(m.src);
+        urls.push(m.src);
+      }
+    });
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < urls.length) {
+        const u = urls[cursor++];
+        await preloadSingleImage(u, 8000);
+        await delay(60);
+      }
+    };
+    worker();
+    worker();
+  }
+
   function initTimePassage() {
     const phaseEl = document.getElementById('phaseClosing');
     const stage = document.getElementById('passageStage');
-    const holdBtn = document.getElementById('passageHoldBtn');
+    const introOverlay = document.getElementById('montageIntroOverlay');
+    const introYear = document.getElementById('montageIntroYear');
+    const introSub = document.getElementById('montageIntroSub');
+    const bgEcho = document.getElementById('montageBgEcho');
+    const host = document.getElementById('montageFrameHost');
+    const imgSingle = document.getElementById('montageImgSingle');
+    const splitTop = document.getElementById('montageSplitTop');
+    const splitBot = document.getElementById('montageSplitBot');
+    const videoEl = document.getElementById('montageVideo');
+    const fillEl = document.getElementById('montageProgressFill');
+    const counterEl = document.getElementById('montageCounter');
+    const pausePill = document.getElementById('montagePausePill');
     const skipBtn = document.getElementById('passageSkipBtn');
     const replayBtn = document.getElementById('replayPassageBtn');
-    const railPills = document.querySelectorAll('#passageMonthRail span');
-    const badgeEl = document.getElementById('passageSeasonBadge');
-    const calDayEl = document.getElementById('passageCalDay');
-    const calMonthEl = document.getElementById('passageCalMonth');
-    const flyLayer = document.getElementById('passageCalFlyLayer');
-    const whisperLayer = document.getElementById('passageWhisperLayer');
-    const boxEl = document.getElementById('passageNarrativeBox');
-    const monoEl = document.getElementById('passageMonologue');
-    const holdLabel = document.getElementById('passageHoldLabel');
-    const holdSub = document.getElementById('passageHoldSub');
-    const motesCanvas = document.getElementById('passageMotesCanvas');
+    const hintEl = document.getElementById('montageHint');
+    const whiteFlash = document.getElementById('montageWhiteFlash');
 
     prewarmClosingSkies();
+    prewarmMontageAssets();
     initMidnightStarsCanvas();
     if (!phaseEl || !stage) return;
 
-    const BASE_SPEED = 1 / 14.5; // ~14.5s full time-skip when held continuously
-    let holding = false;
-    let holdStartMs = 0;
-    let velocity = 0;
-    let slowBeatUntil = 0;
-    let currentChapter = -1;
-    let currentMonthIdx = -1;
-    let switchTimer = null;
-    let rafId = 0;
-    let lastTs = 0;
+    const moments = (DATA && Array.isArray(DATA.montageMoments) && DATA.montageMoments.length > 0)
+      ? DATA.montageMoments
+      : [];
+    const total = moments.length;
+
+    let runToken = 0;
+    let paused = false;
     let completing = false;
-    let motes = [];
-    let mCtx = null;
-    let mW = 0;
-    let mH = 0;
+    let activeVideoMode = false;
 
-    const seedMotes = () => {
-      const count = 45;
-      motes = Array.from({ length: count }, (_, i) => ({
-        homeX: 0.08 + Math.random() * 0.84,
-        homeY: 0.14 + Math.random() * 0.54,
-        orbitAng: (i / count) * Math.PI * 2 + Math.random() * 0.4,
-        orbitR: 16 + Math.random() * 54,
-        phase: Math.random() * Math.PI * 2,
-        size: 1.1 + Math.random() * 1.8,
-        warm: i % 3 !== 0
-      }));
+    const getMomentDurationMs = (idx, item) => {
+      if (item && item.kind === 'video') return 1350;
+      if (idx === total - 1) return 1900;
+      // Wave 1 (0..9): breathing start
+      if (idx < 10) return Math.round(560 - idx * 22);
+      // Wave 2 (10..47): rapid energetic flashes (175ms - 250ms)
+      if (idx < 48) {
+        const wave = Math.sin(((idx - 10) / 38) * Math.PI);
+        return Math.round(245 - wave * 70);
+      }
+      // Wave 3 (48..total-2): emotional deceleration
+      const decelIdx = idx - 48;
+      return Math.round(240 + decelIdx * 48);
     };
 
-    const resizeMotes = () => {
-      if (!motesCanvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      mW = window.innerWidth;
-      mH = window.innerHeight;
-      motesCanvas.width = Math.round(mW * dpr);
-      motesCanvas.height = Math.round(mH * dpr);
-      mCtx = motesCanvas.getContext('2d');
-      if (mCtx) mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    resizeMotes();
-    seedMotes();
-    let mResizeTimer = null;
-    window.addEventListener('resize', () => {
-      clearTimeout(mResizeTimer);
-      mResizeTimer = setTimeout(resizeMotes, 180);
+    const waitPausable = (ms, token) => new Promise((resolve) => {
+      let elapsed = 0;
+      let last = performance.now();
+      const tick = (now) => {
+        if (token !== runToken || state.currentPhase !== 'phaseClosing') {
+          resolve(false);
+          return;
+        }
+        const dt = now - last;
+        last = now;
+        if (!paused) elapsed += dt;
+        if (elapsed >= ms) {
+          resolve(true);
+          return;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
     });
 
-    const spawnFlyingLeaf = (prevMeta, prevDayText) => {
-      if (!flyLayer || prefersReducedMotion) return;
-      const leaf = document.createElement('div');
-      leaf.className = 'cal-flying-leaf';
-      const dir = Math.random() > 0.5 ? 1 : -1;
-      leaf.style.setProperty('--fly-x', `${dir * (18 + Math.round(Math.random() * 24))}px`);
-      leaf.style.setProperty('--fly-rot', `${dir * (8 + Math.round(Math.random() * 9))}deg`);
-      leaf.innerHTML = `
-        <div class="cal-binder">
-          <span class="cal-ring"></span>
-          <span class="cal-year">KABINET 2026</span>
-          <span class="cal-ring"></span>
-        </div>
-        <div class="cal-body">
-          <span class="cal-day">${prevDayText}</span>
-          <span class="cal-month">${prevMeta.name}</span>
-        </div>
-      `;
-      flyLayer.appendChild(leaf);
-      setTimeout(() => leaf.remove(), 760);
+    const resetHostClasses = () => {
+      if (host) host.className = 'montage-frame-host';
+      if (bgEcho) bgEcho.classList.remove('is-visible');
+      if (videoEl && !videoEl.paused) {
+        try { videoEl.pause(); } catch (_) {}
+      }
+      activeVideoMode = false;
     };
 
-    const spawnWhisper = (text) => {
-      if (!whisperLayer || !text) return;
-      const el = document.createElement('span');
-      el.className = 'passage-whisper';
-      el.textContent = text;
-      const offsetX = Math.round((Math.random() - 0.5) * 46);
-      el.style.setProperty('--wx', `${offsetX}px`);
-      whisperLayer.appendChild(el);
-      setTimeout(() => el.remove(), 1950);
-    };
+    const renderMoment = (idx, item) => {
+      if (!host || !item) return;
+      resetHostClasses();
+      const frac = total > 0 ? (idx + 1) / total : 1;
+      if (fillEl) fillEl.style.transform = `scaleX(${frac.toFixed(4)})`;
+      if (counterEl) counterEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
 
-    const drawCelestial = (now) => {
-      if (!mCtx || state.passageCompleted || stage.hidden) return;
-      const p = state.passageProgress;
-      const t = now * 0.001;
-      mCtx.clearRect(0, 0, mW, mH);
-
-      // 1. Rising Sun -> High Noon -> Setting Golden Sunset (p = 0.00 -> 0.76)
-      if (p < 0.79) {
-        const sp = Math.max(0, Math.min(1, p / 0.76));
-        const sunX = mW * (0.12 + 0.76 * sp);
-        const sunY = mH * (0.68 - 0.50 * Math.sin(sp * Math.PI));
-        const fadeOut = p > 0.68 ? Math.max(0, 1 - (p - 0.68) / 0.11) : 1;
-        const warmth = Math.abs(sp - 0.5) * 2; // 1 at dawn/sunset, 0 at noon
-
-        const rOuter = (66 + (1 - warmth) * 22) * (holding ? 1.08 : 1);
-        const sunGrad = mCtx.createRadialGradient(sunX, sunY, 4, sunX, sunY, rOuter);
-        if (warmth > 0.55) {
-          sunGrad.addColorStop(0, `rgba(255, 240, 200, ${(0.95 * fadeOut).toFixed(3)})`);
-          sunGrad.addColorStop(0.28, `rgba(255, 168, 86, ${(0.72 * fadeOut).toFixed(3)})`);
-          sunGrad.addColorStop(0.65, `rgba(255, 114, 62, ${(0.22 * fadeOut).toFixed(3)})`);
-          sunGrad.addColorStop(1, 'rgba(255, 98, 48, 0)');
-        } else {
-          sunGrad.addColorStop(0, `rgba(255, 253, 240, ${(0.98 * fadeOut).toFixed(3)})`);
-          sunGrad.addColorStop(0.26, `rgba(255, 232, 168, ${(0.74 * fadeOut).toFixed(3)})`);
-          sunGrad.addColorStop(0.62, `rgba(176, 224, 255, ${(0.24 * fadeOut).toFixed(3)})`);
-          sunGrad.addColorStop(1, 'rgba(176, 224, 255, 0)');
+      if (item.kind === 'video' && videoEl) {
+        host.classList.add('is-video');
+        activeVideoMode = true;
+        if (videoEl.getAttribute('src') !== item.src) {
+          videoEl.src = item.src;
         }
-        mCtx.fillStyle = sunGrad;
-        mCtx.beginPath();
-        mCtx.arc(sunX, sunY, rOuter, 0, Math.PI * 2);
-        mCtx.fill();
-
-        // Crisp sun core disc
-        mCtx.fillStyle = `rgba(255, 250, 232, ${(0.94 * fadeOut).toFixed(3)})`;
-        mCtx.beginPath();
-        mCtx.arc(sunX, sunY, 16 + (1 - warmth) * 4, 0, Math.PI * 2);
-        mCtx.fill();
-      }
-
-      // 2. Rising Luminous Crescent Moon (p = 0.70 -> 1.00)
-      if (p > 0.68) {
-        const mp = Math.max(0, Math.min(1, (p - 0.68) / 0.32));
-        const moonX = mW * (0.78 - 0.08 * mp);
-        const moonY = mH * (0.36 - 0.15 * mp);
-        const moonR = 20;
-
-        const mGlow = mCtx.createRadialGradient(moonX, moonY, 2, moonX, moonY, 64);
-        mGlow.addColorStop(0, `rgba(226, 240, 255, ${(0.34 * mp).toFixed(3)})`);
-        mGlow.addColorStop(0.5, `rgba(164, 204, 255, ${(0.12 * mp).toFixed(3)})`);
-        mGlow.addColorStop(1, 'rgba(140, 190, 255, 0)');
-        mCtx.fillStyle = mGlow;
-        mCtx.beginPath();
-        mCtx.arc(moonX, moonY, 64, 0, Math.PI * 2);
-        mCtx.fill();
-
-        mCtx.save();
-        mCtx.translate(moonX, moonY);
-        mCtx.rotate(-0.35);
-        mCtx.fillStyle = `rgba(248, 244, 226, ${(0.95 * mp).toFixed(3)})`;
-        mCtx.beginPath();
-        mCtx.arc(0, 0, moonR, -Math.PI * 0.68, Math.PI * 0.68, false);
-        mCtx.quadraticCurveTo(moonR * 0.25, 0, Math.cos(-Math.PI * 0.68) * moonR, Math.sin(-Math.PI * 0.68) * moonR);
-        mCtx.closePath();
-        mCtx.fill();
-        mCtx.restore();
-      }
-
-      // 3. Soft 45 pengurus firefly lights drifting gently around the horizon
-      const gather = Math.pow(p, 1.8);
-      const anchorX = mW * 0.5;
-      const anchorY = mH * 0.44;
-      for (let i = 0; i < motes.length; i++) {
-        const m = motes[i];
-        const fx = m.homeX * mW + Math.sin(t * 0.45 + m.phase) * 14;
-        const fy = m.homeY * mH + Math.cos(t * 0.36 + m.phase) * 10;
-        const ang = m.orbitAng + t * 0.26;
-        const tx = anchorX + Math.cos(ang) * (m.orbitR + 68 * (1 - gather));
-        const ty = anchorY + Math.sin(ang) * (m.orbitR * 0.65 + 42 * (1 - gather));
-        const x = fx + (tx - fx) * gather * 0.72;
-        const y = fy + (ty - fy) * gather * 0.72;
-        const pulse = 0.45 + 0.55 * Math.sin(t * 1.8 + m.phase);
-        const alpha = (0.18 + 0.36 * pulse) * (p < 0.22 ? 0.55 : p < 0.55 ? 0.32 : 0.92);
-        mCtx.fillStyle = m.warm
-          ? `rgba(255, 220, 146, ${alpha.toFixed(3)})`
-          : `rgba(196, 228, 255, ${alpha.toFixed(3)})`;
-        mCtx.beginPath();
-        mCtx.arc(x, y, m.size, 0, Math.PI * 2);
-        mCtx.fill();
-      }
-    };
-
-    const getChapterIdx = (p) => {
-      for (let i = 0; i < PASSAGE_CHAPTERS.length; i++) {
-        if (p < PASSAGE_CHAPTERS[i].rangeEnd) return i;
-      }
-      return PASSAGE_CHAPTERS.length - 1;
-    };
-
-    const syncChapterCopy = (idx, instant = false) => {
-      const ch = PASSAGE_CHAPTERS[idx];
-      if (!ch) return;
-      if (badgeEl) badgeEl.textContent = ch.badge;
-
-      if (!boxEl || instant || prefersReducedMotion) {
-        if (monoEl) monoEl.textContent = ch.text;
-        if (boxEl) boxEl.classList.remove('is-switching');
-        return;
-      }
-
-      clearTimeout(switchTimer);
-      boxEl.classList.add('is-switching');
-      switchTimer = setTimeout(() => {
-        if (monoEl) monoEl.textContent = ch.text;
-        boxEl.classList.remove('is-switching');
-      }, 180);
-    };
-
-    const renderProgress = (p, instant = false) => {
-      const clamped = Math.max(0, Math.min(1, p));
-      state.passageProgress = clamped;
-
-      const totalMonths = PASSAGE_MONTH_META.length;
-      const scaled = clamped * totalMonths;
-      const mIdx = Math.min(totalMonths - 1, Math.floor(scaled));
-      const mFrac = clamped >= 1 ? 1 : scaled - mIdx;
-      const meta = PASSAGE_MONTH_META[mIdx];
-      const dayNum = clamped >= 1 ? 20 : Math.min(meta.days, Math.max(1, Math.floor(1 + mFrac * (meta.days - 1))));
-      const dayText = String(dayNum).padStart(2, '0');
-
-      if (mIdx !== currentMonthIdx) {
-        if (currentMonthIdx !== -1 && !instant && mIdx > currentMonthIdx) {
-          const prevMeta = PASSAGE_MONTH_META[currentMonthIdx];
-          spawnFlyingLeaf(prevMeta, String(prevMeta.days).padStart(2, '0'));
-          spawnWhisper(meta.whisper);
-          SOUND.playTypeTick();
+        videoEl.currentTime = 0;
+        if (!paused) {
+          const p = videoEl.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
         }
-        currentMonthIdx = mIdx;
-        railPills.forEach((pill, pi) => {
-          pill.classList.toggle('is-passed', pi < mIdx);
-          pill.classList.toggle('is-current', pi === mIdx);
-        });
-      }
-
-      if (calDayEl) calDayEl.textContent = dayText;
-      if (calMonthEl) calMonthEl.textContent = meta.name;
-
-      const chIdx = getChapterIdx(clamped);
-      if (chIdx !== currentChapter) {
-        const wasInit = currentChapter !== -1;
-        currentChapter = chIdx;
-        syncChapterCopy(chIdx, instant || !wasInit);
-        if (wasInit && !instant && chIdx > 0) {
-          slowBeatUntil = performance.now() + 850;
-          SOUND.playSparkle();
+      } else if (item.kind === 'split' && splitTop && splitBot && Array.isArray(item.srcs)) {
+        host.classList.add('is-split');
+        if (bgEcho) {
+          bgEcho.style.backgroundImage = `url('${item.srcs[0]}')`;
+          bgEcho.classList.add('is-visible');
         }
+        splitTop.src = item.srcs[0];
+        splitBot.src = item.srcs[1] || item.srcs[0];
+      } else if (imgSingle && item.src) {
+        const isPortrait = item.kind === 'portrait';
+        host.classList.add(isPortrait ? 'is-portrait' : 'is-landscape');
+        if (idx === total - 1) host.classList.add('is-final');
+        if (!isPortrait && bgEcho) {
+          bgEcho.style.backgroundImage = `url('${item.src}')`;
+          bgEcho.classList.add('is-visible');
+        }
+        imgSingle.src = item.src;
       }
-
-      applySkyForProgress(clamped);
     };
 
-    const stopLoop = () => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-    };
-
-    const completePassage = (skipped = false) => {
+    const finishMontage = (skipped = false) => {
       if (completing || state.passageCompleted) return;
       completing = true;
-      holding = false;
-      velocity = 0;
-      stage.classList.remove('is-holding');
+      runToken += 1;
+      paused = false;
       state.passageCompleted = true;
-      renderProgress(1, true);
-      stopLoop();
-      if (mCtx) mCtx.clearRect(0, 0, mW, mH);
-      SOUND.playSparkle();
+      if (pausePill) pausePill.hidden = true;
+      if (videoEl) {
+        try { videoEl.pause(); } catch (_) {}
+      }
 
       const revealClosing = () => {
         stage.hidden = true;
         stage.classList.remove('is-exiting');
+        if (whiteFlash) whiteFlash.classList.remove('is-on');
+        if (introOverlay) introOverlay.classList.remove('is-hidden');
         phaseEl.classList.remove('is-passage-locked');
         applySkyForProgress(1);
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1515,7 +1392,7 @@
           if (heroEls.length) {
             gsap.fromTo(
               heroEls,
-              { opacity: 0, y: 22 },
+              { opacity: 0, y: 20 },
               { opacity: 1, y: 0, duration: 0.72, stagger: 0.1, ease: 'power3.out', clearProps: 'transform,opacity' }
             );
           }
@@ -1523,118 +1400,101 @@
         completing = false;
       };
 
-      stage.classList.add('is-exiting');
-      setTimeout(revealClosing, prefersReducedMotion ? 0 : skipped ? 260 : 520);
-    };
-
-    const tick = (now) => {
-      if (state.currentPhase !== 'phaseClosing' || state.passageCompleted || stage.hidden) {
-        stopLoop();
-        return;
-      }
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
-      lastTs = now;
-
-      if (holding) {
-        const beatMult = now < slowBeatUntil ? 0.42 : 1;
-        const target = (prefersReducedMotion ? BASE_SPEED * 1.4 : BASE_SPEED) * beatMult;
-        velocity += (target - velocity) * Math.min(1, dt * 7);
+      if (prefersReducedMotion || skipped) {
+        stage.classList.add('is-exiting');
+        setTimeout(revealClosing, prefersReducedMotion ? 0 : 240);
       } else {
-        velocity *= Math.exp(-dt * 4.5);
-        if (velocity < 0.0005) velocity = 0;
+        SOUND.playSparkle();
+        if (whiteFlash) whiteFlash.classList.add('is-on');
+        setTimeout(() => {
+          revealClosing();
+        }, 460);
       }
-
-      if (velocity > 0) {
-        renderProgress(state.passageProgress + velocity * dt);
-        if (state.passageProgress >= 0.999) {
-          completePassage(false);
-          return;
-        }
-      }
-
-      drawCelestial(now);
-      rafId = requestAnimationFrame(tick);
     };
 
-    const startLoop = () => {
-      if (rafId || state.passageCompleted || stage.hidden) return;
-      lastTs = performance.now();
-      rafId = requestAnimationFrame(tick);
+    const playSequence = async () => {
+      const token = ++runToken;
+      paused = false;
+      completing = false;
+      state.passageCompleted = false;
+      if (pausePill) pausePill.hidden = true;
+      if (whiteFlash) whiteFlash.classList.remove('is-on');
+      if (fillEl) fillEl.style.transform = 'scaleX(0)';
+      if (counterEl) counterEl.textContent = `00 / ${String(total).padStart(2, '0')}`;
+      if (hintEl) hintEl.style.opacity = '0';
+
+      // Intro typing: 2 -> 20 -> 202 -> 2026 -> IN 60 MOMENTS
+      if (introOverlay) introOverlay.classList.remove('is-hidden');
+      if (introYear) introYear.textContent = '';
+      if (introSub) introSub.classList.remove('is-visible');
+      resetHostClasses();
+
+      const digits = ['2', '20', '202', '2026'];
+      const dTimes = [320, 300, 300, 440];
+      for (let i = 0; i < digits.length; i++) {
+        if (token !== runToken) return;
+        if (introYear) introYear.textContent = digits[i];
+        SOUND.playTypeTick();
+        const ok = await waitPausable(prefersReducedMotion ? 90 : dTimes[i], token);
+        if (!ok) return;
+      }
+
+      if (introSub) introSub.classList.add('is-visible');
+      SOUND.playSparkle();
+      const okSub = await waitPausable(prefersReducedMotion ? 320 : 1250, token);
+      if (!okSub) return;
+
+      if (introOverlay) introOverlay.classList.add('is-hidden');
+      if (hintEl) hintEl.style.opacity = '1';
+
+      for (let i = 0; i < total; i++) {
+        if (token !== runToken) return;
+        const item = moments[i];
+        renderMoment(i, item);
+        const dur = prefersReducedMotion ? Math.min(360, getMomentDurationMs(i, item)) : getMomentDurationMs(i, item);
+        const ok = await waitPausable(dur, token);
+        if (!ok) return;
+      }
+
+      finishMontage(false);
     };
 
-    const beginHold = (e) => {
+    const setHoldPause = (nextPaused) => {
       if (state.passageCompleted || completing) return;
+      paused = nextPaused;
+      if (pausePill) pausePill.hidden = !paused;
+      if (activeVideoMode && videoEl) {
+        if (paused) {
+          try { videoEl.pause(); } catch (_) {}
+        } else {
+          const p = videoEl.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      }
+    };
+
+    stage.addEventListener('pointerdown', (e) => {
       if (e && e.target && e.target.closest && e.target.closest('#passageSkipBtn')) return;
-      holding = true;
-      holdStartMs = performance.now();
-      stage.classList.add('is-holding');
-      if (holdLabel) holdLabel.textContent = 'Memutar waktu 2026...';
-      if (holdSub) holdSub.textContent = 'Lepaskan kapan saja untuk berhenti';
-      startLoop();
-    };
-
-    const endHold = () => {
-      if (!holding) return;
-      const heldMs = performance.now() - holdStartMs;
-      holding = false;
-      stage.classList.remove('is-holding');
-      if (heldMs < 220 && !state.passageCompleted && !completing) {
-        renderProgress(Math.min(0.995, state.passageProgress + 0.05));
-        if (holdSub) holdSub.textContent = 'Tahan terus layar untuk memutar waktu';
-      }
-      if (holdLabel) {
-        holdLabel.textContent = state.passageProgress > 0.04 ? 'Tahan untuk melanjutkan' : 'Tahan layar untuk memutar waktu';
-      }
-    };
-
-    stage.addEventListener('pointerdown', beginHold);
-    window.addEventListener('pointerup', endHold);
-    window.addEventListener('pointercancel', endHold);
+      setHoldPause(true);
+    });
+    window.addEventListener('pointerup', () => { if (paused) setHoldPause(false); });
+    window.addEventListener('pointercancel', () => { if (paused) setHoldPause(false); });
     stage.addEventListener('contextmenu', (e) => e.preventDefault());
-
-    if (holdBtn) {
-      holdBtn.addEventListener('keydown', (e) => {
-        if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) {
-          e.preventDefault();
-          beginHold(e);
-        }
-      });
-      holdBtn.addEventListener('keyup', (e) => {
-        if (e.code === 'Space' || e.code === 'Enter') {
-          e.preventDefault();
-          endHold();
-        }
-      });
-    }
 
     if (skipBtn) {
       skipBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         SOUND.playSoftClick();
-        completePassage(true);
+        finishMontage(true);
       });
     }
 
     resetPassageToStart = () => {
-      completing = false;
-      holding = false;
-      velocity = 0;
-      slowBeatUntil = 0;
-      currentChapter = -1;
-      currentMonthIdx = -1;
-      state.passageCompleted = false;
-      if (flyLayer) flyLayer.innerHTML = '';
-      if (whisperLayer) whisperLayer.innerHTML = '';
       stage.hidden = false;
-      stage.classList.remove('is-exiting', 'is-holding');
+      stage.classList.remove('is-exiting');
       phaseEl.classList.add('is-passage-locked');
-      if (holdLabel) holdLabel.textContent = 'Tahan layar untuk memutar waktu';
-      if (holdSub) holdSub.textContent = '310 hari perjalanan | Lepas kapan saja untuk jeda';
       window.scrollTo({ top: 0, behavior: 'instant' });
-      resizeMotes();
-      renderProgress(0, true);
-      drawCelestial(performance.now());
-      startLoop();
+      playSequence();
     };
 
     if (replayBtn) {
