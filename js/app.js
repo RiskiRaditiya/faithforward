@@ -1240,37 +1240,17 @@
     return parts[0];
   }
 
-  function applyMemberPortraitCrop(imgEl, member) {
-    if (!imgEl || !member) return;
-    const n = member.slideCount || 1;
-    let S = 1.65;
-    if (n === 2) S = 2.35;
-    else if (n === 3) S = 2.95;
-    else if (n === 4) S = 3.45;
-    else if (n === 5) S = 3.85;
-    else if (n >= 6) S = 4.25;
-
-    const fx = typeof member.focusX === 'number' ? member.focusX : 50;
-    const fyRaw = typeof member.focusY === 'number' ? member.focusY : 38;
-    const fy = Math.max(12, fyRaw - 4);
-    const maxShift = 50 * (S - 1);
-    const tx = Math.max(-maxShift, Math.min(maxShift, (50 - fx) * S));
-    const ty = Math.max(-maxShift, Math.min(maxShift, (50 - fy) * S));
-    imgEl.style.objectPosition = '50% 50%';
-    imgEl.style.transform = `translate3d(${tx.toFixed(1)}%, ${ty.toFixed(1)}%, 0) scale(${S.toFixed(2)})`;
-  }
-
   function getAllCabinetStars() {
     if (!DATA || !Array.isArray(DATA.cabinetPosts)) return [];
     const items = [];
     const posts = DATA.cabinetPosts.filter((p) => p && p.type !== 'info');
+    let globalIdx = 0;
     CONSTELLATION_DIVISIONS.forEach((div) => {
       const members = [];
       posts.forEach((post) => {
         if (!div.ids.includes(post.id)) return;
         (post.slides || []).forEach((sl) => {
           const slideMembers = sl.members || [];
-          const slideCount = slideMembers.length || 1;
           slideMembers.forEach((m) => {
             members.push({
               name: m.name || '',
@@ -1279,11 +1259,10 @@
               divKey: div.key,
               divLabel: div.key === 'pimpinan' ? 'Pimpinan Utama' : post.title,
               photo: sl.img || post.cover || '',
-              focusX: typeof m.x === 'number' ? m.x : 50,
-              focusY: typeof m.y === 'number' ? m.y : 30,
-              slideCount,
+              portrait: `assets/members/member-${String(globalIdx + 1).padStart(2, '0')}.webp`,
               isGold: div.isGold || /ketua|koordinator|kepala/i.test(String(m.role || ''))
             });
+            globalIdx++;
           });
         });
       });
@@ -1316,10 +1295,11 @@
     if (nameEl) nameEl.textContent = m.name;
     if (roleEl) roleEl.textContent = m.role;
     if (bodyEl) bodyEl.textContent = `“${m.message}”`;
-    if (photoEl && m.photo) {
-      photoEl.src = m.photo;
+    if (photoEl && (m.portrait || m.photo)) {
+      photoEl.src = m.portrait || m.photo;
       photoEl.alt = m.name;
-      applyMemberPortraitCrop(photoEl, m);
+      photoEl.style.objectPosition = '50% 25%';
+      photoEl.style.transform = '';
     }
     onMemberChangeCallback(safeIdx);
     SOUND.playSparkle();
@@ -1387,11 +1367,10 @@
       frame.className = 'mono-card-frame';
 
       const img = document.createElement('img');
-      img.src = m.photo;
+      img.src = m.portrait || m.photo;
       img.alt = m.name;
       img.loading = 'eager';
       img.decoding = 'async';
-      applyMemberPortraitCrop(img, m);
 
       const label = document.createElement('span');
       label.className = 'mono-card-name';
@@ -1452,14 +1431,14 @@
     });
 
     const buildDust = () => {
-      const count = isLiteDevice ? 14 : 22;
+      const count = isLiteDevice ? 10 : 14;
       dust = Array.from({ length: count }, (_, i) => ({
         x: Math.random() * width,
         y: Math.random() * height,
         r: 0.7 + (i % 3) * 0.45,
         vx: (Math.random() - 0.5) * 0.14,
         vy: -(0.12 + Math.random() * 0.2),
-        alpha: 0.08 + Math.random() * 0.16,
+        alpha: 0.08 + Math.random() * 0.15,
         warm: i % 2 === 0
       }));
     };
@@ -1603,10 +1582,14 @@
     };
 
     const resetWorldOverview = () => {
+      const prevIdx = focusedIdx;
       focusedIdx = -1;
       monoWorld.classList.remove('has-focus');
       cardEls.forEach((el) => el.classList.remove('is-focused'));
-      applyWorldTransform(0, 0, 1);
+      if (prevIdx >= 0 && cardLayouts[prevIdx] && act >= 3) {
+        const prevItem = cardLayouts[prevIdx];
+        setCardTransform(prevItem, prevItem.targetX, prevItem.targetY, prevItem.targetRot, 1);
+      }
       updateWarmGlow();
       if (divBadge) {
         divBadge.textContent = `${visitedSet.size} / ${constellationMembers.length} BERWARNA`;
@@ -1618,6 +1601,11 @@
       const member = constellationMembers[idx];
       if (!item || !member) return;
 
+      if (focusedIdx >= 0 && focusedIdx !== idx && cardLayouts[focusedIdx]) {
+        const prevItem = cardLayouts[focusedIdx];
+        setCardTransform(prevItem, prevItem.targetX, prevItem.targetY, prevItem.targetRot, 1);
+      }
+
       focusedIdx = idx;
       visitedSet.add(idx);
       monoWorld.classList.add('has-focus');
@@ -1625,12 +1613,8 @@
         el.classList.toggle('is-focused', i === idx);
       });
       item.el.classList.add('is-colored');
+      setCardTransform(item, item.targetX, item.targetY - 6, 0, 1.18);
       updateWarmGlow();
-
-      const centerX = item.targetX + item.cardW * 0.5;
-      const centerY = item.targetY + item.cardH * 0.5;
-      const scale = 2.05;
-      applyWorldTransform(width * 0.5 - centerX * scale, height * 0.43 - centerY * scale, scale);
 
       if (divBadge) {
         divBadge.textContent = member.divLabel.toUpperCase();
@@ -1659,7 +1643,7 @@
       }
       focusCard(idx);
       SOUND.playSoftClick();
-      const openDelay = (noteDlg && noteDlg.open) ? 0 : 280;
+      const openDelay = (noteDlg && noteDlg.open) ? 0 : 220;
       dialogOpenTimer = setTimeout(() => {
         dialogOpenTimer = null;
         if (state.currentPhase !== 'phaseClosing' || isExiting) return;
@@ -1688,7 +1672,7 @@
       lastTs = now;
       const t = now * 0.001;
 
-      if (ctx) {
+      if (ctx && !(noteDlg && noteDlg.open)) {
         ctx.clearRect(0, 0, width, height);
         for (let i = 0; i < dust.length; i++) {
           const d = dust[i];
@@ -1703,18 +1687,6 @@
             ? `rgba(235, 206, 152, ${d.alpha.toFixed(3)})`
             : `rgba(232, 228, 220, ${(d.alpha * 0.85).toFixed(3)})`;
           ctx.fill();
-        }
-      }
-
-      // Independent lone breathing drift during Act 1
-      if (act === 1 && !prefersReducedMotion) {
-        for (let i = 0; i < cardLayouts.length; i++) {
-          const item = cardLayouts[i];
-          const p = t * item.driftSpeed + item.driftPhase;
-          const dx = Math.sin(p) * Math.cos(item.driftAngle) * item.driftXAmp + Math.cos(p * 0.65) * 3.5;
-          const dy = Math.sin(p) * Math.sin(item.driftAngle) * item.driftYAmp + Math.sin(p * 0.55) * 4.0;
-          const dr = Math.sin(p * 0.7) * item.driftRotAmp;
-          setCardTransform(item, item.startX + dx, item.startY + dy, item.startRot + dr, item.startScale);
         }
       }
 
@@ -1747,7 +1719,7 @@
         setCardTransform(item, item.targetX, item.targetY, item.targetRot, 1);
       });
 
-      await delay(prefersReducedMotion ? 120 : 2950);
+      await delay(prefersReducedMotion ? 120 : 2650);
       if (token !== runToken) return;
 
       cardLayouts.forEach((item) => {
