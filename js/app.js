@@ -1310,14 +1310,7 @@
     const storyQuote = document.getElementById('constellationStoryQuote');
     const divBadge = document.getElementById('constellationDivBadge');
     const hintEl = document.getElementById('constellationHint');
-    const divBar = document.getElementById('constellationDivBar');
     const toClosingBtn = document.getElementById('constellationToClosingBtn');
-    const skipBtn = document.getElementById('passageSkipBtn');
-    const searchBtn = document.getElementById('constellationSearchBtn');
-    const searchDlg = document.getElementById('constellationSearchDialog');
-    const searchClose = document.getElementById('constellationSearchClose');
-    const searchInput = document.getElementById('constellationSearchInput');
-    const searchList = document.getElementById('constellationSearchList');
     const replayBtn = document.getElementById('replayPassageBtn');
     const noteDlg = document.getElementById('memberNoteDialog');
     const noteClose = document.getElementById('memberNoteClose');
@@ -1331,12 +1324,16 @@
     const ctx = canvas.getContext('2d');
     constellationMembers = getAllCabinetStars();
 
-    // Load official transparent RGBA Muharrik floral & emblem assets (zero black boxes!)
+    // Load official transparent RGBA Muharrik floral & emblem assets (sharp + soft bokeh)
     const flowerOrange = new Image();
     const flowerBlue = new Image();
+    const flowerOrangeBlur = new Image();
+    const flowerBlueBlur = new Image();
     const muharrikEmblem = new Image();
     flowerOrange.src = 'assets/brand/bungaorangejelas.webp';
     flowerBlue.src = 'assets/brand/bungabirujelas.webp';
+    flowerOrangeBlur.src = 'assets/brand/bungaoraneblur.webp';
+    flowerBlueBlur.src = 'assets/brand/bungabirublur.webp';
     muharrikEmblem.src = 'assets/brand/logokabinetjelas.webp';
 
     let width = 0;
@@ -1344,10 +1341,14 @@
     let dpr = 1;
     let nodes = [];
     let ripples = [];
+    let curtainFlowers = [];
     let emblemCenter = { x: 0, y: 0, radius: 140 };
-    let act = 0; // 0: prelude, 1: scattered, 2: fly-in to 4-wing emblem, 3: explore
+    let act = 0; // 0: prelude, 1: scattered, 2: fly-in to 4-petal mandala, 3: explore
     let flyProgress = 0;
     let emblemAlpha = 0;
+    let skyBloom = 0; // 0 = #050a14 dark, 1 = full Muharrik navy radial glow
+    let curtainAlpha = 0;
+    let curtainPart = 0; // 0 = framing top & bottom carpet, 1 = parted off-screen
     let activeDivKey = 'all';
     let visitedSet = new Set();
     let rafId = 0;
@@ -1379,13 +1380,82 @@
       step();
     });
 
-    // Parametric arc placement mirroring the 4 swirling wings of the Muharrik emblem
-    const placeOnArc = (cx, cy, r, startAng, endAng, localIdx, total) => {
-      const frac = total <= 1 ? 0.5 : localIdx / (total - 1);
-      const ang = startAng + (endAng - startAng) * frac;
+    // Deterministic "hamparan bunga Muharrik" opening curtain (top & bottom clusters + drifting mid petals)
+    const buildCurtainFlowers = () => {
+      const items = [];
+      const topCount = 13;
+      const botCount = 13;
+      const maxEdge = Math.max(width, height);
+      const baseSz = Math.min(185, Math.max(115, width * 0.34));
+
+      for (let i = 0; i < topCount; i++) {
+        const frac = topCount <= 1 ? 0.5 : i / (topCount - 1);
+        const layer = i % 3; // 0 back blur, 1 mid sharp, 2 front sharp
+        const x = (frac * 1.16 - 0.08) * width + Math.sin(i * 2.1) * 14;
+        const y = (layer === 0 ? 0.06 : layer === 1 ? 0.01 : -0.02) * height + Math.cos(i * 1.7) * 28;
+        const sz = baseSz * (layer === 0 ? 1.18 : layer === 1 ? 0.94 : 0.78);
+        items.push({
+          zone: 'top',
+          x,
+          y,
+          size: sz,
+          isOrange: i % 2 === 0,
+          isBlur: layer === 0,
+          rot: (i * 0.75) % (Math.PI * 2),
+          spin: (i % 2 === 0 ? 1 : -1) * 0.08,
+          driftY: 1.0 + layer * 0.14
+        });
+      }
+
+      for (let i = 0; i < botCount; i++) {
+        const frac = botCount <= 1 ? 0.5 : i / (botCount - 1);
+        const layer = i % 3;
+        const x = (frac * 1.16 - 0.08) * width + Math.cos(i * 2.3) * 14;
+        const y = height - (layer === 0 ? 0.06 : layer === 1 ? 0.01 : -0.02) * height - Math.sin(i * 1.9) * 28;
+        const sz = baseSz * (layer === 0 ? 1.2 : layer === 1 ? 0.96 : 0.8);
+        items.push({
+          zone: 'bottom',
+          x,
+          y,
+          size: sz,
+          isOrange: i % 2 === 1,
+          isBlur: layer === 0,
+          rot: (i * 0.9 + 1.1) % (Math.PI * 2),
+          spin: (i % 2 === 0 ? -1 : 1) * 0.075,
+          driftY: 1.0 + layer * 0.14
+        });
+      }
+
+      // 8 drifting mid-screen Muharrik petals for depth during the reveal
+      for (let i = 0; i < 8; i++) {
+        const x = (0.1 + ((i * 37) % 82) / 100) * width;
+        const y = (0.28 + ((i * 23) % 46) / 100) * height;
+        items.push({
+          zone: i % 2 === 0 ? 'mid-up' : 'mid-down',
+          x,
+          y,
+          size: Math.min(54, Math.max(28, maxEdge * 0.048)),
+          isOrange: i % 3 === 0,
+          isBlur: i % 2 === 1,
+          rot: i * 1.3,
+          spin: (i % 2 === 0 ? 1 : -1) * 0.42,
+          driftY: 0.72 + (i % 3) * 0.16
+        });
+      }
+
+      curtainFlowers = items;
+    };
+
+    // Symmetrical 4-petal teardrop mandala matching the Muharrik emblem silhouette
+    const petalPoint = (cx, cy, baseR, lobeAngle, u) => {
+      // u in (0, 1): parametric teardrop petal extending from inner ring outward and curving back
+      const theta = u * Math.PI;
+      const radial = baseR * (0.48 + 0.56 * Math.pow(Math.sin(theta), 0.78));
+      const spread = 0.46 * Math.sin(theta * 2) * (0.52 + 0.48 * Math.sin(theta));
+      const ang = lobeAngle + spread;
       return {
-        x: cx + Math.cos(ang) * r,
-        y: cy + Math.sin(ang) * r
+        x: cx + Math.cos(ang) * radial,
+        y: cy + Math.sin(ang) * radial
       };
     };
 
@@ -1397,37 +1467,47 @@
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const safeTop = 104;
-      const safeBot = 152;
+      const safeTop = 96;
+      const safeBot = 136;
       const availH = Math.max(280, height - safeTop - safeBot);
       const availW = Math.min(width - 28, 460);
       const cx = width * 0.5;
-      const cy = safeTop + availH * 0.5;
-      const baseR = Math.min(availW, availH) * 0.44;
+      const cy = safeTop + availH * 0.48;
+      const baseR = Math.min(availW, availH) * 0.43;
       emblemCenter = { x: cx, y: cy, radius: baseR };
 
+      const pimpinanMembers = constellationMembers.filter((m) => m.wing === 'core');
+      const outerMembers = constellationMembers.filter((m) => m.wing !== 'core');
+      // 4 symmetrical lobes: NW (-135 deg), NE (-45 deg), SE (45 deg), SW (135 deg) -> 10, 10, 10, 11
+      const lobeAngles = [-Math.PI * 0.75, -Math.PI * 0.25, Math.PI * 0.25, Math.PI * 0.75];
+      const lobeCounts = [10, 10, 10, Math.max(1, outerMembers.length - 30)];
+
+      const outerTargets = [];
+      let cursor = 0;
+      lobeAngles.forEach((lAng, lIdx) => {
+        const count = lobeCounts[lIdx];
+        for (let k = 0; k < count; k++) {
+          if (cursor >= outerMembers.length) break;
+          const u = (k + 0.55) / (count + 0.1);
+          outerTargets.push(petalPoint(cx, cy, baseR, lAng, u));
+          cursor++;
+        }
+      });
+
+      let pIdx = 0;
+      let oIdx = 0;
       nodes = constellationMembers.map((m, idx) => {
         let target = { x: cx, y: cy };
-        const li = m.localIdx;
-        const tot = m.divTotal;
-
         if (m.wing === 'core') {
-          const ang = -Math.PI * 0.5 + (li / 3) * Math.PI * 2;
-          target = { x: cx + Math.cos(ang) * (baseR * 0.22), y: cy + Math.sin(ang) * (baseR * 0.22) };
-        } else if (m.wing === 'nw-inner') {
-          target = placeOnArc(cx, cy, baseR * 0.52, -Math.PI * 0.90, -Math.PI * 0.60, li, tot);
-        } else if (m.wing === 'nw-outer') {
-          target = placeOnArc(cx, cy, baseR * 0.90, -Math.PI * 0.98, -Math.PI * 0.54, li, tot);
-        } else if (m.wing === 'ne-inner') {
-          target = placeOnArc(cx, cy, baseR * 0.52, -Math.PI * 0.40, -Math.PI * 0.10, li, tot);
-        } else if (m.wing === 'ne-outer') {
-          target = placeOnArc(cx, cy, baseR * 0.92, -Math.PI * 0.48, -Math.PI * 0.02, li, tot);
-        } else if (m.wing === 'sw-inner') {
-          target = placeOnArc(cx, cy, baseR * 0.58, Math.PI * 0.58, Math.PI * 0.96, li, tot);
-        } else if (m.wing === 'sw-outer') {
-          target = placeOnArc(cx, cy, baseR * 0.94, Math.PI * 0.54, Math.PI * 1.02, li, tot);
-        } else if (m.wing === 'se') {
-          target = placeOnArc(cx, cy, baseR * 0.78, Math.PI * 0.08, Math.PI * 0.44, li, tot);
+          const ang = -Math.PI * 0.5 + (pIdx / Math.max(1, pimpinanMembers.length)) * Math.PI * 2;
+          target = {
+            x: cx + Math.cos(ang) * (baseR * 0.44),
+            y: cy + Math.sin(ang) * (baseR * 0.44)
+          };
+          pIdx++;
+        } else {
+          target = outerTargets[oIdx] || { x: cx, y: cy };
+          oIdx++;
         }
 
         const scatterAng = idx * 2.39996;
@@ -1450,36 +1530,17 @@
           pulsePhase: Math.random() * Math.PI * 2
         };
       });
+
+      buildCurtainFlowers();
     };
 
     const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 
-    const setCameraForDivision = (divKey) => {
-      activeDivKey = divKey;
-      document.querySelectorAll('#constellationDivBar .constellation-div-chip').forEach((ch) => {
-        ch.classList.toggle('is-active', ch.dataset.div === divKey);
-      });
-      if (divKey === 'all') {
-        targetCam = { x: 0, y: 0, scale: 1 };
-        if (divBadge) divBadge.textContent = `${nodes.length} PENGGERAK | 8 DIVISI`;
-        return;
-      }
-      const group = nodes.filter((n) => n.divKey === divKey);
-      if (!group.length) return;
-      let sx = 0, sy = 0;
-      group.forEach((n) => { sx += n.targetX; sy += n.targetY; });
-      const gx = sx / group.length;
-      const gy = sy / group.length;
-      const scale = 1.65;
-      targetCam = {
-        x: width * 0.5 - gx * scale,
-        y: height * 0.48 - gy * scale,
-        scale
-      };
-      if (divBadge) {
-        const meta = CONSTELLATION_DIVISIONS.find((d) => d.key === divKey);
-        divBadge.textContent = `${meta ? meta.label.toUpperCase() : divKey.toUpperCase()} | ${group.length} PENGGERAK`;
-      }
+    const resetCameraOverview = () => {
+      activeDivKey = 'all';
+      targetCam = { x: 0, y: 0, scale: 1 };
+      if (divBadge) divBadge.textContent = `${nodes.length} PENGGERAK | 8 DIVISI`;
     };
 
     const zoomToNode = (node) => {
@@ -1496,8 +1557,18 @@
       visitedSet.add(idx);
       const node = nodes[idx];
       if (node) {
+        activeDivKey = node.divKey;
+        if (divBadge) divBadge.textContent = node.divLabel.toUpperCase();
         ripples.push({ x: node.x, y: node.y, r: 6, alpha: 0.85, gold: node.isGold });
         zoomToNode(node);
+      }
+      if (act >= 3) {
+        if (visitedSet.size === 1) {
+          if (hintEl) hintEl.textContent = 'Ketuk 1 kelopak lagi untuk membuka penutupan';
+        } else if (visitedSet.size >= 2) {
+          if (toClosingBtn) toClosingBtn.hidden = false;
+          if (hintEl) hintEl.textContent = 'Ketuk kelopak lain, atau lanjut ke penutupan';
+        }
       }
     };
 
@@ -1506,7 +1577,6 @@
       const isWarm = n.isGold || visitedSet.has(n.idx);
       const img = isWarm ? flowerOrange : flowerBlue;
 
-      // Soft warm/cool ambient halo behind petal
       const haloR = size * 0.92;
       const g = ctx.createRadialGradient(n.x, n.y, 1, n.x, n.y, haloR);
       if (isWarm) {
@@ -1521,7 +1591,6 @@
       ctx.arc(n.x, n.y, haloR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Official transparent RGBA Muharrik flower rotating gently (Penggerak!)
       ctx.save();
       ctx.translate(n.x, n.y);
       ctx.rotate(n.spinOffset + t * n.spinSpeed);
@@ -1535,6 +1604,33 @@
         ctx.fill();
       }
       ctx.restore();
+    };
+
+    const drawCurtain = (t) => {
+      if (curtainAlpha <= 0.01) return;
+      const partDist = height * 0.44 * easeOutCubic(curtainPart);
+      const fade = curtainAlpha * (1 - curtainPart * 0.92);
+      if (fade <= 0.01) return;
+
+      curtainFlowers.forEach((f) => {
+        const img = f.isBlur
+          ? (f.isOrange ? flowerOrangeBlur : flowerBlueBlur)
+          : (f.isOrange ? flowerOrange : flowerBlue);
+        const fallback = f.isOrange ? flowerOrange : flowerBlue;
+        const src = (img && img.complete && img.naturalWidth > 0) ? img : fallback;
+        if (!src || !src.complete || src.naturalWidth === 0) return;
+
+        let dy = 0;
+        if (f.zone === 'top' || f.zone === 'mid-up') dy = -partDist * f.driftY;
+        else dy = partDist * f.driftY;
+
+        ctx.save();
+        ctx.translate(f.x, f.y + dy);
+        ctx.rotate(f.rot + t * f.spin);
+        ctx.globalAlpha = fade * (f.isBlur ? 0.72 : 0.95);
+        ctx.drawImage(src, -f.size * 0.5, -f.size * 0.5, f.size, f.size);
+        ctx.restore();
+      });
     };
 
     const renderFrame = (now) => {
@@ -1551,11 +1647,30 @@
       camera.scale += (targetCam.scale - camera.scale) * Math.min(1, dt * 6.5);
 
       ctx.clearRect(0, 0, width, height);
+
+      // Smooth canvas sky bloom: #050a14 midnight -> full Muharrik navy radial glow
+      ctx.fillStyle = '#050a14';
+      ctx.fillRect(0, 0, width, height);
+      if (skyBloom > 0.005) {
+        const bgGrad = ctx.createRadialGradient(
+          width * 0.5,
+          height * 0.46,
+          0,
+          width * 0.5,
+          height * 0.46,
+          Math.max(width, height) * 0.78
+        );
+        bgGrad.addColorStop(0, `rgba(19, 44, 86, ${(skyBloom * 0.96).toFixed(3)})`);
+        bgGrad.addColorStop(0.54, `rgba(9, 23, 49, ${(skyBloom * 0.92).toFixed(3)})`);
+        bgGrad.addColorStop(1, `rgba(5, 10, 20, ${skyBloom.toFixed(3)})`);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+      }
+
       ctx.save();
       ctx.translate(camera.x, camera.y);
       ctx.scale(camera.scale, camera.scale);
 
-      // Update positions (scattered gentle drift -> swirling fly-in to 4-wing Muharrik emblem)
       nodes.forEach((n) => {
         if (act === 1) {
           n.x = n.startX + Math.sin(t * 0.5 + n.pulsePhase) * 6;
@@ -1564,53 +1679,63 @@
           const delayFrac = (n.idx / Math.max(1, nodes.length)) * 0.3;
           const localP = Math.max(0, Math.min(1, (flyProgress - delayFrac) / (1 - delayFrac)));
           const eased = easeInOutCubic(localP);
-          // Slight spiral swirl offset mid-flight
           const swirl = Math.sin(eased * Math.PI) * 18 * (n.idx % 2 === 0 ? 1 : -1);
           n.x = n.startX + (n.targetX - n.startX) * eased + swirl * Math.cos(t);
           n.y = n.startY + (n.targetY - n.startY) * eased + swirl * Math.sin(t);
         }
       });
 
-      // Draw soft official Muharrik emblem & smooth concentric floral orbit rings once united
+      // Draw iconic 4-petal Muharrik guide silhouette, crisp central emblem & title
       if (emblemAlpha > 0.01) {
         const { x: cx, y: cy, radius: r } = emblemCenter;
+        const dimFactor = activeDivKey === 'all' ? 1 : 0.48;
 
-        // Delicate orbital curves mirroring the 4 wings (NO straight abstract lines!)
-        const ringAlpha = emblemAlpha * (activeDivKey === 'all' ? 0.16 : 0.08);
-        ctx.strokeStyle = `rgba(176, 214, 255, ${ringAlpha.toFixed(3)})`;
-        ctx.lineWidth = 1 / Math.max(1, camera.scale * 0.7);
-        [0.54, 0.91].forEach((frac) => {
+        // Soft warm golden glow behind center emblem
+        const glowR = r * 0.72;
+        const eg = ctx.createRadialGradient(cx, cy, r * 0.06, cx, cy, glowR);
+        eg.addColorStop(0, `rgba(255, 208, 120, ${(emblemAlpha * 0.24 * dimFactor).toFixed(3)})`);
+        eg.addColorStop(0.5, `rgba(106, 169, 233, ${(emblemAlpha * 0.09 * dimFactor).toFixed(3)})`);
+        eg.addColorStop(1, 'rgba(10, 22, 46, 0)');
+        ctx.fillStyle = eg;
+        ctx.beginPath();
+        ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 4 delicate translucent curved petal guide arcs outlining the 4-petal silhouette
+        const lobeAngles = [-Math.PI * 0.75, -Math.PI * 0.25, Math.PI * 0.25, Math.PI * 0.75];
+        ctx.lineWidth = 1.1 / Math.max(1, camera.scale * 0.7);
+        lobeAngles.forEach((lAng, lIdx) => {
+          ctx.strokeStyle = lIdx % 2 === 0
+            ? `rgba(255, 214, 134, ${(emblemAlpha * 0.18 * dimFactor).toFixed(3)})`
+            : `rgba(154, 206, 255, ${(emblemAlpha * 0.18 * dimFactor).toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(cx, cy, r * frac, 0, Math.PI * 2);
+          for (let s = 0; s <= 28; s++) {
+            const pt = petalPoint(cx, cy, r, lAng, s / 28);
+            if (s === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          }
           ctx.stroke();
         });
 
-        // Soft glowing Muharrik emblem watermark centered inside
+        // Crisp central Muharrik emblem with gentle breathing
         if (muharrikEmblem.complete && muharrikEmblem.naturalWidth > 0) {
-          const embSize = r * 1.18 * (1 + 0.02 * Math.sin(t * 0.9));
+          const embSize = r * 0.56 * (1 + 0.018 * Math.sin(t * 1.1));
           ctx.save();
-          ctx.globalAlpha = emblemAlpha * (activeDivKey === 'all' ? 0.16 : 0.08);
+          ctx.globalAlpha = emblemAlpha * 0.92 * dimFactor;
           ctx.drawImage(muharrikEmblem, cx - embSize * 0.5, cy - embSize * 0.5, embSize, embSize);
           ctx.restore();
         }
 
-        // Subtle wing quadrant labels
-        ctx.font = `700 ${Math.round(9 / Math.pow(camera.scale, 0.3))}px "Plus Jakarta Sans", sans-serif`;
+        // Crisp emblem title beneath the 4-petal wreath
+        ctx.save();
         ctx.textAlign = 'center';
-        const qLabels = [
-          { key: 'pimpinan', text: 'PIMPINAN', x: cx, y: cy - r * 0.34 },
-          { key: 'kaderisasi', text: 'SEKRETARIAT · KADERISASI', x: cx - r * 0.62, y: cy - r * 0.96 },
-          { key: 'syiar', text: 'BENDAHARA · SYIAR', x: cx + r * 0.62, y: cy - r * 0.96 },
-          { key: 'humed', text: 'HUMED · SOSMAS', x: cx - r * 0.58, y: cy + r * 1.07 },
-          { key: 'uus', text: 'UUS', x: cx + r * 0.58, y: cy + r * 1.07 }
-        ];
-        qLabels.forEach((ql) => {
-          const dim = activeDivKey !== 'all' && !ql.text.toLowerCase().includes(activeDivKey.slice(0, 4)) && activeDivKey !== ql.key;
-          ctx.fillStyle = ql.key === 'pimpinan'
-            ? `rgba(255, 214, 138, ${(emblemAlpha * (dim ? 0.22 : 0.85)).toFixed(3)})`
-            : `rgba(202, 226, 255, ${(emblemAlpha * (dim ? 0.16 : 0.72)).toFixed(3)})`;
-          ctx.fillText(ql.text.replace(' · ', ' | '), ql.x, ql.y);
-        });
+        ctx.font = `700 ${Math.round(11 / Math.pow(camera.scale, 0.22))}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillStyle = `rgba(255, 212, 128, ${(emblemAlpha * 0.94 * dimFactor).toFixed(3)})`;
+        ctx.fillText('K A B I N E T   M U H A R R I K', cx, cy + r * 1.16);
+        ctx.font = `600 ${Math.round(9 / Math.pow(camera.scale, 0.22))}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillStyle = `rgba(202, 226, 255, ${(emblemAlpha * 0.78 * dimFactor).toFixed(3)})`;
+        ctx.fillText('L D K   I M I P   2 0 2 6', cx, cy + r * 1.16 + 15);
+        ctx.restore();
       }
 
       // Draw tap ripples
@@ -1643,6 +1768,10 @@
       });
 
       ctx.restore();
+
+      // Opening "hamparan bunga Muharrik" carpet drawn in screen space (zero cost once parted)
+      drawCurtain(t);
+
       rafId = requestAnimationFrame(renderFrame);
     };
 
@@ -1693,16 +1822,34 @@
 
       act = 3;
       if (storyOverlay) storyOverlay.classList.add('is-hidden');
-      if (hintEl) hintEl.textContent = 'Ketuk kelopak mana saja untuk membaca pesan & foto';
-      if (divBar) divBar.hidden = false;
-      if (toClosingBtn) toClosingBtn.hidden = false;
+      if (hintEl) hintEl.textContent = 'Ketuk kelopak bunga untuk membaca pesan & foto';
     };
+
+    const animateValue = (durationMs, token, onUpdate) => new Promise((resolve) => {
+      if (prefersReducedMotion || durationMs <= 0) {
+        onUpdate(1);
+        resolve();
+        return;
+      }
+      const start = performance.now();
+      const step = (now) => {
+        if (token !== runToken) { resolve(); return; }
+        const p = Math.min(1, (now - start) / durationMs);
+        onUpdate(p);
+        if (p < 1) requestAnimationFrame(step);
+        else resolve();
+      };
+      requestAnimationFrame(step);
+    });
 
     const runSequence = async () => {
       const token = ++runToken;
       act = 0;
       flyProgress = 0;
       emblemAlpha = 0;
+      skyBloom = 0;
+      curtainAlpha = 0;
+      curtainPart = 0;
       visitedSet.clear();
       ripples = [];
       activeDivKey = 'all';
@@ -1711,7 +1858,6 @@
       layoutNodes();
       startLoop();
 
-      if (divBar) divBar.hidden = true;
       if (toClosingBtn) toClosingBtn.hidden = true;
       if (storyOverlay) storyOverlay.classList.add('is-hidden');
       if (preludeEl) preludeEl.classList.remove('is-hidden');
@@ -1734,9 +1880,15 @@
       }
       if (preludeEl) preludeEl.classList.add('is-hidden');
 
+      // Phase A: "Hamparan bunga Muharrik" blooms in while deep navy sky wakes up
+      await animateValue(650, token, (p) => {
+        curtainAlpha = easeOutCubic(p);
+        skyBloom = 0.55 * easeInOutCubic(p);
+      });
+      if (token !== runToken) return;
+
+      // Start scattering Act 1 nodes behind the parting floral carpet
       act = 1;
-      if (hintEl) hintEl.textContent = 'Ketuk layar untuk menyatukan langkah';
-      typeQuote('Awalnya, kita hanyalah 45 langkah yang berjalan sendiri-sendiri.', token, 34);
       nodes.forEach((n, idx) => {
         setTimeout(() => {
           if (token !== runToken) return;
@@ -1747,8 +1899,20 @@
             if (n.fadeAlpha < 1) requestAnimationFrame(fade);
           };
           requestAnimationFrame(fade);
-        }, prefersReducedMotion ? 0 : idx * 42);
+        }, prefersReducedMotion ? 0 : idx * 32);
       });
+
+      // Phase B: Top & bottom floral carpet glides apart, revealing the 44 Muharrik petals
+      await animateValue(1150, token, (p) => {
+        curtainPart = p;
+        skyBloom = 0.55 + 0.45 * easeOutCubic(p);
+      });
+      if (token !== runToken) return;
+      curtainAlpha = 0;
+      skyBloom = 1;
+
+      if (hintEl) hintEl.textContent = 'Ketuk layar untuk menyatukan langkah';
+      typeQuote('Awalnya, kita hanyalah 45 langkah yang berjalan sendiri-sendiri.', token, 34);
     };
 
     const goToClosingScroll = () => {
@@ -1766,34 +1930,6 @@
         ensureClosingScrollBuilt();
       }, prefersReducedMotion ? 0 : 420);
     };
-
-    if (divBar) {
-      divBar.innerHTML = '';
-      const allBtn = document.createElement('button');
-      allBtn.type = 'button';
-      allBtn.className = 'constellation-div-chip is-active';
-      allBtn.dataset.div = 'all';
-      allBtn.textContent = 'Semua';
-      allBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        SOUND.playSoftClick();
-        setCameraForDivision('all');
-      });
-      divBar.appendChild(allBtn);
-      CONSTELLATION_DIVISIONS.forEach((div) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'constellation-div-chip';
-        b.dataset.div = div.key;
-        b.textContent = div.label;
-        b.addEventListener('click', (e) => {
-          e.stopPropagation();
-          SOUND.playSoftClick();
-          setCameraForDivision(div.key);
-        });
-        divBar.appendChild(b);
-      });
-    }
 
     canvas.addEventListener('click', (e) => {
       if (act === 1) {
@@ -1826,8 +1962,10 @@
 
     setupDialogDismiss(noteDlg, noteClose);
     if (noteDlg) {
+      notePrev && notePrev.setAttribute('aria-label', 'Penggerak sebelumnya');
+      noteNext && noteNext.setAttribute('aria-label', 'Penggerak selanjutnya');
       noteDlg.addEventListener('close', () => {
-        setCameraForDivision(activeDivKey);
+        resetCameraOverview();
       });
     }
     if (notePrev) {
@@ -1837,52 +1975,6 @@
       noteNext.addEventListener('click', () => openMemberNoteByIndex(activeMemberIdx + 1));
     }
 
-    const renderSearchResults = (query = '') => {
-      if (!searchList) return;
-      const q = query.trim().toLowerCase();
-      searchList.innerHTML = '';
-      const filtered = constellationMembers
-        .map((m, idx) => ({ m, idx }))
-        .filter(({ m }) => !q || m.name.toLowerCase().includes(q) || m.divLabel.toLowerCase().includes(q) || m.role.toLowerCase().includes(q));
-      filtered.forEach(({ m, idx }) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'csearch-item';
-        b.innerHTML = `<strong>${m.name}</strong><span>${m.divLabel} | ${m.role}</span>`;
-        b.addEventListener('click', () => {
-          if (searchDlg && searchDlg.open) searchDlg.close();
-          if (act < 3) {
-            act = 3;
-            flyProgress = 1;
-            emblemAlpha = 1;
-            nodes.forEach((n) => { n.fadeAlpha = 1; });
-            if (preludeEl) preludeEl.classList.add('is-hidden');
-            if (storyOverlay) storyOverlay.classList.add('is-hidden');
-            if (divBar) divBar.hidden = false;
-            if (toClosingBtn) toClosingBtn.hidden = false;
-          }
-          openMemberNoteByIndex(idx);
-        });
-        searchList.appendChild(b);
-      });
-    };
-
-    setupDialogDismiss(searchDlg, searchClose);
-    if (searchBtn && searchDlg) {
-      searchBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        SOUND.playSoftClick();
-        if (searchInput) searchInput.value = '';
-        renderSearchResults('');
-        if (!searchDlg.open) searchDlg.showModal();
-        setTimeout(() => { if (searchInput) searchInput.focus(); }, 60);
-      });
-    }
-    if (searchInput) {
-      searchInput.addEventListener('input', () => renderSearchResults(searchInput.value));
-    }
-
-    if (skipBtn) skipBtn.addEventListener('click', (e) => { e.stopPropagation(); goToClosingScroll(); });
     if (toClosingBtn) toClosingBtn.addEventListener('click', (e) => { e.stopPropagation(); goToClosingScroll(); });
 
     let resizeTimer = null;

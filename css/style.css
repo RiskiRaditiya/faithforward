@@ -1156,7 +1156,7 @@ body.bg-navy-theme .ambient-ornaments {
   width: 100%;
   height: 100dvh;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 46%, #132c56 0%, #091731 54%, #050c1a 100%);
+  background: #050a14;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -1199,12 +1199,12 @@ body.bg-navy-theme .ambient-ornaments {
   position: absolute;
   inset: 0;
   z-index: 10;
-  background: rgba(4, 8, 20, 0.9);
+  background: rgba(5, 10, 20, 0.96);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 28px;
-  transition: opacity 0.65s ease;
+  transition: opacity 0.9s ease;
 }
 
 .constellation-prelude.is-hidden {
@@ -1279,52 +1279,16 @@ body:has(#phaseClosing.phase-active.is-passage-locked) .sound-toggle {
   white-space: nowrap;
 }
 
-.constellation-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  pointer-events: auto;
-  flex-shrink: 0;
-}
-
-.constellation-pill-btn,
-.constellation-header .passage-skip-btn {
-  height: 40px;
-  min-block-size: 40px;
-  padding: 0 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  border: 1px solid rgba(158, 206, 255, 0.34);
-  background: rgba(7, 15, 32, 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #f2f6ff;
-  font-family: var(--font-sans);
-  font-size: 0.7rem;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
-.constellation-pill-btn:hover,
-.constellation-header .passage-skip-btn:hover {
-  background: rgba(20, 44, 82, 0.88);
-  border-color: rgba(255, 214, 134, 0.56);
-}
-
 .constellation-story-overlay {
   position: absolute;
-  top: calc(max(14px, env(safe-area-inset-top, 0px)) + 54px);
+  top: auto;
+  bottom: max(74px, calc(env(safe-area-inset-bottom, 0px) + 62px));
   left: 0;
   right: 0;
-  z-index: 5;
+  z-index: 8;
   display: flex;
   justify-content: center;
-  padding: 0 24px;
+  padding: 0 20px;
   pointer-events: none;
   transition: opacity 0.45s ease;
 }
@@ -1340,8 +1304,15 @@ body:has(#phaseClosing.phase-active.is-passage-locked) .sound-toggle {
   font-style: italic;
   font-size: clamp(0.95rem, 3.3vw, 1.12rem);
   line-height: 1.5;
-  color: rgba(248, 250, 255, 0.94);
-  text-shadow: 0 4px 20px rgba(2, 6, 16, 0.92);
+  color: #f8faff;
+  background: rgba(6, 14, 30, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 214, 134, 0.24);
+  border-radius: 16px;
+  padding: 12px 18px;
+  box-shadow: 0 10px 28px rgba(2, 6, 16, 0.6);
+  text-shadow: 0 2px 12px rgba(2, 6, 16, 0.75);
   text-wrap: balance;
 }
 
@@ -1368,51 +1339,24 @@ body:has(#phaseClosing.phase-active.is-passage-locked) .sound-toggle {
   text-shadow: 0 2px 12px rgba(2, 6, 16, 0.9);
 }
 
-.constellation-div-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  max-width: 560px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 2px 2px 4px;
-  pointer-events: auto;
-}
-
-.constellation-div-bar::-webkit-scrollbar {
-  display: none;
-}
-
-.constellation-div-chip {
-  flex-shrink: 0;
-  min-block-size: 34px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(154, 206, 255, 0.26);
-  background: rgba(7, 16, 34, 0.74);
-  color: rgba(226, 238, 255, 0.86);
-  font-family: var(--font-sans);
-  font-size: 0.68rem;
-  font-weight: 700;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.constellation-div-chip.is-active {
-  background: linear-gradient(135deg, #f49f2a 0%, #ffd27c 100%);
-  border-color: rgba(255, 236, 192, 0.85);
-  color: #0b1629;
+@keyframes closingBtnFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
 .constellation-closing-btn {
   pointer-events: auto;
   min-block-size: 40px;
-  padding: 9px 20px;
+  padding: 9px 22px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 214, 134, 0.56);
-  background: rgba(12, 28, 56, 0.86);
+  border: 1px solid rgba(255, 214, 134, 0.68);
+  background: linear-gradient(135deg, rgba(244, 159, 42, 0.22), rgba(16, 36, 72, 0.92));
   color: #fff4da;
   font-family: var(--font-sans);
   font-size: 0.78rem;
@@ -1420,6 +1364,7 @@ body:has(#phaseClosing.phase-active.is-passage-locked) .sound-toggle {
   cursor: pointer;
   touch-action: manipulation;
   box-shadow: 0 10px 26px rgba(2, 6, 16, 0.58);
+  animation: closingBtnFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .replay-passage-btn {
@@ -4880,70 +4825,6 @@ dialog.muharrik-dialog::backdrop {
 .member-nav-btn:hover {
   background: rgba(26, 54, 100, 0.9);
   border-color: rgba(255, 214, 134, 0.55);
-}
-
-.constellation-search-dialog {
-  width: min(92vw, 400px);
-  max-height: 78dvh;
-  background: linear-gradient(165deg, #0b1933 0%, #071124 100%);
-}
-
-.constellation-search-shell {
-  padding: 18px 18px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-height: 78dvh;
-}
-
-.constellation-search-input {
-  width: 100%;
-  min-block-size: 42px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(132, 184, 245, 0.3);
-  background: rgba(5, 12, 26, 0.85);
-  color: #f4f7fc;
-  font-family: var(--font-sans);
-  font-size: 0.88rem;
-  outline: none;
-}
-
-.constellation-search-input:focus {
-  border-color: rgba(255, 214, 134, 0.7);
-}
-
-.constellation-search-list {
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-right: 2px;
-}
-
-.csearch-item {
-  width: 100%;
-  text-align: left;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(132, 184, 245, 0.16);
-  background: rgba(12, 26, 52, 0.65);
-  color: #f2f6ff;
-  font-family: var(--font-sans);
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.csearch-item strong {
-  font-size: 0.86rem;
-  font-weight: 700;
-}
-
-.csearch-item span {
-  font-size: 0.72rem;
-  color: #9ecbff;
 }
 
 /* Pure non-clickable film credits rows */
