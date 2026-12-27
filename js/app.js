@@ -900,7 +900,10 @@
       renderWrappedSlide();
       if (!backgroundPreloadStarted) {
         backgroundPreloadStarted = true;
-        setTimeout(() => startBackgroundAssetPreload(), 1800);
+        setTimeout(() => {
+          startBackgroundAssetPreload();
+          prewarmClosingSkies();
+        }, 1400);
       }
       await delay(460);
       await new Promise((res) =>
@@ -914,7 +917,10 @@
       renderWrappedSlide();
       if (!backgroundPreloadStarted) {
         backgroundPreloadStarted = true;
-        setTimeout(() => startBackgroundAssetPreload(), 1200);
+        setTimeout(() => {
+          startBackgroundAssetPreload();
+          prewarmClosingSkies();
+        }, 900);
       }
     }
   }
@@ -922,46 +928,55 @@
   /* ---------------------------------------------------------
      PHASE 4A: TIME-LAPSE HORIZON PASSAGE ("TAHAN UNTUK MELANGKAH")
      --------------------------------------------------------- */
-  const PASSAGE_MONTHS = [
-    'Februari 2026',
-    'Maret 2026',
-    'April 2026',
-    'Mei 2026',
-    'Juni 2026',
-    'Juli 2026',
-    'Agustus 2026',
-    'September 2026',
-    'Oktober 2026',
-    'November 2026',
-    'Desember 2026'
+  const PASSAGE_MONTH_META = [
+    { short: 'FEB', name: 'FEBRUARI', days: 28, whisper: 'Rapat Kerja Pertama' },
+    { short: 'MAR', name: 'MARET', days: 31, whisper: 'Buka & Malam I’tikaf' },
+    { short: 'APR', name: 'APRIL', days: 30, whisper: 'Saling Memaafkan' },
+    { short: 'MEI', name: 'MEI', days: 31, whisper: 'Tiga Hari Dauroh' },
+    { short: 'JUN', name: 'JUNI', days: 30, whisper: 'Terik Idul Adha' },
+    { short: 'JUL', name: 'JULI', days: 31, whisper: 'Jeda & Penguatan' },
+    { short: 'AGU', name: 'AGUSTUS', days: 31, whisper: 'Jaga Booth Seharian' },
+    { short: 'SEP', name: 'SEPTEMBER', days: 30, whisper: 'Bebenah Sekretariat' },
+    { short: 'OKT', name: 'OKTOBER', days: 31, whisper: 'Syiar Maulid Hangat' },
+    { short: 'NOV', name: 'NOVEMBER', days: 30, whisper: 'Tawa Adik-Adik' },
+    { short: 'DES', name: 'DESEMBER', days: 20, whisper: 'Malam Rasa Syukur' }
   ];
 
   const PASSAGE_CHAPTERS = [
     {
       rangeEnd: 0.27,
-      badge: 'FAJAR | AWAL PERJALANAN',
-      title: 'Awal yang Masih Canggung',
-      text: 'Kita pernah duduk di satu ruangan yang sama dengan nama yang belum semuanya hafal, menyusun mimpi satu tahun sambil bertanya dalam hati: sanggupkah kita sampai di ujungnya?'
+      badge: 'FAJAR | FEBRUARI - APRIL',
+      text: 'Berawal dari satu ruangan yang masih penuh canggung.'
     },
     {
       rangeEnd: 0.56,
-      badge: 'SIANG | LELAH YANG DIBAGI',
-      title: 'Di Balik Rapat dan Lelah',
-      text: 'Ada siang yang habis oleh rapat dan rencana, ada malam yang diam-diam menguras tenaga. Namun anehnya, setiap lelah yang dibagi bersama justru berubah menjadi tenang.'
+      badge: 'SIANG | MEI - JULI',
+      text: 'Lelah rapat dan kuliah yang diam-diam kita bagi.'
     },
     {
-      rangeEnd: 0.82,
-      badge: 'SENJA | TUMBUH JADI SAUDARA',
-      title: 'Tawa yang Menyatukan',
-      text: 'Tanpa kita sadari, canggung perlahan luruh menjadi saudara. Kita belajar turun tangan tanpa sekat jabatan, saling menjaga, dan merawat tempat ini seperti rumah.'
+      rangeEnd: 0.80,
+      badge: 'SENJA | AGUSTUS - OKTOBER',
+      text: 'Sampai tempat ini pelan-pelan berubah jadi rumah.'
     },
     {
       rangeEnd: 1.01,
-      badge: 'MALAM | RASA SYUKUR',
-      title: 'Sampai di Penghujung Waktu',
-      text: 'Satu periode ternyata tidak pernah terasa panjang saat diisi oleh orang-orang yang tulus bertahan. Malam ini, mari kita berhenti sebentar dan pulang membawa rasa syukur.'
+      badge: 'MALAM | NOVEMBER - DESEMBER',
+      text: '310 hari berlalu. Terima kasih sudah bertahan.'
     }
   ];
+
+  let skiesPrewarmed = false;
+  function prewarmClosingSkies() {
+    if (skiesPrewarmed) return;
+    skiesPrewarmed = true;
+    const imgs = document.querySelectorAll('#journeySkyBackdrop img');
+    imgs.forEach((img) => {
+      img.removeAttribute('loading');
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+    });
+  }
 
   function applySkyForProgress(progress) {
     const p = Math.max(0, Math.min(1, progress));
@@ -973,14 +988,15 @@
     const fx1 = document.getElementById('skyFx1');
     const fx2 = document.getElementById('skyFx2');
     const fx3 = document.getElementById('skyFx3');
+    const wash = document.getElementById('passageSkyWash');
     const peak = 0.94;
     const lerpOp = (val, a, b) => Math.max(0, Math.min(1, (val - a) / (b - a)));
 
     if (sky0 && sky1 && sky2 && sky3) {
-      const w0 = p < 0.22 ? 1 : 1 - lerpOp(p, 0.22, 0.36);
-      const w1 = p < 0.18 ? 0 : p < 0.44 ? lerpOp(p, 0.18, 0.34) : 1 - lerpOp(p, 0.46, 0.62);
-      const w2 = p < 0.46 ? 0 : p < 0.68 ? lerpOp(p, 0.46, 0.62) : 1 - lerpOp(p, 0.72, 0.86);
-      const w3 = p < 0.72 ? 0 : lerpOp(p, 0.72, 0.9);
+      const w0 = p < 0.18 ? 1 : 1 - lerpOp(p, 0.18, 0.32);
+      const w1 = p < 0.16 ? 0 : p < 0.42 ? lerpOp(p, 0.16, 0.30) : 1 - lerpOp(p, 0.42, 0.58);
+      const w2 = p < 0.42 ? 0 : p < 0.64 ? lerpOp(p, 0.42, 0.56) : 1 - lerpOp(p, 0.64, 0.80);
+      const w3 = p < 0.66 ? 0 : lerpOp(p, 0.66, 0.86);
       sky0.style.opacity = (w0 * peak).toFixed(3);
       sky1.style.opacity = (w1 * peak).toFixed(3);
       sky2.style.opacity = (w2 * peak).toFixed(3);
@@ -992,6 +1008,23 @@
       state.midnightSkyWeight = w3;
       if (w3 > 0.02) {
         ensureMidnightStarsRunning();
+      }
+
+      // Distinct daylight / sunset atmospheric wash so Fajar -> Siang -> Senja -> Malam read instantly
+      if (wash) {
+        if (p < 0.24) {
+          wash.style.background = 'radial-gradient(circle at 18% 76%, rgba(255, 166, 108, 0.36) 0%, rgba(255, 134, 92, 0.08) 46%, rgba(8, 20, 42, 0) 76%)';
+          wash.style.opacity = (0.95 - lerpOp(p, 0.14, 0.24) * 0.4).toFixed(2);
+        } else if (p < 0.52) {
+          wash.style.background = 'linear-gradient(180deg, rgba(82, 162, 245, 0.36) 0%, rgba(168, 218, 255, 0.24) 56%, rgba(14, 30, 58, 0.18) 100%)';
+          const bell = p < 0.36 ? lerpOp(p, 0.24, 0.36) : 1 - lerpOp(p, 0.44, 0.52) * 0.35;
+          wash.style.opacity = (0.45 + 0.5 * bell).toFixed(2);
+        } else if (p < 0.80) {
+          wash.style.background = 'radial-gradient(circle at 82% 76%, rgba(255, 118, 54, 0.42) 0%, rgba(196, 88, 128, 0.16) 44%, rgba(12, 20, 46, 0) 78%)';
+          wash.style.opacity = (1 - lerpOp(p, 0.68, 0.80)).toFixed(2);
+        } else {
+          wash.style.opacity = '0';
+        }
       }
     }
   }
@@ -1194,28 +1227,29 @@
     const holdBtn = document.getElementById('passageHoldBtn');
     const skipBtn = document.getElementById('passageSkipBtn');
     const replayBtn = document.getElementById('replayPassageBtn');
-    const fillEl = document.getElementById('passageProgressFill');
-    const ringEl = document.getElementById('passageRingStroke');
+    const railPills = document.querySelectorAll('#passageMonthRail span');
     const badgeEl = document.getElementById('passageSeasonBadge');
-    const dayEl = document.getElementById('passageDayCount');
-    const monthEl = document.getElementById('passageMonthTitle');
+    const calDayEl = document.getElementById('passageCalDay');
+    const calMonthEl = document.getElementById('passageCalMonth');
+    const flyLayer = document.getElementById('passageCalFlyLayer');
+    const whisperLayer = document.getElementById('passageWhisperLayer');
     const boxEl = document.getElementById('passageNarrativeBox');
-    const chTitleEl = document.getElementById('passageChapterTitle');
     const monoEl = document.getElementById('passageMonologue');
     const holdLabel = document.getElementById('passageHoldLabel');
     const holdSub = document.getElementById('passageHoldSub');
-    const dots = document.querySelectorAll('#passageDots .passage-dot');
     const motesCanvas = document.getElementById('passageMotesCanvas');
 
+    prewarmClosingSkies();
     initMidnightStarsCanvas();
     if (!phaseEl || !stage) return;
 
-    const RING_CIRC = 169.65;
-    const BASE_SPEED = 1 / 16.5; // ~16.5 seconds full walk when held continuously
+    const BASE_SPEED = 1 / 14.5; // ~14.5s full time-skip when held continuously
     let holding = false;
     let holdStartMs = 0;
     let velocity = 0;
+    let slowBeatUntil = 0;
     let currentChapter = -1;
+    let currentMonthIdx = -1;
     let switchTimer = null;
     let rafId = 0;
     let lastTs = 0;
@@ -1226,14 +1260,14 @@
     let mH = 0;
 
     const seedMotes = () => {
-      const count = 45; // 45 guiding lights for 45 pengurus Kabinet Muharrik
+      const count = 45;
       motes = Array.from({ length: count }, (_, i) => ({
         homeX: 0.08 + Math.random() * 0.84,
-        homeY: 0.14 + Math.random() * 0.62,
+        homeY: 0.14 + Math.random() * 0.54,
         orbitAng: (i / count) * Math.PI * 2 + Math.random() * 0.4,
-        orbitR: 10 + Math.random() * 52,
+        orbitR: 16 + Math.random() * 54,
         phase: Math.random() * Math.PI * 2,
-        size: 1.2 + Math.random() * 1.9,
+        size: 1.1 + Math.random() * 1.8,
         warm: i % 3 !== 0
       }));
     };
@@ -1257,78 +1291,128 @@
       mResizeTimer = setTimeout(resizeMotes, 180);
     });
 
-    const getArcPoint = (p) => {
-      const x = mW * (0.1 + 0.8 * p);
-      const y = mH * (0.28 - 0.11 * Math.sin(p * Math.PI));
-      return { x, y };
+    const spawnFlyingLeaf = (prevMeta, prevDayText) => {
+      if (!flyLayer || prefersReducedMotion) return;
+      const leaf = document.createElement('div');
+      leaf.className = 'cal-flying-leaf';
+      const dir = Math.random() > 0.5 ? 1 : -1;
+      leaf.style.setProperty('--fly-x', `${dir * (18 + Math.round(Math.random() * 24))}px`);
+      leaf.style.setProperty('--fly-rot', `${dir * (8 + Math.round(Math.random() * 9))}deg`);
+      leaf.innerHTML = `
+        <div class="cal-binder">
+          <span class="cal-ring"></span>
+          <span class="cal-year">KABINET 2026</span>
+          <span class="cal-ring"></span>
+        </div>
+        <div class="cal-body">
+          <span class="cal-day">${prevDayText}</span>
+          <span class="cal-month">${prevMeta.name}</span>
+        </div>
+      `;
+      flyLayer.appendChild(leaf);
+      setTimeout(() => leaf.remove(), 760);
     };
 
-    const drawMotes = (now) => {
+    const spawnWhisper = (text) => {
+      if (!whisperLayer || !text) return;
+      const el = document.createElement('span');
+      el.className = 'passage-whisper';
+      el.textContent = text;
+      const offsetX = Math.round((Math.random() - 0.5) * 46);
+      el.style.setProperty('--wx', `${offsetX}px`);
+      whisperLayer.appendChild(el);
+      setTimeout(() => el.remove(), 1950);
+    };
+
+    const drawCelestial = (now) => {
       if (!mCtx || state.passageCompleted || stage.hidden) return;
       const p = state.passageProgress;
       const t = now * 0.001;
       mCtx.clearRect(0, 0, mW, mH);
 
-      // Subtle luminous horizon arc path
-      mCtx.beginPath();
-      const steps = 40;
-      for (let i = 0; i <= steps; i++) {
-        const pt = getArcPoint(i / steps);
-        if (i === 0) mCtx.moveTo(pt.x, pt.y);
-        else mCtx.lineTo(pt.x, pt.y);
-      }
-      mCtx.strokeStyle = 'rgba(182, 218, 255, 0.22)';
-      mCtx.lineWidth = 1.4;
-      mCtx.setLineDash([4, 8]);
-      mCtx.stroke();
-      mCtx.setLineDash([]);
+      // 1. Rising Sun -> High Noon -> Setting Golden Sunset (p = 0.00 -> 0.76)
+      if (p < 0.79) {
+        const sp = Math.max(0, Math.min(1, p / 0.76));
+        const sunX = mW * (0.12 + 0.76 * sp);
+        const sunY = mH * (0.68 - 0.50 * Math.sin(sp * Math.PI));
+        const fadeOut = p > 0.68 ? Math.max(0, 1 - (p - 0.68) / 0.11) : 1;
+        const warmth = Math.abs(sp - 0.5) * 2; // 1 at dawn/sunset, 0 at noon
 
-      // Active drawn arc segment
-      if (p > 0.005) {
-        mCtx.beginPath();
-        const aSteps = Math.max(2, Math.round(steps * p));
-        for (let i = 0; i <= aSteps; i++) {
-          const pt = getArcPoint((i / aSteps) * p);
-          if (i === 0) mCtx.moveTo(pt.x, pt.y);
-          else mCtx.lineTo(pt.x, pt.y);
+        const rOuter = (66 + (1 - warmth) * 22) * (holding ? 1.08 : 1);
+        const sunGrad = mCtx.createRadialGradient(sunX, sunY, 4, sunX, sunY, rOuter);
+        if (warmth > 0.55) {
+          sunGrad.addColorStop(0, `rgba(255, 240, 200, ${(0.95 * fadeOut).toFixed(3)})`);
+          sunGrad.addColorStop(0.28, `rgba(255, 168, 86, ${(0.72 * fadeOut).toFixed(3)})`);
+          sunGrad.addColorStop(0.65, `rgba(255, 114, 62, ${(0.22 * fadeOut).toFixed(3)})`);
+          sunGrad.addColorStop(1, 'rgba(255, 98, 48, 0)');
+        } else {
+          sunGrad.addColorStop(0, `rgba(255, 253, 240, ${(0.98 * fadeOut).toFixed(3)})`);
+          sunGrad.addColorStop(0.26, `rgba(255, 232, 168, ${(0.74 * fadeOut).toFixed(3)})`);
+          sunGrad.addColorStop(0.62, `rgba(176, 224, 255, ${(0.24 * fadeOut).toFixed(3)})`);
+          sunGrad.addColorStop(1, 'rgba(176, 224, 255, 0)');
         }
-        mCtx.strokeStyle = 'rgba(255, 214, 134, 0.72)';
-        mCtx.lineWidth = 2;
-        mCtx.stroke();
-      }
-
-      const guide = getArcPoint(p);
-      // 45 pengurus lights gently drifting and converging toward the guiding star
-      const gather = Math.pow(p, 1.35);
-      for (let i = 0; i < motes.length; i++) {
-        const m = motes[i];
-        const floatX = m.homeX * mW + Math.sin(t * 0.45 + m.phase) * 14;
-        const floatY = m.homeY * mH + Math.cos(t * 0.38 + m.phase) * 10;
-        const ang = m.orbitAng + t * (0.28 + gather * 0.45);
-        const targetX = guide.x + Math.cos(ang) * m.orbitR * (1.25 - gather * 0.55);
-        const targetY = guide.y + Math.sin(ang) * m.orbitR * 0.65 * (1.25 - gather * 0.55);
-        const x = floatX + (targetX - floatX) * gather;
-        const y = floatY + (targetY - floatY) * gather;
-        const pulse = 0.55 + 0.45 * Math.sin(t * 1.9 + m.phase);
-        const alpha = (0.28 + 0.45 * pulse) * (0.65 + 0.35 * gather);
-        mCtx.fillStyle = m.warm
-          ? `rgba(255, 214, 132, ${alpha.toFixed(3)})`
-          : `rgba(176, 220, 255, ${alpha.toFixed(3)})`;
+        mCtx.fillStyle = sunGrad;
         mCtx.beginPath();
-        mCtx.arc(x, y, m.size * (holding ? 1.2 : 1), 0, Math.PI * 2);
+        mCtx.arc(sunX, sunY, rOuter, 0, Math.PI * 2);
+        mCtx.fill();
+
+        // Crisp sun core disc
+        mCtx.fillStyle = `rgba(255, 250, 232, ${(0.94 * fadeOut).toFixed(3)})`;
+        mCtx.beginPath();
+        mCtx.arc(sunX, sunY, 16 + (1 - warmth) * 4, 0, Math.PI * 2);
         mCtx.fill();
       }
 
-      // Main guiding Muharrik lantern star
-      const haloR = holding ? 26 : 19;
-      const grad = mCtx.createRadialGradient(guide.x, guide.y, 0, guide.x, guide.y, haloR);
-      grad.addColorStop(0, 'rgba(255, 252, 240, 0.95)');
-      grad.addColorStop(0.32, 'rgba(255, 212, 128, 0.62)');
-      grad.addColorStop(1, 'rgba(140, 198, 255, 0)');
-      mCtx.fillStyle = grad;
-      mCtx.beginPath();
-      mCtx.arc(guide.x, guide.y, haloR, 0, Math.PI * 2);
-      mCtx.fill();
+      // 2. Rising Luminous Crescent Moon (p = 0.70 -> 1.00)
+      if (p > 0.68) {
+        const mp = Math.max(0, Math.min(1, (p - 0.68) / 0.32));
+        const moonX = mW * (0.78 - 0.08 * mp);
+        const moonY = mH * (0.36 - 0.15 * mp);
+        const moonR = 20;
+
+        const mGlow = mCtx.createRadialGradient(moonX, moonY, 2, moonX, moonY, 64);
+        mGlow.addColorStop(0, `rgba(226, 240, 255, ${(0.34 * mp).toFixed(3)})`);
+        mGlow.addColorStop(0.5, `rgba(164, 204, 255, ${(0.12 * mp).toFixed(3)})`);
+        mGlow.addColorStop(1, 'rgba(140, 190, 255, 0)');
+        mCtx.fillStyle = mGlow;
+        mCtx.beginPath();
+        mCtx.arc(moonX, moonY, 64, 0, Math.PI * 2);
+        mCtx.fill();
+
+        mCtx.save();
+        mCtx.translate(moonX, moonY);
+        mCtx.rotate(-0.35);
+        mCtx.fillStyle = `rgba(248, 244, 226, ${(0.95 * mp).toFixed(3)})`;
+        mCtx.beginPath();
+        mCtx.arc(0, 0, moonR, -Math.PI * 0.68, Math.PI * 0.68, false);
+        mCtx.quadraticCurveTo(moonR * 0.25, 0, Math.cos(-Math.PI * 0.68) * moonR, Math.sin(-Math.PI * 0.68) * moonR);
+        mCtx.closePath();
+        mCtx.fill();
+        mCtx.restore();
+      }
+
+      // 3. Soft 45 pengurus firefly lights drifting gently around the horizon
+      const gather = Math.pow(p, 1.8);
+      const anchorX = mW * 0.5;
+      const anchorY = mH * 0.44;
+      for (let i = 0; i < motes.length; i++) {
+        const m = motes[i];
+        const fx = m.homeX * mW + Math.sin(t * 0.45 + m.phase) * 14;
+        const fy = m.homeY * mH + Math.cos(t * 0.36 + m.phase) * 10;
+        const ang = m.orbitAng + t * 0.26;
+        const tx = anchorX + Math.cos(ang) * (m.orbitR + 68 * (1 - gather));
+        const ty = anchorY + Math.sin(ang) * (m.orbitR * 0.65 + 42 * (1 - gather));
+        const x = fx + (tx - fx) * gather * 0.72;
+        const y = fy + (ty - fy) * gather * 0.72;
+        const pulse = 0.45 + 0.55 * Math.sin(t * 1.8 + m.phase);
+        const alpha = (0.18 + 0.36 * pulse) * (p < 0.22 ? 0.55 : p < 0.55 ? 0.32 : 0.92);
+        mCtx.fillStyle = m.warm
+          ? `rgba(255, 220, 146, ${alpha.toFixed(3)})`
+          : `rgba(196, 228, 255, ${alpha.toFixed(3)})`;
+        mCtx.beginPath();
+        mCtx.arc(x, y, m.size, 0, Math.PI * 2);
+        mCtx.fill();
+      }
     };
 
     const getChapterIdx = (p) => {
@@ -1342,10 +1426,8 @@
       const ch = PASSAGE_CHAPTERS[idx];
       if (!ch) return;
       if (badgeEl) badgeEl.textContent = ch.badge;
-      dots.forEach((d, di) => d.classList.toggle('is-active', di === idx));
 
       if (!boxEl || instant || prefersReducedMotion) {
-        if (chTitleEl) chTitleEl.textContent = ch.title;
         if (monoEl) monoEl.textContent = ch.text;
         if (boxEl) boxEl.classList.remove('is-switching');
         return;
@@ -1354,24 +1436,39 @@
       clearTimeout(switchTimer);
       boxEl.classList.add('is-switching');
       switchTimer = setTimeout(() => {
-        if (chTitleEl) chTitleEl.textContent = ch.title;
         if (monoEl) monoEl.textContent = ch.text;
         boxEl.classList.remove('is-switching');
-      }, 220);
+      }, 180);
     };
 
     const renderProgress = (p, instant = false) => {
       const clamped = Math.max(0, Math.min(1, p));
       state.passageProgress = clamped;
 
-      if (fillEl) fillEl.style.transform = `scaleX(${clamped.toFixed(4)})`;
-      if (ringEl) ringEl.style.strokeDashoffset = `${(RING_CIRC * (1 - clamped)).toFixed(2)}`;
+      const totalMonths = PASSAGE_MONTH_META.length;
+      const scaled = clamped * totalMonths;
+      const mIdx = Math.min(totalMonths - 1, Math.floor(scaled));
+      const mFrac = clamped >= 1 ? 1 : scaled - mIdx;
+      const meta = PASSAGE_MONTH_META[mIdx];
+      const dayNum = clamped >= 1 ? 20 : Math.min(meta.days, Math.max(1, Math.floor(1 + mFrac * (meta.days - 1))));
+      const dayText = String(dayNum).padStart(2, '0');
 
-      const dayNum = Math.min(310, Math.max(1, Math.round(1 + clamped * 309)));
-      if (dayEl) dayEl.textContent = `HARI KE-${String(dayNum).padStart(2, '0')} DARI 310`;
+      if (mIdx !== currentMonthIdx) {
+        if (currentMonthIdx !== -1 && !instant && mIdx > currentMonthIdx) {
+          const prevMeta = PASSAGE_MONTH_META[currentMonthIdx];
+          spawnFlyingLeaf(prevMeta, String(prevMeta.days).padStart(2, '0'));
+          spawnWhisper(meta.whisper);
+          SOUND.playTypeTick();
+        }
+        currentMonthIdx = mIdx;
+        railPills.forEach((pill, pi) => {
+          pill.classList.toggle('is-passed', pi < mIdx);
+          pill.classList.toggle('is-current', pi === mIdx);
+        });
+      }
 
-      const mIdx = Math.min(PASSAGE_MONTHS.length - 1, Math.floor(clamped * PASSAGE_MONTHS.length));
-      if (monthEl) monthEl.textContent = PASSAGE_MONTHS[mIdx];
+      if (calDayEl) calDayEl.textContent = dayText;
+      if (calMonthEl) calMonthEl.textContent = meta.name;
 
       const chIdx = getChapterIdx(clamped);
       if (chIdx !== currentChapter) {
@@ -1379,6 +1476,7 @@
         currentChapter = chIdx;
         syncChapterCopy(chIdx, instant || !wasInit);
         if (wasInit && !instant && chIdx > 0) {
+          slowBeatUntil = performance.now() + 850;
           SOUND.playSparkle();
         }
       }
@@ -1411,6 +1509,7 @@
         phaseEl.classList.remove('is-passage-locked');
         applySkyForProgress(1);
         window.scrollTo({ top: 0, behavior: 'instant' });
+        ensureClosingScrollBuilt();
         if (hasGSAP && !prefersReducedMotion) {
           const heroEls = document.querySelectorAll('#phaseClosing .closing-hero > *');
           if (heroEls.length) {
@@ -1424,13 +1523,8 @@
         completing = false;
       };
 
-      if (prefersReducedMotion || skipped) {
-        stage.classList.add('is-exiting');
-        setTimeout(revealClosing, prefersReducedMotion ? 0 : 280);
-      } else {
-        stage.classList.add('is-exiting');
-        setTimeout(revealClosing, 560);
-      }
+      stage.classList.add('is-exiting');
+      setTimeout(revealClosing, prefersReducedMotion ? 0 : skipped ? 260 : 520);
     };
 
     const tick = (now) => {
@@ -1442,10 +1536,11 @@
       lastTs = now;
 
       if (holding) {
-        const target = prefersReducedMotion ? BASE_SPEED * 1.4 : BASE_SPEED;
+        const beatMult = now < slowBeatUntil ? 0.42 : 1;
+        const target = (prefersReducedMotion ? BASE_SPEED * 1.4 : BASE_SPEED) * beatMult;
         velocity += (target - velocity) * Math.min(1, dt * 7);
       } else {
-        velocity *= Math.exp(-dt * 4.2);
+        velocity *= Math.exp(-dt * 4.5);
         if (velocity < 0.0005) velocity = 0;
       }
 
@@ -1457,7 +1552,7 @@
         }
       }
 
-      drawMotes(now);
+      drawCelestial(now);
       rafId = requestAnimationFrame(tick);
     };
 
@@ -1473,8 +1568,8 @@
       holding = true;
       holdStartMs = performance.now();
       stage.classList.add('is-holding');
-      if (holdLabel) holdLabel.textContent = 'Menyusuri waktu...';
-      if (holdSub) holdSub.textContent = 'Lepaskan kapan saja untuk berhenti membaca';
+      if (holdLabel) holdLabel.textContent = 'Memutar waktu 2026...';
+      if (holdSub) holdSub.textContent = 'Lepaskan kapan saja untuk berhenti';
       startLoop();
     };
 
@@ -1484,11 +1579,11 @@
       holding = false;
       stage.classList.remove('is-holding');
       if (heldMs < 220 && !state.passageCompleted && !completing) {
-        renderProgress(Math.min(0.995, state.passageProgress + 0.045));
-        if (holdSub) holdSub.textContent = 'Tahan terus layar untuk terus melangkah';
+        renderProgress(Math.min(0.995, state.passageProgress + 0.05));
+        if (holdSub) holdSub.textContent = 'Tahan terus layar untuk memutar waktu';
       }
       if (holdLabel) {
-        holdLabel.textContent = state.passageProgress > 0.04 ? 'Tahan untuk melanjutkan' : 'Tahan layar untuk melangkah';
+        holdLabel.textContent = state.passageProgress > 0.04 ? 'Tahan untuk melanjutkan' : 'Tahan layar untuk memutar waktu';
       }
     };
 
@@ -1524,16 +1619,21 @@
       completing = false;
       holding = false;
       velocity = 0;
+      slowBeatUntil = 0;
       currentChapter = -1;
+      currentMonthIdx = -1;
       state.passageCompleted = false;
+      if (flyLayer) flyLayer.innerHTML = '';
+      if (whisperLayer) whisperLayer.innerHTML = '';
       stage.hidden = false;
       stage.classList.remove('is-exiting', 'is-holding');
       phaseEl.classList.add('is-passage-locked');
-      if (holdLabel) holdLabel.textContent = 'Tahan layar untuk melangkah';
-      if (holdSub) holdSub.textContent = 'Lepaskan kapan saja untuk berhenti membaca';
+      if (holdLabel) holdLabel.textContent = 'Tahan layar untuk memutar waktu';
+      if (holdSub) holdSub.textContent = '310 hari perjalanan | Lepas kapan saja untuk jeda';
       window.scrollTo({ top: 0, behavior: 'instant' });
       resizeMotes();
       renderProgress(0, true);
+      drawCelestial(performance.now());
       startLoop();
     };
 
@@ -3045,14 +3145,20 @@
     }
   }
 
-  function initPhaseClosing() {
+  let closingScrollBuilt = false;
+  function ensureClosingScrollBuilt() {
+    if (closingScrollBuilt) return;
+    closingScrollBuilt = true;
     state.bubbleLikes = loadBubbleLikes();
-    initTimePassage();
     initFloatingAutoScroll();
     renderClosingCredits();
     initCreditsAutoRoll();
     initClosingGallery();
     renderComments();
+  }
+
+  function initPhaseClosing() {
+    initTimePassage();
 
     const toggleBtn = document.getElementById('toggleBubbleComposerBtn');
     const form = document.getElementById('commentForm');
@@ -3106,6 +3212,7 @@
       backgroundPreloadStarted = true;
       startBackgroundAssetPreload();
     }
+    setTimeout(() => ensureClosingScrollBuilt(), 650);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
