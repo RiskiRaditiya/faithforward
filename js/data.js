@@ -1136,12 +1136,12 @@ window.IMIP_DATA = {
       label: 'IMIP Lucu',
       subtitle: 'Ekspresi random, ketawa lepas, dan momen absurd di sela kegiatan.',
       items: [
-        { type: 'video', src: 'assets/dokum/vid-lucu.mp4', poster: 'assets/dokum/vid-lucu-poster.webp', caption: 'Hebohnya booth UKM Day sampai bawa papan semangat dadakan.' },
-        { type: 'video', src: 'assets/dokum/vid-candid.mp4', poster: 'assets/dokum/vid-candid-poster.webp', caption: 'Tawa lepas tanpa beban waktu Riyadoh bareng di lapangan.' },
-        { type: 'image', src: 'assets/dokum/mabit-3.webp', caption: 'Apresiasi paling kocak malam MABIT dengan kalung kuaci.' },
-        { type: 'image', src: 'assets/dokum/gal-random-1.webp', caption: 'Selfie random paling berani di tengah keramaian Gema Maulid.' },
-        { type: 'image', src: 'assets/dokum/stuban-unj-3.webp', caption: 'Ekspresi heboh akhwat waktu kumpul bareng saat Stuban UNJ.' },
-        { type: 'image', src: 'assets/dokum/gal-random-3.webp', caption: 'Momen santai bertiga yang diam-diam paling bikin kangen.' }
+        { type: 'video', src: 'assets/dokum/vid-lucu.mp4', poster: 'assets/dokum/vid-lucu-poster.webp', caption: 'Hebohnya booth UKM Day sampai bikin papan semangat dadakan.' },
+        { type: 'video', src: 'assets/dokum/vid-candid.mp4', poster: 'assets/dokum/vid-candid-poster.webp', caption: 'Tawa lepas pas Riyadoh bareng di lapangan.' },
+        { type: 'image', src: 'assets/dokum/mabit-3.webp', caption: 'Momen paling random pas MABIT, kalung kuaci dadakan.' },
+        { type: 'image', src: 'assets/dokum/gal-random-1.webp', caption: 'Anggota paling random, berani selfie pas yang lain lagi siap-siap foto.' },
+        { type: 'image', src: 'assets/dokum/stuban-unj-3.webp', caption: 'Ketawa bareng dulu di sela Stuban UNJ.' },
+        { type: 'image', src: 'assets/dokum/gal-random-3.webp', caption: 'Duduk santai bertiga, tahu-tahu jadi foto favorit.' }
       ]
     },
     {
@@ -1149,11 +1149,11 @@ window.IMIP_DATA = {
       label: 'IMIP Sibuk',
       subtitle: 'Mode fokus panitia, bebenah, dan koordinasi demi kelancaran proker.',
       items: [
-        { type: 'video', src: 'assets/dokum/vid-sibuk.mp4', poster: 'assets/dokum/vid-sibuk-poster.webp', caption: 'Detik-detik booth UKM Day diserbu ratusan mahasiswa baru.' },
-        { type: 'image', src: 'assets/dokum/bebenah-2.webp', caption: 'Gotong royong beresin sekre dari pagi sampai rapi lagi.' },
-        { type: 'image', src: 'assets/dokum/bebenah-3.webp', caption: 'Angkat-angkat barang bareng biar sekre makin nyaman.' },
-        { type: 'image', src: 'assets/dokum/drive-bebenah-3.webp', caption: 'Bersih-bersih selasar sekre tanpa kenal capek.' },
-        { type: 'image', src: 'assets/dokum/drive-lapak-1.webp', caption: 'Jaga lapak dana usaha di halaman kampus.' },
+        { type: 'video', src: 'assets/dokum/vid-sibuk.mp4', poster: 'assets/dokum/vid-sibuk-poster.webp', caption: 'Detik-detik booth UKM Day diserbu maba.' },
+        { type: 'image', src: 'assets/dokum/bebenah-2.webp', caption: 'Gotong royong beresin sekre dari pagi sampai rapi.' },
+        { type: 'image', src: 'assets/dokum/bebenah-3.webp', caption: 'Angkat barang bareng biar sekre makin nyaman.' },
+        { type: 'image', src: 'assets/dokum/drive-bebenah-3.webp', caption: 'Cuci piring dan beresin alat-alat sekre bareng-bareng.' },
+        { type: 'image', src: 'assets/dokum/drive-lapak-1.webp', caption: 'Jaga lapak UUS pas UKM Day.' },
         { type: 'image', src: 'assets/dokum/qurmedia-2.webp', caption: 'Satukan energi dan koordinasi sebelum turun di Qurmedia.' }
       ]
     },
@@ -1162,12 +1162,12 @@ window.IMIP_DATA = {
       label: 'IMIP Candid',
       subtitle: 'Potret tulus tanpa pose di sela-sela cerita satu periode.',
       items: [
-        { type: 'image', src: 'assets/dokum/halal-bihalal-2.webp', caption: 'Hangatnya saling sapa dan memaafkan saat Halal Bi Halal.' },
-        { type: 'image', src: 'assets/dokum/dauroh-3.webp', caption: 'Momen berbagi cerita yang jujur saat Dauroh 2026.' },
-        { type: 'image', src: 'assets/dokum/ramadhan-1.webp', caption: 'Buka puasa sederhana bareng di lantai masjid.' },
-        { type: 'image', src: 'assets/dokum/ramadhan-3.webp', caption: 'Tadarus tenang menunggu waktu di masjid kampus.' },
-        { type: 'image', src: 'assets/dokum/imip-mengajar-2.webp', caption: 'Duduk melingkar mendampingi adik-adik saat IMIP Mengajar.' },
-        { type: 'image', src: 'assets/dokum/rihlah-1.webp', caption: 'Obrolan santai di selasar waktu Rihlah bareng.' }
+        { type: 'image', src: 'assets/dokum/halal-bihalal-2.webp', caption: 'Saling sapa dan ketawa bareng pas Halal Bi Halal.' },
+        { type: 'image', src: 'assets/dokum/dauroh-3.webp', caption: 'Ngobrol serius tapi tetap hangat pas Dauroh.' },
+        { type: 'image', src: 'assets/dokum/ramadhan-1.webp', caption: 'Buka puasa sederhana bareng di masjid.' },
+        { type: 'image', src: 'assets/dokum/ramadhan-3.webp', caption: 'Tadarus tenang pas malam I’tikaf.' },
+        { type: 'image', src: 'assets/dokum/imip-mengajar-2.webp', caption: 'Duduk melingkar bareng adik-adik pas IMIP Mengajar.' },
+        { type: 'image', src: 'assets/dokum/rihlah-3.webp', caption: 'Istirahat santai bareng di masjid pas Rihlah.' }
       ]
     },
     {
@@ -1175,12 +1175,12 @@ window.IMIP_DATA = {
       label: 'IMIP Kebersamaan',
       subtitle: 'Frame besar yang menyimpan wajah-wajah perjuangan 2026.',
       items: [
-        { type: 'video', src: 'assets/dokum/vid-hangat.mp4', poster: 'assets/dokum/vid-hangat-poster.webp', caption: 'Ramainya ruang kelas yang penuh semangat saat IMIP Mengajar.' },
-        { type: 'image', src: 'assets/dokum/raker-1.webp', caption: 'Awal langkah kita menyatukan niat di Raker IMIP.' },
-        { type: 'image', src: 'assets/dokum/dauroh-1.webp', caption: 'Tiga hari yang meruntuhkan canggung menjadi saudara.' },
-        { type: 'image', src: 'assets/dokum/mabit-2.webp', caption: 'Makan bareng lesehan di malam syukur MABIT.' },
-        { type: 'image', src: 'assets/dokum/gema-maulid-1.webp', caption: 'Berdiri sejajar menutup suksesnya Gema Maulid 2026.' },
-        { type: 'image', src: 'assets/dokum/riyadoh-1.webp', caption: 'Lelah yang jadi tawa saat olahraga bareng di Riyadoh.' }
+        { type: 'image', src: 'assets/dokum/imip-mengajar-1.webp', caption: 'Ramainya ruang kelas pas IMIP Mengajar bareng adik-adik.' },
+        { type: 'image', src: 'assets/dokum/raker-2.webp', caption: 'Awal langkah kita menyatukan niat bareng di Raker IMIP.' },
+        { type: 'image', src: 'assets/dokum/dauroh-1.webp', caption: 'Dauroh 2026: tiga hari yang bikin canggung berubah jadi saudara.' },
+        { type: 'image', src: 'assets/dokum/mabit-2.webp', caption: 'Makan bareng lesehan yang bikin suasana MABIT makin hangat.' },
+        { type: 'image', src: 'assets/dokum/gema-maulid-1.webp', caption: 'Foto bareng satu barisan habis suksesnya Gema Maulid 2026.' },
+        { type: 'image', src: 'assets/dokum/riyadoh-1.webp', caption: 'Lelah yang jadi tawa pas olahraga bareng di Riyadoh.' }
       ]
     }
   ],

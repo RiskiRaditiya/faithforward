@@ -1716,9 +1716,9 @@
       act = 2;
       if (hintEl) hintEl.textContent = 'Menyatukan 44 lembar ke satu bingkai...';
       SOUND.playSparkle();
-      typeQuote('Hingga satu niat mempertemukan kita di bingkai yang sama.', token, 46);
+      typeQuote('Hingga satu niat mempertemukan kita di bingkai yang sama.', token, 70);
 
-      await delay(prefersReducedMotion ? 60 : 450);
+      await delay(prefersReducedMotion ? 60 : 650);
       if (token !== runToken) return;
 
       cardLayouts.forEach((item, idx) => {
@@ -1822,7 +1822,7 @@
         }, prefersReducedMotion ? 0 : idx * 65);
       });
 
-      await typeQuote('Awalnya, kita hanyalah 45 lembar cerita yang berjalan sendiri-sendiri.', token, 42);
+      await typeQuote('Awalnya, kita hanyalah 45 lembar cerita yang berjalan sendiri-sendiri.', token, 64);
       if (token !== runToken) return;
       await delay(prefersReducedMotion ? 100 : 800);
       if (token !== runToken) return;
