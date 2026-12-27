@@ -19,14 +19,21 @@ window.IMIP_DATA = {
     lampiran: '-',
     recipientTitle: 'Seluruh Pejuang Dakwah Kabinet Muharrik',
     recipientPlace: 'Politeknik Negeri Media Kreatif Jakarta',
-    salutation: 'Assalamu’alaikum Warahmatullahi Wabarakatuh.',
+    salutation: 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيْم\nAssalamu’alaikum Warahmatullahi Wabarakatuh.',
     paragraphs: [
-      'Jika kalian membaca surat ini sampai selesai, berarti kita benar-benar telah sampai di penghujung perjalanan satu periode bersama. Rasanya baru kemarin kita duduk melingkar di Raker, menyusun rencana besar dengan segala keraguan, tawa, dan harapan yang sama.',
-      'Di balik setiap agenda yang berjalan, ada malam-malam yang habis untuk rapat, ada lelah yang tidak pernah diceritakan, ada pundak yang diam-diam saling menguatkan ketika keadaan terasa berat. Kalian tidak hanya menjalankan program kerja, melainkan menghidupkan rumah ini.',
-      'Terima kasih untuk setiap waktu yang disisihkan di tengah padatnya kuliah, untuk setiap ide, doa, pengorbanan, bahkan untuk setiap perbedaan yang justru membuat kita tumbuh lebih dewasa.',
-      'Periode kepengurusan ini memang akan segera berganti lembar. Namun jejak kebaikan, persaudaraan, dan cahaya dakwah yang pernah kita nyalakan bersama di Kabinet Muharrik akan selalu tinggal di hati kita masing-masing.'
+      'Segala puji bagi Allah SWT yang telah memberikan kita kesempatan untuk berada di jalan ini, dipertemukan dengan orang-orang baik, dan menjadi bagian dari perjalanan dakwah di LDK IMIP.',
+      'Teman-teman yang saya banggakan dan saya sayangi karena Allah,',
+      'Rasanya baru kemarin kita memulai perjalanan ini dengan semangat, harapan, dan keyakinan bahwa kita bisa memberikan sesuatu untuk LDK IMIP. Namun, tidak terasa satu tahun telah kita lalui bersama. Ada begitu banyak cerita yang akan selalu kita ingat: tawa, kebahagiaan, kelelahan, perbedaan, bahkan saat-saat ketika kita merasa belum mampu menjalankan semuanya dengan baik.',
+      'Tetapi lihatlah, kita berhasil sampai di titik ini. Kita pernah berjuang bersama, saling menguatkan dengan cara kita masing-masing, dan berusaha memberikan yang terbaik di tengah segala keterbatasan yang kita miliki.',
+      'Saya menyadari bahwa selama satu periode ini, masih banyak hal yang belum maksimal. Sebagai Ketua Umum, saya tentu memiliki banyak kekurangan. Mungkin ada perkataan yang kurang berkenan, sikap yang kurang tepat, keputusan yang belum memenuhi harapan, atau hak-hak teman-teman yang belum sepenuhnya saya tunaikan. Untuk itu, dari hati yang paling dalam, saya memohon maaf sebesar-besarnya.',
+      'Terima kasih karena sudah bertahan sejauh ini. Terima kasih untuk setiap waktu, tenaga, pikiran, dan pengorbanan yang mungkin tidak pernah benar-benar terlihat. Saya percaya setiap orang punya cerita dan perjuangannya masing-masing, dan saya bersyukur di antara sekian banyak perjalanan hidup, kita pernah dipertemukan dalam satu wadah bernama LDK IMIP.',
+      'Hari ini, kepengurusan baru akan melanjutkan perjalanan ini: meneruskan apa yang pernah kita mulai, memperbaiki apa yang belum sempat kita selesaikan, dan menghadirkan cerita-cerita baru yang insyaAllah jauh lebih baik dari sebelumnya.',
+      'Saya ingin kita memahami satu hal: LDK IMIP bukan tentang siapa yang sedang menjabat, siapa yang memimpin, atau siapa yang paling banyak berkontribusi. LDK IMIP adalah tentang bagaimana dakwah ini terus hidup, meskipun orang-orang di dalamnya silih berganti. Jabatan boleh berganti, struktur boleh berubah, dan masa kepengurusan boleh berakhir, tetapi semoga kecintaan kita terhadap dakwah dan ukhuwah yang telah dibangun tidak ikut berakhir.',
+      'Untuk teman-teman yang melanjutkan estafet kepengurusan, jagalah apa yang telah dibangun, perbaikilah apa yang masih kurang, dan jangan takut menghadirkan perubahan. Tidak harus sama seperti kepengurusan sebelumnya, karena setiap zaman punya tantangan dan setiap kepengurusan punya caranya sendiri untuk bertumbuh.',
+      'Terakhir, mungkin suatu saat nanti kita akan merindukan masa-masa ini, orang-orangnya, kebersamaannya, perjuangannya, bahkan hal-hal sederhana yang dahulu sering kita lalui bersama. Jika kelak kita tidak lagi berada dalam satu kepengurusan, semoga kita tetap saling mendoakan. Sebab yang ingin kita bangun bukan sekadar organisasi yang punya masa jabatan, melainkan ukhuwah yang insyaAllah jauh lebih panjang dalam hidup kita.',
+      'Terima kasih telah menjadi bagian dari perjalanan ini, dan maaf atas segala kekurangan selama saya mengemban amanah. Jika ada satu hal yang ingin saya tinggalkan, bukanlah nama atau jabatan saya, melainkan harapan agar LDK IMIP terus hidup, bertumbuh, dan memberi kebermanfaatan. Kita mungkin mengakhiri satu cerita, tetapi Allah masih memberi kita kesempatan untuk menulis cerita-cerita perjuangan berikutnya.'
     ],
-    closingLine: 'Demikian surat apresiasi ini kami sampaikan. Terima kasih sudah berjuang bersama hingga titik ini.',
+    closingLine: 'Sampai bertemu di perjalanan dakwah selanjutnya. Barakallahu fiikum. Semoga Allah senantiasa menjaga langkah kita, menguatkan hati kita, dan mengumpulkan kita kembali dalam kebaikan.\nWassalamu’alaikum Warahmatullahi Wabarakatuh.',
     signerTitle: 'Penanggung Jawab,\nKetua UKM LDK IMIP Periode 2026',
     signerName: 'Hafiz Alfariz',
     signerNim: 'NIM. 2490444040',
@@ -1139,7 +1146,9 @@ window.IMIP_DATA = {
         { type: 'video', src: 'assets/dokum/vid-lucu.mp4', poster: 'assets/dokum/vid-lucu-poster.webp', caption: 'Hebohnya booth UKM Day sampai bawa papan semangat dadakan.' },
         { type: 'video', src: 'assets/dokum/vid-candid.mp4', poster: 'assets/dokum/vid-candid-poster.webp', caption: 'Tawa lepas tanpa beban waktu Riyadoh bareng di lapangan.' },
         { type: 'image', src: 'assets/dokum/mabit-3.webp', caption: 'Apresiasi paling kocak malam MABIT dengan kalung kuaci.' },
-        { type: 'image', src: 'assets/dokum/gal-random-1.webp', caption: 'Selfie random paling berani di tengah keramaian Gema Maulid.' }
+        { type: 'image', src: 'assets/dokum/gal-random-1.webp', caption: 'Selfie random paling berani di tengah keramaian Gema Maulid.' },
+        { type: 'image', src: 'assets/dokum/stuban-unj-3.webp', caption: 'Ekspresi heboh akhwat waktu kumpul bareng saat Stuban UNJ.' },
+        { type: 'image', src: 'assets/dokum/gal-random-3.webp', caption: 'Momen santai bertiga yang diam-diam paling bikin kangen.' }
       ]
     },
     {
@@ -1148,9 +1157,37 @@ window.IMIP_DATA = {
       subtitle: 'Mode fokus panitia, bebenah, dan koordinasi demi kelancaran proker.',
       items: [
         { type: 'video', src: 'assets/dokum/vid-sibuk.mp4', poster: 'assets/dokum/vid-sibuk-poster.webp', caption: 'Detik-detik booth UKM Day diserbu ratusan mahasiswa baru.' },
-        { type: 'video', src: 'assets/dokum/vid-hangat.mp4', poster: 'assets/dokum/vid-hangat-poster.webp', caption: 'Ramainya ruang kelas yang penuh semangat saat IMIP Mengajar.' },
         { type: 'image', src: 'assets/dokum/bebenah-2.webp', caption: 'Gotong royong beresin sekre dari pagi sampai rapi lagi.' },
-        { type: 'image', src: 'assets/dokum/qurmedia-2.webp', caption: 'Satukan energi sebelum turun langsung di lapangan Qurmedia.' }
+        { type: 'image', src: 'assets/dokum/bebenah-3.webp', caption: 'Angkat-angkat barang bareng biar sekre makin nyaman.' },
+        { type: 'image', src: 'assets/dokum/drive-bebenah-3.webp', caption: 'Bersih-bersih selasar sekre tanpa kenal capek.' },
+        { type: 'image', src: 'assets/dokum/drive-lapak-1.webp', caption: 'Jaga lapak dana usaha di halaman kampus.' },
+        { type: 'image', src: 'assets/dokum/qurmedia-2.webp', caption: 'Satukan energi dan koordinasi sebelum turun di Qurmedia.' }
+      ]
+    },
+    {
+      id: 'candid',
+      label: 'IMIP Candid',
+      subtitle: 'Potret tulus tanpa pose di sela-sela cerita satu periode.',
+      items: [
+        { type: 'image', src: 'assets/dokum/halal-bihalal-2.webp', caption: 'Hangatnya saling sapa dan memaafkan saat Halal Bi Halal.' },
+        { type: 'image', src: 'assets/dokum/dauroh-3.webp', caption: 'Momen berbagi cerita yang jujur saat Dauroh 2026.' },
+        { type: 'image', src: 'assets/dokum/ramadhan-1.webp', caption: 'Buka puasa sederhana bareng di lantai masjid.' },
+        { type: 'image', src: 'assets/dokum/ramadhan-3.webp', caption: 'Tadarus tenang menunggu waktu di masjid kampus.' },
+        { type: 'image', src: 'assets/dokum/imip-mengajar-2.webp', caption: 'Duduk melingkar mendampingi adik-adik saat IMIP Mengajar.' },
+        { type: 'image', src: 'assets/dokum/rihlah-1.webp', caption: 'Obrolan santai di selasar waktu Rihlah bareng.' }
+      ]
+    },
+    {
+      id: 'hangat',
+      label: 'IMIP Kebersamaan',
+      subtitle: 'Frame besar yang menyimpan wajah-wajah perjuangan 2026.',
+      items: [
+        { type: 'video', src: 'assets/dokum/vid-hangat.mp4', poster: 'assets/dokum/vid-hangat-poster.webp', caption: 'Ramainya ruang kelas yang penuh semangat saat IMIP Mengajar.' },
+        { type: 'image', src: 'assets/dokum/raker-1.webp', caption: 'Awal langkah kita menyatukan niat di Raker IMIP.' },
+        { type: 'image', src: 'assets/dokum/dauroh-1.webp', caption: 'Tiga hari yang meruntuhkan canggung menjadi saudara.' },
+        { type: 'image', src: 'assets/dokum/mabit-2.webp', caption: 'Makan bareng lesehan di malam syukur MABIT.' },
+        { type: 'image', src: 'assets/dokum/gema-maulid-1.webp', caption: 'Berdiri sejajar menutup suksesnya Gema Maulid 2026.' },
+        { type: 'image', src: 'assets/dokum/riyadoh-1.webp', caption: 'Lelah yang jadi tawa saat olahraga bareng di Riyadoh.' }
       ]
     }
   ],

@@ -918,6 +918,8 @@ body.bg-navy-theme .ambient-ornaments {
 .spm-salutation {
   font-weight: 700;
   font-size: clamp(0.72rem, 2.3vw, 0.92rem);
+  line-height: 1.65;
+  white-space: pre-line;
   margin-bottom: 8px;
 }
 
@@ -932,7 +934,8 @@ body.bg-navy-theme .ambient-ornaments {
 
 .spm-closing-line {
   font-size: clamp(0.68rem, 2.25vw, 0.91rem);
-  line-height: 1.5;
+  line-height: 1.55;
+  white-space: pre-line;
   margin-top: 10px;
 }
 
