@@ -1078,7 +1078,8 @@
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
-      height = Math.round(window.innerHeight * 0.78);
+      const stableH = Math.max(window.innerHeight, (window.screen && window.screen.height) || window.innerHeight);
+      height = Math.round(stableH * 0.78);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1088,6 +1089,7 @@
     resize();
     let resizeTimer = null;
     window.addEventListener('resize', () => {
+      if (Math.abs(window.innerWidth - width) < 4) return;
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(resize, 160);
     });
@@ -1344,8 +1346,6 @@
     const replayBtn = document.getElementById('replayPassageBtn');
     const noteDlg = document.getElementById('memberNoteDialog');
     const noteClose = document.getElementById('memberNoteClose');
-    const notePrev = document.getElementById('memberNotePrev');
-    const noteNext = document.getElementById('memberNoteNext');
 
     prewarmClosingSkies();
     initMidnightStarsCanvas();
@@ -1590,6 +1590,7 @@
         const prevItem = cardLayouts[prevIdx];
         setCardTransform(prevItem, prevItem.targetX, prevItem.targetY, prevItem.targetRot, 1);
       }
+      applyWorldTransform(0, 0, 1);
       updateWarmGlow();
       if (divBadge) {
         divBadge.textContent = `${visitedSet.size} / ${constellationMembers.length} BERWARNA`;
@@ -1613,7 +1614,12 @@
         el.classList.toggle('is-focused', i === idx);
       });
       item.el.classList.add('is-colored');
-      setCardTransform(item, item.targetX, item.targetY - 6, 0, 1.18);
+      setCardTransform(item, item.targetX, item.targetY - 4, 0, 1.12);
+
+      const centerX = item.targetX + item.cardW * 0.5;
+      const centerY = item.targetY + item.cardH * 0.5;
+      const scale = 1.62;
+      applyWorldTransform(width * 0.5 - centerX * scale, height * 0.44 - centerY * scale, scale);
       updateWarmGlow();
 
       if (divBadge) {
@@ -1643,7 +1649,7 @@
       }
       focusCard(idx);
       SOUND.playSoftClick();
-      const openDelay = (noteDlg && noteDlg.open) ? 0 : 220;
+      const openDelay = (noteDlg && noteDlg.open) ? 0 : 480;
       dialogOpenTimer = setTimeout(() => {
         dialogOpenTimer = null;
         if (state.currentPhase !== 'phaseClosing' || isExiting) return;
@@ -1711,24 +1717,29 @@
       act = 2;
       if (hintEl) hintEl.textContent = 'Menyatukan 44 lembar ke satu bingkai...';
       SOUND.playSparkle();
-      typeQuote('Hingga satu niat mempertemukan kita di bingkai yang sama.', token, 40);
+      typeQuote('Hingga satu niat mempertemukan kita di bingkai yang sama.', token, 46);
 
-      cardLayouts.forEach((item) => {
+      await delay(prefersReducedMotion ? 60 : 450);
+      if (token !== runToken) return;
+
+      cardLayouts.forEach((item, idx) => {
+        item.el.style.transitionDelay = prefersReducedMotion ? '0ms' : `${idx * 28}ms`;
         item.el.classList.add('is-gathering');
         item.el.style.opacity = '0.94';
         setCardTransform(item, item.targetX, item.targetY, item.targetRot, 1);
       });
 
-      await delay(prefersReducedMotion ? 120 : 2650);
+      await delay(prefersReducedMotion ? 120 : 4350);
       if (token !== runToken) return;
 
       cardLayouts.forEach((item) => {
+        item.el.style.transitionDelay = '';
         item.el.classList.remove('is-gathering');
         item.el.classList.add('is-ready');
       });
       if (monoTitle) monoTitle.classList.add('is-visible');
 
-      await delay(prefersReducedMotion ? 100 : 700);
+      await delay(prefersReducedMotion ? 100 : 850);
       if (token !== runToken) return;
 
       act = 3;
@@ -1756,6 +1767,7 @@
         monoTitle.style.transform = 'translateX(-50%) translateY(0px)';
       }
       cardEls.forEach((el) => {
+        el.style.transitionDelay = '';
         el.classList.remove('is-colored', 'is-focused', 'is-ready', 'is-gathering', 'is-exiting-card');
         el.style.opacity = '0';
       });
@@ -1843,29 +1855,29 @@
       const cy = height * 0.48;
       const maxDist = Math.hypot(cx, cy) || 400;
 
-      // 3. Staggered color-bloom ripple from screen center
+      // 3. Staggered color-bloom ripple from screen center (0..850ms)
       if (!prefersReducedMotion) {
         cardLayouts.forEach((item) => {
           const dist = Math.hypot(item.targetX + item.cardW * 0.5 - cx, item.targetY + item.cardH * 0.5 - cy);
-          const delayMs = Math.round((dist / maxDist) * 420);
+          const delayMs = Math.round((dist / maxDist) * 850);
           setTimeout(() => {
             item.el.classList.add('is-colored');
           }, delayMs);
         });
       }
 
-      // 4. Upward & outward parting float + title lift
-      const partDelay = prefersReducedMotion ? 0 : 460;
+      // 4. Slow upward & outward parting float + title lift
+      const partDelay = prefersReducedMotion ? 0 : 900;
       setTimeout(() => {
         if (monoTitle) {
           monoTitle.style.opacity = '0';
-          monoTitle.style.transform = 'translateX(-50%) translateY(-28px)';
+          monoTitle.style.transform = 'translateX(-50%) translateY(-32px)';
         }
         cardLayouts.forEach((item, idx) => {
           const dxFromCenter = (item.targetX + item.cardW * 0.5) - cx;
-          const outX = item.targetX + dxFromCenter * 0.45;
-          const outY = item.targetY - 90 - (idx % 5) * 22;
-          const rotDrift = item.targetRot + (dxFromCenter >= 0 ? 10 : -10);
+          const outX = item.targetX + dxFromCenter * 0.48;
+          const outY = item.targetY - 110 - (idx % 5) * 26;
+          const rotDrift = item.targetRot + (dxFromCenter >= 0 ? 11 : -11);
           item.el.classList.add('is-exiting-card');
           setCardTransform(item, outX, outY, rotDrift, 1.06);
           item.el.style.opacity = '0';
@@ -1873,8 +1885,8 @@
         stage.classList.add('is-exiting');
       }, partDelay);
 
-      // 5. Reveal Closing Scroll with rising Hero entrance
-      const totalExitMs = prefersReducedMotion ? 0 : (partDelay + 1150);
+      // 5. Reveal Closing Scroll with staggered breathing Hero entrance
+      const totalExitMs = prefersReducedMotion ? 0 : (partDelay + 1650);
       setTimeout(() => {
         stopLoop();
         stage.hidden = true;
@@ -1883,12 +1895,7 @@
         applySkyForProgress(1);
         window.scrollTo({ top: 0, behavior: 'instant' });
         ensureClosingScrollBuilt();
-        const heroEl = document.querySelector('#closingScrollContainer .closing-hero');
-        if (heroEl) {
-          heroEl.classList.remove('is-entering');
-          void heroEl.offsetWidth;
-          heroEl.classList.add('is-entering');
-        }
+        animateClosingHeroEntrance();
       }, totalExitMs);
     };
 
@@ -1900,17 +1907,9 @@
 
     setupDialogDismiss(noteDlg, noteClose);
     if (noteDlg) {
-      notePrev && notePrev.setAttribute('aria-label', 'Penggerak sebelumnya');
-      noteNext && noteNext.setAttribute('aria-label', 'Penggerak selanjutnya');
       noteDlg.addEventListener('close', () => {
         if (!isExiting) resetWorldOverview();
       });
-    }
-    if (notePrev) {
-      notePrev.addEventListener('click', () => openMemberNoteByIndex(activeMemberIdx - 1));
-    }
-    if (noteNext) {
-      noteNext.addEventListener('click', () => openMemberNoteByIndex(activeMemberIdx + 1));
     }
 
     if (toClosingBtn) toClosingBtn.addEventListener('click', (e) => { e.stopPropagation(); goToClosingScroll(); });
@@ -1945,7 +1944,6 @@
     if (replayBtn) {
       replayBtn.addEventListener('click', () => {
         SOUND.playSoftClick();
-        if (typeof stopCreditsAutoRoll === 'function') stopCreditsAutoRoll();
         resetPassageToStart();
       });
     }
@@ -2969,24 +2967,10 @@
     } catch {}
   }
 
-  function stopCreditsAutoRoll() {
-    state.creditsRolling = false;
-    if (state.creditsRollRAF) {
-      cancelAnimationFrame(state.creditsRollRAF);
-      state.creditsRollRAF = null;
-    }
-    const btn = document.getElementById('toggleCreditsRollBtn');
-    if (btn) {
-      btn.classList.remove('is-rolling');
-      btn.textContent = 'Putar Gulungan Kredit';
-    }
-  }
-
   function openMemberNoteDialog(divTitle, member) {
     const dlg = document.getElementById('memberNoteDialog');
     if (!dlg || !member) return;
     SOUND.playSparkle();
-    stopCreditsAutoRoll();
     const divEl = document.getElementById('memberNoteDiv');
     const nameEl = document.getElementById('memberNoteName');
     const roleEl = document.getElementById('memberNoteRole');
@@ -3087,67 +3071,6 @@
           <figcaption class="cinema-interlude-cap">${interludeData.cap}</figcaption>
         `;
         rollEl.appendChild(interlude);
-      }
-    });
-  }
-
-  function initCreditsAutoRoll() {
-    const btn = document.getElementById('toggleCreditsRollBtn');
-    const section = document.getElementById('closingCreditsSection');
-    const noteDlg = document.getElementById('memberNoteDialog');
-    const noteClose = document.getElementById('memberNoteClose');
-
-    setupDialogDismiss(noteDlg, noteClose);
-
-    if (!btn || !section) return;
-
-    let creditsCarryPx = 0;
-
-    const pauseOnManual = (e) => {
-      if (e && e.target && e.target.closest && e.target.closest('#toggleCreditsRollBtn')) return;
-      if (state.creditsRolling) {
-        stopCreditsAutoRoll();
-        btn.textContent = 'Lanjutkan Gulungan Kredit';
-      }
-    };
-
-    window.addEventListener('wheel', pauseOnManual, { passive: true });
-    window.addEventListener('touchstart', pauseOnManual, { passive: true });
-
-    const stepRoll = (ts) => {
-      if (!state.creditsRolling || state.currentPhase !== 'phaseClosing') {
-        stopCreditsAutoRoll();
-        return;
-      }
-      const dt = Math.min(0.05, (ts - state.creditsLastTs) / 1000);
-      state.creditsLastTs = ts;
-      creditsCarryPx += 46 * dt;
-      if (creditsCarryPx >= 1) {
-        const wholePx = Math.floor(creditsCarryPx);
-        creditsCarryPx -= wholePx;
-        window.scrollBy(0, wholePx);
-      }
-
-      const sectionBottom = section.getBoundingClientRect().bottom;
-      if (sectionBottom <= window.innerHeight * 0.65 || window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-        stopCreditsAutoRoll();
-        return;
-      }
-      state.creditsRollRAF = requestAnimationFrame(stepRoll);
-    };
-
-    btn.addEventListener('click', () => {
-      SOUND.playSoftClick();
-      if (state.creditsRolling) {
-        stopCreditsAutoRoll();
-        btn.textContent = 'Lanjutkan Gulungan Kredit';
-      } else {
-        creditsCarryPx = 0;
-        state.creditsRolling = true;
-        state.creditsLastTs = performance.now();
-        btn.classList.add('is-rolling');
-        btn.textContent = 'Jeda Gulungan Kredit';
-        state.creditsRollRAF = requestAnimationFrame(stepRoll);
       }
     });
   }
@@ -3311,96 +3234,55 @@
     });
   }
 
-  function initFloatingAutoScroll() {
-    const floatBtn = document.getElementById('floatingAutoScrollBtn');
-    const heroBtn = document.getElementById('heroStartScrollBtn');
-    if (!floatBtn) return;
+  let heroAnimToken = 0;
+  async function animateClosingHeroEntrance() {
+    const heroEl = document.querySelector('#closingScrollContainer .closing-hero');
+    if (!heroEl) return;
+    const token = ++heroAnimToken;
+    const titleEl = heroEl.querySelector('.closing-brand-title');
+    const headlineEl = heroEl.querySelector('.closing-headline');
+    const subEl = heroEl.querySelector('.closing-sub');
+    const cueEl = heroEl.querySelector('.scroll-cue-clean');
+    const replayEl = heroEl.querySelector('.replay-passage-btn');
 
-    const iconEl = floatBtn.querySelector('.fas-icon');
-    const labelEl = floatBtn.querySelector('.fas-label');
-    let scrolling = false;
-    let rafId = 0;
-    let lastTs = 0;
-    let carryPx = 0;
+    const fullTitle = titleEl ? (titleEl.dataset.fullText || titleEl.textContent.trim()) : '';
+    if (titleEl && !titleEl.dataset.fullText) titleEl.dataset.fullText = fullTitle;
 
-    const syncUI = (active) => {
-      floatBtn.classList.toggle('is-active', active);
-      if (iconEl) iconEl.textContent = active ? '❚❚' : '▶';
-      if (labelEl) labelEl.textContent = active ? 'Jeda Gulir' : 'Gulir Otomatis';
-    };
-
-    const stopAuto = () => {
-      if (!scrolling) return;
-      scrolling = false;
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      carryPx = 0;
-      syncUI(false);
-    };
-
-    const step = (ts) => {
-      if (!scrolling || state.currentPhase !== 'phaseClosing') {
-        stopAuto();
-        return;
-      }
-      if (document.querySelector('dialog[open]')) {
-        stopAuto();
-        return;
-      }
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
-      lastTs = ts;
-      carryPx += 54 * dt;
-      if (carryPx >= 1) {
-        const whole = Math.floor(carryPx);
-        carryPx -= whole;
-        window.scrollBy(0, whole);
-      }
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-        stopAuto();
-        return;
-      }
-      rafId = requestAnimationFrame(step);
-    };
-
-    const startAuto = () => {
-      if (state.creditsRolling && typeof stopCreditsAutoRoll === 'function') {
-        stopCreditsAutoRoll();
-      }
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-      scrolling = true;
-      carryPx = 0;
-      lastTs = performance.now();
-      syncUI(true);
-      rafId = requestAnimationFrame(step);
-    };
-
-    const pauseOnManual = (e) => {
-      if (e && e.target && e.target.closest && (e.target.closest('#floatingAutoScrollBtn') || e.target.closest('#heroStartScrollBtn'))) {
-        return;
-      }
-      if (scrolling) stopAuto();
-    };
-
-    window.addEventListener('wheel', pauseOnManual, { passive: true });
-    window.addEventListener('touchstart', pauseOnManual, { passive: true });
-
-    floatBtn.addEventListener('click', () => {
-      SOUND.playSoftClick();
-      if (scrolling) stopAuto();
-      else startAuto();
-    });
-
-    if (heroBtn) {
-      heroBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        SOUND.playSoftClick();
-        startAuto();
-      });
+    if (prefersReducedMotion) {
+      heroEl.classList.remove('is-staged');
+      if (titleEl) titleEl.textContent = fullTitle;
+      [titleEl, headlineEl, subEl, cueEl, replayEl].forEach((el) => el && el.classList.add('is-revealed'));
+      return;
     }
+
+    heroEl.classList.add('is-staged');
+    [titleEl, headlineEl, subEl, cueEl, replayEl].forEach((el) => el && el.classList.remove('is-revealed'));
+    if (titleEl) titleEl.textContent = '';
+
+    await delay(200);
+    if (token !== heroAnimToken) return;
+
+    if (titleEl) {
+      titleEl.classList.add('is-revealed');
+      for (let i = 0; i < fullTitle.length; i++) {
+        if (token !== heroAnimToken) return;
+        titleEl.textContent += fullTitle[i];
+        await delay(62);
+      }
+    }
+
+    await delay(450);
+    if (token !== heroAnimToken) return;
+    if (headlineEl) headlineEl.classList.add('is-revealed');
+
+    await delay(750);
+    if (token !== heroAnimToken) return;
+    if (subEl) subEl.classList.add('is-revealed');
+
+    await delay(650);
+    if (token !== heroAnimToken) return;
+    if (cueEl) cueEl.classList.add('is-revealed');
+    if (replayEl) replayEl.classList.add('is-revealed');
   }
 
   let closingScrollBuilt = false;
@@ -3408,9 +3290,7 @@
     if (closingScrollBuilt) return;
     closingScrollBuilt = true;
     state.bubbleLikes = loadBubbleLikes();
-    initFloatingAutoScroll();
     renderClosingCredits();
-    initCreditsAutoRoll();
     initClosingGallery();
     renderComments();
   }
