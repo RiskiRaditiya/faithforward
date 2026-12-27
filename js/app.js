@@ -31,10 +31,8 @@
     assetsLoaded: 0,
     assetsTotal: 0,
     envAngle: 0,
-    journeyBuilt: false,
-    journeyPathLen: 0,
-    journeyPathStartY: 0,
-    journeyScrollRAF: null,
+    passageProgress: 0,
+    passageCompleted: false,
     midnightSkyWeight: 0,
     wrappedIdx: 0,
     wrappedTimerRAF: null,
@@ -900,6 +898,10 @@
       );
       switchPhase('phaseWrapped', { skipTransition: true });
       renderWrappedSlide();
+      if (!backgroundPreloadStarted) {
+        backgroundPreloadStarted = true;
+        setTimeout(() => startBackgroundAssetPreload(), 1800);
+      }
       await delay(460);
       await new Promise((res) =>
         gsap.to(curtain, { yPercent: 100, duration: 0.62, ease: 'power3.inOut', onComplete: res })
@@ -910,431 +912,59 @@
     } else {
       switchPhase('phaseWrapped', { skipTransition: true });
       renderWrappedSlide();
+      if (!backgroundPreloadStarted) {
+        backgroundPreloadStarted = true;
+        setTimeout(() => startBackgroundAssetPreload(), 1200);
+      }
     }
   }
 
   /* ---------------------------------------------------------
-     UNIFIED 1-SCROLL WINDING JOURNEY ("JEJAK CAHAYA")
+     PHASE 4A: TIME-LAPSE HORIZON PASSAGE ("TAHAN UNTUK MELANGKAH")
      --------------------------------------------------------- */
-  const JOURNEY_SEASONS = {
-    0: {
-      badge: 'FAJAR',
-      kicker: 'MUSIM I | FEBRUARI - APRIL 2026',
-      title: 'Fajar Mimpi & Hangatnya Ramadhan',
-      sub: 'Dari ruangan masih sedikit canggung, hingga lelah yang dibagi berubah menjadi tenang.'
+  const PASSAGE_MONTHS = [
+    'Februari 2026',
+    'Maret 2026',
+    'April 2026',
+    'Mei 2026',
+    'Juni 2026',
+    'Juli 2026',
+    'Agustus 2026',
+    'September 2026',
+    'Oktober 2026',
+    'November 2026',
+    'Desember 2026'
+  ];
+
+  const PASSAGE_CHAPTERS = [
+    {
+      rangeEnd: 0.27,
+      badge: 'FAJAR | AWAL PERJALANAN',
+      title: 'Awal yang Masih Canggung',
+      text: 'Kita pernah duduk di satu ruangan yang sama dengan nama yang belum semuanya hafal, menyusun mimpi satu tahun sambil bertanya dalam hati: sanggupkah kita sampai di ujungnya?'
     },
-    3: {
-      badge: 'SORE',
-      kicker: 'MUSIM II | MEI - JUNI 2026',
-      title: 'Runtuhnya Canggung, Lahirnya Saudara',
-      sub: 'Tengah periode mengajarkan kita turun tangan tanpa sekat jabatan.'
+    {
+      rangeEnd: 0.56,
+      badge: 'SIANG | LELAH YANG DIBAGI',
+      title: 'Di Balik Rapat dan Lelah',
+      text: 'Ada siang yang habis oleh rapat dan rencana, ada malam yang diam-diam menguras tenaga. Namun anehnya, setiap lelah yang dibagi bersama justru berubah menjadi tenang.'
     },
-    6: {
-      badge: 'SENJA',
-      kicker: 'MUSIM III | AGUSTUS - OKTOBER 2026',
-      title: 'Merawat Rumah & Menyalakan Syiar',
-      sub: 'Pintu sekretariat terbuka lebar menyambut wajah-wajah baru.'
+    {
+      rangeEnd: 0.82,
+      badge: 'SENJA | TUMBUH JADI SAUDARA',
+      title: 'Tawa yang Menyatukan',
+      text: 'Tanpa kita sadari, canggung perlahan luruh menjadi saudara. Kita belajar turun tangan tanpa sekat jabatan, saling menjaga, dan merawat tempat ini seperti rumah.'
     },
-    12: {
-      badge: 'MALAM',
-      kicker: 'MUSIM IV | NOVEMBER 2026',
-      title: 'Malam Hening Penuh Syukur',
-      sub: 'Ada doa diam-diam agar kebersamaan ini jangan cepat berlalu.'
+    {
+      rangeEnd: 1.01,
+      badge: 'MALAM | RASA SYUKUR',
+      title: 'Sampai di Penghujung Waktu',
+      text: 'Satu periode ternyata tidak pernah terasa panjang saat diisi oleh orang-orang yang tulus bertahan. Malam ini, mari kita berhenti sebentar dan pulang membawa rasa syukur.'
     }
-  };
+  ];
 
-  function getSeasonLabelForIdx(idx) {
-    if (idx >= 12) return 'MALAM';
-    if (idx >= 6) return 'SENJA';
-    if (idx >= 3) return 'SORE';
-    return 'FAJAR';
-  }
-
-  function buildJourneyWaypoints() {
-    if (state.journeyBuilt) return;
-    const container = document.getElementById('journeyWaypoints');
-    if (!container || !DATA || !Array.isArray(DATA.timelineEvents)) return;
-
-    state.journeyBuilt = true;
-    container.innerHTML = '';
-
-    const tilts = [-1.6, 1.4, -1.1, 1.2];
-    const layouts4 = ['layout-4-hero3', 'layout-4-masonry', 'layout-4-filmstrip', 'layout-4-scatter'];
-    const layouts3 = ['layout-3-feature', 'layout-3-side', 'layout-3-diagonal', 'layout-3-fan'];
-    const layouts2 = ['layout-2-split', 'layout-2-stack'];
-    const revealModes = ['reveal-drift', 'reveal-bloom', 'reveal-drop', 'reveal-rise'];
-    let count4Idx = 0;
-    let count3Idx = 0;
-    let count2Idx = 0;
-
-    DATA.timelineEvents.forEach((ev, idx) => {
-      const season = JOURNEY_SEASONS[idx];
-      if (season) {
-        const interlude = document.createElement('div');
-        interlude.className = 'journey-season-interlude';
-        interlude.dataset.beforeIdx = String(idx);
-        interlude.innerHTML = `
-          <span class="season-kicker">${season.kicker}</span>
-          <h4 class="season-title">${season.title}</h4>
-          <p class="season-sub">${season.sub}</p>
-        `;
-        container.appendChild(interlude);
-      }
-
-      const sideClass = idx % 2 === 0 ? 'is-left' : 'is-right';
-      const seasonClass = idx >= 12 ? 'season-midnight' : idx >= 6 ? 'season-dusk' : idx >= 3 ? 'season-afternoon' : 'season-dawn';
-      const photos = Array.isArray(ev.photos) ? ev.photos : [];
-      let styleClass = 'layout-1-single';
-      if (photos.length >= 4) {
-        styleClass = layouts4[count4Idx++ % layouts4.length];
-      } else if (photos.length === 3) {
-        styleClass = layouts3[count3Idx++ % layouts3.length];
-      } else if (photos.length === 2) {
-        styleClass = layouts2[count2Idx++ % layouts2.length];
-      }
-
-      const revealClass = revealModes[idx % revealModes.length];
-      const wp = document.createElement('article');
-      wp.className = idx === 0
-        ? `journey-waypoint ${sideClass} ${seasonClass} ${revealClass} is-revealed`
-        : `journey-waypoint ${sideClass} ${seasonClass} ${revealClass}`;
-      wp.dataset.idx = String(idx);
-      wp.dataset.date = ev.dateLabel || '';
-
-      const card = document.createElement('div');
-      card.className = 'waypoint-card';
-
-      const knot = document.createElement('span');
-      knot.className = 'waypoint-knot';
-      knot.setAttribute('aria-hidden', 'true');
-
-      const exitAnchor = document.createElement('span');
-      exitAnchor.className = 'waypoint-exit';
-      exitAnchor.setAttribute('aria-hidden', 'true');
-
-      const head = document.createElement('header');
-      head.className = 'waypoint-head';
-      const dateEl = document.createElement('span');
-      dateEl.className = 'waypoint-date';
-      dateEl.textContent = `${String(idx + 1).padStart(2, '0')} | ${ev.dateLabel}`;
-      const titleEl = document.createElement('h4');
-      titleEl.className = 'waypoint-title';
-      titleEl.textContent = ev.title;
-      head.appendChild(dateEl);
-      head.appendChild(titleEl);
-
-      const lightboxItems = photos.map((item) => {
-        const isObj = item && typeof item === 'object';
-        const src = isObj ? item.src : item;
-        const isVideo = (isObj && item.type === 'video') || /\.(mp4|webm|mov)(\?.*)?$/i.test(String(src || ''));
-        return {
-          type: isVideo ? 'video' : 'image',
-          src,
-          poster: isObj ? item.poster : undefined,
-          caption: (isObj && item.caption) || ev.shortNote || ev.caption || ev.title
-        };
-      });
-
-      const collage = document.createElement('div');
-      collage.className = `wp-collage ${styleClass}`;
-
-      const createPhotoBtn = (item, pi) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'wp-photo-btn';
-        btn.style.setProperty('--tilt', `${tilts[(pi + idx) % tilts.length]}deg`);
-        btn.style.setProperty('--pi', String(pi));
-        btn.setAttribute('aria-label', `Perbesar foto ${ev.title} (${pi + 1}/${lightboxItems.length})`);
-
-        const frame = document.createElement('div');
-        frame.className = 'wp-photo-frame';
-
-        if (item.type === 'video') {
-          const vid = document.createElement('video');
-          vid.src = item.src;
-          if (item.poster) vid.poster = item.poster;
-          vid.muted = true;
-          vid.loop = true;
-          vid.playsInline = true;
-          vid.preload = 'metadata';
-          frame.classList.add('is-loaded');
-          frame.appendChild(vid);
-        } else {
-          const img = document.createElement('img');
-          img.src = item.src;
-          img.alt = ev.title;
-          img.loading = 'lazy';
-          img.decoding = 'async';
-          const markLoaded = () => frame.classList.add('is-loaded');
-          if (img.complete && img.naturalWidth > 0) {
-            markLoaded();
-          } else {
-            img.addEventListener('load', markLoaded, { once: true });
-            img.addEventListener('error', markLoaded, { once: true });
-          }
-          frame.appendChild(img);
-        }
-
-        btn.appendChild(frame);
-        btn.addEventListener('click', () => openMediaLightbox(ev.title, lightboxItems, pi));
-        return btn;
-      };
-
-      if (styleClass === 'layout-4-masonry' && lightboxItems.length >= 4) {
-        const colA = document.createElement('div');
-        colA.className = 'wp-masonry-col col-a';
-        colA.appendChild(createPhotoBtn(lightboxItems[0], 0));
-        colA.appendChild(createPhotoBtn(lightboxItems[1], 1));
-
-        const colB = document.createElement('div');
-        colB.className = 'wp-masonry-col col-b';
-        colB.appendChild(createPhotoBtn(lightboxItems[2], 2));
-        colB.appendChild(createPhotoBtn(lightboxItems[3], 3));
-
-        collage.appendChild(colA);
-        collage.appendChild(colB);
-      } else {
-        lightboxItems.forEach((item, pi) => {
-          collage.appendChild(createPhotoBtn(item, pi));
-        });
-      }
-
-      card.appendChild(knot);
-      card.appendChild(exitAnchor);
-      card.appendChild(head);
-      card.appendChild(collage);
-
-      if (ev.shortNote) {
-        const quote = document.createElement('p');
-        quote.className = 'waypoint-quote';
-        quote.textContent = `“${ev.shortNote}”`;
-        card.appendChild(quote);
-      }
-      if (ev.caption) {
-        const cap = document.createElement('p');
-        cap.className = 'waypoint-caption';
-        cap.textContent = ev.caption;
-        card.appendChild(cap);
-      }
-
-      wp.appendChild(card);
-      container.appendChild(wp);
-    });
-  }
-
-  function buildJourneySvgPath(skipScrollSync = false) {
-    const wrap = document.getElementById('journeyPathWrap');
-    const svg = document.getElementById('journeySvg');
-    const basePath = document.getElementById('journeyPathBase');
-    const auraPath = document.getElementById('journeyPathAura');
-    const glowPath = document.getElementById('journeyPathGlow');
-    const sparksLayer = document.getElementById('journeySparksLayer');
-    const orb = document.getElementById('journeyTravelerOrb');
-    if (!wrap || !svg || !basePath || !glowPath) return;
-
-    const wrapRect = wrap.getBoundingClientRect();
-    if (wrapRect.width < 10 || wrapRect.height < 10) return;
-
-    const waypoints = wrap.querySelectorAll('.journey-waypoint');
-    if (waypoints.length === 0) return;
-
-    const w = wrapRect.width;
-    const h = wrapRect.height;
-    const PAD_Y = 20;
-    const centerX = w * 0.5;
-    svg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
-
-    // Start strictly BELOW the MUSIM I checkpoint banner (never above/across text!)
-    const firstInterlude = wrap.querySelector('.journey-season-interlude[data-before-idx="0"]');
-    let curX = centerX;
-    let curY = firstInterlude ? firstInterlude.getBoundingClientRect().bottom - wrapRect.top : 6;
-    state.journeyPathStartY = curY;
-    let d = `M ${curX.toFixed(1)} ${curY.toFixed(1)}`;
-    const sparks = [];
-
-    // 4 subtle asymmetric C1-continuous silk rhythm presets for a more natural flow (zero kinks!)
-    const sweepRhythms = [
-      [0.46, 0.58],
-      [0.32, 0.68],
-      [0.64, 0.38],
-      [0.54, 0.48]
-    ];
-
-    waypoints.forEach((wp, i) => {
-      const card = wp.querySelector('.waypoint-card');
-      if (!card) return;
-
-      // Season checkpoint interlude: enter top-center & exit bottom-center smoothly
-      if (i > 0) {
-        const interlude = wrap.querySelector(`.journey-season-interlude[data-before-idx="${i}"]`);
-        if (interlude) {
-          const iRect = interlude.getBoundingClientRect();
-          const interTop = iRect.top - wrapRect.top;
-          const interBot = iRect.bottom - wrapRect.top;
-          if (interTop > curY + 6) {
-            const gapI = interTop - curY;
-            d += ` C ${curX.toFixed(1)} ${(curY + gapI * 0.54).toFixed(1)}, ${centerX.toFixed(1)} ${(interTop - gapI * 0.54).toFixed(1)}, ${centerX.toFixed(1)} ${interTop.toFixed(1)}`;
-            sparks.push({ x: (curX + centerX) * 0.5, y: curY + gapI * 0.5, kind: 'diamond' });
-          }
-          d += ` L ${centerX.toFixed(1)} ${interBot.toFixed(1)}`;
-          curX = centerX;
-          curY = interBot;
-        }
-      }
-
-      const cRect = card.getBoundingClientRect();
-      const cardTop = cRect.top - wrapRect.top;
-      const cardBot = cRect.bottom - wrapRect.top;
-      const isLeftCard = wp.classList.contains('is-left');
-
-      const corridorMin = isLeftCard ? cRect.right - wrapRect.left + 16 : 12;
-      const corridorMax = isLeftCard ? w - 12 : cRect.left - wrapRect.left - 16;
-      const sideX = isLeftCard
-        ? Math.max(corridorMin, Math.min(corridorMax, cRect.right - wrapRect.left + 22))
-        : Math.max(corridorMin, Math.min(corridorMax, cRect.left - wrapRect.left - 22));
-      const safeOuter = isLeftCard ? corridorMax - 2 : corridorMin + 2;
-
-      const safeTopY = Math.max(curY + 8, cardTop - PAD_Y);
-      const knotY = cardTop + 28;
-      const safeBotY = cardBot + PAD_Y;
-
-      // 1. Silky C1-continuous open-sky S-sweep (vertical tangent at both ends = zero elbows!)
-      const gap = Math.max(8, safeTopY - curY);
-      const [t1, t2] = sweepRhythms[i % sweepRhythms.length];
-      d += ` C ${curX.toFixed(1)} ${(curY + gap * t1).toFixed(1)}, ${sideX.toFixed(1)} ${(safeTopY - gap * t2).toFixed(1)}, ${sideX.toFixed(1)} ${safeTopY.toFixed(1)}`;
-      sparks.push({ x: (curX + sideX) * 0.5, y: curY + gap * 0.5, kind: i % 2 === 0 ? 'dot' : 'diamond' });
-
-      // 2. Smooth vertical continuation strictly down to the knot
-      const entryGap = Math.max(4, knotY - safeTopY);
-      d += ` C ${sideX.toFixed(1)} ${(safeTopY + entryGap * 0.5).toFixed(1)}, ${sideX.toFixed(1)} ${(knotY - entryGap * 0.5).toFixed(1)}, ${sideX.toFixed(1)} ${knotY.toFixed(1)}`;
-
-      // 3. Single graceful outward silk bow along the card's exterior corridor (no kinks, never pierces!)
-      const bowSpan = Math.max(24, safeBotY - knotY);
-      const bowPeakMode = i % 3;
-      const c1Frac = bowPeakMode === 0 ? 0.28 : bowPeakMode === 1 ? 0.36 : 0.42;
-      const c2Frac = bowPeakMode === 0 ? 0.62 : bowPeakMode === 1 ? 0.68 : 0.74;
-      const pull = 0.52 + (i % 3) * 0.16;
-      const bowX = sideX + (safeOuter - sideX) * pull;
-      d += ` C ${bowX.toFixed(1)} ${(knotY + bowSpan * c1Frac).toFixed(1)}, ${bowX.toFixed(1)} ${(knotY + bowSpan * c2Frac).toFixed(1)}, ${sideX.toFixed(1)} ${safeBotY.toFixed(1)}`;
-      sparks.push({
-        x: sideX + (bowX - sideX) * 0.75,
-        y: knotY + bowSpan * ((c1Frac + c2Frac) * 0.5),
-        kind: i % 2 === 0 ? 'diamond' : 'dot'
-      });
-
-      curX = sideX;
-      curY = safeBotY;
-    });
-
-    const endX = centerX;
-    const endY = h - 6;
-    const endGap = Math.max(8, endY - curY);
-    d += ` C ${curX.toFixed(1)} ${(curY + endGap * 0.52).toFixed(1)}, ${endX.toFixed(1)} ${(endY - endGap * 0.52).toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
-
-    basePath.setAttribute('d', d);
-    if (auraPath) auraPath.setAttribute('d', d);
-    glowPath.setAttribute('d', d);
-
-    if (sparksLayer) {
-      const SVG_NS = 'http://www.w3.org/2000/svg';
-      sparksLayer.textContent = '';
-      sparks.forEach((s, si) => {
-        const altCls = si % 2 === 1 ? ' spark-alt' : '';
-        const halo = document.createElementNS(SVG_NS, 'circle');
-        halo.setAttribute('cx', s.x.toFixed(1));
-        halo.setAttribute('cy', s.y.toFixed(1));
-        halo.setAttribute('r', s.kind === 'diamond' ? '6.5' : '5.2');
-        halo.setAttribute('class', 'journey-path-spark-halo');
-        sparksLayer.appendChild(halo);
-
-        if (s.kind === 'diamond') {
-          const dStar = document.createElementNS(SVG_NS, 'path');
-          const r = 4.5;
-          const ri = 1.4;
-          const cx = s.x;
-          const cy = s.y;
-          dStar.setAttribute(
-            'd',
-            `M ${cx.toFixed(1)} ${(cy - r).toFixed(1)} L ${(cx + ri).toFixed(1)} ${(cy - ri).toFixed(1)} L ${(cx + r).toFixed(1)} ${cy.toFixed(1)} L ${(cx + ri).toFixed(1)} ${(cy + ri).toFixed(1)} L ${cx.toFixed(1)} ${(cy + r).toFixed(1)} L ${(cx - ri).toFixed(1)} ${(cy + ri).toFixed(1)} L ${(cx - r).toFixed(1)} ${cy.toFixed(1)} L ${(cx - ri).toFixed(1)} ${(cy - ri).toFixed(1)} Z`
-          );
-          dStar.setAttribute('class', `journey-path-diamond${altCls}`);
-          sparksLayer.appendChild(dStar);
-        } else {
-          const core = document.createElementNS(SVG_NS, 'circle');
-          core.setAttribute('cx', s.x.toFixed(1));
-          core.setAttribute('cy', s.y.toFixed(1));
-          core.setAttribute('r', '2.1');
-          core.setAttribute('class', `journey-path-spark${altCls}`);
-          sparksLayer.appendChild(core);
-        }
-      });
-    }
-
-    const totalLen = glowPath.getTotalLength();
-    state.journeyPathLen = totalLen;
-    const lenStr = `${totalLen.toFixed(1)}`;
-    glowPath.style.strokeDasharray = lenStr;
-    glowPath.style.strokeDashoffset = lenStr;
-    if (auraPath) {
-      auraPath.style.strokeDasharray = lenStr;
-      auraPath.style.strokeDashoffset = lenStr;
-    }
-
-    if (orb && totalLen > 0) {
-      const pStart = glowPath.getPointAtLength(0);
-      orb.style.transform = `translate3d(${pStart.x.toFixed(1)}px, ${pStart.y.toFixed(1)}px, 0)`;
-    }
-
-    if (!skipScrollSync) {
-      updateJourneyOnScroll();
-    }
-  }
-
-  function updateJourneyOnScroll() {
-    if (state.currentPhase !== 'phaseClosing') return;
-
-    const section = document.getElementById('journeyPathSection');
-    const wrap = document.getElementById('journeyPathWrap');
-    const auraPath = document.getElementById('journeyPathAura');
-    const glowPath = document.getElementById('journeyPathGlow');
-    const orb = document.getElementById('journeyTravelerOrb');
-    const hud = document.getElementById('journeyCompassHud');
-    const bar = document.getElementById('journeyProgressBar');
-    if (!wrap) return;
-
-    if (state.journeyPathLen <= 0) {
-      buildJourneySvgPath(true);
-    }
-
-    const rect = wrap.getBoundingClientRect();
-    const anchorY = window.innerHeight * 0.52;
-    const startTop = rect.top + (state.journeyPathStartY || 0);
-    const activeHeight = Math.max(1, rect.height - (state.journeyPathStartY || 0));
-    const progress = Math.max(0, Math.min(1, (anchorY - startTop) / activeHeight));
-
-    if (bar) {
-      bar.style.transform = `scaleX(${progress.toFixed(4)})`;
-    }
-
-    if (glowPath && state.journeyPathLen > 0) {
-      const drawn = state.journeyPathLen * progress;
-      const offsetStr = `${(state.journeyPathLen - drawn).toFixed(1)}`;
-      glowPath.style.strokeDashoffset = offsetStr;
-      if (auraPath) auraPath.style.strokeDashoffset = offsetStr;
-      if (orb) {
-        const pt = glowPath.getPointAtLength(drawn);
-        orb.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0)`;
-      }
-    }
-
-    if (hud && section) {
-      const sRect = section.getBoundingClientRect();
-      const inJourney = sRect.top < window.innerHeight * 0.72 && sRect.bottom > window.innerHeight * 0.25;
-      hud.classList.toggle('is-visible', inJourney);
-      hud.setAttribute('aria-hidden', inJourney ? 'false' : 'true');
-    }
-
-    // Smooth vivid 4-season sky + living CSS particle FX crossfade
+  function applySkyForProgress(progress) {
+    const p = Math.max(0, Math.min(1, progress));
     const sky0 = document.getElementById('skyLayer0');
     const sky1 = document.getElementById('skyLayer1');
     const sky2 = document.getElementById('skyLayer2');
@@ -1343,21 +973,21 @@
     const fx1 = document.getElementById('skyFx1');
     const fx2 = document.getElementById('skyFx2');
     const fx3 = document.getElementById('skyFx3');
-    const peak = 0.92;
-    const lerpOp = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+    const peak = 0.94;
+    const lerpOp = (val, a, b) => Math.max(0, Math.min(1, (val - a) / (b - a)));
 
     if (sky0 && sky1 && sky2 && sky3) {
-      const w0 = progress < 0.28 ? 1 : 1 - lerpOp(progress, 0.28, 0.44);
-      const w1 = progress < 0.2 ? 0 : progress < 0.44 ? lerpOp(progress, 0.2, 0.36) : 1 - lerpOp(progress, 0.48, 0.64);
-      const w2 = progress < 0.46 ? 0 : progress < 0.68 ? lerpOp(progress, 0.46, 0.62) : 1 - lerpOp(progress, 0.72, 0.88);
-      const w3 = progress < 0.72 ? 0 : lerpOp(progress, 0.72, 0.9);
+      const w0 = p < 0.22 ? 1 : 1 - lerpOp(p, 0.22, 0.36);
+      const w1 = p < 0.18 ? 0 : p < 0.44 ? lerpOp(p, 0.18, 0.34) : 1 - lerpOp(p, 0.46, 0.62);
+      const w2 = p < 0.46 ? 0 : p < 0.68 ? lerpOp(p, 0.46, 0.62) : 1 - lerpOp(p, 0.72, 0.86);
+      const w3 = p < 0.72 ? 0 : lerpOp(p, 0.72, 0.9);
       sky0.style.opacity = (w0 * peak).toFixed(3);
       sky1.style.opacity = (w1 * peak).toFixed(3);
       sky2.style.opacity = (w2 * peak).toFixed(3);
       sky3.style.opacity = (w3 * peak).toFixed(3);
-      if (fx0) fx0.style.opacity = (w0 * 0.85).toFixed(3);
-      if (fx1) fx1.style.opacity = (w1 * 0.9).toFixed(3);
-      if (fx2) fx2.style.opacity = (w2 * 0.92).toFixed(3);
+      if (fx0) fx0.style.opacity = (w0 * 0.88).toFixed(3);
+      if (fx1) fx1.style.opacity = (w1 * 0.92).toFixed(3);
+      if (fx2) fx2.style.opacity = (w2 * 0.94).toFixed(3);
       if (fx3) fx3.style.opacity = w3.toFixed(3);
       state.midnightSkyWeight = w3;
       if (w3 > 0.02) {
@@ -1365,6 +995,8 @@
       }
     }
   }
+
+  let resetPassageToStart = () => {};
 
   let ensureMidnightStarsRunning = () => {};
 
@@ -1556,68 +1188,364 @@
     });
   }
 
-  let journeyWaypointObserver = null;
+  function initTimePassage() {
+    const phaseEl = document.getElementById('phaseClosing');
+    const stage = document.getElementById('passageStage');
+    const holdBtn = document.getElementById('passageHoldBtn');
+    const skipBtn = document.getElementById('passageSkipBtn');
+    const replayBtn = document.getElementById('replayPassageBtn');
+    const fillEl = document.getElementById('passageProgressFill');
+    const ringEl = document.getElementById('passageRingStroke');
+    const badgeEl = document.getElementById('passageSeasonBadge');
+    const dayEl = document.getElementById('passageDayCount');
+    const monthEl = document.getElementById('passageMonthTitle');
+    const boxEl = document.getElementById('passageNarrativeBox');
+    const chTitleEl = document.getElementById('passageChapterTitle');
+    const monoEl = document.getElementById('passageMonologue');
+    const holdLabel = document.getElementById('passageHoldLabel');
+    const holdSub = document.getElementById('passageHoldSub');
+    const dots = document.querySelectorAll('#passageDots .passage-dot');
+    const motesCanvas = document.getElementById('passageMotesCanvas');
 
-  function initClosingJourney() {
-    buildJourneyWaypoints();
     initMidnightStarsCanvas();
+    if (!phaseEl || !stage) return;
 
-    const wps = document.querySelectorAll('#journeyWaypoints .journey-waypoint');
-    const monthLabel = document.getElementById('journeyMonthLabel');
-    if (journeyWaypointObserver) {
-      journeyWaypointObserver.disconnect();
-      journeyWaypointObserver = null;
-    }
+    const RING_CIRC = 169.65;
+    const BASE_SPEED = 1 / 16.5; // ~16.5 seconds full walk when held continuously
+    let holding = false;
+    let holdStartMs = 0;
+    let velocity = 0;
+    let currentChapter = -1;
+    let switchTimer = null;
+    let rafId = 0;
+    let lastTs = 0;
+    let completing = false;
+    let motes = [];
+    let mCtx = null;
+    let mW = 0;
+    let mH = 0;
 
-    if ('IntersectionObserver' in window) {
-      journeyWaypointObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            const el = entry.target;
-            el.classList.add('is-revealed');
-            const idx = Number(el.dataset.idx || 0);
-            const dateText = (el.dataset.date || '').toUpperCase();
-            if (monthLabel && state.currentPhase === 'phaseClosing') {
-              monthLabel.textContent = `${getSeasonLabelForIdx(idx)} | ${dateText}`;
-            }
-          });
-        },
-        { threshold: 0.14, rootMargin: '0px 0px -8% 0px' }
-      );
-      wps.forEach((el) => journeyWaypointObserver.observe(el));
-    } else {
-      wps.forEach((el) => el.classList.add('is-revealed'));
-    }
-
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (state.currentPhase !== 'phaseClosing' || state.journeyScrollRAF) return;
-        state.journeyScrollRAF = requestAnimationFrame(() => {
-          state.journeyScrollRAF = null;
-          updateJourneyOnScroll();
-        });
-      },
-      { passive: true }
-    );
-
-    let resizeTimer = null;
-    const schedulePathRebuild = () => {
-      if (state.currentPhase !== 'phaseClosing') return;
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        buildJourneySvgPath();
-      }, 120);
+    const seedMotes = () => {
+      const count = 45; // 45 guiding lights for 45 pengurus Kabinet Muharrik
+      motes = Array.from({ length: count }, (_, i) => ({
+        homeX: 0.08 + Math.random() * 0.84,
+        homeY: 0.14 + Math.random() * 0.62,
+        orbitAng: (i / count) * Math.PI * 2 + Math.random() * 0.4,
+        orbitR: 10 + Math.random() * 52,
+        phase: Math.random() * Math.PI * 2,
+        size: 1.2 + Math.random() * 1.9,
+        warm: i % 3 !== 0
+      }));
     };
 
-    window.addEventListener('resize', schedulePathRebuild);
+    const resizeMotes = () => {
+      if (!motesCanvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      mW = window.innerWidth;
+      mH = window.innerHeight;
+      motesCanvas.width = Math.round(mW * dpr);
+      motesCanvas.height = Math.round(mH * dpr);
+      mCtx = motesCanvas.getContext('2d');
+      if (mCtx) mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
 
-    const wrapEl = document.getElementById('journeyPathWrap');
-    if (wrapEl && 'ResizeObserver' in window) {
-      const ro = new ResizeObserver(schedulePathRebuild);
-      ro.observe(wrapEl);
+    resizeMotes();
+    seedMotes();
+    let mResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(mResizeTimer);
+      mResizeTimer = setTimeout(resizeMotes, 180);
+    });
+
+    const getArcPoint = (p) => {
+      const x = mW * (0.1 + 0.8 * p);
+      const y = mH * (0.28 - 0.11 * Math.sin(p * Math.PI));
+      return { x, y };
+    };
+
+    const drawMotes = (now) => {
+      if (!mCtx || state.passageCompleted || stage.hidden) return;
+      const p = state.passageProgress;
+      const t = now * 0.001;
+      mCtx.clearRect(0, 0, mW, mH);
+
+      // Subtle luminous horizon arc path
+      mCtx.beginPath();
+      const steps = 40;
+      for (let i = 0; i <= steps; i++) {
+        const pt = getArcPoint(i / steps);
+        if (i === 0) mCtx.moveTo(pt.x, pt.y);
+        else mCtx.lineTo(pt.x, pt.y);
+      }
+      mCtx.strokeStyle = 'rgba(182, 218, 255, 0.22)';
+      mCtx.lineWidth = 1.4;
+      mCtx.setLineDash([4, 8]);
+      mCtx.stroke();
+      mCtx.setLineDash([]);
+
+      // Active drawn arc segment
+      if (p > 0.005) {
+        mCtx.beginPath();
+        const aSteps = Math.max(2, Math.round(steps * p));
+        for (let i = 0; i <= aSteps; i++) {
+          const pt = getArcPoint((i / aSteps) * p);
+          if (i === 0) mCtx.moveTo(pt.x, pt.y);
+          else mCtx.lineTo(pt.x, pt.y);
+        }
+        mCtx.strokeStyle = 'rgba(255, 214, 134, 0.72)';
+        mCtx.lineWidth = 2;
+        mCtx.stroke();
+      }
+
+      const guide = getArcPoint(p);
+      // 45 pengurus lights gently drifting and converging toward the guiding star
+      const gather = Math.pow(p, 1.35);
+      for (let i = 0; i < motes.length; i++) {
+        const m = motes[i];
+        const floatX = m.homeX * mW + Math.sin(t * 0.45 + m.phase) * 14;
+        const floatY = m.homeY * mH + Math.cos(t * 0.38 + m.phase) * 10;
+        const ang = m.orbitAng + t * (0.28 + gather * 0.45);
+        const targetX = guide.x + Math.cos(ang) * m.orbitR * (1.25 - gather * 0.55);
+        const targetY = guide.y + Math.sin(ang) * m.orbitR * 0.65 * (1.25 - gather * 0.55);
+        const x = floatX + (targetX - floatX) * gather;
+        const y = floatY + (targetY - floatY) * gather;
+        const pulse = 0.55 + 0.45 * Math.sin(t * 1.9 + m.phase);
+        const alpha = (0.28 + 0.45 * pulse) * (0.65 + 0.35 * gather);
+        mCtx.fillStyle = m.warm
+          ? `rgba(255, 214, 132, ${alpha.toFixed(3)})`
+          : `rgba(176, 220, 255, ${alpha.toFixed(3)})`;
+        mCtx.beginPath();
+        mCtx.arc(x, y, m.size * (holding ? 1.2 : 1), 0, Math.PI * 2);
+        mCtx.fill();
+      }
+
+      // Main guiding Muharrik lantern star
+      const haloR = holding ? 26 : 19;
+      const grad = mCtx.createRadialGradient(guide.x, guide.y, 0, guide.x, guide.y, haloR);
+      grad.addColorStop(0, 'rgba(255, 252, 240, 0.95)');
+      grad.addColorStop(0.32, 'rgba(255, 212, 128, 0.62)');
+      grad.addColorStop(1, 'rgba(140, 198, 255, 0)');
+      mCtx.fillStyle = grad;
+      mCtx.beginPath();
+      mCtx.arc(guide.x, guide.y, haloR, 0, Math.PI * 2);
+      mCtx.fill();
+    };
+
+    const getChapterIdx = (p) => {
+      for (let i = 0; i < PASSAGE_CHAPTERS.length; i++) {
+        if (p < PASSAGE_CHAPTERS[i].rangeEnd) return i;
+      }
+      return PASSAGE_CHAPTERS.length - 1;
+    };
+
+    const syncChapterCopy = (idx, instant = false) => {
+      const ch = PASSAGE_CHAPTERS[idx];
+      if (!ch) return;
+      if (badgeEl) badgeEl.textContent = ch.badge;
+      dots.forEach((d, di) => d.classList.toggle('is-active', di === idx));
+
+      if (!boxEl || instant || prefersReducedMotion) {
+        if (chTitleEl) chTitleEl.textContent = ch.title;
+        if (monoEl) monoEl.textContent = ch.text;
+        if (boxEl) boxEl.classList.remove('is-switching');
+        return;
+      }
+
+      clearTimeout(switchTimer);
+      boxEl.classList.add('is-switching');
+      switchTimer = setTimeout(() => {
+        if (chTitleEl) chTitleEl.textContent = ch.title;
+        if (monoEl) monoEl.textContent = ch.text;
+        boxEl.classList.remove('is-switching');
+      }, 220);
+    };
+
+    const renderProgress = (p, instant = false) => {
+      const clamped = Math.max(0, Math.min(1, p));
+      state.passageProgress = clamped;
+
+      if (fillEl) fillEl.style.transform = `scaleX(${clamped.toFixed(4)})`;
+      if (ringEl) ringEl.style.strokeDashoffset = `${(RING_CIRC * (1 - clamped)).toFixed(2)}`;
+
+      const dayNum = Math.min(310, Math.max(1, Math.round(1 + clamped * 309)));
+      if (dayEl) dayEl.textContent = `HARI KE-${String(dayNum).padStart(2, '0')} DARI 310`;
+
+      const mIdx = Math.min(PASSAGE_MONTHS.length - 1, Math.floor(clamped * PASSAGE_MONTHS.length));
+      if (monthEl) monthEl.textContent = PASSAGE_MONTHS[mIdx];
+
+      const chIdx = getChapterIdx(clamped);
+      if (chIdx !== currentChapter) {
+        const wasInit = currentChapter !== -1;
+        currentChapter = chIdx;
+        syncChapterCopy(chIdx, instant || !wasInit);
+        if (wasInit && !instant && chIdx > 0) {
+          SOUND.playSparkle();
+        }
+      }
+
+      applySkyForProgress(clamped);
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const completePassage = (skipped = false) => {
+      if (completing || state.passageCompleted) return;
+      completing = true;
+      holding = false;
+      velocity = 0;
+      stage.classList.remove('is-holding');
+      state.passageCompleted = true;
+      renderProgress(1, true);
+      stopLoop();
+      if (mCtx) mCtx.clearRect(0, 0, mW, mH);
+      SOUND.playSparkle();
+
+      const revealClosing = () => {
+        stage.hidden = true;
+        stage.classList.remove('is-exiting');
+        phaseEl.classList.remove('is-passage-locked');
+        applySkyForProgress(1);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        if (hasGSAP && !prefersReducedMotion) {
+          const heroEls = document.querySelectorAll('#phaseClosing .closing-hero > *');
+          if (heroEls.length) {
+            gsap.fromTo(
+              heroEls,
+              { opacity: 0, y: 22 },
+              { opacity: 1, y: 0, duration: 0.72, stagger: 0.1, ease: 'power3.out', clearProps: 'transform,opacity' }
+            );
+          }
+        }
+        completing = false;
+      };
+
+      if (prefersReducedMotion || skipped) {
+        stage.classList.add('is-exiting');
+        setTimeout(revealClosing, prefersReducedMotion ? 0 : 280);
+      } else {
+        stage.classList.add('is-exiting');
+        setTimeout(revealClosing, 560);
+      }
+    };
+
+    const tick = (now) => {
+      if (state.currentPhase !== 'phaseClosing' || state.passageCompleted || stage.hidden) {
+        stopLoop();
+        return;
+      }
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
+
+      if (holding) {
+        const target = prefersReducedMotion ? BASE_SPEED * 1.4 : BASE_SPEED;
+        velocity += (target - velocity) * Math.min(1, dt * 7);
+      } else {
+        velocity *= Math.exp(-dt * 4.2);
+        if (velocity < 0.0005) velocity = 0;
+      }
+
+      if (velocity > 0) {
+        renderProgress(state.passageProgress + velocity * dt);
+        if (state.passageProgress >= 0.999) {
+          completePassage(false);
+          return;
+        }
+      }
+
+      drawMotes(now);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (rafId || state.passageCompleted || stage.hidden) return;
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const beginHold = (e) => {
+      if (state.passageCompleted || completing) return;
+      if (e && e.target && e.target.closest && e.target.closest('#passageSkipBtn')) return;
+      holding = true;
+      holdStartMs = performance.now();
+      stage.classList.add('is-holding');
+      if (holdLabel) holdLabel.textContent = 'Menyusuri waktu...';
+      if (holdSub) holdSub.textContent = 'Lepaskan kapan saja untuk berhenti membaca';
+      startLoop();
+    };
+
+    const endHold = () => {
+      if (!holding) return;
+      const heldMs = performance.now() - holdStartMs;
+      holding = false;
+      stage.classList.remove('is-holding');
+      if (heldMs < 220 && !state.passageCompleted && !completing) {
+        renderProgress(Math.min(0.995, state.passageProgress + 0.045));
+        if (holdSub) holdSub.textContent = 'Tahan terus layar untuk terus melangkah';
+      }
+      if (holdLabel) {
+        holdLabel.textContent = state.passageProgress > 0.04 ? 'Tahan untuk melanjutkan' : 'Tahan layar untuk melangkah';
+      }
+    };
+
+    stage.addEventListener('pointerdown', beginHold);
+    window.addEventListener('pointerup', endHold);
+    window.addEventListener('pointercancel', endHold);
+    stage.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    if (holdBtn) {
+      holdBtn.addEventListener('keydown', (e) => {
+        if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) {
+          e.preventDefault();
+          beginHold(e);
+        }
+      });
+      holdBtn.addEventListener('keyup', (e) => {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          e.preventDefault();
+          endHold();
+        }
+      });
     }
+
+    if (skipBtn) {
+      skipBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        SOUND.playSoftClick();
+        completePassage(true);
+      });
+    }
+
+    resetPassageToStart = () => {
+      completing = false;
+      holding = false;
+      velocity = 0;
+      currentChapter = -1;
+      state.passageCompleted = false;
+      stage.hidden = false;
+      stage.classList.remove('is-exiting', 'is-holding');
+      phaseEl.classList.add('is-passage-locked');
+      if (holdLabel) holdLabel.textContent = 'Tahan layar untuk melangkah';
+      if (holdSub) holdSub.textContent = 'Lepaskan kapan saja untuk berhenti membaca';
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      resizeMotes();
+      renderProgress(0, true);
+      startLoop();
+    };
+
+    if (replayBtn) {
+      replayBtn.addEventListener('click', () => {
+        SOUND.playSoftClick();
+        if (typeof stopCreditsAutoRoll === 'function') stopCreditsAutoRoll();
+        resetPassageToStart();
+      });
+    }
+
+    resetPassageToStart();
   }
 
   /* ---------------------------------------------------------
@@ -2546,39 +2474,26 @@
       gsap.fromTo(caption, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.58, delay: 0.12, ease: 'power2.out' });
       await delay(1050);
 
-      // Continuous upward follow-up pan: activate Closing synchronously so SVG measures correctly
       ensurePhaseClosingInit();
       switchPhase('phaseClosing', { skipTransition: true });
-      requestAnimationFrame(() => {
-        buildJourneySvgPath();
-      });
-      const closingWrap = document.querySelector('#phaseClosing .closing-container');
-      const heroEls = document.querySelectorAll('#phaseClosing .closing-hero > *');
-      if (closingWrap) gsap.set(closingWrap, { y: 95, opacity: 0.25 });
-      if (heroEls.length) gsap.set(heroEls, { opacity: 0, y: 24 });
+      resetPassageToStart();
+      const passageStage = document.getElementById('passageStage');
+      if (passageStage) gsap.set(passageStage, { opacity: 0, y: 24 });
 
       await new Promise((resolve) => {
         const tl = gsap.timeline({ onComplete: resolve });
-        if (camStage) tl.to(camStage, { y: -60, opacity: 0, duration: 0.52, ease: 'power2.in' }, 0);
-        tl.to(overlay, { yPercent: -100, duration: 0.95, ease: 'power3.inOut' }, 0.08);
-        if (closingWrap) tl.to(closingWrap, { y: 0, opacity: 1, duration: 0.95, ease: 'power3.out' }, 0.12);
-        if (heroEls.length) {
-          tl.to(heroEls, { opacity: 1, y: 0, duration: 0.78, stagger: 0.11, ease: 'power3.out' }, 0.22);
-        }
+        if (camStage) tl.to(camStage, { y: -60, opacity: 0, duration: 0.5, ease: 'power2.in' }, 0);
+        tl.to(overlay, { yPercent: -100, duration: 0.92, ease: 'power3.inOut' }, 0.08);
+        if (passageStage) tl.to(passageStage, { opacity: 1, y: 0, duration: 0.85, ease: 'power3.out' }, 0.22);
       });
 
       overlay.classList.remove('is-visible');
       overlay.setAttribute('aria-hidden', 'true');
-      gsap.set([overlay, camStage, camIcon, caption, flash, closingWrap], { clearProps: 'all' });
-      requestAnimationFrame(() => {
-        buildJourneySvgPath();
-      });
+      gsap.set([overlay, camStage, camIcon, caption, flash, passageStage], { clearProps: 'all' });
     } else {
       ensurePhaseClosingInit();
       switchPhase('phaseClosing', { skipTransition: true });
-      requestAnimationFrame(() => {
-        buildJourneySvgPath();
-      });
+      resetPassageToStart();
     }
   }
 
@@ -2697,7 +2612,6 @@
     const btn = document.getElementById('toggleCreditsRollBtn');
     if (btn) {
       btn.classList.remove('is-rolling');
-      btn.setAttribute('aria-pressed', 'false');
       btn.textContent = 'Putar Gulungan Kredit';
     }
   }
@@ -2874,7 +2788,6 @@
         state.creditsRolling = true;
         state.creditsLastTs = performance.now();
         btn.classList.add('is-rolling');
-        btn.setAttribute('aria-pressed', 'true');
         btn.textContent = 'Jeda Gulungan Kredit';
         state.creditsRollRAF = requestAnimationFrame(stepRoll);
       }
@@ -3054,7 +2967,6 @@
 
     const syncUI = (active) => {
       floatBtn.classList.toggle('is-active', active);
-      floatBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
       if (iconEl) iconEl.textContent = active ? '❚❚' : '▶';
       if (labelEl) labelEl.textContent = active ? 'Jeda Gulir' : 'Gulir Otomatis';
     };
@@ -3135,7 +3047,7 @@
 
   function initPhaseClosing() {
     state.bubbleLikes = loadBubbleLikes();
-    initClosingJourney();
+    initTimePassage();
     initFloatingAutoScroll();
     renderClosingCredits();
     initCreditsAutoRoll();
