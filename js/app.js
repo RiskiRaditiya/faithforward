@@ -1305,15 +1305,12 @@
     const preludeText = document.getElementById('montagePreludeText');
     const introYear = document.getElementById('montageIntroYear');
     const introSub = document.getElementById('montageIntroSub');
-    const bgEcho = document.getElementById('montageBgEcho');
-    const host = document.getElementById('montageFrameHost');
-    const imgSingle = document.getElementById('montageImgSingle');
-    const splitTop = document.getElementById('montageSplitTop');
-    const splitBot = document.getElementById('montageSplitBot');
-    const videoEl = document.getElementById('montageVideo');
+    const layerA = document.getElementById('montageLayerA');
+    const layerB = document.getElementById('montageLayerB');
     const fillEl = document.getElementById('montageProgressFill');
     const counterEl = document.getElementById('montageCounter');
     const pausePill = document.getElementById('montagePausePill');
+    const captionTag = document.getElementById('montageCaptionTag');
     const skipBtn = document.getElementById('passageSkipBtn');
     const replayBtn = document.getElementById('replayPassageBtn');
     const hintEl = document.getElementById('montageHint');
@@ -1328,22 +1325,19 @@
       ? DATA.montageMoments
       : [];
     const total = moments.length;
+    const layers = [layerA, layerB].filter(Boolean);
 
     let runToken = 0;
     let paused = false;
     let completing = false;
-    let activeVideoMode = false;
+    let activeLayerIdx = 0;
+    let activeVideoEl = null;
 
     const getMomentDurationMs = (idx, item) => {
-      if (item && item.kind === 'video') return 1450;
-      if (idx === total - 1) return 1950;
-      if (idx < 10) return Math.round(580 - idx * 24);
-      if (idx < 48) {
-        const wave = Math.sin(((idx - 10) / 38) * Math.PI);
-        return Math.round(255 - wave * 65);
-      }
-      const decelIdx = idx - 48;
-      return Math.round(250 + decelIdx * 50);
+      if (idx === total - 1) return 2400;
+      if (item && item.kind === 'video') return 1850;
+      if (item && item.kind === 'split') return 1050;
+      return 920;
     };
 
     const waitPausable = (ms, token) => new Promise((resolve) => {
@@ -1366,7 +1360,7 @@
       requestAnimationFrame(tick);
     });
 
-    const waitVideoReady = (vid, maxMs = 550) => new Promise((resolve) => {
+    const waitVideoReady = (vid, maxMs = 600) => new Promise((resolve) => {
       if (!vid || vid.readyState >= 2) { resolve(); return; }
       let done = false;
       const finish = () => {
@@ -1384,34 +1378,40 @@
       vid.addEventListener('error', finish, { once: true });
     });
 
-    const resetHostClasses = () => {
-      if (host) host.className = 'montage-frame-host';
-      if (bgEcho) bgEcho.classList.remove('is-visible');
-      if (videoEl && !videoEl.paused) {
-        try { videoEl.pause(); } catch (_) {}
+    const clearLayer = (layer) => {
+      if (!layer) return;
+      layer.className = 'montage-layer';
+      const vid = layer.querySelector('.ml-video');
+      if (vid && !vid.paused) {
+        try { vid.pause(); } catch (_) {}
       }
-      activeVideoMode = false;
     };
 
-    const renderMoment = async (idx, item, token) => {
-      if (!host || !item) return;
+    const showMomentOnNextLayer = async (idx, item, token) => {
+      if (!item || layers.length < 2) return;
 
-      // Ensure images are ready before swapping (brief cap so it never freezes)
+      // Ensure images ready on off-screen buffer before crossfade swap
       if (item.kind === 'split' && Array.isArray(item.srcs)) {
-        await Promise.all(item.srcs.map((u) => (montageDecodedSet.has(u) ? Promise.resolve() : prewarmSingleMontageImg(u, 850))));
+        await Promise.all(item.srcs.map((u) => (montageDecodedSet.has(u) ? Promise.resolve() : prewarmSingleMontageImg(u, 900))));
       } else if (item.kind !== 'video' && item.src && !montageDecodedSet.has(item.src)) {
-        await prewarmSingleMontageImg(item.src, 850);
+        await prewarmSingleMontageImg(item.src, 900);
       }
       if (token !== runToken || state.currentPhase !== 'phaseClosing') return;
 
-      resetHostClasses();
-      const frac = total > 0 ? (idx + 1) / total : 1;
-      if (fillEl) fillEl.style.transform = `scaleX(${frac.toFixed(4)})`;
-      if (counterEl) counterEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      const nextIdx = 1 - activeLayerIdx;
+      const prevLayer = layers[activeLayerIdx];
+      const nextLayer = layers[nextIdx];
+      const bgEcho = nextLayer.querySelector('.ml-bg-echo');
+      const imgSingle = nextLayer.querySelector('.ml-single');
+      const splitImgs = nextLayer.querySelectorAll('.ml-split-img');
+      const videoEl = nextLayer.querySelector('.ml-video');
+
+      nextLayer.className = 'montage-layer';
+      const kbShift = ((idx % 2 === 0 ? 1 : -1) * (3 + (idx % 4))).toFixed(0);
+      nextLayer.style.setProperty('--kb-x', `${kbShift}px`);
 
       if (item.kind === 'video' && videoEl) {
-        host.classList.add('is-video');
-        activeVideoMode = true;
+        nextLayer.classList.add('is-video');
         const resolvedSrc = montageBlobCache.get(item.src) || item.src;
         videoEl.muted = true;
         videoEl.playsInline = true;
@@ -1419,29 +1419,46 @@
           videoEl.src = resolvedSrc;
         }
         try { videoEl.currentTime = 0; } catch (_) {}
-        await waitVideoReady(videoEl, 550);
+        await waitVideoReady(videoEl, 600);
         if (token !== runToken || state.currentPhase !== 'phaseClosing') return;
+        activeVideoEl = videoEl;
         if (!paused) {
           const p = videoEl.play();
           if (p && typeof p.catch === 'function') p.catch(() => {});
         }
-      } else if (item.kind === 'split' && splitTop && splitBot && Array.isArray(item.srcs)) {
-        host.classList.add('is-split');
-        if (bgEcho) {
-          bgEcho.style.backgroundImage = `url('${item.srcs[0]}')`;
-          bgEcho.classList.add('is-visible');
-        }
-        splitTop.src = item.srcs[0];
-        splitBot.src = item.srcs[1] || item.srcs[0];
+      } else if (item.kind === 'split' && splitImgs.length >= 2 && Array.isArray(item.srcs)) {
+        nextLayer.classList.add('is-split');
+        if (bgEcho) bgEcho.style.backgroundImage = `url('${item.srcs[0]}')`;
+        splitImgs[0].src = item.srcs[0];
+        splitImgs[1].src = item.srcs[1] || item.srcs[0];
+        activeVideoEl = null;
       } else if (imgSingle && item.src) {
         const isPortrait = item.kind === 'portrait';
-        host.classList.add(isPortrait ? 'is-portrait' : 'is-landscape');
-        if (idx === total - 1) host.classList.add('is-final');
-        if (!isPortrait && bgEcho) {
-          bgEcho.style.backgroundImage = `url('${item.src}')`;
-          bgEcho.classList.add('is-visible');
-        }
+        nextLayer.classList.add(isPortrait ? 'is-portrait' : 'is-landscape');
+        if (idx === total - 1) nextLayer.classList.add('is-final');
+        if (!isPortrait && bgEcho) bgEcho.style.backgroundImage = `url('${item.src}')`;
         imgSingle.src = item.src;
+        activeVideoEl = null;
+      }
+
+      // Crossfade swap (reflow restart for smooth Ken Burns)
+      void nextLayer.offsetWidth;
+      nextLayer.classList.add('is-active');
+      if (prevLayer) {
+        prevLayer.classList.remove('is-active');
+        const prevVid = prevLayer.querySelector('.ml-video');
+        if (prevVid && prevVid !== activeVideoEl && !prevVid.paused) {
+          setTimeout(() => { try { prevVid.pause(); } catch (_) {} }, 560);
+        }
+      }
+      activeLayerIdx = nextIdx;
+
+      const frac = total > 0 ? (idx + 1) / total : 1;
+      if (fillEl) fillEl.style.transform = `scaleX(${frac.toFixed(4)})`;
+      if (counterEl) counterEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      if (captionTag) {
+        captionTag.textContent = item.label || '';
+        captionTag.classList.toggle('is-visible', Boolean(item.label));
       }
     };
 
@@ -1450,11 +1467,15 @@
       completing = true;
       runToken += 1;
       paused = false;
+      stage.classList.remove('is-paused');
       state.passageCompleted = true;
       if (pausePill) pausePill.hidden = true;
-      if (videoEl) {
-        try { videoEl.pause(); } catch (_) {}
-      }
+      if (captionTag) captionTag.classList.remove('is-visible');
+      layers.forEach((l) => {
+        const v = l.querySelector('.ml-video');
+        if (v) { try { v.pause(); } catch (_) {} }
+      });
+      activeVideoEl = null;
 
       const revealClosing = () => {
         stage.hidden = true;
@@ -1485,9 +1506,7 @@
       } else {
         SOUND.playSparkle();
         if (whiteFlash) whiteFlash.classList.add('is-on');
-        setTimeout(() => {
-          revealClosing();
-        }, 460);
+        setTimeout(revealClosing, 540);
       }
     };
 
@@ -1495,13 +1514,20 @@
       const token = ++runToken;
       paused = false;
       completing = false;
+      activeVideoEl = null;
+      stage.classList.remove('is-paused');
       state.passageCompleted = false;
       if (pausePill) pausePill.hidden = true;
       if (whiteFlash) whiteFlash.classList.remove('is-on');
       if (fillEl) fillEl.style.transform = 'scaleX(0)';
       if (counterEl) counterEl.textContent = `00 / ${String(total).padStart(2, '0')}`;
+      if (captionTag) {
+        captionTag.textContent = '';
+        captionTag.classList.remove('is-visible');
+      }
       if (hintEl) hintEl.style.opacity = '0';
 
+      layers.forEach(clearLayer);
       if (introOverlay) introOverlay.classList.remove('is-hidden');
       if (preludeText) {
         preludeText.textContent = '';
@@ -1509,9 +1535,8 @@
       }
       if (introYear) introYear.textContent = '';
       if (introSub) introSub.classList.remove('is-visible');
-      resetHostClasses();
 
-      // Step A: Calm breathing text prelude (gives 5+ seconds for photos & 3 video blobs to buffer cleanly)
+      // Calm breathing text prelude
       const preludeLines = [
         'Satu tahun berlalu lebih cepat dari yang kita kira.',
         'Ini semua momen yang pernah kita jalani bersama.'
@@ -1521,17 +1546,17 @@
           if (token !== runToken) return;
           preludeText.textContent = preludeLines[i];
           preludeText.classList.add('is-visible');
-          const okHold = await waitPausable(prefersReducedMotion ? 500 : 2200, token);
+          const okHold = await waitPausable(prefersReducedMotion ? 450 : 2100, token);
           if (!okHold) return;
           preludeText.classList.remove('is-visible');
-          const okFade = await waitPausable(prefersReducedMotion ? 120 : 580, token);
+          const okFade = await waitPausable(prefersReducedMotion ? 120 : 540, token);
           if (!okFade) return;
         }
       }
 
-      // Step B: Typing intro 2 -> 20 -> 202 -> 2026 -> IN 60 MOMENTS
+      // Clean typing intro: 2 -> 20 -> 202 -> 2026 -> IN 24 MOMENTS
       const digits = ['2', '20', '202', '2026'];
-      const dTimes = [320, 300, 300, 440];
+      const dTimes = [340, 310, 310, 480];
       for (let i = 0; i < digits.length; i++) {
         if (token !== runToken) return;
         if (introYear) introYear.textContent = digits[i];
@@ -1548,13 +1573,13 @@
       if (introOverlay) introOverlay.classList.add('is-hidden');
       if (hintEl) hintEl.style.opacity = '1';
 
-      // Step C: Synced 3-wave montage
+      // Smooth Monokrom-paced crossfade moments
       for (let i = 0; i < total; i++) {
         if (token !== runToken) return;
         const item = moments[i];
-        await renderMoment(i, item, token);
+        await showMomentOnNextLayer(i, item, token);
         if (token !== runToken) return;
-        const dur = prefersReducedMotion ? Math.min(360, getMomentDurationMs(i, item)) : getMomentDurationMs(i, item);
+        const dur = prefersReducedMotion ? Math.min(480, getMomentDurationMs(i, item)) : getMomentDurationMs(i, item);
         const ok = await waitPausable(dur, token);
         if (!ok) return;
       }
@@ -1565,12 +1590,13 @@
     const setHoldPause = (nextPaused) => {
       if (state.passageCompleted || completing) return;
       paused = nextPaused;
+      stage.classList.toggle('is-paused', paused);
       if (pausePill) pausePill.hidden = !paused;
-      if (activeVideoMode && videoEl) {
+      if (activeVideoEl) {
         if (paused) {
-          try { videoEl.pause(); } catch (_) {}
+          try { activeVideoEl.pause(); } catch (_) {}
         } else {
-          const p = videoEl.play();
+          const p = activeVideoEl.play();
           if (p && typeof p.catch === 'function') p.catch(() => {});
         }
       }
@@ -1594,7 +1620,7 @@
 
     resetPassageToStart = () => {
       stage.hidden = false;
-      stage.classList.remove('is-exiting');
+      stage.classList.remove('is-exiting', 'is-paused');
       phaseEl.classList.add('is-passage-locked');
       window.scrollTo({ top: 0, behavior: 'instant' });
       playSequence();

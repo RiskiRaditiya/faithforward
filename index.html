@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=20261227f">
+  <link rel="stylesheet" href="css/style.css?v=20261227g">
 </head>
 <body class="bg-pitch-dark">
 
@@ -215,7 +215,7 @@
 
       <div id="letterCtaWrap" class="letter-cta-wrap" aria-hidden="true">
         <button type="button" id="btnStartFilm" class="btn-primary btn-glow">
-          <span>Putar 2026 in 60 Moments</span>
+          <span>Putar 2026 in 24 Moments</span>
         </button>
       </div>
     </div>
@@ -306,24 +306,35 @@
       <img src="assets/brand/element-2.webp" alt="" class="journey-sky-orn orn-b" loading="lazy" decoding="async">
     </div>
 
-    <!-- Stage A: 24-Second 3-Wave Flash-Montage ("2026 IN 60 MOMENTS") -->
-    <div id="passageStage" class="passage-stage montage-stage" role="region" aria-label="Montase 2026 dalam 60 momen">
-      <div id="montageBgEcho" class="montage-bg-echo" aria-hidden="true"></div>
+    <!-- Stage A: Slow Cinema Crossfade Montage ("2026 IN 24 MOMENTS") -->
+    <div id="passageStage" class="passage-stage montage-stage" role="region" aria-label="Montase 2026 dalam 24 momen">
       <div class="montage-vignette" aria-hidden="true"></div>
 
       <div id="montageIntroOverlay" class="montage-intro-overlay" aria-live="polite">
         <p id="montagePreludeText" class="montage-prelude-text"></p>
         <span id="montageIntroYear" class="montage-intro-year"></span>
-        <span id="montageIntroSub" class="montage-intro-sub">IN 60 MOMENTS</span>
+        <span id="montageIntroSub" class="montage-intro-sub">IN 24 MOMENTS</span>
       </div>
 
       <div id="montageFrameHost" class="montage-frame-host" aria-hidden="true">
-        <img id="montageImgSingle" class="montage-img-single" src="" alt="" decoding="async">
-        <div id="montageSplitWrap" class="montage-split-wrap">
-          <img id="montageSplitTop" class="montage-split-img top" src="" alt="" decoding="async">
-          <img id="montageSplitBot" class="montage-split-img bot" src="" alt="" decoding="async">
+        <div id="montageLayerA" class="montage-layer">
+          <div class="ml-bg-echo"></div>
+          <img class="ml-single" src="" alt="" decoding="async">
+          <div class="ml-split">
+            <img class="ml-split-img top" src="" alt="" decoding="async">
+            <img class="ml-split-img bot" src="" alt="" decoding="async">
+          </div>
+          <video class="ml-video" muted playsinline preload="auto"></video>
         </div>
-        <video id="montageVideo" class="montage-video" muted playsinline preload="auto"></video>
+        <div id="montageLayerB" class="montage-layer">
+          <div class="ml-bg-echo"></div>
+          <img class="ml-single" src="" alt="" decoding="async">
+          <div class="ml-split">
+            <img class="ml-split-img top" src="" alt="" decoding="async">
+            <img class="ml-split-img bot" src="" alt="" decoding="async">
+          </div>
+          <video class="ml-video" muted playsinline preload="auto"></video>
+        </div>
       </div>
 
       <header class="montage-topbar">
@@ -332,7 +343,7 @@
         </div>
         <div class="montage-topbar-row">
           <div class="montage-meta">
-            <span id="montageCounter" class="montage-counter">00 / 60</span>
+            <span id="montageCounter" class="montage-counter">00 / 24</span>
             <span id="montagePausePill" class="montage-pause-pill" hidden>Dijeda</span>
           </div>
           <button type="button" id="passageSkipBtn" class="passage-skip-btn">Lewati</button>
@@ -340,6 +351,7 @@
       </header>
 
       <footer class="montage-hint-bar" aria-hidden="true">
+        <span id="montageCaptionTag" class="montage-caption-tag"></span>
         <span id="montageHint">Tahan layar untuk jeda sebentar</span>
       </footer>
 
@@ -354,7 +366,7 @@
     <!-- Stage B: One Clean Closing Scroll (Terima Kasih -> Kredit 45 Nama -> Dokumentasi -> Pesan) -->
     <div class="closing-container" id="closingScrollContainer">
       <div class="closing-hero">
-        <button type="button" id="replayPassageBtn" class="replay-passage-btn">↺ Ulangi 2026 in 60 Moments</button>
+        <button type="button" id="replayPassageBtn" class="replay-passage-btn">↺ Ulangi 2026 in 24 Moments</button>
         <h1 class="closing-brand-title">Kabinet Muharrik 2026</h1>
         <h2 class="closing-headline">Terima kasih pernah jadi bagian dari cerita 2026 ini.</h2>
         <p class="closing-sub">
@@ -467,8 +479,8 @@
   </dialog>
 
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script defer src="js/data.js?v=20261227f"></script>
-  <script defer src="js/sound.js?v=20261227f"></script>
-  <script defer src="js/app.js?v=20261227f"></script>
+  <script defer src="js/data.js?v=20261227g"></script>
+  <script defer src="js/sound.js?v=20261227g"></script>
+  <script defer src="js/app.js?v=20261227g"></script>
 </body>
 </html>
