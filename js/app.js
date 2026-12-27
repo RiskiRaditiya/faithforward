@@ -1231,6 +1231,35 @@
     { key: 'uus', label: 'UUS', ids: ['uus'], wing: 'se', isGold: false }
   ];
 
+  function getShortNickname(fullName) {
+    const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '';
+    if (/^(muhammad|muhamad|m\.?|abdul|ahmad)$/i.test(parts[0]) && parts.length > 1) {
+      return parts[1];
+    }
+    return parts[0];
+  }
+
+  function applyMemberPortraitCrop(imgEl, member) {
+    if (!imgEl || !member) return;
+    const n = member.slideCount || 1;
+    let S = 1.65;
+    if (n === 2) S = 2.35;
+    else if (n === 3) S = 2.95;
+    else if (n === 4) S = 3.45;
+    else if (n === 5) S = 3.85;
+    else if (n >= 6) S = 4.25;
+
+    const fx = typeof member.focusX === 'number' ? member.focusX : 50;
+    const fyRaw = typeof member.focusY === 'number' ? member.focusY : 38;
+    const fy = Math.max(12, fyRaw - 4);
+    const maxShift = 50 * (S - 1);
+    const tx = Math.max(-maxShift, Math.min(maxShift, (50 - fx) * S));
+    const ty = Math.max(-maxShift, Math.min(maxShift, (50 - fy) * S));
+    imgEl.style.objectPosition = '50% 50%';
+    imgEl.style.transform = `translate3d(${tx.toFixed(1)}%, ${ty.toFixed(1)}%, 0) scale(${S.toFixed(2)})`;
+  }
+
   function getAllCabinetStars() {
     if (!DATA || !Array.isArray(DATA.cabinetPosts)) return [];
     const items = [];
@@ -1240,7 +1269,9 @@
       posts.forEach((post) => {
         if (!div.ids.includes(post.id)) return;
         (post.slides || []).forEach((sl) => {
-          (sl.members || []).forEach((m) => {
+          const slideMembers = sl.members || [];
+          const slideCount = slideMembers.length || 1;
+          slideMembers.forEach((m) => {
             members.push({
               name: m.name || '',
               role: m.role || post.title,
@@ -1250,6 +1281,7 @@
               photo: sl.img || post.cover || '',
               focusX: typeof m.x === 'number' ? m.x : 50,
               focusY: typeof m.y === 'number' ? m.y : 30,
+              slideCount,
               isGold: div.isGold || /ketua|koordinator|kepala/i.test(String(m.role || ''))
             });
           });
@@ -1287,7 +1319,7 @@
     if (photoEl && m.photo) {
       photoEl.src = m.photo;
       photoEl.alt = m.name;
-      photoEl.style.objectPosition = `${m.focusX}% ${m.focusY}%`;
+      applyMemberPortraitCrop(photoEl, m);
     }
     onMemberChangeCallback(safeIdx);
     SOUND.playSparkle();
@@ -1298,10 +1330,27 @@
     prewarmClosingSkies();
   }
 
+  function seededShuffle(arr, seedInit = 2026044) {
+    const copy = arr.slice();
+    let s = seedInit >>> 0;
+    const nextRand = () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(nextRand() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
   function initTimePassage() {
     const phaseEl = document.getElementById('phaseClosing');
     const stage = document.getElementById('passageStage');
     const canvas = document.getElementById('constellationCanvas');
+    const warmGlow = document.getElementById('monochromeWarmGlow');
     const monoWorld = document.getElementById('monochromeWorld');
     const cardsLayer = document.getElementById('monochromeCardsLayer');
     const monoTitle = document.getElementById('monochromeTitle');
@@ -1325,7 +1374,7 @@
     const ctx = canvas ? canvas.getContext('2d') : null;
     constellationMembers = getAllCabinetStars();
 
-    // Build 44 monochrome photo cards once
+    // Build 44 monochrome polaroid cards with solo close-up crop + thin nickname label
     cardsLayer.innerHTML = '';
     const cardEls = constellationMembers.map((m, idx) => {
       const btn = document.createElement('button');
@@ -1333,13 +1382,24 @@
       btn.className = 'mono-card';
       btn.dataset.idx = String(idx);
       btn.setAttribute('aria-label', `Buka foto dan pesan ${m.name}`);
+
+      const frame = document.createElement('span');
+      frame.className = 'mono-card-frame';
+
       const img = document.createElement('img');
       img.src = m.photo;
       img.alt = m.name;
       img.loading = 'eager';
       img.decoding = 'async';
-      img.style.objectPosition = `${m.focusX}% ${m.focusY}%`;
-      btn.appendChild(img);
+      applyMemberPortraitCrop(img, m);
+
+      const label = document.createElement('span');
+      label.className = 'mono-card-name';
+      label.textContent = getShortNickname(m.name);
+
+      frame.appendChild(img);
+      btn.appendChild(frame);
+      btn.appendChild(label);
       cardsLayer.appendChild(btn);
       return btn;
     });
@@ -1350,12 +1410,23 @@
     let cardLayouts = [];
     let dust = [];
     let act = 0; // 0: prelude, 1: scattered monochrome, 2: slow gather, 3: explore & color
+    let isExiting = false;
     let visitedSet = new Set();
     let focusedIdx = -1;
     let rafId = 0;
     let runToken = 0;
     let dialogOpenTimer = null;
     let lastTs = 0;
+
+    const updateWarmGlow = (overrideOpacity) => {
+      if (!warmGlow) return;
+      if (typeof overrideOpacity === 'number') {
+        warmGlow.style.opacity = overrideOpacity.toFixed(2);
+        return;
+      }
+      const warmStrength = Math.min(1, visitedSet.size * 0.22);
+      warmGlow.style.opacity = warmStrength.toFixed(2);
+    };
 
     const typeQuote = (txt, token, speedMs = 42) => new Promise((resolve) => {
       if (!storyQuote) { resolve(true); return; }
@@ -1422,23 +1493,23 @@
       const gap = Math.max(6, Math.min(10, Math.round(width * 0.018)));
 
       const cardWByWidth = Math.floor((availW - gap * (maxCols - 1)) / maxCols);
-      const cardWByHeight = Math.floor(((availH - gap * (rowNum - 1)) / rowNum) / 1.24);
+      const cardWByHeight = Math.floor(((availH - gap * (rowNum - 1)) / rowNum) / 1.32);
       const cardW = Math.max(42, Math.min(64, Math.min(cardWByWidth, cardWByHeight)));
-      const cardH = Math.round(cardW * 1.24);
+      const cardH = Math.round(cardW * 1.32);
 
       const totalGridH = rowNum * cardH + (rowNum - 1) * gap;
-      const startTop = safeTop + Math.max(0, (availH - totalGridH) * 0.48);
+      const startTop = safeTop + Math.max(0, (availH - totalGridH) * 0.46);
 
-      const targets = [];
+      const rawTargets = [];
       rowCounts.forEach((count, rIdx) => {
         const rowW = count * cardW + (count - 1) * gap;
         const rowLeft = (width - rowW) * 0.5;
         const rowTop = startTop + rIdx * (cardH + gap);
         for (let cIdx = 0; cIdx < count; cIdx++) {
-          const i = targets.length;
+          const i = rawTargets.length;
           const seed = (i * 37 + 13) % 100;
-          const tilt = ((seed / 100) - 0.5) * 6.4; // -3.2 to +3.2 deg natural photo tilt
-          targets.push({
+          const tilt = ((seed / 100) - 0.5) * 6.4; // -3.2 to +3.2 deg natural tilt
+          rawTargets.push({
             x: rowLeft + cIdx * (cardW + gap),
             y: rowTop + (((i * 19) % 7) - 3) * 0.9,
             rot: tilt
@@ -1446,9 +1517,34 @@
         }
       });
 
+      // Deterministic shuffled slot order so divisions mix organically across the 7 rows
+      const slotOrder = seededShuffle(rawTargets.map((_, i) => i), 2026044);
+
       if (monoTitle) {
         monoTitle.style.top = `${Math.round(startTop + totalGridH + 14)}px`;
+        monoTitle.style.transform = 'translateX(-50%) translateY(0px)';
+        monoTitle.style.transition = 'opacity 1.2s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1)';
       }
+
+      // Stratified 6x8 jittered scatter across the ENTIRE viewport (zero spiral/shuriken!)
+      const gridCols = 6;
+      const gridRows = 8;
+      const cellIndices = seededShuffle(
+        Array.from({ length: gridCols * gridRows }, (_, i) => i),
+        881231
+      );
+      const minX = -10;
+      const maxX = Math.max(minX + 10, width - cardW + 10);
+      const minY = Math.max(10, safeTop - 24);
+      const maxY = Math.max(minY + 10, height - safeBot + 24 - cardH);
+      const cellW = (maxX - minX) / gridCols;
+      const cellH = (maxY - minY) / gridRows;
+
+      let randState = 447913 >>> 0;
+      const rand = () => {
+        randState = (randState * 1664525 + 1013904223) >>> 0;
+        return randState / 4294967296;
+      };
 
       const cx = width * 0.5;
       const cy = safeTop + availH * 0.5;
@@ -1458,18 +1554,20 @@
         el.style.width = `${cardW}px`;
         el.style.height = `${cardH}px`;
 
-        const target = targets[idx] || { x: cx - cardW * 0.5, y: cy - cardH * 0.5, rot: 0 };
-        const goldenAng = idx * 2.39996;
-        const radiusFrac = 0.16 + ((idx * 29) % 100) / 285;
-        const spreadX = Math.max(110, width * 0.46);
-        const spreadY = Math.max(140, availH * 0.48);
-        const rawSX = cx + Math.cos(goldenAng) * spreadX * radiusFrac * 2.1 - cardW * 0.5;
-        const rawSY = cy + Math.sin(goldenAng) * spreadY * radiusFrac * 2.1 - cardH * 0.5;
-        const startX = Math.max(12, Math.min(width - cardW - 12, rawSX));
-        const startY = Math.max(safeTop - 8, Math.min(height - safeBot - cardH + 20, rawSY));
-        const depth = (idx % 4) / 3; // 0..1
-        const startScale = 0.84 + depth * 0.28;
-        const startRot = ((((idx * 53 + 7) % 100) / 100) - 0.5) * 22;
+        const target = rawTargets[slotOrder[idx]] || { x: cx - cardW * 0.5, y: cy - cardH * 0.5, rot: 0 };
+
+        const cellIdx = cellIndices[idx % cellIndices.length];
+        const col = cellIdx % gridCols;
+        const row = Math.floor(cellIdx / gridCols);
+        const jitterX = (rand() - 0.1) * cellW * 1.15;
+        const jitterY = (rand() - 0.1) * cellH * 1.15;
+        const startX = Math.max(minX, Math.min(maxX, minX + col * cellW + jitterX));
+        const startY = Math.max(minY, Math.min(maxY, minY + row * cellH + jitterY));
+
+        const depth = rand();
+        const startScale = 0.74 + depth * 0.42; // 0.74..1.16
+        const startRot = (rand() - 0.5) * 48; // -24..+24 deg lone scattered tilt
+        const startOpacity = 0.48 + depth * 0.46; // 0.48..0.94 depth layering
 
         return {
           idx,
@@ -1480,10 +1578,13 @@
           startY,
           startRot,
           startScale,
-          startOpacity: 0.78 + depth * 0.17,
-          driftAmp: 5 + (idx % 5),
-          driftSpeed: 0.28 + (idx % 5) * 0.045,
-          driftPhase: idx * 0.83,
+          startOpacity,
+          driftAngle: rand() * Math.PI * 2,
+          driftXAmp: 5 + rand() * 8,
+          driftYAmp: 4 + rand() * 8,
+          driftSpeed: 0.22 + rand() * 0.26,
+          driftRotAmp: 1.5 + rand() * 3.0,
+          driftPhase: rand() * Math.PI * 2,
           targetX: target.x,
           targetY: target.y,
           targetRot: target.rot
@@ -1506,6 +1607,7 @@
       monoWorld.classList.remove('has-focus');
       cardEls.forEach((el) => el.classList.remove('is-focused'));
       applyWorldTransform(0, 0, 1);
+      updateWarmGlow();
       if (divBadge) {
         divBadge.textContent = `${visitedSet.size} / ${constellationMembers.length} BERWARNA`;
       }
@@ -1523,6 +1625,7 @@
         el.classList.toggle('is-focused', i === idx);
       });
       item.el.classList.add('is-colored');
+      updateWarmGlow();
 
       const centerX = item.targetX + item.cardW * 0.5;
       const centerY = item.targetY + item.cardH * 0.5;
@@ -1532,7 +1635,7 @@
       if (divBadge) {
         divBadge.textContent = member.divLabel.toUpperCase();
       }
-      if (act >= 3) {
+      if (act >= 3 && !isExiting) {
         if (visitedSet.size === 1) {
           if (hintEl) hintEl.textContent = 'Ketuk 1 lembar lagi untuk membuka penutupan';
         } else if (visitedSet.size >= 2) {
@@ -1543,13 +1646,13 @@
     };
 
     onMemberChangeCallback = (idx) => {
-      if (act >= 3) {
+      if (act >= 3 && !isExiting) {
         focusCard(idx);
       }
     };
 
     const focusAndOpenMember = (idx) => {
-      if (act !== 3) return;
+      if (act !== 3 || isExiting) return;
       if (dialogOpenTimer) {
         clearTimeout(dialogOpenTimer);
         dialogOpenTimer = null;
@@ -1559,7 +1662,7 @@
       const openDelay = (noteDlg && noteDlg.open) ? 0 : 280;
       dialogOpenTimer = setTimeout(() => {
         dialogOpenTimer = null;
-        if (state.currentPhase !== 'phaseClosing') return;
+        if (state.currentPhase !== 'phaseClosing' || isExiting) return;
         openMemberNoteByIndex(idx);
       }, openDelay);
     };
@@ -1571,7 +1674,7 @@
           startAct2(runToken);
           return;
         }
-        if (act !== 3) return;
+        if (act !== 3 || isExiting) return;
         focusAndOpenMember(idx);
       });
     });
@@ -1585,7 +1688,6 @@
       lastTs = now;
       const t = now * 0.001;
 
-      // Ultra-subtle warm film dust on dark monochrome backdrop
       if (ctx) {
         ctx.clearRect(0, 0, width, height);
         for (let i = 0; i < dust.length; i++) {
@@ -1604,13 +1706,14 @@
         }
       }
 
-      // Gentle breathing drift only during Act 1 (scattered monochrome)
+      // Independent lone breathing drift during Act 1
       if (act === 1 && !prefersReducedMotion) {
         for (let i = 0; i < cardLayouts.length; i++) {
           const item = cardLayouts[i];
-          const dx = Math.sin(t * item.driftSpeed + item.driftPhase) * item.driftAmp;
-          const dy = Math.cos(t * item.driftSpeed * 0.82 + item.driftPhase) * item.driftAmp * 0.85;
-          const dr = Math.sin(t * item.driftSpeed * 0.55 + item.driftPhase) * 1.4;
+          const p = t * item.driftSpeed + item.driftPhase;
+          const dx = Math.sin(p) * Math.cos(item.driftAngle) * item.driftXAmp + Math.cos(p * 0.65) * 3.5;
+          const dy = Math.sin(p) * Math.sin(item.driftAngle) * item.driftYAmp + Math.sin(p * 0.55) * 4.0;
+          const dr = Math.sin(p * 0.7) * item.driftRotAmp;
           setCardTransform(item, item.startX + dx, item.startY + dy, item.startRot + dr, item.startScale);
         }
       }
@@ -1668,14 +1771,20 @@
         clearTimeout(dialogOpenTimer);
         dialogOpenTimer = null;
       }
+      isExiting = false;
       act = 0;
       visitedSet.clear();
       focusedIdx = -1;
+      updateWarmGlow(0);
       monoWorld.classList.remove('has-focus');
       applyWorldTransform(0, 0, 1);
-      if (monoTitle) monoTitle.classList.remove('is-visible');
+      if (monoTitle) {
+        monoTitle.classList.remove('is-visible');
+        monoTitle.style.opacity = '';
+        monoTitle.style.transform = 'translateX(-50%) translateY(0px)';
+      }
       cardEls.forEach((el) => {
-        el.classList.remove('is-colored', 'is-focused', 'is-ready', 'is-gathering');
+        el.classList.remove('is-colored', 'is-focused', 'is-ready', 'is-gathering', 'is-exiting-card');
         el.style.opacity = '0';
       });
 
@@ -1685,11 +1794,17 @@
       });
       startLoop();
 
-      if (toClosingBtn) toClosingBtn.hidden = true;
+      if (toClosingBtn) {
+        toClosingBtn.hidden = true;
+        toClosingBtn.style.opacity = '';
+      }
+      if (hintEl) {
+        hintEl.style.opacity = '';
+        hintEl.textContent = '';
+      }
       if (storyOverlay) storyOverlay.classList.add('is-hidden');
       if (preludeEl) preludeEl.classList.remove('is-hidden');
       if (divBadge) divBadge.textContent = '44 LEMBAR MONOKROM';
-      if (hintEl) hintEl.textContent = '';
 
       await delay(prefersReducedMotion ? 100 : 700);
       if (token !== runToken) return;
@@ -1734,23 +1849,75 @@
     };
 
     const goToClosingScroll = () => {
+      if (isExiting) return;
+      isExiting = true;
       runToken += 1;
-      stopLoop();
       if (dialogOpenTimer) {
         clearTimeout(dialogOpenTimer);
         dialogOpenTimer = null;
       }
       state.passageCompleted = true;
-      stage.classList.add('is-exiting');
       SOUND.playSoftClick();
+
+      // 1. Gently hide hints & button
+      if (storyOverlay) storyOverlay.classList.add('is-hidden');
+      if (hintEl) hintEl.style.opacity = '0';
+      if (toClosingBtn) toClosingBtn.style.opacity = '0';
+
+      // 2. Swell warm glow
+      updateWarmGlow(1);
+
+      const cx = width * 0.5;
+      const cy = height * 0.48;
+      const maxDist = Math.hypot(cx, cy) || 400;
+
+      // 3. Staggered color-bloom ripple from screen center
+      if (!prefersReducedMotion) {
+        cardLayouts.forEach((item) => {
+          const dist = Math.hypot(item.targetX + item.cardW * 0.5 - cx, item.targetY + item.cardH * 0.5 - cy);
+          const delayMs = Math.round((dist / maxDist) * 420);
+          setTimeout(() => {
+            item.el.classList.add('is-colored');
+          }, delayMs);
+        });
+      }
+
+      // 4. Upward & outward parting float + title lift
+      const partDelay = prefersReducedMotion ? 0 : 460;
       setTimeout(() => {
+        if (monoTitle) {
+          monoTitle.style.opacity = '0';
+          monoTitle.style.transform = 'translateX(-50%) translateY(-28px)';
+        }
+        cardLayouts.forEach((item, idx) => {
+          const dxFromCenter = (item.targetX + item.cardW * 0.5) - cx;
+          const outX = item.targetX + dxFromCenter * 0.45;
+          const outY = item.targetY - 90 - (idx % 5) * 22;
+          const rotDrift = item.targetRot + (dxFromCenter >= 0 ? 10 : -10);
+          item.el.classList.add('is-exiting-card');
+          setCardTransform(item, outX, outY, rotDrift, 1.06);
+          item.el.style.opacity = '0';
+        });
+        stage.classList.add('is-exiting');
+      }, partDelay);
+
+      // 5. Reveal Closing Scroll with rising Hero entrance
+      const totalExitMs = prefersReducedMotion ? 0 : (partDelay + 1150);
+      setTimeout(() => {
+        stopLoop();
         stage.hidden = true;
         stage.classList.remove('is-exiting');
         phaseEl.classList.remove('is-passage-locked');
         applySkyForProgress(1);
         window.scrollTo({ top: 0, behavior: 'instant' });
         ensureClosingScrollBuilt();
-      }, prefersReducedMotion ? 0 : 850);
+        const heroEl = document.querySelector('#closingScrollContainer .closing-hero');
+        if (heroEl) {
+          heroEl.classList.remove('is-entering');
+          void heroEl.offsetWidth;
+          heroEl.classList.add('is-entering');
+        }
+      }, totalExitMs);
     };
 
     stage.addEventListener('click', (e) => {
@@ -1764,7 +1931,7 @@
       notePrev && notePrev.setAttribute('aria-label', 'Penggerak sebelumnya');
       noteNext && noteNext.setAttribute('aria-label', 'Penggerak selanjutnya');
       noteDlg.addEventListener('close', () => {
-        resetWorldOverview();
+        if (!isExiting) resetWorldOverview();
       });
     }
     if (notePrev) {
@@ -1778,7 +1945,7 @@
 
     let resizeTimer = null;
     window.addEventListener('resize', () => {
-      if (!phaseEl.classList.contains('is-passage-locked')) return;
+      if (!phaseEl.classList.contains('is-passage-locked') || isExiting) return;
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         layoutCards();

@@ -1194,6 +1194,16 @@ body.bg-navy-theme .ambient-ornaments {
   pointer-events: none;
 }
 
+.monochrome-warm-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 46%, rgba(236, 178, 96, 0.24) 0%, rgba(186, 118, 48, 0.11) 38%, rgba(16, 13, 18, 0) 74%);
+  transition: opacity 1.4s ease;
+}
+
 .monochrome-world {
   position: absolute;
   inset: 0;
@@ -1212,7 +1222,10 @@ body.bg-navy-theme .ambient-ornaments {
   position: absolute;
   left: 0;
   top: 0;
-  padding: 3px 3px 6px;
+  display: flex;
+  flex-direction: column;
+  padding: 3px 3px 4px;
+  gap: 3px;
   border-radius: 5px;
   background: #1d1b20;
   border: 1px solid rgba(255, 248, 236, 0.15);
@@ -1229,14 +1242,46 @@ body.bg-navy-theme .ambient-ornaments {
   transition: transform 2.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.15s ease, border-color 0.75s ease, box-shadow 0.75s ease, background-color 0.75s ease;
 }
 
+.mono-card.is-exiting-card {
+  transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.1s ease, filter 0.7s ease !important;
+}
+
+.mono-card-frame {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #121116;
+  pointer-events: none;
+}
+
 .mono-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  border-radius: 2px;
-  filter: grayscale(100%) contrast(1.06) brightness(0.74);
+  transform-origin: 50% 50%;
+  filter: grayscale(100%) contrast(1.06) brightness(0.76);
   transition: filter 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.mono-card-name {
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 6.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  color: rgba(235, 226, 214, 0.44);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.8s ease, opacity 0.8s ease;
   pointer-events: none;
 }
 
@@ -1253,6 +1298,11 @@ body.bg-navy-theme .ambient-ornaments {
 
 .mono-card.is-colored img {
   filter: grayscale(0%) contrast(1.03) brightness(1);
+}
+
+.mono-card.is-colored .mono-card-name,
+.mono-card.is-focused .mono-card-name {
+  color: rgba(250, 234, 202, 0.94);
 }
 
 .mono-card.is-focused {
@@ -4517,6 +4567,17 @@ dialog.muharrik-dialog::backdrop {
   flex-direction: column;
 }
 
+@keyframes closingHeroRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .closing-hero {
   min-height: 100dvh;
   padding: 64px 20px 44px;
@@ -4526,6 +4587,10 @@ dialog.muharrik-dialog::backdrop {
   align-items: center;
   justify-content: center;
   gap: 16px;
+}
+
+.closing-hero.is-entering {
+  animation: closingHeroRise 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .closing-brand-title {
@@ -4859,6 +4924,7 @@ dialog.muharrik-dialog::backdrop {
   height: 100%;
   object-fit: cover;
   display: block;
+  transform-origin: 50% 50%;
 }
 
 .member-note-identity {
