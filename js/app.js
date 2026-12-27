@@ -1388,6 +1388,7 @@
     let cardLayouts = [];
     let dust = [];
     let act = 0; // 0: prelude, 1: scattered monochrome, 2: slow gather, 3: explore & color
+    let canTriggerAct2 = false;
     let isExiting = false;
     let visitedSet = new Set();
     let focusedIdx = -1;
@@ -1662,7 +1663,7 @@
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (act === 1) {
-          startAct2(runToken);
+          if (canTriggerAct2) startAct2(runToken);
           return;
         }
         if (act !== 3 || isExiting) return;
@@ -1714,7 +1715,8 @@
     };
 
     const startAct2 = async (token) => {
-      if (act !== 1) return;
+      if (act !== 1 || !canTriggerAct2) return;
+      canTriggerAct2 = false;
       act = 2;
       if (hintEl) hintEl.textContent = 'Menyatukan 44 lembar ke satu bingkai...';
       SOUND.playSparkle();
@@ -1757,6 +1759,7 @@
         dialogOpenTimer = null;
       }
       isExiting = false;
+      canTriggerAct2 = false;
       act = 0;
       visitedSet.clear();
       focusedIdx = -1;
@@ -1830,6 +1833,7 @@
       await delay(prefersReducedMotion ? 100 : 1300);
       if (token !== runToken) return;
       if (act === 1 && hintEl) {
+        canTriggerAct2 = true;
         hintEl.textContent = 'Ketuk layar untuk menyatukan cerita';
       }
     };
@@ -1903,7 +1907,7 @@
     };
 
     stage.addEventListener('click', (e) => {
-      if (act === 1 && !e.target.closest('button')) {
+      if (act === 1 && canTriggerAct2 && !e.target.closest('button')) {
         startAct2(runToken);
       }
     });
