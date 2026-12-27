@@ -449,7 +449,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 40,
               h: 66,
-              message: 'Terima kasih sudah menjaga transparansi keuangan sampai bikin web bendahara, sabar menagih kas, dan memastikan proker tetap jalan.'
+              message: 'Bingung mau ngetik apa ya... mending kalian aja yang tinggalin pesan buat gw di bawah ini.'
             },
             {
               name: 'Rifki Tabah Maulana',
