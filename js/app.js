@@ -1223,19 +1223,19 @@
   }
 
   const CONSTELLATION_DIVISIONS = [
-    { key: 'pimpinan', label: 'Pimpinan', ids: ['ketum', 'koor-akhwat', 'sekjen'], cx: 0.50, cy: 0.30, isGold: true },
-    { key: 'kesekretariatan', label: 'Sekretariat', ids: ['kesekretariatan'], cx: 0.22, cy: 0.24, isGold: false },
-    { key: 'bendahara', label: 'Bendahara', ids: ['bendahara'], cx: 0.78, cy: 0.24, isGold: false },
-    { key: 'kaderisasi', label: 'Kaderisasi', ids: ['kaderisasi'], cx: 0.23, cy: 0.48, isGold: false },
-    { key: 'syiar', label: 'Syiar', ids: ['syiar'], cx: 0.77, cy: 0.48, isGold: false },
-    { key: 'humed', label: 'Humed', ids: ['humed'], cx: 0.50, cy: 0.54, isGold: false },
-    { key: 'sosmas', label: 'Sosmas', ids: ['sosmas'], cx: 0.26, cy: 0.71, isGold: false },
-    { key: 'uus', label: 'UUS', ids: ['uus'], cx: 0.74, cy: 0.71, isGold: false }
+    { key: 'pimpinan', label: 'Pimpinan', ids: ['ketum', 'koor-akhwat', 'sekjen'], wing: 'core', isGold: true },
+    { key: 'kesekretariatan', label: 'Sekretariat', ids: ['kesekretariatan'], wing: 'nw-inner', isGold: false },
+    { key: 'kaderisasi', label: 'Kaderisasi', ids: ['kaderisasi'], wing: 'nw-outer', isGold: false },
+    { key: 'bendahara', label: 'Bendahara', ids: ['bendahara'], wing: 'ne-inner', isGold: false },
+    { key: 'syiar', label: 'Syiar', ids: ['syiar'], wing: 'ne-outer', isGold: false },
+    { key: 'humed', label: 'Humed', ids: ['humed'], wing: 'sw-outer', isGold: false },
+    { key: 'sosmas', label: 'Sosmas', ids: ['sosmas'], wing: 'sw-inner', isGold: false },
+    { key: 'uus', label: 'UUS', ids: ['uus'], wing: 'se', isGold: false }
   ];
 
   function getAllCabinetStars() {
     if (!DATA || !Array.isArray(DATA.cabinetPosts)) return [];
-    const stars = [];
+    const items = [];
     const posts = DATA.cabinetPosts.filter((p) => p && p.type !== 'info');
     CONSTELLATION_DIVISIONS.forEach((div) => {
       const members = [];
@@ -1258,10 +1258,10 @@
         });
       });
       members.forEach((m, localIdx) => {
-        stars.push({ ...m, localIdx, divTotal: members.length, divCx: div.cx, divCy: div.cy });
+        items.push({ ...m, localIdx, divTotal: members.length, wing: div.wing });
       });
     });
-    return stars;
+    return items;
   }
 
   let constellationMembers = [];
@@ -1281,7 +1281,7 @@
     const bodyEl = document.getElementById('memberNoteBody');
     const photoEl = document.getElementById('memberNotePhoto');
 
-    if (starIdxEl) starIdxEl.textContent = `BINTANG ${String(safeIdx + 1).padStart(2, '0')} / ${constellationMembers.length}`;
+    if (starIdxEl) starIdxEl.textContent = `PENGGERAK ${String(safeIdx + 1).padStart(2, '0')} / ${constellationMembers.length}`;
     if (divEl) divEl.textContent = m.divLabel;
     if (nameEl) nameEl.textContent = m.name;
     if (roleEl) roleEl.textContent = m.role;
@@ -1298,11 +1298,6 @@
 
   function prewarmMontageAssets() {
     prewarmClosingSkies();
-    const skyBg = document.getElementById('constellationSkyBg');
-    if (skyBg) {
-      skyBg.removeAttribute('loading');
-      if (typeof skyBg.decode === 'function') skyBg.decode().catch(() => {});
-    }
   }
 
   function initTimePassage() {
@@ -1330,29 +1325,29 @@
     const noteNext = document.getElementById('memberNoteNext');
 
     prewarmClosingSkies();
-    prewarmMontageAssets();
     initMidnightStarsCanvas();
     if (!phaseEl || !stage || !canvas) return;
 
     const ctx = canvas.getContext('2d');
     constellationMembers = getAllCabinetStars();
 
-    // Load generated optical star flare sprites (composite additively via 'lighter')
-    const flareGold = new Image();
-    const flareBlue = new Image();
-    flareGold.src = 'assets/brand/star-flare-gold.webp';
-    flareBlue.src = 'assets/brand/star-flare-blue.webp';
+    // Load official transparent RGBA Muharrik floral & emblem assets (zero black boxes!)
+    const flowerOrange = new Image();
+    const flowerBlue = new Image();
+    const muharrikEmblem = new Image();
+    flowerOrange.src = 'assets/brand/bungaorangejelas.webp';
+    flowerBlue.src = 'assets/brand/bungabirujelas.webp';
+    muharrikEmblem.src = 'assets/brand/logokabinetjelas.webp';
 
     let width = 0;
     let height = 0;
     let dpr = 1;
     let nodes = [];
-    let edges = [];
-    let bridges = [];
     let ripples = [];
-    let act = 0; // 0: prelude, 1: scattered, 2: fly-in & connect, 3: explore
+    let emblemCenter = { x: 0, y: 0, radius: 140 };
+    let act = 0; // 0: prelude, 1: scattered, 2: fly-in to 4-wing emblem, 3: explore
     let flyProgress = 0;
-    let lineProgress = 0;
+    let emblemAlpha = 0;
     let activeDivKey = 'all';
     let visitedSet = new Set();
     let rafId = 0;
@@ -1384,6 +1379,16 @@
       step();
     });
 
+    // Parametric arc placement mirroring the 4 swirling wings of the Muharrik emblem
+    const placeOnArc = (cx, cy, r, startAng, endAng, localIdx, total) => {
+      const frac = total <= 1 ? 0.5 : localIdx / (total - 1);
+      const ang = startAng + (endAng - startAng) * frac;
+      return {
+        x: cx + Math.cos(ang) * r,
+        y: cy + Math.sin(ang) * r
+      };
+    };
+
     const layoutNodes = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
@@ -1393,75 +1398,58 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const safeTop = 104;
-      const safeBot = 148;
-      const availH = Math.max(260, height - safeTop - safeBot);
-      const availW = Math.min(width - 40, 480);
-      const ox = (width - availW) * 0.5;
-      const oy = safeTop;
+      const safeBot = 152;
+      const availH = Math.max(280, height - safeTop - safeBot);
+      const availW = Math.min(width - 28, 460);
+      const cx = width * 0.5;
+      const cy = safeTop + availH * 0.5;
+      const baseR = Math.min(availW, availH) * 0.44;
+      emblemCenter = { x: cx, y: cy, radius: baseR };
 
       nodes = constellationMembers.map((m, idx) => {
-        const cx = ox + m.divCx * availW;
-        const cy = oy + m.divCy * availH;
-        const n = m.divTotal;
-        let dx = 0;
-        let dy = 0;
-        if (n === 1) {
-          dx = 0; dy = 0;
-        } else if (n === 3) {
-          const ang = -Math.PI * 0.5 + (m.localIdx / 3) * Math.PI * 2;
-          const rad = m.divKey === 'pimpinan' ? 30 : 25;
-          dx = Math.cos(ang) * rad;
-          dy = Math.sin(ang) * (rad * 0.85);
-        } else {
-          const ringR = n >= 8 ? 44 : n >= 6 ? 38 : 30;
-          const ang = -Math.PI * 0.65 + (m.localIdx / n) * Math.PI * 2;
-          const wobble = m.localIdx % 2 === 0 ? 1 : 0.72;
-          dx = Math.cos(ang) * ringR * wobble;
-          dy = Math.sin(ang) * ringR * 0.74 * wobble;
+        let target = { x: cx, y: cy };
+        const li = m.localIdx;
+        const tot = m.divTotal;
+
+        if (m.wing === 'core') {
+          const ang = -Math.PI * 0.5 + (li / 3) * Math.PI * 2;
+          target = { x: cx + Math.cos(ang) * (baseR * 0.22), y: cy + Math.sin(ang) * (baseR * 0.22) };
+        } else if (m.wing === 'nw-inner') {
+          target = placeOnArc(cx, cy, baseR * 0.52, -Math.PI * 0.90, -Math.PI * 0.60, li, tot);
+        } else if (m.wing === 'nw-outer') {
+          target = placeOnArc(cx, cy, baseR * 0.90, -Math.PI * 0.98, -Math.PI * 0.54, li, tot);
+        } else if (m.wing === 'ne-inner') {
+          target = placeOnArc(cx, cy, baseR * 0.52, -Math.PI * 0.40, -Math.PI * 0.10, li, tot);
+        } else if (m.wing === 'ne-outer') {
+          target = placeOnArc(cx, cy, baseR * 0.92, -Math.PI * 0.48, -Math.PI * 0.02, li, tot);
+        } else if (m.wing === 'sw-inner') {
+          target = placeOnArc(cx, cy, baseR * 0.58, Math.PI * 0.58, Math.PI * 0.96, li, tot);
+        } else if (m.wing === 'sw-outer') {
+          target = placeOnArc(cx, cy, baseR * 0.94, Math.PI * 0.54, Math.PI * 1.02, li, tot);
+        } else if (m.wing === 'se') {
+          target = placeOnArc(cx, cy, baseR * 0.78, Math.PI * 0.08, Math.PI * 0.44, li, tot);
         }
 
         const scatterAng = idx * 2.39996;
-        const scatterDist = 0.16 + ((idx * 17) % 100) / 310;
-        const startX = width * 0.5 + Math.cos(scatterAng) * width * scatterDist * 0.95;
-        const startY = safeTop + availH * 0.5 + Math.sin(scatterAng) * availH * scatterDist * 0.9;
+        const scatterDist = 0.24 + ((idx * 19) % 100) / 280;
+        const startX = cx + Math.cos(scatterAng) * width * scatterDist * 0.95;
+        const startY = cy + Math.sin(scatterAng) * availH * scatterDist * 0.95;
 
         return {
           idx,
           ...m,
           startX,
           startY,
-          targetX: cx + dx,
-          targetY: cy + dy,
+          targetX: target.x,
+          targetY: target.y,
           x: startX,
           y: startY,
           fadeAlpha: 0,
-          pulsePhase: Math.random() * Math.PI * 2,
-          pulseSpeed: 1.1 + Math.random() * 1.4
+          spinOffset: Math.random() * Math.PI * 2,
+          spinSpeed: (idx % 2 === 0 ? 1 : -1) * (0.22 + (idx % 5) * 0.06),
+          pulsePhase: Math.random() * Math.PI * 2
         };
       });
-
-      // Build intra-division constellation edges
-      edges = [];
-      CONSTELLATION_DIVISIONS.forEach((div) => {
-        const group = nodes.filter((n) => n.divKey === div.key);
-        for (let i = 0; i < group.length - 1; i++) {
-          edges.push({ a: group[i], b: group[i + 1], divKey: div.key });
-        }
-        if (group.length >= 3) {
-          edges.push({ a: group[group.length - 1], b: group[0], divKey: div.key });
-        }
-      });
-
-      // Connect each division hub gently to Pimpinan core
-      const pimpinanHub = nodes.find((n) => n.divKey === 'pimpinan');
-      bridges = [];
-      if (pimpinanHub) {
-        CONSTELLATION_DIVISIONS.forEach((div) => {
-          if (div.key === 'pimpinan') return;
-          const first = nodes.find((n) => n.divKey === div.key);
-          if (first) bridges.push({ a: pimpinanHub, b: first });
-        });
-      }
     };
 
     const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -1473,7 +1461,7 @@
       });
       if (divKey === 'all') {
         targetCam = { x: 0, y: 0, scale: 1 };
-        if (divBadge) divBadge.textContent = `${nodes.length} BINTANG | 8 RASI`;
+        if (divBadge) divBadge.textContent = `${nodes.length} PENGGERAK | 8 DIVISI`;
         return;
       }
       const group = nodes.filter((n) => n.divKey === divKey);
@@ -1490,11 +1478,11 @@
       };
       if (divBadge) {
         const meta = CONSTELLATION_DIVISIONS.find((d) => d.key === divKey);
-        divBadge.textContent = `${meta ? meta.label.toUpperCase() : divKey.toUpperCase()} | ${group.length} BINTANG`;
+        divBadge.textContent = `${meta ? meta.label.toUpperCase() : divKey.toUpperCase()} | ${group.length} PENGGERAK`;
       }
     };
 
-    const zoomToStar = (node) => {
+    const zoomToNode = (node) => {
       if (!node) return;
       const scale = 2.05;
       targetCam = {
@@ -1508,26 +1496,42 @@
       visitedSet.add(idx);
       const node = nodes[idx];
       if (node) {
-        ripples.push({ x: node.x, y: node.y, r: 4, maxR: 54, alpha: 0.9, gold: node.isGold });
-        zoomToStar(node);
+        ripples.push({ x: node.x, y: node.y, r: 6, alpha: 0.85, gold: node.isGold });
+        zoomToNode(node);
       }
     };
 
-    const drawFlare = (img, x, y, size, alpha, fallbackGold) => {
+    const drawFloralNode = (n, t, alpha, size) => {
       if (alpha <= 0.02) return;
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.globalCompositeOperation = 'lighter';
-      if (img && img.complete && img.naturalWidth > 0) {
-        ctx.drawImage(img, x - size * 0.5, y - size * 0.5, size, size);
+      const isWarm = n.isGold || visitedSet.has(n.idx);
+      const img = isWarm ? flowerOrange : flowerBlue;
+
+      // Soft warm/cool ambient halo behind petal
+      const haloR = size * 0.92;
+      const g = ctx.createRadialGradient(n.x, n.y, 1, n.x, n.y, haloR);
+      if (isWarm) {
+        g.addColorStop(0, `rgba(255, 198, 92, ${(alpha * 0.36).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(244, 159, 42, 0)');
       } else {
-        const g = ctx.createRadialGradient(x, y, 0, x, y, size * 0.35);
-        g.addColorStop(0, '#ffffff');
-        g.addColorStop(0.35, fallbackGold ? '#ffd27c' : '#9ed0ff');
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g;
+        g.addColorStop(0, `rgba(138, 200, 255, ${(alpha * 0.30).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(106, 169, 233, 0)');
+      }
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, haloR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Official transparent RGBA Muharrik flower rotating gently (Penggerak!)
+      ctx.save();
+      ctx.translate(n.x, n.y);
+      ctx.rotate(n.spinOffset + t * n.spinSpeed);
+      ctx.globalAlpha = alpha;
+      if (img && img.complete && img.naturalWidth > 0) {
+        ctx.drawImage(img, -size * 0.5, -size * 0.5, size, size);
+      } else {
+        ctx.fillStyle = isWarm ? '#f49f2a' : '#6aa9e9';
         ctx.beginPath();
-        ctx.arc(x, y, size * 0.35, 0, Math.PI * 2);
+        ctx.arc(0, 0, size * 0.32, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
@@ -1542,7 +1546,6 @@
       lastTs = now;
       const t = now * 0.001;
 
-      // Smooth camera interpolation
       camera.x += (targetCam.x - camera.x) * Math.min(1, dt * 6.5);
       camera.y += (targetCam.y - camera.y) * Math.min(1, dt * 6.5);
       camera.scale += (targetCam.scale - camera.scale) * Math.min(1, dt * 6.5);
@@ -1552,75 +1555,68 @@
       ctx.translate(camera.x, camera.y);
       ctx.scale(camera.scale, camera.scale);
 
-      // Update star positions
+      // Update positions (scattered gentle drift -> swirling fly-in to 4-wing Muharrik emblem)
       nodes.forEach((n) => {
         if (act === 1) {
-          n.x = n.startX + Math.sin(t * 0.5 + n.pulsePhase) * 4;
-          n.y = n.startY + Math.cos(t * 0.4 + n.pulsePhase) * 4;
+          n.x = n.startX + Math.sin(t * 0.5 + n.pulsePhase) * 6;
+          n.y = n.startY + Math.cos(t * 0.42 + n.pulsePhase) * 6;
         } else if (act >= 2) {
-          const delayFrac = (n.idx / Math.max(1, nodes.length)) * 0.28;
+          const delayFrac = (n.idx / Math.max(1, nodes.length)) * 0.3;
           const localP = Math.max(0, Math.min(1, (flyProgress - delayFrac) / (1 - delayFrac)));
           const eased = easeInOutCubic(localP);
-          n.x = n.startX + (n.targetX - n.startX) * eased;
-          n.y = n.startY + (n.targetY - n.startY) * eased;
+          // Slight spiral swirl offset mid-flight
+          const swirl = Math.sin(eased * Math.PI) * 18 * (n.idx % 2 === 0 ? 1 : -1);
+          n.x = n.startX + (n.targetX - n.startX) * eased + swirl * Math.cos(t);
+          n.y = n.startY + (n.targetY - n.startY) * eased + swirl * Math.sin(t);
         }
       });
 
-      // Draw delicate bridge lines connecting 8 constellations to Pimpinan
-      if (lineProgress > 0.01) {
-        const bAlpha = Math.min(1, lineProgress) * (activeDivKey === 'all' ? 0.16 : 0.06);
-        ctx.strokeStyle = `rgba(176, 212, 255, ${bAlpha.toFixed(3)})`;
-        ctx.lineWidth = 0.85 / Math.max(1, camera.scale * 0.7);
-        ctx.setLineDash([3, 6]);
-        bridges.forEach((br) => {
-          const ex = br.a.x + (br.b.x - br.a.x) * Math.min(1, lineProgress * 1.1);
-          const ey = br.a.y + (br.b.y - br.a.y) * Math.min(1, lineProgress * 1.1);
+      // Draw soft official Muharrik emblem & smooth concentric floral orbit rings once united
+      if (emblemAlpha > 0.01) {
+        const { x: cx, y: cy, radius: r } = emblemCenter;
+
+        // Delicate orbital curves mirroring the 4 wings (NO straight abstract lines!)
+        const ringAlpha = emblemAlpha * (activeDivKey === 'all' ? 0.16 : 0.08);
+        ctx.strokeStyle = `rgba(176, 214, 255, ${ringAlpha.toFixed(3)})`;
+        ctx.lineWidth = 1 / Math.max(1, camera.scale * 0.7);
+        [0.54, 0.91].forEach((frac) => {
           ctx.beginPath();
-          ctx.moveTo(br.a.x, br.a.y);
-          ctx.lineTo(ex, ey);
+          ctx.arc(cx, cy, r * frac, 0, Math.PI * 2);
           ctx.stroke();
         });
-        ctx.setLineDash([]);
 
-        // Draw intra-division constellation lines
-        edges.forEach((ed) => {
-          const focused = activeDivKey === 'all' || activeDivKey === ed.divKey;
-          const eAlpha = Math.min(1, lineProgress) * (focused ? 0.48 : 0.12);
-          ctx.strokeStyle = ed.divKey === 'pimpinan'
-            ? `rgba(255, 216, 138, ${eAlpha.toFixed(3)})`
-            : `rgba(154, 208, 255, ${eAlpha.toFixed(3)})`;
-          ctx.lineWidth = (focused ? 1.2 : 0.7) / Math.max(1, camera.scale * 0.65);
-          const ex = ed.a.x + (ed.b.x - ed.a.x) * lineProgress;
-          const ey = ed.a.y + (ed.b.y - ed.a.y) * lineProgress;
-          ctx.beginPath();
-          ctx.moveTo(ed.a.x, ed.a.y);
-          ctx.lineTo(ex, ey);
-          ctx.stroke();
-        });
-      }
+        // Soft glowing Muharrik emblem watermark centered inside
+        if (muharrikEmblem.complete && muharrikEmblem.naturalWidth > 0) {
+          const embSize = r * 1.18 * (1 + 0.02 * Math.sin(t * 0.9));
+          ctx.save();
+          ctx.globalAlpha = emblemAlpha * (activeDivKey === 'all' ? 0.16 : 0.08);
+          ctx.drawImage(muharrikEmblem, cx - embSize * 0.5, cy - embSize * 0.5, embSize, embSize);
+          ctx.restore();
+        }
 
-      // Draw division cluster labels once lines appear
-      if (lineProgress > 0.7) {
-        const lAlpha = (lineProgress - 0.7) / 0.3;
-        ctx.font = `700 ${Math.round(9.5 / Math.pow(camera.scale, 0.3))}px "Plus Jakarta Sans", sans-serif`;
+        // Subtle wing quadrant labels
+        ctx.font = `700 ${Math.round(9 / Math.pow(camera.scale, 0.3))}px "Plus Jakarta Sans", sans-serif`;
         ctx.textAlign = 'center';
-        CONSTELLATION_DIVISIONS.forEach((div) => {
-          const group = nodes.filter((n) => n.divKey === div.key);
-          if (!group.length) return;
-          let sx = 0, maxY = -9999;
-          group.forEach((n) => { sx += n.targetX; if (n.targetY > maxY) maxY = n.targetY; });
-          const focused = activeDivKey === 'all' || activeDivKey === div.key;
-          ctx.fillStyle = div.isGold
-            ? `rgba(255, 218, 146, ${(lAlpha * (focused ? 0.88 : 0.25)).toFixed(3)})`
-            : `rgba(202, 226, 255, ${(lAlpha * (focused ? 0.76 : 0.2)).toFixed(3)})`;
-          ctx.fillText(div.label.toUpperCase(), sx / group.length, maxY + 18);
+        const qLabels = [
+          { key: 'pimpinan', text: 'PIMPINAN', x: cx, y: cy - r * 0.34 },
+          { key: 'kaderisasi', text: 'SEKRETARIAT · KADERISASI', x: cx - r * 0.62, y: cy - r * 0.96 },
+          { key: 'syiar', text: 'BENDAHARA · SYIAR', x: cx + r * 0.62, y: cy - r * 0.96 },
+          { key: 'humed', text: 'HUMED · SOSMAS', x: cx - r * 0.58, y: cy + r * 1.07 },
+          { key: 'uus', text: 'UUS', x: cx + r * 0.58, y: cy + r * 1.07 }
+        ];
+        qLabels.forEach((ql) => {
+          const dim = activeDivKey !== 'all' && !ql.text.toLowerCase().includes(activeDivKey.slice(0, 4)) && activeDivKey !== ql.key;
+          ctx.fillStyle = ql.key === 'pimpinan'
+            ? `rgba(255, 214, 138, ${(emblemAlpha * (dim ? 0.22 : 0.85)).toFixed(3)})`
+            : `rgba(202, 226, 255, ${(emblemAlpha * (dim ? 0.16 : 0.72)).toFixed(3)})`;
+          ctx.fillText(ql.text.replace(' · ', ' | '), ql.x, ql.y);
         });
       }
 
       // Draw tap ripples
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
-        rp.r += dt * 76;
+        rp.r += dt * 78;
         rp.alpha -= dt * 1.15;
         if (rp.alpha <= 0) {
           ripples.splice(i, 1);
@@ -1629,23 +1625,21 @@
         ctx.strokeStyle = rp.gold
           ? `rgba(255, 214, 134, ${rp.alpha.toFixed(3)})`
           : `rgba(164, 212, 255, ${rp.alpha.toFixed(3)})`;
-        ctx.lineWidth = 1.4 / Math.max(1, camera.scale * 0.7);
+        ctx.lineWidth = 1.5 / Math.max(1, camera.scale * 0.7);
         ctx.beginPath();
         ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      // Draw all 44 optical flare star sprites
+      // Draw all 44 rotating official Muharrik floral nodes
       nodes.forEach((n) => {
         if (n.fadeAlpha <= 0.01) return;
         const focused = activeDivKey === 'all' || activeDivKey === n.divKey;
-        const twinkle = 0.8 + 0.2 * Math.sin(t * n.pulseSpeed + n.pulsePhase);
-        const isVisited = visitedSet.has(n.idx);
-        const sprite = (n.isGold || isVisited) ? flareGold : flareBlue;
-        const baseSz = n.isGold ? 46 : 36;
-        const sz = baseSz * (focused ? 1 : 0.68) * twinkle;
-        const alpha = n.fadeAlpha * (focused ? 1 : 0.28);
-        drawFlare(sprite, n.x, n.y, sz, alpha, n.isGold || isVisited);
+        const breath = 0.9 + 0.1 * Math.sin(t * 1.8 + n.pulsePhase);
+        const baseSz = n.isGold ? 28 : 22;
+        const sz = baseSz * (focused ? 1.05 : 0.76) * breath;
+        const alpha = n.fadeAlpha * (focused ? 0.96 : 0.24);
+        drawFloralNode(n, t, alpha, sz);
       });
 
       ctx.restore();
@@ -1667,13 +1661,12 @@
 
     const startAct2 = async (token) => {
       act = 2;
-      if (hintEl) hintEl.textContent = 'Menyatukan 8 rasi Kabinet Muharrik...';
+      if (hintEl) hintEl.textContent = 'Menyatukan 44 penggerak menjadi satu barisan...';
       SOUND.playSparkle();
-      typeQuote('Lalu satu niat mempertemukan kita di barisan yang sama.', token, 32);
+      typeQuote('Lalu satu niat menggerakkan kita menjadi satu barisan.', token, 32);
 
-      // Fly stars into formation (~1.9s)
       const flyStart = performance.now();
-      const flyDur = prefersReducedMotion ? 100 : 1900;
+      const flyDur = prefersReducedMotion ? 100 : 1950;
       await new Promise((resolve) => {
         const step = (now) => {
           if (token !== runToken) { resolve(); return; }
@@ -1685,14 +1678,13 @@
       });
       if (token !== runToken) return;
 
-      // Draw constellation lines progressively (~1.2s)
-      const lineStart = performance.now();
-      const lineDur = prefersReducedMotion ? 100 : 1200;
+      const embStart = performance.now();
+      const embDur = prefersReducedMotion ? 100 : 1000;
       await new Promise((resolve) => {
         const step = (now) => {
           if (token !== runToken) { resolve(); return; }
-          lineProgress = Math.min(1, (now - lineStart) / lineDur);
-          if (lineProgress < 1) requestAnimationFrame(step);
+          emblemAlpha = Math.min(1, (now - embStart) / embDur);
+          if (emblemAlpha < 1) requestAnimationFrame(step);
           else resolve();
         };
         requestAnimationFrame(step);
@@ -1701,7 +1693,7 @@
 
       act = 3;
       if (storyOverlay) storyOverlay.classList.add('is-hidden');
-      if (hintEl) hintEl.textContent = 'Ketuk bintang mana saja untuk membaca pesan & foto';
+      if (hintEl) hintEl.textContent = 'Ketuk kelopak mana saja untuk membaca pesan & foto';
       if (divBar) divBar.hidden = false;
       if (toClosingBtn) toClosingBtn.hidden = false;
     };
@@ -1710,7 +1702,7 @@
       const token = ++runToken;
       act = 0;
       flyProgress = 0;
-      lineProgress = 0;
+      emblemAlpha = 0;
       visitedSet.clear();
       ripples = [];
       activeDivKey = 'all';
@@ -1725,10 +1717,9 @@
       if (preludeEl) preludeEl.classList.remove('is-hidden');
       if (hintEl) hintEl.textContent = '';
 
-      // Calm breathing 2-line prelude
       const preludeLines = [
         'Satu tahun berlalu lebih cepat dari yang kita kira.',
-        'Dan ini semua orang di balik setiap langkahnya.'
+        'Dan ini semua penggerak di balik setiap langkahnya.'
       ];
       if (preludeText) {
         for (let i = 0; i < preludeLines.length; i++) {
@@ -1743,9 +1734,8 @@
       }
       if (preludeEl) preludeEl.classList.add('is-hidden');
 
-      // Act 1: Stars fade in scattered + typewriter quote
       act = 1;
-      if (hintEl) hintEl.textContent = 'Ketuk layar untuk menyatukan 8 rasi';
+      if (hintEl) hintEl.textContent = 'Ketuk layar untuk menyatukan langkah';
       typeQuote('Awalnya, kita hanyalah 45 langkah yang berjalan sendiri-sendiri.', token, 34);
       nodes.forEach((n, idx) => {
         setTimeout(() => {
@@ -1777,7 +1767,6 @@
       }, prefersReducedMotion ? 0 : 420);
     };
 
-    // Build 8-division quick-focus bar
     if (divBar) {
       divBar.innerHTML = '';
       const allBtn = document.createElement('button');
@@ -1806,7 +1795,6 @@
       });
     }
 
-    // Canvas hit-test (world coords)
     canvas.addEventListener('click', (e) => {
       if (act === 1) {
         startAct2(runToken);
@@ -1820,7 +1808,7 @@
       const wy = (sy - camera.y) / camera.scale;
 
       let best = null;
-      let bestDist = 30 / Math.max(1, camera.scale * 0.55);
+      let bestDist = 28 / Math.max(1, camera.scale * 0.55);
       nodes.forEach((n) => {
         const d = Math.hypot(n.x - wx, n.y - wy);
         if (d < bestDist) {
@@ -1832,11 +1820,10 @@
       if (best) {
         openMemberNoteByIndex(best.idx);
       } else {
-        ripples.push({ x: wx, y: wy, r: 4, maxR: 36, alpha: 0.45, gold: false });
+        ripples.push({ x: wx, y: wy, r: 4, alpha: 0.4, gold: false });
       }
     });
 
-    // Member dialog close zooms camera smoothly back out
     setupDialogDismiss(noteDlg, noteClose);
     if (noteDlg) {
       noteDlg.addEventListener('close', () => {
@@ -1850,7 +1837,6 @@
       noteNext.addEventListener('click', () => openMemberNoteByIndex(activeMemberIdx + 1));
     }
 
-    // Search dialog
     const renderSearchResults = (query = '') => {
       if (!searchList) return;
       const q = query.trim().toLowerCase();
@@ -1868,7 +1854,7 @@
           if (act < 3) {
             act = 3;
             flyProgress = 1;
-            lineProgress = 1;
+            emblemAlpha = 1;
             nodes.forEach((n) => { n.fadeAlpha = 1; });
             if (preludeEl) preludeEl.classList.add('is-hidden');
             if (storyOverlay) storyOverlay.classList.add('is-hidden');
@@ -1906,11 +1892,11 @@
       resizeTimer = setTimeout(() => {
         const prevAct = act;
         const prevFly = flyProgress;
-        const prevLine = lineProgress;
+        const prevEmb = emblemAlpha;
         layoutNodes();
         act = prevAct;
         flyProgress = prevFly;
-        lineProgress = prevLine;
+        emblemAlpha = prevEmb;
         if (prevAct >= 1) nodes.forEach((n) => { n.fadeAlpha = 1; });
       }, 160);
     });
