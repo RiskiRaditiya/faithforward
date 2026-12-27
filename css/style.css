@@ -4909,6 +4909,7 @@ dialog.muharrik-dialog::backdrop {
 /* Member Personal Appreciation Dialog */
 .member-note-dialog {
   width: min(92vw, 400px);
+  overflow: hidden;
   background: linear-gradient(165deg, #161419 0%, #0d0c10 100%);
   border: 1px solid rgba(235, 198, 132, 0.28);
 }
@@ -4921,7 +4922,10 @@ dialog.muharrik-dialog::backdrop {
   position: relative;
   padding: 24px 22px 26px;
   max-height: 82dvh;
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -5036,9 +5040,9 @@ dialog.muharrik-dialog::backdrop {
   position: absolute;
   width: 150px;
   height: 150px;
-  right: -42px;
-  bottom: -42px;
-  opacity: 0.18;
+  right: 0;
+  bottom: 0;
+  opacity: 0.14;
   pointer-events: none;
 }
 
@@ -5089,12 +5093,14 @@ dialog.muharrik-dialog::backdrop {
   font-weight: 600;
   color: #f7f4ee;
   line-height: 1.22;
+  overflow-wrap: anywhere;
 }
 
 .member-note-role {
   font-size: 0.8rem;
   color: #9ecbff;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .member-note-divider {
@@ -5111,6 +5117,7 @@ dialog.muharrik-dialog::backdrop {
   line-height: 1.66;
   color: rgba(235, 242, 255, 0.92);
   white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .member-note-nav {
