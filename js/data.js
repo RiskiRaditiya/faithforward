@@ -308,7 +308,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 58,
               h: 72,
-              message: 'Terima kasih sudah berdiri paling depan, tetap tenang di tengah badai rapat, dan selalu memastikan tidak ada satu pun pengurus yang berjalan sendirian.'
+              message: 'Buat ketua yang sabarnya juara banget khas orang Sunda: makasih udah tekun dan tahan banting mimpin kabinet ini sampai akhir. Berasa banget perkembangan kamu dari yang dulu ngomongnya masih suka muter sampai sekarang makin tegas, tertata, dan seperlunya. Salut banget, Fiz!'
             }
           ]
         }
@@ -348,7 +348,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 58,
               h: 72,
-              message: 'Terima kasih sudah selalu menyapa, menyemangati di setiap kolom komentar, dan menjadi tempat pulang paling hangat bagi para akhwat.'
+              message: 'Kalau nggak ada kamu yang rajin nge-backup hampir semua acara dan ngingetin divisi-divisi yang lagi leha-leha, mungkin banyak agenda bakal keteteran. Makasih udah berjuang sekeras mungkin sebagai Koor Akhwat. Semoga semua lelahmu dibalas kebaikan terbaik.'
             }
           ]
         }
@@ -374,7 +374,7 @@ window.IMIP_DATA = {
               y: 46,
               w: 60,
               h: 72,
-              message: 'Terima kasih sudah menjaga ritme organisasi tetap rapi dan selalu hadir membantu saat alur koordinasi terasa penuh.'
+              message: 'Sekjen serba bisa yang selalu sigap ngatur persuratan, nge-backup Ketua dan Koor Akhwat, sekaligus jadi perekat bonding di kabinet. Makasih udah jadi pengimbang yang tenang sepanjang satu periode ini.'
             }
           ]
         }
@@ -400,7 +400,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 62,
               h: 72,
-              message: 'Terima kasih atas ketelitian dan kesabarannya mengawal surat, presensi, dan administrasi dari awal hingga akhir periode.'
+              message: 'Kami dari semua divisi beneran berterima kasih sama Kepala Biro Kesekretariatan yang sabarnya setinggi langit ini. Sudah bertahan sampai tiga periode, tetap fast respon revisi surat satu per satu, dan masih kuat ngadepin broadcast yang hektik. Keren banget, Mut!'
             }
           ]
         },
@@ -414,7 +414,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 38,
               h: 66,
-              message: 'Terima kasih sudah menjaga kerapian data dan selalu jadi bagian penting dari berjalannya kesekretariatan.'
+              message: 'Nggak semua orang kuat dan sabar ngurus persuratan yang rumit dan harus naik berkali-kali. Makasih banget udah bertahan bantu kabinet ini dari balik layar. Semoga ke depannya makin lancar bantu teman-teman dan terus jadi bagian dari jalan dakwah ini.'
             },
             {
               name: 'Azizah Putri Firjatullah',
@@ -423,7 +423,7 @@ window.IMIP_DATA = {
               y: 58,
               w: 40,
               h: 62,
-              message: 'Terima kasih selalu sigap membantu urusan administrasi dan hadir penuh kehangatan di setiap agenda.'
+              message: 'Urusan surat-menyurat itu butuh ketelitian dan kesabaran ekstra, dan kamu ikut jagain ritme itu sepanjang periode. Makasih udah selalu siap bantu Kesekretariatan supaya agenda kabinet tetap berjalan mulus.'
             }
           ]
         }
@@ -458,7 +458,7 @@ window.IMIP_DATA = {
               y: 56,
               w: 40,
               h: 62,
-              message: 'Terima kasih atas kontribusi, kejujuran, dan kebersamaannya mengawal amanah keuangan selama satu periode.'
+              message: 'Kalau bukan karena Tabah yang sabar ngingetin para ikhwan bayar kas, mungkin setengahnya nggak bakal bayar. Makasih banyak dedikasinya setahun ini di Bendahara. Semoga ke depannya kamu makin bersinar dan jadi orang hebat di dunia periklanan!'
             }
           ]
         },
@@ -472,7 +472,7 @@ window.IMIP_DATA = {
               y: 50,
               w: 58,
               h: 72,
-              message: 'Terima kasih sudah teliti mencatat arus dana dan selalu membantu kebutuhan anggaran tiap kegiatan.'
+              message: 'Meski kelihatannya kalem dan nggak banyak bicara, kontribusimu kerasa banget. Makasih udah rajin ngingetin para akhwat soal kas dan selalu siap nge-backup teman-teman waktu ada kesulitan.'
             }
           ]
         }
@@ -498,7 +498,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 18,
               h: 58,
-              message: 'Terima kasih atas dedikasi dan kerja nyatanya dalam menggerakkan agenda sosial masyarakat.'
+              message: 'Kalau nggak dibantu kamu pas IMIP Mengajar, mungkin banyak hal yang bakal kelewat. Makasih juga udah ikut bantu urusan persuratan LDK IMIP, plus pembawaan kamu yang enak banget diajak kerja bareng.'
             },
             {
               name: 'Rasya Abhirama',
@@ -507,7 +507,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 18,
               h: 58,
-              message: 'Terima kasih atas tenaga, waktu, dan tawa yang kamu bawa di setiap agenda Sosmas.'
+              message: 'Meski jarak rumah lumayan jauh, kamu tetap nyempetin hadir dan aktif bareng Sosmas. Salut sama usaha dan komitmenmu buat tetap ikut meramaikan perjalanan kabinet ini.'
             },
             {
               name: 'Rifa’i Rasyidin',
@@ -516,7 +516,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 16,
               h: 60,
-              message: 'Terima kasih sudah memimpin gerak sosial IMIP dengan tenang, tangguh, dan penuh empati.'
+              message: 'Kadep Sosmas paling santai dan simpel, tapi justru paling on time. Gaya mimpin kamu yang tenang bikin Sosmas tetap jalan rapi tanpa banyak drama. Keren banget, Fai!'
             },
             {
               name: 'Abid Dziaulhaai Faisholi',
@@ -525,7 +525,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 16,
               h: 60,
-              message: 'Terima kasih selalu bisa diandalkan dari awal Ramadhan hingga akhir periode.'
+              message: 'Orangnya sabar, rajin ikut proker dan agenda, dan paling bisa diandalkan buat nge-backup teman-temannya, apalagi pas acara Takram. Makasih udah selalu siap turun tangan, Bid.'
             },
             {
               name: 'Agung Fachreza',
@@ -534,7 +534,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 24,
               h: 64,
-              message: 'Terima kasih sudah ikut turun tangan tanpa banyak bicara dan selalu menjaga kekompakan tim.'
+              message: 'Makasih banget udah mau megang amanah jadi Ketua Pelaksana IMIP Mengajar. Sabar, gercep, dan rajin follow-up sampai acaranya jalan dengan lancar. Salut sama tanggung jawabmu!'
             }
           ]
         },
@@ -548,7 +548,7 @@ window.IMIP_DATA = {
               y: 50,
               w: 42,
               h: 68,
-              message: 'Terima kasih sudah menghadirkan ketulusan dan kelembutan di setiap aksi berbagi.'
+              message: 'Salah satu anggota Sosmas yang paling enak diajak komunikasi, cepat tangkap, penuh inisiatif, dan paling bisa diandalkan. Walau belum bisa lanjut karena diminta fokus kuliah sama orang tua, semangat terus buat kuliah dan langkah-langkah hebatmu ke depan ya!'
             },
             {
               name: 'Sarah Muthmainnah Prayogo',
@@ -557,7 +557,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 40,
               h: 66,
-              message: 'Terima kasih selalu siap membantu dan menjaga hangatnya barisan Sosial Masyarakat.'
+              message: 'Banyak banget bantu di berbagai acara termasuk Qurmedia dan pernah megang amanah ketua pelaksana juga. Makasih udah ikut bikin suasana LDK IMIP terasa hangat dan selalu nyaman buat tempat pulang.'
             }
           ]
         }
@@ -584,7 +584,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 22,
               h: 64,
-              message: 'Terima kasih atas kehangatan dan keaktifannya menjaga kedekatan antar pengurus dan kader baru.'
+              message: 'Aktif, berani, gampang bergaul, dan punya jiwa pemimpin yang kuat. Selamat mengemban amanah besar sebagai Ketua BEM Polimedia! Semoga lancar dan berdampak luas, dan jangan sampai lupa sama LDK IMIP ya.'
             },
             {
               name: 'Nazala Aulia Sulton Firdausy',
@@ -593,7 +593,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 22,
               h: 62,
-              message: 'Terima kasih selalu memberi energi baik dan tulus membantu jalannya agenda pembinaan.'
+              message: 'Anak Seni Kuliner yang beneran top markotop! Anggota Kaderisasi paling energik, aktif, jago nyairin suasana, dan rajin banget bantu kakak-kakak Kaderisasi. Kehadiranmu bikin acara jadi jauh lebih hidup.'
             },
             {
               name: 'Nurul Kamilah',
@@ -602,7 +602,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 22,
               h: 62,
-              message: 'Terima kasih sudah merawat kader dan pengurus dengan penuh kesabaran, ketegasan, dan kasih sayang.'
+              message: 'Di tengah sibuk-sibuknya tugas akhir, masih sempat-sempatnya mimpin dan ngejaga Kaderisasi sampai sekeren ini. Salut banget sama komitmen dan ketulusanmu, Kak Nurul.'
             },
             {
               name: 'Faridah Rihadatul ‘Aisy',
@@ -611,7 +611,7 @@ window.IMIP_DATA = {
               y: 50,
               w: 22,
               h: 62,
-              message: 'Terima kasih selalu mendampingi proses pembinaan dan menjaga energi positif Kaderisasi.'
+              message: 'Paling bisa diandalkan buat nge-backup Kak Nurul di tengah kesibukan TA. Orangnya ceria, positif banget, jujur, dan cara bicaranya selalu jelas dan terstruktur. Makasih udah bawa energi sehangat itu di Kaderisasi!'
             }
           ]
         },
@@ -625,7 +625,7 @@ window.IMIP_DATA = {
               y: 50,
               w: 44,
               h: 68,
-              message: 'Terima kasih atas ketekunan dan kontribusinya di balik suksesnya Dauroh, Rihlah, dan Mabit.'
+              message: 'Orangnya super friendly dan hobi banget eksplor organisasi eksternal sampai aktif di MPM juga. Di tengah jadwal yang padat, kamu tetap nyempetin bantu nyuksesin agenda-agenda Kaderisasi. Semangat terus eksplornya, Lik!'
             },
             {
               name: 'Umar',
@@ -634,7 +634,7 @@ window.IMIP_DATA = {
               y: 56,
               w: 38,
               h: 62,
-              message: 'Terima kasih sudah selalu hadir membantu teknis maupun ruhiyah dalam setiap program kaderisasi.'
+              message: 'Di awal periode beneran gercep, tegas, asyik, dan super bisa diandalkan di Kaderisasi. Makasih banyak buat energi dan kontribusi keren yang pernah kamu kasih buat kabinet ini.'
             }
           ]
         }
@@ -660,7 +660,7 @@ window.IMIP_DATA = {
               y: 46,
               w: 14,
               h: 54,
-              message: 'Terima kasih atas ide kreatif, keaktifan, dan kehadirannya di berbagai momentum penting.'
+              message: 'Makasih udah ikut bantu jalanin agenda HuMed dan LDK IMIP tahun ini. Semoga ke depannya makin berani melangkah, makin percaya diri, dan makin bebas mengeksplor kreativitasmu.'
             },
             {
               name: 'Fajar Saputra',
@@ -669,7 +669,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 14,
               h: 54,
-              message: 'Terima kasih atas dedikasi di balik lensa dan keaktifannya meramaikan barisan HuMed.'
+              message: 'Makasih udah ikut jadi bagian dari perjalanan HuMed dan bantu-bantu Iqbal di berbagai kebutuhan departemen selama satu periode ini. Sukses terus di langkah selanjutnya!'
             },
             {
               name: 'Muhammad Iqbal Addin',
@@ -678,7 +678,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 18,
               h: 58,
-              message: 'Terima kasih sudah mengarahkan identitas visual dan wajah publikasi Kabinet Muharrik dengan sangat berkarakter.'
+              message: 'Kalau bukan karena Iqbal dan kamera andalannya, mungkin separuh kenangan LDK IMIP tahun ini nggak akan pernah terekam sebagus ini. Makasih banyak udah jadi penjaga dokumentasi satu periode, Bal!'
             },
             {
               name: 'Bintang Chikal Raya',
@@ -687,7 +687,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 18,
               h: 56,
-              message: 'Terima kasih sudah mengabadikan ribuan momen berharga sehingga kita punya kenangan seindah ini.'
+              message: 'Di sela jadwal yang lumayan sibuk, tetap gercep kalau soal dokumentasi dan selalu berhasil nangkap momen-momen berharga di kegiatan LDK IMIP. Keren banget hasilnya!'
             },
             {
               name: 'Muhammad Haris',
@@ -696,7 +696,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 14,
               h: 54,
-              message: 'Terima kasih atas karya desain yang selalu memukau dan lemburan di balik layar setiap publikasi.'
+              message: 'Di balik wajah Instagram LDK IMIP, logo Kabinet Muharrik, poster, sampai feeds keren satu periode ini, ada tangan kreatif kamu yang selalu siap nge-backup urusan desain. Makasih banyak, Ris!'
             },
             {
               name: 'Ilham Maulana',
@@ -705,7 +705,7 @@ window.IMIP_DATA = {
               y: 42,
               w: 14,
               h: 54,
-              message: 'Terima kasih sudah membantu dokumentasi dan komunikasi eksternal tetap berjalan lancar.'
+              message: 'Sering hadir di acara-acara dan rajin bantu nge-backup Kepala Departemen HuMed di lapangan. Makasih udah selalu siap turun tangan bareng tim.'
             }
           ]
         },
@@ -719,7 +719,7 @@ window.IMIP_DATA = {
               y: 50,
               w: 44,
               h: 68,
-              message: 'Terima kasih atas sentuhan kreativitas dan konsistensinya menjaga komunikasi publik IMIP.'
+              message: 'Akhwat HuMed yang paling aktif dan konsisten, dengan sentuhan kreatif yang punya ciri khas sendiri. Makasih udah konsisten hadir dan bikin warna HuMed makin hidup sepanjang periode ini.'
             },
             {
               name: 'Nadisa Zahra',
@@ -728,7 +728,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 40,
               h: 66,
-              message: 'Terima kasih sudah tulus berkontribusi di setiap publikasi dan relasi media kabinet.'
+              message: 'Ceria, aktif, percaya diri, dan hobi nge-vlog! Kehadiranmu di HuMed bikin suasana dokumentasi dan konten jadi jauh lebih santai, seru, dan berwarna.'
             }
           ]
         }
@@ -754,7 +754,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 18,
               h: 62,
-              message: 'Terima kasih selalu siaga membantu dari persiapan teknis hingga berjalannya acara.'
+              message: 'Soundman andalan LDK IMIP! Berkat kamu, urusan sound system acara selalu aman terkendali. Orangnya juga gercep dan paling bisa diandalkan tiap butuh bantuan. Semoga suatu hari beneran jadi soundman kelas dunia!'
             },
             {
               name: 'Rosyid Raihan Syah',
@@ -763,7 +763,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 18,
               h: 60,
-              message: 'Terima kasih sudah menjadi penggerak yang selalu hadir dan membawa suasana hangat.'
+              message: 'Staff Syiar yang tenang, sabar, dan selalu hadir jaga ritme di setiap agenda. Kehadiranmu yang konsisten bikin banyak acara Syiar berjalan lebih adem.'
             },
             {
               name: 'Fayaliq Syabab Muhammad',
@@ -772,7 +772,7 @@ window.IMIP_DATA = {
               y: 46,
               w: 18,
               h: 62,
-              message: 'Terima kasih sudah memimpin departemen dengan ide-ide segar dan ketulusan menjaga napas dakwah kampus.'
+              message: 'Kepala Departemen Syiar yang gercep, sabar, dan totalitas banget, apalagi sampai sukses ngadain Gema Maulid yang semeriah itu! Salut banget sama kepemimpinan dan usahamu sepanjang periode ini.'
             },
             {
               name: 'Arsya Khairu Biaggi',
@@ -781,7 +781,7 @@ window.IMIP_DATA = {
               y: 50,
               w: 16,
               h: 60,
-              message: 'Terima kasih atas semangat belajar, keberanian, dan kontribusinya di setiap kegiatan Syi’ar.'
+              message: 'Orangnya asyik dan santai, plus ikut ngebantu urusan foto dan dokumentasi di beberapa momen Syiar dan LDK IMIP. Makasih udah ikut meramaikan cerita kabinet ini!'
             },
             {
               name: 'Muhammad Naufal Aziz Mustaqhfir',
@@ -790,7 +790,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 20,
               h: 62,
-              message: 'Terima kasih atas kerelaan waktu dan tenaganya menyukseskan agenda-agenda syiar Islam.'
+              message: 'Salah satu yang paling gampang diajak di LDK IMIP, aktif di dokumentasi, dan sering ikut turun tangan mimpin di lapangan. Makasih buat energi positif yang selalu kamu bawa, Fal!'
             }
           ]
         },
@@ -804,7 +804,7 @@ window.IMIP_DATA = {
               y: 44,
               w: 22,
               h: 66,
-              message: 'Terima kasih atas kehadirannya yang selalu menenangkan dan menguatkan tim Syi’ar.'
+              message: 'Punya semangat tinggi buat eksplor hal baru di luar kampus, termasuk ngejar beasiswa dan prestasi. Semoga makin banyak pencapaian keren yang kamu raih dan makin luas dampaknya buat banyak orang.'
             },
             {
               name: 'Wilda Sulistia Ariani',
@@ -813,7 +813,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 22,
               h: 64,
-              message: 'Terima kasih atas konsistensi dan tanggung jawabnya mengawal program-program Syi’ar.'
+              message: 'Staff Syiar yang rajin banget, nggak cuma banyak bantu Syabab di Syiar tapi juga sering ikut bantu Kak Talitha di urusan kemuslimahan. Makasih udah jadi penggerak yang tulus di balik layar.'
             },
             {
               name: 'Almalia Azzahra Wally',
@@ -822,7 +822,7 @@ window.IMIP_DATA = {
               y: 56,
               w: 20,
               h: 62,
-              message: 'Terima kasih selalu siap merapikan konsep acara dan menjaga semangat tim tetap menyala.'
+              message: 'Paling aktif dan totalitas pas Gema Maulid! Sentuhan artistik kamu luar biasa banget, dari dekorasi sampai photobooth onta dan pohon kurma yang bikin acara berasa hidup. Keren parah!'
             },
             {
               name: 'Ardelia Benita Irma',
@@ -831,7 +831,7 @@ window.IMIP_DATA = {
               y: 46,
               w: 22,
               h: 66,
-              message: 'Terima kasih sudah ikut menghidupkan ruang dakwah dan selalu ramah kepada siapa pun.'
+              message: 'Aktif dan selalu siap turun tangan bantu kelancaran berbagai agenda Syiar maupun LDK IMIP. Makasih buat setiap waktu dan kontribusi yang udah kamu kasih selama satu periode ini.'
             }
           ]
         }
@@ -857,7 +857,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 22,
               h: 66,
-              message: 'Terima kasih sudah menggerakkan roda usaha syariah dan menjaga semangat tim tetap solid.'
+              message: 'Meski banyak anggota sering berhalangan, kamu tetap gigih berinovasi di UUS, dari jualan stiker sampai mochi paling enak di penutup periode! Salut sama daya juangnya.'
             },
             {
               name: 'Muhammad Fitra Robbani',
@@ -866,7 +866,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 18,
               h: 60,
-              message: 'Terima kasih atas keikhlasannya membantu operasional dan pemasaran usaha kabinet.'
+              message: 'Aktif di berbagai organisasi dari BEM sampai sekarang dipercaya jadi Wakil Ketua Himpunan FTV. Selamat atas amanahnya, dan makasih udah pernah ikut bantu UUS di LDK IMIP!'
             },
             {
               name: 'Edriyan Valevi',
@@ -875,7 +875,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 18,
               h: 60,
-              message: 'Terima kasih sudah menjadi bagian penting di balik setiap produk dan danusan UUS.'
+              message: 'Logistik terbaik! Gercep, rapi, dan rajin follow-up, terutama kontribusimu pas IMIP Mengajar. Punya kamu di tim bikin urusan lapangan jadi jauh lebih tenang.'
             },
             {
               name: 'Muhammad Doddy Bakar Nur Junior',
@@ -884,7 +884,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 24,
               h: 64,
-              message: 'Terima kasih selalu bawa keceriaan dan siap turun membantu di berbagai event IMIP.'
+              message: 'Dulu salah satu yang paling aktif di UUS dan hampir nggak pernah absen di kegiatan sebelum pindah kampus. Makasih banyak buat jejak semangat yang pernah kamu tinggalin di sini, sukses selalu di tempat barumu!'
             }
           ]
         },
@@ -898,7 +898,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 58,
               h: 70,
-              message: 'Terima kasih atas ketelatenan dan kontribusinya menyukseskan setiap program UUS.'
+              message: 'Makasih udah ikut menjadi bagian dari perjalanan UUS dan Kabinet Muharrik tahun ini. Semoga setiap kebaikan dan langkah kecil yang pernah kamu beri dibalas berlipat ganda.'
             }
           ]
         }
