@@ -1193,7 +1193,7 @@ window.IMIP_DATA = {
         { type: 'image', src: 'assets/dokum/pamit-2.webp', caption: 'Pose khas Kabinet Muharrik untuk terakhir kalinya di periode ini.' },
         { type: 'image', src: 'assets/dokum/pamit-3.webp', caption: 'Sekarang giliran kalian yang lanjutin cerita berikutnya.' },
         { type: 'image', src: 'assets/dokum/pamit-4.webp', caption: 'Lega, bangga, dan bersyukur akhirnya sampai di garis akhir.' },
-        { type: 'video', src: 'assets/dokum/vid-pamit-2.mp4', poster: 'assets/dokum/vid-pamit-2-poster.webp', caption: 'Sorak dan tepuk tangan penutup di hari terakhir kepengurusan.\n\nMakasih sponsor' }
+        { type: 'video', src: 'assets/dokum/vid-pamit-2.mp4', poster: 'assets/dokum/vid-pamit-2-poster.webp', caption: 'Terima kasih kepada sponsor yang sudah mengizinkan kami memakai tempatnya.' }
       ]
     }
   ],
