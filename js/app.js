@@ -1311,7 +1311,7 @@
     if (divEl) divEl.textContent = m.divLabel;
     if (nameEl) nameEl.textContent = m.name;
     if (roleEl) roleEl.textContent = m.role;
-    if (bodyEl) bodyEl.textContent = m.message && m.message.includes('\n') ? m.message : `“${m.message}”`;
+    if (bodyEl) bodyEl.textContent = m.message || '';
     if (signEl) {
       if (m.senderSign) {
         signEl.textContent = m.senderSign;

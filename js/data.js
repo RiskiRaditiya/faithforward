@@ -611,7 +611,8 @@ window.IMIP_DATA = {
               y: 50,
               w: 22,
               h: 62,
-              message: 'Halo ‘Aisy, selamat ya udah berhasil menuntaskan satu periode penuh perjuangan di Kabinet Muharrik.\n\nTerima kasih banyak udah selalu hadir mendampingi dan nge-backup aku di Kaderisasi, padahal kamu sendiri juga sedang berjibaku dengan kesibukan tugas akhir. Setiap kali kamu menyampaikan sesuatu di forum, alurnya selalu jernih dan menenangkan suasana.\n\nAku bersyukur banget kabinet ini punya kamu di barisan Kaderisasi. Maaf ya kalau selama satu tahun ini masih banyak kurangnya dari kami.\n\nSemoga tugas akhirmu lancar sampai tuntas dan semua langkahmu ke depan selalu berkah, ‘Aisy. See you!'
+              from: '~ ur Bub ❤️',
+              message: 'Haiii staf kerennya Kader! inii Nurul, mau ngucapin makasih banyak yaaa udah selalu mau bantu, dalam hal apa pun dan kapan pun dibutuhkan. Rasanya bersyukur banget bisa satu perjalanan sama kamuuu. Dari Nurul yang masih banyak kurangnya, masih belajar buat memahami orang dan menghadapi berbagai situasi, justru ada banyak hal yang bisa aku pelajari dari cara kamu menyikapi sesuatu. Ada banyak pengalaman dan pelajaran yang mungkin secara nggak langsung kamu kasih selama kita berproses bareng. Maaf juga yaa kalau selama satu periode ini masih banyak hal yang kurang dari aku. Pokoknya, makasih banyak udah mau bertahan, bantuin, dan jadi bagian dari perjalanan singkat yang keren ini. Semoga semua hal baik yang kamu kasih juga balik ke kamu berkali-kali lipat. Tetap jadi Aisy yang selalu punya banyak hal baik untuk dibagikan, yaaa!'
             }
           ]
         },
