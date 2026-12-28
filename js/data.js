@@ -593,7 +593,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 22,
               h: 62,
-              message: 'Hai Nazala, selamat ya udah berhasil menyelesaikan satu tahun perjalanan bareng Kabinet Muharrik!\n\nTerima kasih banyak udah banyak bantu kita-kita di Kaderisasi dan selalu membawa suasana yang lebih cair di sela-sela kegiatan yang kadang bikin capek. Rasanya kehadiranmu bikin ritme kebersamaan di proker jadi jauh lebih hidup.\n\nAku bangga kamu udah bertahan dan ikut berproses sampai garis akhir. Maaf ya kalau selama satu periode ini masih banyak hal yang belum sempurna dari kami.\n\nSemoga semua pengalaman di sini jadi bekal manis buat kuliahmu di Seni Kuliner dan langkahmu ke depan, Zala. Semangat terus!'
+              message: 'Hai Lala sang jawaranya kader! Terus jadi Lala yang gualak buat temen-temen di IMIP. Gapapa omelin aja si Umar, Malik, sama temen-temen IMIP lain. Pokoknya, kalau mereka mulai bertingkah, silakan ditertibkan saja, La. Ratakan ratakan! wkwkwkw. Makasih juga udah mau jadi sekdep kita, Kaderisasi 💛. Senang bisa membersamai semangat dan cara kamu berproses di Kaderisasi. Semoga ke depannya kamu bisa bawa Kader bareng teman-teman lainnya untuk terbang lebih tinggi dan semakin mengudara. Semoga Kaderisasi ke depannya makin punya banyak cerita dan gebrakan baru di tangan kalian. Semangat terus, Laaa! ❤️'
             },
             {
               name: 'Nurul Kamilah',
@@ -626,7 +626,7 @@ window.IMIP_DATA = {
               y: 50,
               w: 44,
               h: 68,
-              message: 'Halo Malik, selamat ya kamu udah berhasil melewati satu periode perjalanan bersama Kabinet Muharrik.\n\nDi tengah padatnya agenda dan aktivitasmu di luar kampus sampai di MPM, terima kasih udah tetap meluangkan waktu buat ikut menyukseskan agenda-agenda Kaderisasi tahun ini. Nggak gampang membagi energi di banyak tempat sekaligus, tapi kamu tetap berusaha hadir.\n\nSenang bisa melihat kamu ikut berproses di sini. Kalau selama setahun ini ada ucapan atau sikap yang kurang berkenan, maafin ya.\n\nSemoga setiap ruang belajar yang kamu jelajahi setelah ini membawa banyak manfaat dan pengalaman hebat, Lik. Semangat terus!'
+              message: 'Malikkkk oiii! Ya ampuuun, tolong banget ini mah hapalin nama-nama anak IMIP dengan benar yaaa WKWKWK. Tapi di luar itu, makasih banyak ya, Lik, udah mau jadi bagian dari perjalanan Kader tahun ini. Terus semangat, terus berproses, dan jangan berhenti ngikutin hal-hal baik yang ada di IMIP. Keluarkan ide-ide out of the box kamu wkwk. Semoga ke depannya makin banyak hal keren yang bisa kamu ciptakan dan kontribusikan. Semangat terus, Lik! Jangan sampai redup semangatnyaa! ❤️'
             },
             {
               name: 'Umar',
@@ -635,7 +635,7 @@ window.IMIP_DATA = {
               y: 56,
               w: 38,
               h: 62,
-              message: 'Halo Umar, selamat ya kita akhirnya sampai juga di akhir masa kepengurusan Kabinet Muharrik 2026.\n\nAku masih ingat betul gimana besarnya peran dan kesigapan kamu di awal-awal periode saat membantu Kaderisasi berjalan. Terima kasih udah pernah memberi tenaga, ide, dan warna yang nggak kecil untuk langkah awal kabinet ini.\n\nWalau di pertengahan jalan kesibukan masing-masing membuat kita jarang bertemu, aku tetap bersyukur kamu pernah jadi bagian dari cerita ini. Maaf ya kalau selama satu periode ini ada kurangnya dari kami.\n\nSemoga jalan yang sedang kamu tempuh sekarang selalu dimudahkan dan sukses terus ya, Mar. See you!'
+              message: 'Umarrrrr, apa kabarrrrr? Sehat? Aman? Kemana ajaaaa? Bangun, Mar, bangun! WKWKWK. Udah lama banget rasanya anak-anak Kader nggak kumpul dan ketemu kamu. Kangen juga sama kehadiran dan keseruan bareng kamu di Kader. Semoga di mana pun kamu sekarang, semuanya lagi berjalan baik yaa. Jangan terlalu lama menghilang, Mar! Comeback kamu masih kita tunggu di IMIP!!! Semangatt❤️'
             }
           ]
         }
