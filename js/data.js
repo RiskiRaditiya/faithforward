@@ -705,7 +705,7 @@ window.IMIP_DATA = {
               y: 42,
               w: 14,
               h: 54,
-              message: 'Halo Ilham, selamat ya udah menuntaskan satu tahun perjalanan bersama Kabinet Muharrik.\n\nTerima kasih udah sering hadir di berbagai kegiatan dan ikut membantu nge-backup Kepala Departemen HuMed setiap kali dibutuhkan di lapangan. Kehadiranmu di banyak momen bikin beban tim terasa jauh lebih ringan.\n\nSenang rasanya pernah satu barisan di tahun 2026 ini. Kalau selama satu periode ada salah kata atau kurangnya, aku minta maaf ya.\n\nSemoga semua langkahmu setelah ini makin lancar dan penuh kebaikan, Ham. Semangat terus!'
+              message: 'Halo Ilham, selamat ya udah menuntaskan satu tahun perjalanan bersama Kabinet Muharrik.\n\nTerima kasih udah sering hadir di berbagai kegiatan, bantu nge-backup Kepala Departemen HuMed setiap kali dibutuhkan di lapangan, sekaligus megang amanah sebagai PJ maskot sampai bisa terwujud dengan keren. Kehadiranmu di banyak momen bikin beban tim terasa jauh lebih ringan.\n\nSenang rasanya pernah satu barisan di tahun 2026 ini. Kalau selama satu periode ada salah kata atau kurangnya, aku minta maaf ya.\n\nSemoga semua langkahmu setelah ini makin lancar dan penuh kebaikan, Ham. Semangat terus!'
             }
           ]
         },
@@ -719,7 +719,7 @@ window.IMIP_DATA = {
               y: 50,
               w: 44,
               h: 68,
-              message: 'Hai Adilah, selamat ya udah berhasil menuntaskan satu periode penuh perjalanan bersama Kabinet Muharrik.\n\nJujur kita memang belum terlalu sering ngobrol langsung, tapi konsistensimu di HuMed sepanjang tahun ini beneran kerasa. Terima kasih udah terus hadir memberi warna dan ide segar yang bikin departemen ini makin hidup.\n\nAku bangga melihat kamu menyelesaikan proses ini sampai akhir. Kalau selama satu tahun ini masih banyak kekurangan dari kami, maafin ya.\n\nSemoga ke depannya kamu makin bebas mengeksplor kreativitas dan terus berdampak baik di mana pun kamu berada, Dilah. See you!'
+              message: 'Hai Adilah, selamat ya udah berhasil menuntaskan satu periode penuh perjalanan bersama Kabinet Muharrik.\n\nJujur kita memang belum terlalu sering ngobrol langsung, tapi konsistensimu di HuMed sepanjang tahun ini beneran kerasa, apalagi karya kamu yang bikin maskot buat kabinet ini beneran jadi ciri khas yang keren. Terima kasih udah terus hadir memberi warna dan ide segar yang bikin departemen ini makin hidup.\n\nAku bangga melihat kamu menyelesaikan proses ini sampai akhir. Kalau selama satu tahun ini masih banyak kekurangan dari kami, maafin ya.\n\nSemoga ke depannya kamu makin bebas mengeksplor kreativitas dan terus berdampak baik di mana pun kamu berada, Dilah. See you!'
             },
             {
               name: 'Nadisa Zahra',
