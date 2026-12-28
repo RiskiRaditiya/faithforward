@@ -660,7 +660,7 @@ window.IMIP_DATA = {
               y: 46,
               w: 14,
               h: 54,
-              message: 'Hai Fatih, selamat ya udah berhasil melewati satu tahun perjalanan bersama Kabinet Muharrik.\n\nTerima kasih udah ikut ambil bagian di Departemen HuMed dan membantu berbagai kebutuhan selama satu periode ini. Semoga pengalaman bareng teman-teman di sini bisa jadi ruang belajar yang berkesan buat kamu.\n\nKe depannya, semoga kamu makin berani melangkah, nggak ragu mencoba hal-hal baru, dan terus mengembangkan kreativitas yang kamu punya. Maaf ya kalau selama satu tahun ini kami masih punya banyak kekurangan.\n\nSemangat terus menjalani perjalanan berikutnya, Fatih. See you!'
+              message: 'Hai Fatih, selamat ya udah berhasil melewati satu tahun perjalanan bersama Kabinet Muharrik.\n\nTerima kasih udah selalu aktif dan sigap dalam urusan per-humasan di Departemen HuMed sepanjang periode ini. Semoga setiap proses bareng teman-teman di sini bisa jadi ruang belajar yang berkesan buat kamu.\n\nKe depannya, semoga kamu makin berani melangkah, nggak ragu mencoba hal-hal baru, dan terus mengembangkan kreativitas yang kamu punya. Maaf ya kalau selama satu tahun ini kami masih punya banyak kekurangan.\n\nSemangat terus menjalani perjalanan berikutnya, Fatih. See you!'
             },
             {
               name: 'Fajar Saputra',
@@ -754,7 +754,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 18,
               h: 62,
-              message: 'Halo Dimas, sang king sound horeg LDK IMIP! Selamat ya akhirnya satu tahun di Kabinet Muharrik resmi tuntas juga.\n\nBeneran nggak kebayang gimana jadinya acara-acara tahun ini kalau nggak ada ente. Urusan sound system aman terkendali tanpa drama teknis, plus di panggung juga selalu jadi orang paling bisa diandelin buat jadi moderator. Mau dimintain tolong apa aja di lapangan, ente selalu sigap ngebantuin.\n\nMakasih banget udah mau direpotin ke sana kemari sepanjang periode ini, dan maafin ane ya kalau kadang suka dadakan atau masih banyak kurangnya.\n\nSemoga suatu hari nanti beneran terwujud jadi soundman hebat yang ente impiin, Dim. Semangat terus, see you!'
+              message: 'Halo Dimas, sang king sound horeg LDK IMIP! Selamat ya akhirnya satu tahun di Kabinet Muharrik resmi tuntas juga.\n\nBeneran nggak kebayang gimana jadinya acara-acara tahun ini kalau nggak ada ente. Urusan sound system aman terkendali tanpa drama teknis, plus di panggung juga selalu jadi orang paling bisa diandelin buat jadi moderator. Yang paling bikin ane berterima kasih banget, makasih udah bikin program kerja Maulid akhirnya bisa terlaksana tahun ini, padahal di tahun-tahun sebelumnya belum sempat terlaksana. Salut banget buat kerja keras ente!\n\nMakasih juga udah mau direpotin ke sana kemari sepanjang periode ini, dan maafin ane ya kalau kadang suka dadakan atau masih banyak kurangnya.\n\nSemoga suatu hari nanti beneran terwujud jadi soundman hebat yang ente impiin, Dim. Semangat terus, see you!'
             },
             {
               name: 'Rosyid Raihan Syah',
