@@ -754,7 +754,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 18,
               h: 62,
-              message: 'Hei Dimas, selamat ya udah menuntaskan satu tahun penuh perjuangan bersama Kabinet Muharrik!\n\nBerkat kamu yang selalu sigap megang urusan sound system, hampir setiap acara LDK IMIP bisa jalan aman tanpa drama teknis. Makasih banget juga udah jadi salah satu orang yang paling gampang dimintain tolong dan selalu bisa diandalkan di lapangan.\n\nAku bersyukur banget satu kepengurusan sama kamu. Maaf ya kalau selama setahun sering banget ngerepotin ke sana kemari.\n\nSemoga suatu hari nanti beneran bisa jadi soundman hebat yang kamu impikan, Dim. Semangat terus, see you!'
+              message: 'Halo Dimas, sang king sound horeg LDK IMIP! Selamat ya akhirnya satu tahun di Kabinet Muharrik resmi tuntas juga.\n\nBeneran nggak kebayang gimana jadinya acara-acara tahun ini kalau nggak ada ente. Urusan sound system aman terkendali tanpa drama teknis, plus di panggung juga selalu jadi orang paling bisa diandelin buat jadi moderator. Mau dimintain tolong apa aja di lapangan, ente selalu sigap ngebantuin.\n\nMakasih banget udah mau direpotin ke sana kemari sepanjang periode ini, dan maafin ane ya kalau kadang suka dadakan atau masih banyak kurangnya.\n\nSemoga suatu hari nanti beneran terwujud jadi soundman hebat yang ente impiin, Dim. Semangat terus, see you!'
             },
             {
               name: 'Rosyid Raihan Syah',
@@ -763,7 +763,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 18,
               h: 60,
-              message: 'Assalamu’alaikum Rosyid, selamat ya akhirnya satu periode amanah bersama Kabinet Muharrik selesai juga.\n\nTerima kasih udah konsisten hadir dan ikut menjaga kelancaran agenda-agenda Departemen Syiar sepanjang tahun ini. Kehadiran yang tenang dan sabar di setiap kegiatan itu sering kali jadi penguat yang nggak banyak disadari orang.\n\nAku menghargai banget dedikasimu sampai akhir periode. Kalau selama satu tahun ini ada salah atau kurangnya, aku minta maaf ya.\n\nSemoga setiap kebaikan yang kamu ikhtiarkan di sini jadi bekal berkah buat perjalananmu ke depan, Syid. Sampai jumpa lagi.'
+              message: 'Hei Rosyid, selamat ya akhirnya satu periode penuh bareng Kabinet Muharrik beres juga!\n\nSerius deh, ente tuh salah satu yang paling gacor di Syiar tahun ini. Julukan ustadz broadcast juga bukan cuma candaan, soalnya dari urusan sebar info sampai ikut ngawal berbagai agenda departemen, ente selalu bisa diandelin dengan tenang tanpa banyak ribet.\n\nMakasih banyak udah konsisten hadir dan jadi penguat di balik layar sepanjang tahun ini. Kalau selama kita bareng ada ucapan atau hal yang kurang pas, maafin ane ya, Syid.\n\nSemoga semua hal baik yang udah ente lakuin di sini jadi berkah buat kuliah dan langkah ente ke depan. Sampai ketemu lagi di perjalanan berikutnya!'
             },
             {
               name: 'Fayaliq Syabab Muhammad',
@@ -781,7 +781,7 @@ window.IMIP_DATA = {
               y: 50,
               w: 16,
               h: 60,
-              message: 'Halo Arsya, selamat ya udah melewati satu periode perjalanan bersama Kabinet Muharrik.\n\nTerima kasih udah ikut meramaikan cerita Departemen Syiar dan menyempatkan waktu buat bantu dokumentasi di beberapa momen LDK IMIP. Meskipun nggak di setiap agenda bisa bertemu, kehadiranmu tetap jadi bagian dari kenangan tahun ini.\n\nMaaf ya kalau selama satu tahun ini kami masih punya banyak kekurangan.\n\nSemoga ke depannya makin lancar kuliahnya dan terus berkembang di bidang yang kamu tekuni, Sya. See you!'
+              message: 'Yo Arsya, juru kamera paling keren! Selamat ya udah ngelewatin satu tahun perjalanan bareng Kabinet Muharrik.\n\nSerius, tiap kali ente udah pegang kamera dan turun lapangan, divisi HPD rasanya langsung gacor. Makasih banyak udah ikut meramaikan cerita Departemen Syiar dan bantu ngabadiin momen-momen penting LDK IMIP tahun ini lewat bidikan ente.\n\nMaafin ya kalau selama satu periode ini dari ane dan teman-teman masih banyak kurangnya.\n\nSemoga kuliah ente makin lancar dan skill kamera ente makin berkembang keren lagi ke depannya, Sya. See you!'
             },
             {
               name: 'Muhammad Naufal Aziz Mustaqhfir',
@@ -790,7 +790,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 20,
               h: 62,
-              message: 'Hei Naufal, selamat ya akhirnya satu tahun penuh perjuangan bersama Kabinet Muharrik tuntas juga!\n\nTerima kasih banget udah jadi salah satu orang yang paling gampang diajak bergerak di LDK IMIP, mulai dari bantu urusan dokumentasi sampai turun tangan memimpin di lapangan. Semangatmu buat terus terlibat bikin banyak agenda terasa lebih ringan.\n\nAku bangga bisa melewati satu periode ini bareng kamu. Kalau selama setahun ada salah atau kurangnya, maafin ya.\n\nTerus jaga semangat itu di langkah-langkahmu berikutnya ya, Fal. Sampai jumpa di cerita selanjutnya!'
+              message: 'Woi Nopal, akhirnya kelar juga ya satu periode bareng Kabinet Muharrik!\n\nJujur, semangat dan antusiasme ente di Syiar tahun ini tuh gokil banget. Nggak cuma selalu paling siap diajak gerak dan bantu dokumentasi, tapi cara ente nge-manage Imikaf (IMIP I’tikaf) sampai berjalan rapi dan bagus banget itu beneran bikin salut. Banyak agenda tahun ini yang rasanya jauh lebih ringan karena ente ikut turun tangan.\n\nMakasih banyak udah nemenin perjalanan setahun ini dan selalu bikin suasana jalan bareng terasa asik. Kalau selama satu kabinet ada salah atau kurangnya dari ane dan teman-teman, maafin ya, Pal.\n\nTetap jaga energi dan semangat ente buat langkah-langkah berikutnya. Sukses terus ya, sampai ketemu di cerita selanjutnya!'
             }
           ]
         },
@@ -831,7 +831,7 @@ window.IMIP_DATA = {
               y: 46,
               w: 22,
               h: 66,
-              message: 'Hai Ardelia, selamat ya kamu udah berhasil melewati satu tahun perjalanan bersama Kabinet Muharrik.\n\nTerima kasih udah meluangkan waktu dan tenaga buat ikut menjaga kelancaran berbagai kegiatan di Departemen Syiar maupun agenda LDK IMIP lainnya. Setiap peran yang kamu jalani selama setahun ini tetap punya arti penting buat perjalanan kita bersama.\n\nKalau selama satu periode ini masih banyak hal yang kurang maksimal dari kami, aku minta maaf ya.\n\nSemoga pengalaman di sini membawa banyak kebaikan untuk langkahmu ke depan, Delia. Semangat terus, see you!'
+              message: 'Hai Ardel, akhirnya sampai juga nih di ujung perjalanan satu tahun Kabinet Muharrik!\n\nSalut banget sama kerja keras ente tahun ini, apalagi waktu jadi korlap di Gema Maulid yang beneran keren banget. Ngatur lapangan di acara sebesar itu jelas nggak gampang dan nguras tenaga, tapi ente berhasil ngejalaninnya dengan mantap. Makasih juga udah ikut jaga kelancaran agenda-agenda Syiar lainnya sepanjang periode ini.\n\nKalau selama satu tahun bareng masih ada hal yang kurang nyaman atau belum maksimal dari kami, maafin ane ya, Del.\n\nSemoga pengalaman di sini jadi cerita seru dan bekal keren buat langkah ente selanjutnya. Semangat terus, see you!'
             }
           ]
         }
