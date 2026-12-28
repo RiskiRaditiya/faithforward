@@ -584,7 +584,7 @@ window.IMIP_DATA = {
               y: 48,
               w: 22,
               h: 64,
-              message: 'Halo Asiah, selamat ya sudah menuntaskan satu tahun perjuangan di Kabinet Muharrik, dan selamat juga atas amanah barumu sebagai Ketua BEM Polimedia!\n\nMelihat kamu melangkah mengambil tanggung jawab sebesar itu bikin ikut bangga. Terima kasih udah ikut berkontribusi di Kaderisasi dan menjadi bagian dari cerita tahun ini meski kesibukanmu di luar juga padat.\n\nKalau selama satu periode ini ada kurangnya dari kami, maafin ya. Semoga Allah kuatkan pundakmu dalam memimpin, langkahmu berdampak luas, dan semoga LDK IMIP tetap punya tempat di ingatanmu.\n\nSemangat mengemban amanah baru, Asiah. See you!'
+              message: 'Haii My Pres! Bangga, bangga, BANGGA bangettt rasanya pernah jadi Kadept dari salah satu orang sekeren Asiah. Jujur, rasanya nggak banyak kata yang bisa menggambarkan bangganya aku lihat kamu bisa sampai di titik ini. Selamat yaaa atas amanah barunya di BEM, dan mungkin nanti di IMIP juga(?) wkwkwk. Semoga selalu diberi kekuatan dan kelapangan hati buat menjalani setiap tanggung jawab yang ada. Tetap terus tumbuh bareng sama IMIP-IMIP muda yaa! IMIP tua harus fokus sama umur yang udah nggak muda soalnya✌🏻. Pokoknya sukses terus Asiahhh! Senang bisa jadi bagian dari perjalanan kamu selama di IMIP. ❤️'
             },
             {
               name: 'Nazala Aulia Sulton Firdausy',
