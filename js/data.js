@@ -1182,6 +1182,19 @@ window.IMIP_DATA = {
         { type: 'image', src: 'assets/dokum/gema-maulid-1.webp', caption: 'Foto bareng satu barisan habis suksesnya Gema Maulid 2026.' },
         { type: 'image', src: 'assets/dokum/riyadoh-1.webp', caption: 'Lelah yang jadi tawa pas olahraga bareng di Riyadoh.' }
       ]
+    },
+    {
+      id: 'pamit',
+      label: 'Kami Pamit',
+      subtitle: 'Lambaian terakhir, tawa penutup, dan salam perpisahan Kabinet Muharrik 2026.',
+      items: [
+        { type: 'video', src: 'assets/dokum/vid-pamit-1.mp4', poster: 'assets/dokum/vid-pamit-1-poster.webp', caption: 'Lambaian terakhir bareng teman-teman, kami pamit undur diri.' },
+        { type: 'image', src: 'assets/dokum/pamit-1.webp', caption: 'Foto terakhir bareng bendera LDK IMIP sebelum resmi tutup buku.' },
+        { type: 'image', src: 'assets/dokum/pamit-2.webp', caption: 'Pose khas Kabinet Muharrik untuk terakhir kalinya di periode ini.' },
+        { type: 'image', src: 'assets/dokum/pamit-3.webp', caption: 'Sekarang giliran kalian yang lanjutin cerita berikutnya.' },
+        { type: 'image', src: 'assets/dokum/pamit-4.webp', caption: 'Lega, bangga, dan bersyukur akhirnya sampai di garis akhir.' },
+        { type: 'video', src: 'assets/dokum/vid-pamit-2.mp4', poster: 'assets/dokum/vid-pamit-2-poster.webp', caption: 'Sorak dan tepuk tangan penutup di hari terakhir kepengurusan.' }
+      ]
     }
   ],
 
