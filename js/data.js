@@ -507,7 +507,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 18,
               h: 58,
-              message: 'Hai Rasya, selamat ya kamu udah berhasil melewati satu periode perjalanan bersama Kabinet Muharrik.\n\nAku tahu perjuangan bolak-balik dengan jarak rumah yang jauh itu nggak gampang dan pasti cukup menguras tenaga. Karena itu, aku benar-benar menghargai setiap waktu yang tetap kamu sisihkan buat hadir dan terlibat bersama Sosmas.\n\nMeskipun kita belum banyak ngobrol panjang, aku senang bisa satu kepengurusan sama kamu. Maaf ya kalau selama satu tahun ini masih banyak kurangnya.\n\nSemangat terus untuk kuliah dan langkahmu setelah ini, Rasya. See you!'
+              message: 'Hai Rasya, selamat ya kamu udah berhasil melewati satu periode perjalanan bersama Kabinet Muharrik.\n\nAku tahu perjuangan bolak-balik dengan jarak rumah yang jauh itu nggak gampang, jadi setiap waktu yang kamu sisihkan buat hadir di Sosmas tetap berarti banget. Kalau setahun ini belum semuanya sempat kamu explore, nggak apa-apa banget, yang penting jangan malu-malu lagi buat mulai. Proker IMIP nggak seberat yang dibayangin kok, malah seringnya seru banget kalau udah nyemplung bareng.\n\nAnggap tahun ini sebagai pemanasan aja, dan semoga ke depannya kamu makin berani ambil peran biar dapet vibe dan pengalamannya. Kalau selama satu tahun ini masih banyak kurangnya dari aku, maafin ya.\n\nAku nunggu banget lihat versi kamu yang makin berani melangkah, Rasya. Semangat terus untuk kuliah dan perjalananmu setelah ini. See you!'
             },
             {
               name: 'Rifa’i Rasyidin',
@@ -525,7 +525,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 16,
               h: 60,
-              message: 'Hai Abid, selamat ya udah menyelesaikan satu periode penuh bersama Kabinet Muharrik.\n\nSatu tahun ini nggak sedikit agenda yang butuh tenaga ekstra, dan terima kasih banget kamu sering hadir buat ikut menyukseskannya, apalagi kontribusimu saat acara Takram dan kesediaanmu nge-backup teman-teman di lapangan.\n\nAku bangga bisa melihat prosesmu bertahan sampai akhir periode. Kalau selama kita satu kabinet ada hal yang kurang berkenan, aku minta maaf ya.\n\nSemoga semua kebaikan yang kamu jalani di sini jadi bekal berarti buat perjalananmu selanjutnya, Bid. Semangat terus!'
+              message: 'Hai Abid, selamat ya udah menyelesaikan satu periode penuh bersama Kabinet Muharrik.\n\nJujur, kalau ngomongin orang paling bisa diandalkan di tim tahun ini, namamu pasti langsung kepanggil di urutan paling atas. Di tengah chaos-nya persiapan proker, deadline mepet, acara seperti Takram, atau momen pas semua orang udah mulai drain, kamu selalu ada buat nge-backup. Yang bikin makin berasa, selera humor kita nyambung banget, jadi hal-hal yang tadinya bikin kepala cenat-cenut malah bisa diketawain bareng.\n\nMakasih banyak udah jadi top 1 yang bikin perjalanan setahun ini jauh lebih waras dan seru. Kalau selama kita satu kabinet ada hal yang kurang berkenan, aku minta maaf ya.\n\nSemoga semua kebaikan yang kamu jalani di sini jadi bekal berarti buat perjalananmu selanjutnya, Bid. Semangat terus!'
             },
             {
               name: 'Agung Fachreza',
@@ -534,7 +534,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 24,
               h: 64,
-              message: 'Halo Agung, selamat ya akhirnya satu tahun perjalanan bersama Kabinet Muharrik tuntas juga.\n\nTerima kasih banyak udah berani mengambil tanggung jawab besar sebagai Ketua Pelaksana IMIP Mengajar. Memastikan koordinasi tetap jalan, rajin follow-up, dan sabar menghadapi dinamika acara sampai selesai itu bukan hal kecil, dan kamu berhasil melewatinya dengan baik.\n\nAku bangga sama proses yang udah kamu jalani setahun ini. Maaf ya kalau selama periode ini kami masih punya banyak kekurangan.\n\nSemoga amanah besar yang pernah kamu pegang di sini jadi pijakan buat langkah-langkah hebatmu ke depan, Gung. See you!'
+              message: 'Halo Agung, selamat ya akhirnya satu tahun perjalanan bersama Kabinet Muharrik tuntas juga.\n\nJujur aja nggak bisa dipungkiri kalau IMIP Mengajar bisa jalan dan kerasa dampaknya ya gara-gara kamu. Dari awal megang amanah sebagai ketua pelaksana sampai eksekusi di lapangan, koordinasi, dan follow-up tim, kelihatan banget usaha dan tanggung jawabmu dalam ngebawa semua ngelewatin prosesnya sampai tuntas.\n\nMakasih banyak udah mau jadi ketuplak yang bisa diandalkan setahun ini. Maaf ya kalau selama periode ini aku dan tim masih punya banyak kekurangan.\n\nKe depannya makin digas lagi semangatnya ya, Gung. Semoga habis ini makin banyak ruang buat tumbuh, makin pede lagi, dan amanah besar ini jadi pijakan langkah hebatmu ke depan. See you!'
             }
           ]
         },
@@ -548,7 +548,7 @@ window.IMIP_DATA = {
               y: 50,
               w: 42,
               h: 68,
-              message: 'Hai Najwa, selamat ya sudah menuntaskan satu periode penuh cerita bersama Kabinet Muharrik.\n\nTerima kasih udah terlibat sepenuh hati di berbagai agenda Sosmas. Kerja sama dengan kamu selalu terasa ringan karena komunikasinya enak dan kamu cepat menangkap apa yang perlu segera dilakukan.\n\nWalau di periode berikutnya kamu memilih fokus kuliah sesuai arahan orang tua, nggak apa-apa banget, itu pilihan yang patut dihargai. Aku bangga kamu pernah jadi bagian penting dari tahun ini. Kalau selama kita bareng ada salah atau kurangnya, maafin ya.\n\nSemoga kuliahmu lancar dan semua cita-citamu dimudahkan, Najwa. Sampai ketemu lagi!'
+              message: 'Hai Najwa, selamat ya sudah menuntaskan satu periode penuh cerita bersama Kabinet Muharrik.\n\nNggak berlebihan kalau bilang kamu sekretaris terbaik di run tahun ini. Rapinya kerasa, gercepnya kerasa, dan yang paling penting, kamu asik banget diajak ngobrol dan cepat menangkap apa yang perlu segera dilakukan, jadi urusan administrasi dan agenda Sosmas nggak pernah kerasa kaku.\n\nAku ngerti banget kalau ke depannya kamu mutusin nggak lanjut di IMIP buat fokus kuliah, no hard feelings sama sekali dan itu pilihan yang tetap patut dihargai. Cuma ya, jujur aja Sosmas bakal berasa sepi banget sih tanpa sentuhanmu. Kalau selama kita bareng ada salah atau kurangnya, maafin ya.\n\nSemoga pilihanmu selalu yang terbaik, kuliahmu lancar, dan semua cita-citamu dimudahkan, Najwa. Sampai ketemu lagi!'
             },
             {
               name: 'Sarah Muthmainnah Prayogo',
@@ -557,7 +557,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 40,
               h: 66,
-              message: 'Halo Sarah, selamat ya akhirnya kamu berhasil menyelesaikan satu tahun perjalanan di Kabinet Muharrik.\n\nTerima kasih banyak buat setiap kontribusimu di berbagai kegiatan, mulai dari ikut menyukseskan Qurmedia sampai mengambil amanah sebagai ketua pelaksana. Kehadiranmu juga ikut membuat suasana LDK IMIP terasa lebih hangat untuk dijalani bersama.\n\nAku senang bisa melihat kamu bertumbuh sepanjang periode ini. Kalau selama satu tahun ini ada hal yang kurang berkenan, aku minta maaf ya.\n\nSemoga segala lelah dan niat baikmu di sini dibalas dengan keberkahan terbaik, Sarah. Semangat terus melangkah!'
+              message: 'Halo Sasa, selamat ya akhirnya kamu berhasil menyelesaikan satu tahun perjalanan di Kabinet Muharrik.\n\nSalah satu glow up paling bikin bangga tahun ini sih lihat perkembanganmu. Dulu mungkin masih kerasa malu-malu buat ngomong di depan atau mimpin proker, tapi pelan-pelan kamu ngebuktiin kalau kamu sanggup, mulai dari ikut menyukseskan Qurmedia sampai mengambil amanah sebagai ketua pelaksana. Sekarang udah hebat banget, dan cara kamu nge-handle bagianmu bikin aku ikut lega.\n\nTerima kasih udah ikut bikin suasana tahun ini terasa lebih hangat. Kalau selama satu periode ini ada hal yang kurang berkenan, aku minta maaf ya.\n\nTetap semangat terus melangkah ya, Sa, jangan pernah ragu sama kapasitas diri sendiri. Semoga segala lelah dan niat baikmu di sini dibalas dengan keberkahan terbaik.'
             }
           ]
         }
