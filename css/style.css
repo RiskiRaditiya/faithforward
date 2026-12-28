@@ -5029,6 +5029,25 @@ dialog.muharrik-dialog::backdrop {
   overflow-wrap: anywhere;
 }
 
+.member-note-sign {
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 214, 134, 0.16);
+  text-align: right;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.86rem;
+  letter-spacing: 0.01em;
+  color: rgba(255, 210, 124, 0.88);
+  overflow-wrap: anywhere;
+}
+
+.member-note-sign[hidden] {
+  display: none;
+}
+
 .member-note-nav {
   position: relative;
   z-index: 1;

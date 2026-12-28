@@ -593,7 +593,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 22,
               h: 62,
-              message: 'Hai Nazala, selamat ya udah berhasil menyelesaikan satu tahun perjalanan bareng Kabinet Muharrik!\n\nTerima kasih banyak udah banyak membantu kakak-kakak di Kaderisasi dan selalu membawa suasana yang lebih cair di sela-sela kegiatan yang kadang bikin capek. Rasanya kehadiranmu bikin ritme kebersamaan di proker jadi jauh lebih hidup.\n\nAku bangga kamu udah bertahan dan ikut berproses sampai garis akhir. Maaf ya kalau selama satu periode ini masih banyak hal yang belum sempurna dari kami.\n\nSemoga semua pengalaman di sini jadi bekal manis buat kuliahmu di Seni Kuliner dan langkahmu ke depan, Zala. Semangat terus!'
+              message: 'Hai Nazala, selamat ya udah berhasil menyelesaikan satu tahun perjalanan bareng Kabinet Muharrik!\n\nTerima kasih banyak udah banyak bantu kita-kita di Kaderisasi dan selalu membawa suasana yang lebih cair di sela-sela kegiatan yang kadang bikin capek. Rasanya kehadiranmu bikin ritme kebersamaan di proker jadi jauh lebih hidup.\n\nAku bangga kamu udah bertahan dan ikut berproses sampai garis akhir. Maaf ya kalau selama satu periode ini masih banyak hal yang belum sempurna dari kami.\n\nSemoga semua pengalaman di sini jadi bekal manis buat kuliahmu di Seni Kuliner dan langkahmu ke depan, Zala. Semangat terus!'
             },
             {
               name: 'Nurul Kamilah',
@@ -611,7 +611,7 @@ window.IMIP_DATA = {
               y: 50,
               w: 22,
               h: 62,
-              message: 'Halo ‘Aisy, selamat ya udah berhasil menuntaskan satu periode penuh perjuangan di Kabinet Muharrik.\n\nTerima kasih banyak udah selalu hadir mendampingi dan nge-backup Kak Nurul di Kaderisasi, padahal kamu sendiri juga sedang berjibaku dengan kesibukan tugas akhir. Setiap kali kamu menyampaikan sesuatu di forum, alurnya selalu jernih dan menenangkan suasana.\n\nAku bersyukur banget kabinet ini punya kamu di barisan Kaderisasi. Maaf ya kalau selama satu tahun ini masih banyak kurangnya dari kami.\n\nSemoga tugas akhirmu lancar sampai tuntas dan semua langkahmu ke depan selalu berkah, ‘Aisy. See you!'
+              message: 'Halo ‘Aisy, selamat ya udah berhasil menuntaskan satu periode penuh perjuangan di Kabinet Muharrik.\n\nTerima kasih banyak udah selalu hadir mendampingi dan nge-backup aku di Kaderisasi, padahal kamu sendiri juga sedang berjibaku dengan kesibukan tugas akhir. Setiap kali kamu menyampaikan sesuatu di forum, alurnya selalu jernih dan menenangkan suasana.\n\nAku bersyukur banget kabinet ini punya kamu di barisan Kaderisasi. Maaf ya kalau selama satu tahun ini masih banyak kurangnya dari kami.\n\nSemoga tugas akhirmu lancar sampai tuntas dan semua langkahmu ke depan selalu berkah, ‘Aisy. See you!'
             }
           ]
         },
@@ -669,7 +669,7 @@ window.IMIP_DATA = {
               y: 52,
               w: 14,
               h: 54,
-              message: 'Halo Fajar, selamat ya akhirnya satu periode bersama Kabinet Muharrik resmi tuntas juga.\n\nWalaupun kita nggak terlalu sering ngobrol panjang selama setahun ini, aku tetap menghargai kontribusimu di HuMed dan bantuanmu buat Iqbal dalam mengawal kebutuhan departemen.\n\nTerima kasih udah mau menjadi bagian dari cerita tahun 2026 ini. Kalau selama satu periode ada salah atau kurangnya, aku minta maaf ya.\n\nSemoga apa pun yang sedang kamu kerjakan dan tuju setelah ini selalu dilancarkan, Jar. Sampai jumpa lagi!'
+              message: 'Halo Fajar, selamat ya akhirnya satu periode bersama Kabinet Muharrik resmi tuntas juga.\n\nWalaupun kita nggak terlalu sering ngobrol panjang selama setahun ini, aku tetap menghargai kontribusimu di HuMed dan bantuanmu buat aku dalam mengawal kebutuhan departemen.\n\nTerima kasih udah mau menjadi bagian dari cerita tahun 2026 ini. Kalau selama satu periode ada salah atau kurangnya, aku minta maaf ya.\n\nSemoga apa pun yang sedang kamu kerjakan dan tuju setelah ini selalu dilancarkan, Jar. Sampai jumpa lagi!'
             },
             {
               name: 'Muhammad Iqbal Addin',
@@ -705,7 +705,7 @@ window.IMIP_DATA = {
               y: 42,
               w: 14,
               h: 54,
-              message: 'Halo Ilham, selamat ya udah menuntaskan satu tahun perjalanan bersama Kabinet Muharrik.\n\nTerima kasih udah sering hadir di berbagai kegiatan, bantu nge-backup Kepala Departemen HuMed setiap kali dibutuhkan di lapangan, sekaligus megang amanah sebagai PJ maskot sampai bisa terwujud dengan keren. Kehadiranmu di banyak momen bikin beban tim terasa jauh lebih ringan.\n\nSenang rasanya pernah satu barisan di tahun 2026 ini. Kalau selama satu periode ada salah kata atau kurangnya, aku minta maaf ya.\n\nSemoga semua langkahmu setelah ini makin lancar dan penuh kebaikan, Ham. Semangat terus!'
+              message: 'Halo Ilham, selamat ya udah menuntaskan satu tahun perjalanan bersama Kabinet Muharrik.\n\nTerima kasih udah sering hadir di berbagai kegiatan, bantu nge-backup aku setiap kali dibutuhkan di lapangan, sekaligus megang amanah sebagai PJ maskot sampai bisa terwujud dengan keren. Kehadiranmu di banyak momen bikin beban tim terasa jauh lebih ringan.\n\nSenang rasanya pernah satu barisan di tahun 2026 ini. Kalau selama satu periode ada salah kata atau kurangnya, aku minta maaf ya.\n\nSemoga semua langkahmu setelah ini makin lancar dan penuh kebaikan, Ham. Semangat terus!'
             }
           ]
         },
@@ -813,7 +813,7 @@ window.IMIP_DATA = {
               y: 54,
               w: 22,
               h: 64,
-              message: 'Hai Wilda, selamat ya udah berhasil menyelesaikan satu tahun penuh perjuangan bersama Kabinet Muharrik.\n\nTerima kasih banyak atas dedikasimu selama ini, bukan cuma membantu Syabab menjalankan agenda-agenda di Departemen Syiar, tapi juga sering ikut turun tangan membantu Kak Talitha di urusan kemuslimahan. Peranmu di balik layar benar-benar berarti buat kelancaran periode ini.\n\nKalau selama satu tahun ini ada ucapan atau hal yang kurang nyaman, aku minta maaf ya.\n\nSemoga semua kebaikan dan ketulusanmu dibalas dengan kemudahan di setiap urusanmu ke depan, Wilda. See you!'
+              message: 'Hai Wilda, selamat ya udah berhasil menyelesaikan satu tahun penuh perjuangan bersama Kabinet Muharrik.\n\nTerima kasih banyak atas dedikasimu selama ini, bukan cuma membantu aku menjalankan agenda-agenda di Departemen Syiar, tapi juga sering ikut turun tangan membantu Kak Talitha di urusan kemuslimahan. Peranmu di balik layar benar-benar berarti buat kelancaran periode ini.\n\nKalau selama satu tahun ini ada ucapan atau hal yang kurang nyaman, aku minta maaf ya.\n\nSemoga semua kebaikan dan ketulusanmu dibalas dengan kemudahan di setiap urusanmu ke depan, Wilda. See you!'
             },
             {
               name: 'Almalia Azzahra Wally',

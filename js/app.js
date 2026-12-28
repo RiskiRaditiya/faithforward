@@ -1233,6 +1233,16 @@
     { key: 'uus', label: 'UUS', ids: ['uus'], wing: 'se', isGold: false }
   ];
 
+  const DIVISION_HEAD_SIGNATURES = {
+    kesekretariatan: '~ Kepala Biro Kesekretariatan',
+    bendahara: '~ Kepala Biro Bendahara',
+    kaderisasi: '~ Kepala Departemen Kaderisasi',
+    syiar: '~ Kepala Departemen Syiar Islam',
+    humed: '~ Kepala Departemen Humas & Media',
+    sosmas: '~ Kepala Departemen Sosial Masyarakat',
+    uus: '~ Kepala Divisi Unit Usaha Syariah'
+  };
+
   function getShortNickname(fullName) {
     const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
     if (!parts.length) return '';
@@ -1254,6 +1264,7 @@
         (post.slides || []).forEach((sl) => {
           const slideMembers = sl.members || [];
           slideMembers.forEach((m) => {
+            const isHead = div.isGold || /ketua|koordinator|sekretaris jenderal|kepala/i.test(String(m.role || ''));
             members.push({
               name: m.name || '',
               role: m.role || post.title,
@@ -1262,7 +1273,8 @@
               divLabel: div.key === 'pimpinan' ? 'Pimpinan Utama' : post.title,
               photo: sl.img || post.cover || '',
               portrait: `assets/members/member-${String(globalIdx + 1).padStart(2, '0')}.webp`,
-              isGold: div.isGold || /ketua|koordinator|kepala/i.test(String(m.role || ''))
+              isGold: isHead,
+              senderSign: isHead ? '' : (m.from || DIVISION_HEAD_SIGNATURES[div.key] || '')
             });
             globalIdx++;
           });
@@ -1292,6 +1304,7 @@
     const nameEl = document.getElementById('memberNoteName');
     const roleEl = document.getElementById('memberNoteRole');
     const bodyEl = document.getElementById('memberNoteBody');
+    const signEl = document.getElementById('memberNoteSign');
     const photoEl = document.getElementById('memberNotePhoto');
 
     if (starIdxEl) starIdxEl.textContent = `PENGGERAK ${String(safeIdx + 1).padStart(2, '0')} / ${constellationMembers.length}`;
@@ -1299,6 +1312,15 @@
     if (nameEl) nameEl.textContent = m.name;
     if (roleEl) roleEl.textContent = m.role;
     if (bodyEl) bodyEl.textContent = m.message && m.message.includes('\n') ? m.message : `“${m.message}”`;
+    if (signEl) {
+      if (m.senderSign) {
+        signEl.textContent = m.senderSign;
+        signEl.hidden = false;
+      } else {
+        signEl.textContent = '';
+        signEl.hidden = true;
+      }
+    }
     if (photoEl && (m.portrait || m.photo)) {
       photoEl.src = m.portrait || m.photo;
       photoEl.alt = m.name;
@@ -2987,10 +3009,15 @@
     const nameEl = document.getElementById('memberNoteName');
     const roleEl = document.getElementById('memberNoteRole');
     const bodyEl = document.getElementById('memberNoteBody');
+    const signEl = document.getElementById('memberNoteSign');
     if (divEl) divEl.textContent = divTitle || 'Kabinet Muharrik';
     if (nameEl) nameEl.textContent = member.name || '';
     if (roleEl) roleEl.textContent = member.role || divTitle || '';
     if (bodyEl) bodyEl.textContent = member.message ? `“${member.message}”` : 'Terima kasih telah berjuang bersama Kabinet Muharrik 2026.';
+    if (signEl) {
+      signEl.textContent = member.senderSign || '';
+      signEl.hidden = !member.senderSign;
+    }
     if (!dlg.open) dlg.showModal();
   }
 
