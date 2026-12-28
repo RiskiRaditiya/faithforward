@@ -5189,6 +5189,7 @@ dialog.muharrik-dialog::backdrop {
   font-size: 0.76rem;
   line-height: 1.4;
   color: #e4ecfb;
+  white-space: pre-line;
 }
 
 /* Lightbox Modal */
@@ -5282,6 +5283,7 @@ dialog.muharrik-dialog::backdrop {
   color: #e6eefc;
   text-align: center;
   padding: 2px 6px 4px;
+  white-space: pre-line;
 }
 
 /* 4. Interactive Speech-Bubble Guestbook */
