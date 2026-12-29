@@ -482,7 +482,7 @@ window.IMIP_DATA = {
       id: 'sosmas',
       type: 'dept',
       title: 'Sosial Masyarakat',
-      subtitle: '7 Pengurus',
+      subtitle: '8 Pengurus',
       cover: 'assets/ig/sosmas.webp',
       likes: 48,
       date: '12 Agustus',
@@ -560,8 +560,22 @@ window.IMIP_DATA = {
               message: 'Halo Sasa, selamat ya akhirnya kamu berhasil menyelesaikan satu tahun perjalanan di Kabinet Muharrik.\n\nSalah satu glow up paling bikin bangga tahun ini sih lihat perkembanganmu. Dulu mungkin masih kerasa malu-malu buat ngomong di depan atau mimpin proker, tapi pelan-pelan kamu ngebuktiin kalau kamu sanggup, mulai dari ikut menyukseskan Qurmedia sampai mengambil amanah sebagai ketua pelaksana. Sekarang udah hebat banget, dan cara kamu nge-handle bagianmu bikin aku ikut lega.\n\nTerima kasih udah ikut bikin suasana tahun ini terasa lebih hangat. Kalau selama satu periode ini ada hal yang kurang berkenan, aku minta maaf ya.\n\nTetap semangat terus melangkah ya, Sa, jangan pernah ragu sama kapasitas diri sendiri. Semoga segala lelah dan niat baikmu di sini dibalas dengan keberkahan terbaik.'
             }
           ]
+        },
+        {
+          img: 'assets/members/member-45.webp',
+          members: [
+            {
+              name: 'Arrafi Malik Satrio',
+              role: 'Staff Departemen',
+              portrait: 'assets/members/member-45.webp',
+              x: 50,
+              y: 50,
+              w: 80,
+              h: 80,
+              message: 'Hai Arrafi, selamat ya akhirnya satu periode bersama Kabinet Muharrik tuntas juga.\n\nTerima kasih banyak udah ikut menghidupkan Qurmedia, sering bantu urusan pembawaan barang, dan sangat membantu soal tempat di acara Musyawarah Besar. Bantuanmu di lapangan beneran bikin banyak hal jadi jauh lebih ringan.\n\nKalau selama satu periode ini masih banyak kurangnya, maafin ya. Semangat terus buat langkahmu ke depan, Rafi. See you!'
+            }
+          ]
         }
-        /* Temporarily hidden until photo is ready: Arrafi Malik Satrio */
       ]
     },
     {

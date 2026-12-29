@@ -1265,6 +1265,13 @@
           const slideMembers = sl.members || [];
           slideMembers.forEach((m) => {
             const isHead = div.isGold || /ketua|koordinator|sekretaris jenderal|kepala/i.test(String(m.role || ''));
+            let portraitPath;
+            if (m.portrait) {
+              portraitPath = m.portrait;
+            } else {
+              portraitPath = `assets/members/member-${String(globalIdx + 1).padStart(2, '0')}.webp`;
+              globalIdx++;
+            }
             members.push({
               name: m.name || '',
               role: m.role || post.title,
@@ -1272,11 +1279,10 @@
               divKey: div.key,
               divLabel: div.key === 'pimpinan' ? 'Pimpinan Utama' : post.title,
               photo: sl.img || post.cover || '',
-              portrait: `assets/members/member-${String(globalIdx + 1).padStart(2, '0')}.webp`,
+              portrait: portraitPath,
               isGold: isHead,
               senderSign: isHead ? '' : (m.from || DIVISION_HEAD_SIGNATURES[div.key] || '')
             });
-            globalIdx++;
           });
         });
       });
@@ -1471,6 +1477,7 @@
     };
 
     const getRowCounts = (total) => {
+      if (total === 45) return [6, 6, 7, 7, 7, 6, 6];
       if (total === 44) return [6, 6, 7, 6, 7, 6, 6];
       const rows = 7;
       const base = Math.floor(total / rows);
@@ -1743,7 +1750,7 @@
       if (act !== 1 || !canTriggerAct2) return;
       canTriggerAct2 = false;
       act = 2;
-      if (hintEl) hintEl.textContent = 'Menyatukan 44 lembar ke satu bingkai...';
+      if (hintEl) hintEl.textContent = 'Menyatukan 45 lembar ke satu bingkai...';
       SOUND.playSparkle();
       typeQuote('Hingga satu niat mempertemukan kita di bingkai yang sama.', token, 72);
 
@@ -1820,7 +1827,7 @@
       if (storyOverlay) storyOverlay.classList.add('is-hidden');
       if (bottomDock) bottomDock.classList.remove('is-elevated');
       if (preludeEl) preludeEl.classList.remove('is-hidden');
-      if (divBadge) divBadge.textContent = '44 LEMBAR MONOKROM';
+      if (divBadge) divBadge.textContent = '45 LEMBAR MONOKROM';
 
       await delay(prefersReducedMotion ? 100 : 700);
       if (token !== runToken) return;
@@ -1855,7 +1862,7 @@
         }, prefersReducedMotion ? 0 : idx * 65);
       });
 
-      await typeQuote('Awalnya, kita hanyalah 44 lembar cerita yang berjalan sendiri-sendiri.', token, 68);
+      await typeQuote('Awalnya, kita hanyalah 45 lembar cerita yang berjalan sendiri-sendiri.', token, 68);
       if (token !== runToken) return;
       await delay(prefersReducedMotion ? 100 : 1300);
       if (token !== runToken) return;
